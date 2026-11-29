@@ -1,0 +1,10 @@
+node_modules/
+dist/
+desktop/web/
+desktop/update-config.json
+android/.gradle/
+android/app/build/
+android/build/
+local.properties
+*.apk
+*.exe

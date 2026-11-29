@@ -1,0 +1,19 @@
+{
+  "name": "agoldenhub",
+  "productName": "aGoldenHub",
+  "version": "1.0.0",
+  "description": "aGoldenHub: all your aGolden apps in one place, with their versions and updates",
+  "author": "SirGoldenTaco",
+  "license": "UNLICENSED",
+  "main": "main.js",
+  "scripts": { "start": "electron .", "dist": "electron-builder --win portable --x64 --publish never" },
+  "devDependencies": { "electron": "45.3.2", "electron-builder": "26.18.1" },
+  "build": {
+    "appId": "ca.sirgoldentaco.agoldenhub.public",
+    "productName": "aGoldenHub",
+    "files": ["single.js", "main.js", "preload.js", "tray.js", "catalog.js", "icon.png", "update-config.json", "web/**/*"],
+    "directories": { "output": "dist" },
+    "win": { "target": [{ "target": "portable", "arch": ["x64"] }], "icon": "icon.ico" },
+    "portable": { "artifactName": "aGoldenHub.exe", "unpackDirName": "aGoldenHub" }
+  }
+}
