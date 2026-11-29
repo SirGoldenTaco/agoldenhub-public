@@ -3,6 +3,7 @@
 // The screen is web/index.html (shared with the Android app); this file is the Windows side of it.
 const { app, BrowserWindow, WebContentsView, session, ipcMain, shell, Notification, Tray, Menu, dialog, nativeImage, safeStorage } = require("electron");
 require("electron").app.on("session-created", (s) => { try { s.setSpellCheckerEnabled(false); s.setSpellCheckerLanguages([]); } catch (e) {} });   // no spelling dictionary downloaded from Google when the app opens
+if (process.platform === "win32") require("./rename").migrate();      // (Windows only) the settings folder moved with the new Windows name: the old one is copied over once, and kept
 
 // Ctrl + / Ctrl - / Ctrl 0 change the text size (each aGolden page handles it), instead of Electron's own zoom
 app.on("web-contents-created", (_e, wc) => {
@@ -20,6 +21,16 @@ const os = require("os");
 const path = require("path");
 const { execFile, spawn } = require("child_process");
 const { APPS, EXTRAS } = require("./catalog");
+/* Linux: the same window and the same steps, with each app's AppImage in place of its exe (lnx.js does the Linux side).
+   Each app keeps the systems it has (for the "Windows and Android only" label); a.win then means "the file for this
+   computer", so the rest of this file works unchanged for both. Apps without a Linux version show as not available. */
+const LNX = process.platform === "linux";
+const lnx = LNX ? require("./lnx") : null;
+const OSN = LNX ? "Linux" : "Windows";
+for (const a of APPS) {
+  a.on = [a.win && "Windows", a.linux && "Linux", a.android && "Android"].filter(Boolean);
+  if (LNX) a.win = a.linux && a.source !== "self" ? { exe: a.linux.file, folder: a.linux.data, data: a.linux.data, home: a.linux.home } : null;
+}
 
 const OWNER = "SirGoldenTaco";
 const CHECK_EVERY = 3 * 3600 * 1000;
@@ -31,7 +42,7 @@ app.setAppUserModelId("ca.sirgoldentaco.agoldenhub.public");
 
 let win = null, tray = null, quitting = false;
 const startHidden = process.argv.includes("--hidden");
-const selfExe = process.env.PORTABLE_EXECUTABLE_FILE || "";
+const selfExe = (LNX ? process.env.APPIMAGE : process.env.PORTABLE_EXECUTABLE_FILE) || "";
 
 /* ------------------------------------------------------------------ saved settings */
 const dataFile = () => path.join(app.getPath("userData"), "hub.json");
@@ -45,10 +56,12 @@ function cmp(a, b) { const x = nums(a), y = nums(b); for (let i = 0; i < Math.ma
 const tidy = (v) => { const p = String(v || "").trim().split("."); while (p.length > 2 && p[p.length - 1] === "0") p.pop(); return p.join("."); };
 
 /* Each app's exe, or a copy of it found elsewhere. exeOf(a): the exe name of whichever copy is on this PC (for "is it open", stop, force close). */
+// The file a release offers for this computer: the app's exe, or (Windows, a.win.zip) a zip of its whole folder
+const assetOf = (a) => !a.win ? "" : !LNX && a.win.zip ? a.win.zip : a.win.exe;
 const exeOf = (a) => { const p = findExe(a); return p ? path.basename(p) : a.win.exe; };
 const born = () => Infinity, RENAMED = 0;
 const isOld = () => false;                                    // there are no older copies to move from
-const defaultPath = (a) => a.win.service ? path.join(process.env.ProgramFiles || "C:\\Program Files", a.win.folder, a.win.exe)
+const defaultPath = (a) => LNX ? path.join(lnx.APPS_DIR, a.win.exe) : a.win.service ? path.join(process.env.ProgramFiles || "C:\\Program Files", a.win.folder, a.win.exe)
   : path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), "AppData", "Local"), "Programs", a.win.folder, a.win.exe);
 
 /** Where is this app's exe on this PC? The place you picked, the usual place, or Desktop / Downloads / Documents
@@ -76,6 +89,7 @@ async function scanFolders() {
   })();
   return scan.busy;
 }
+const fileSig = (p) => { try { const st = fs.statSync(p); return st.size + ":" + Math.round(st.mtimeMs); } catch { return ""; } };
 const isFile = async (p) => { try { return !!p && (await fs.promises.stat(p)).isFile(); } catch { return false; } };
 async function findExeAsync(a) {
   if (a.key === "hub" && selfExe) return selfExe;
@@ -152,6 +166,7 @@ function helperAsk(cmd, ms) {
 let procsAt = 0, procsBusy = null, procsLast = null;
 function procNames(fresh) {
   if (!fresh && procsLast && Date.now() - procsAt < 1500) return Promise.resolve(procsLast);
+  if (LNX) { procsLast = lnx.names(); procsAt = Date.now(); return Promise.resolve(procsLast); }      // read straight from /proc (a few ms)
   if (procsBusy) return procsBusy;
   procsBusy = (async () => {
     let set = null;
@@ -170,7 +185,7 @@ function procNames(fresh) {
   return procsBusy;
 }
 const NOT_ELECTRON = new Set(["flipfuse"]);     // these don't answer a second launch by showing themselves
-const exeBase = (exeName) => String(exeName || "").toLowerCase().replace(/\.exe$/, "");
+const exeBase = (exeName) => String(exeName || "").toLowerCase().replace(/\.(exe|appimage)$/, "");
 
 /** The version number stamped into each exe file. Kept per file (path + size + date), so PowerShell only starts when
  *  an exe actually changed: starting it took a second or two on every refresh. */
@@ -190,7 +205,7 @@ async function fileVersions(paths) {
   return out;
 }
 async function psVersions(paths) {
-  if (!paths.length) return {};
+  if (!paths.length || LNX) return {};             // an AppImage has no version stamped in it: the one aGoldenHub installed is used
   if (helper.ready) {                          // the helper answers each file in a few ms
     const res = {}, left = [];
     for (const p of paths) { const v = /[\r\n]/.test(p) ? null : await helperAsk("ver|" + p, 4000); if (v && /^\d+\.\d+\.\d+$/.test(v.trim())) res[p] = v.trim(); else left.push(p); }
@@ -213,7 +228,7 @@ function psVersionsSlow(paths) {
 
 
 /* ------------------------------------------------------------------ GitHub: newest version of each app */
-const gh = (accept) => ({ Accept: accept, ...(token ? { Authorization: "Bearer " + token } : {}), "User-Agent": "aGoldenHub-Windows", "X-GitHub-Api-Version": "2022-11-28" });
+const gh = (accept) => ({ Accept: accept, ...(token ? { Authorization: "Bearer " + token } : {}), "User-Agent": "aGoldenHub-" + OSN, "X-GitHub-Api-Version": "2022-11-28" });
 let latestBusy = null;
 function fetchLatest() { return latestBusy || (latestBusy = fetchLatestNow().finally(() => { latestBusy = null; })); }
 async function fetchLatestNow() {
@@ -222,17 +237,17 @@ async function fetchLatestNow() {
       // a slow or dropped answer is asked for once more before this app is marked "couldn't reach GitHub"
       // "If-None-Match": when nothing changed GitHub answers 304 with no body (faster, and doesn't use up the hourly limit)
       const prev = D.latest[a.key] || {};
-      const ask = () => fetch(`https://api.github.com/repos/${OWNER}/${a.repo}/releases/latest`, { headers: Object.assign(gh("application/vnd.github+json"), prev.etag && prev.version && prev.url && prev.asset === a.win.exe ? { "If-None-Match": prev.etag } : {}), signal: AbortSignal.timeout(15000) });
+      const ask = () => fetch(`https://api.github.com/repos/${OWNER}/${a.repo}/releases/latest`, { headers: Object.assign(gh("application/vnd.github+json"), prev.etag && prev.version && prev.url && a.win && prev.asset === assetOf(a) && prev.sha !== undefined ? { "If-None-Match": prev.etag } : {}), signal: AbortSignal.timeout(15000) });
       let res;
       try { res = await ask(); if (res.status >= 500 || res.status === 429) throw new TypeError("retry"); }
       catch (e) { if (e.name !== "TimeoutError" && e.name !== "TypeError") throw e; await new Promise((r) => setTimeout(r, 1200)); res = await ask(); }
       if (res.status === 304) { D.latest[a.key] = Object.assign({}, prev, { at: Date.now() }); delete D.latest[a.key].error; return; }
       if (!res.ok) throw new Error(res.status === 404 || res.status === 401 || res.status === 403 ? "GitHub couldn't find this app's releases." : "GitHub answered " + res.status);
       const rel = await res.json();
-      const asset = a.win && (rel.assets || []).find((x) => x.name === a.win.exe);
+      const asset = a.win && (rel.assets || []).find((x) => x.name === assetOf(a));
       // asset: which file name this answer was for. The answer GitHub said was unchanged ("304") was reused even after the
       // apps' Windows file names changed, so it kept "no Windows file" for the new names: it's only reused for the same name now.
-      D.latest[a.key] = { version: String(rel.tag_name || "").replace(/^v/, ""), url: asset ? asset.url : "", at: Date.now(), etag: res.headers.get("etag") || "", asset: a.win ? a.win.exe : "" };
+      D.latest[a.key] = { version: String(rel.tag_name || "").replace(/^v/, ""), url: asset ? asset.url : "", size: asset ? asset.size : 0, sha: asset && asset.digest ? String(asset.digest).replace(/^sha256:/, "").toLowerCase() : "", at: Date.now(), etag: res.headers.get("etag") || "", asset: assetOf(a) };
     } catch (e) {
       D.latest[a.key] = Object.assign({}, D.latest[a.key], { error: e.name === "TimeoutError" || e.name === "TypeError" ? "Couldn't reach GitHub." : e.message });
       return;
@@ -275,13 +290,17 @@ async function statusNow(fresh) {
     if (p) {
       version = a.key === "hub" ? app.getVersion() : vers[p] || "";
       if (!version || /^0(\.0)*$/.test(version)) version = D.installedVer[a.key] && D.installedVer[a.key].path === p ? D.installedVer[a.key].version : "";
+      // Linux: an AppImage has no version inside it. The one aGoldenHub put there counts while the file is unchanged; an app
+      // that updated itself since then is the newest when it's exactly the size of the newest release's file, else "unknown".
+      if (LNX && a.key !== "hub") { const iv = D.installedVer[a.key], sg = fileSig(p);
+        version = iv && iv.path === p && iv.sig === sg ? iv.version : L.size && sg && +sg.split(":")[0] === L.size ? L.version : ""; }
     }
-    return { key: a.key, name: a.name, icon: a.icon, desc: a.desc, repo: a.repo, platforms: a.win && a.android ? "both" : a.win ? "windows" : "android",
+    return { key: a.key, name: a.name, icon: a.icon, desc: a.desc, repo: a.repo, platforms: a.win && a.android ? "both" : a.win ? "windows" : "android", onlyOn: a.on.length ? a.on.join(" and ") + " only" : "",
       here: !!a.win, installed: !!p, path: p, version: tidy(version), latest: a.source === "self" ? "" : L.version || "", latestError: L.error || "",
       selfUpdates: a.source === "self", installUrl: a.installUrl || "", installHint: a.installHint || "", fixedPlace: !!(a.win && a.win.service) || a.key === "hub", service: !!(a.win && a.win.service), use: useScore(a.key), running: run.has(a.key) };
   });
   lastApps = apps; setImmediate(() => { try { trayMenu(); } catch {} });
-  return { platform: "windows", version: app.getVersion(), hasToken: !!token, notify: D.notify, useTrack: D.useTrack, shortcut: D.shortcut, startup: D.startup, checkedAt: D.checkedAt, extras: EXTRAS, apps };
+  return { platform: LNX ? "linux" : "windows", menu: !!D.menu, version: app.getVersion(), hasToken: !!token, notify: D.notify, useTrack: D.useTrack, shortcut: D.shortcut, startup: D.startup, checkedAt: D.checkedAt, extras: EXTRAS, apps };
 }
 /* ------------------------------------------------------------------ the tray icon's right-click menu */
 // Check for updates, update (one app or all), and every app installed on this PC to open in one click, with its icon.
@@ -387,7 +406,7 @@ function trayMenu() {
   } else if (apps.length) T.push({ label: "Everything is up to date", enabled: false });
   if (mine.length) {
     T.push({ type: "separator" }, { label: "Recent apps", enabled: false });
-    for (const x of mine) T.push({ label: x.name, icon: ic[x.key], click: () => noteOpened(x.key) || shell.openPath(x.path).then((err) => { if (err) alogSafe("open " + x.key + ": " + err); }) });
+    for (const x of mine) T.push({ label: x.name, icon: ic[x.key], click: () => noteOpened(x.key) || (LNX ? lnx.launch(x.path) : shell.openPath(x.path).then((err) => { if (err) alogSafe("open " + x.key + ": " + err); })) });
   }
   T.push({ type: "separator" }, { label: "Quit", click: () => { quitting = true; app.quit(); } });
   try { tray.setContextMenu(Menu.buildFromTemplate(T)); } catch {}
@@ -398,7 +417,7 @@ async function trayCheck() {
   try {
     const s = await status(true); const n = s.apps.filter(needsUpdate);
     new Notification({ title: n.length ? (n.length === 1 ? n[0].name + " has an update" : n.length + " apps have updates") : "Everything is up to date",
-      body: n.length ? n.map((x) => x.name + " " + tidy(x.latest)).join(", ") + ". Right-click the aGoldenHub icon to update." : "All your aGolden apps on this PC are on the newest version.", icon: path.join(__dirname, "icon.png") }).show();
+      body: n.length ? n.map((x) => x.name + " " + tidy(x.latest)).join(", ") + ". Right-click the aGoldenHub icon to update." : "All your aGolden apps on this " + (LNX ? "computer" : "PC") + " are on the newest version.", icon: path.join(__dirname, "icon.png") }).show();
     if (win && !win.isDestroyed()) win.webContents.executeJavaScript("window.hubRefresh&&window.hubRefresh()").catch(() => {});
   } catch (e) { }
   checkingTray = false; trayMenu();
@@ -437,7 +456,22 @@ async function download(key, url, dest) {
     throw e;
   } finally { clearTimeout(idle); }
 }
+/* Linux: the app-menu entry, only while "Add apps to the app menu" is on (off at first). Its icon is the one this page shows. */
+function iconPng(key) {
+  try { const m = new RegExp('"' + key + '": "data:image/png;base64,([A-Za-z0-9+/=]+)"').exec(fs.readFileSync(path.join(__dirname, "web", "index.html"), "utf8")); return m ? Buffer.from(m[1], "base64") : null; } catch { return null; }
+}
+function applyMenu() {
+  if (!LNX) return;
+  for (const a of APPS) {
+    if (!a.win || a.key === "hub") continue;
+    const p = findExe(a) || defaultPath(a);
+    if (D.menu && findExe(a)) lnx.menuAdd(a, p, iconPng(a.key)); else lnx.menuRemove(p);
+  }
+  const hub = APPS.find((a) => a.key === "hub");
+  if (hub && selfExe) { if (D.menu) lnx.menuAdd(hub, selfExe, iconPng("hub")); else lnx.menuRemove(selfExe); }
+}
 function startMenuShortcut(a, target) {
+  if (LNX) { if (D.menu) lnx.menuAdd(a, target, iconPng(a.key)); return; }
   try {
     const dir = path.join(app.getPath("appData"), "Microsoft", "Windows", "Start Menu", "Programs", "aGolden"); fs.mkdirSync(dir, { recursive: true });
     shell.writeShortcutLink(path.join(dir, a.name.replace(/[<>:"/\\|?*]/g, "") + ".lnk"), "create", { target, cwd: path.dirname(target), description: a.name });
@@ -445,30 +479,61 @@ function startMenuShortcut(a, target) {
 }
 /** Force-closes every copy of an app (and what it started). Resolves to true when one was running. */
 function closeApp(exeName) {
+  if (LNX) return (async () => { const hit = lnx.end(exeName, true); await new Promise((r) => setTimeout(r, 400)); return hit; })();
   return new Promise((resolve) => {
     // taskkill's exit code: 0 when it closed something (its text is translated on non-English Windows)
     execFile("taskkill.exe", ["/F", "/T", "/IM", exeName], { windowsHide: true, timeout: 15000 }, (err) => resolve(!err));
   });
 }
+/** Asks an app to close the normal way (like clicking its X): taskkill without /F on Windows, SIGTERM on Linux. */
+function askClose(exeName) {
+  if (LNX) { lnx.end(exeName, false); return Promise.resolve(); }
+  return new Promise((res) => execFile("taskkill.exe", ["/T", "/IM", exeName], { windowsHide: true, timeout: 15000 }, () => res()));
+}
+/** Asks it to close the normal way (so it saves), then ends it if it's still there. */
+function closeGently(exeName) {           // asks it to close the normal way (so it saves), then ends it if it's still there
+  if (LNX) return (async () => { const was = await isRunning(exeName); await askClose(exeName); for (let i = 0; i < 12 && await isRunning(exeName); i++) await new Promise((r) => setTimeout(r, 500)); if (await isRunning(exeName)) await closeApp(exeName); return was; })();
+  return new Promise((resolve) => execFile("taskkill.exe", ["/T", "/IM", exeName], { windowsHide: true, timeout: 15000 }, async (err) => {
+    for (let i = 0; i < 12 && await isRunning(exeName); i++) await new Promise((r) => setTimeout(r, 500));
+    if (await isRunning(exeName)) await closeApp(exeName);
+    resolve(!err);
+  }));
+}
 /** Is the app open right now? (tasklist's CSV lists the exe name in quotes; the "nothing found" text is translated) */
 async function isRunning(exeName) { return (await procNames(true)).has(exeBase(exeName)); }
 async function install(key, all) {
   const a = APPS.find((x) => x.key === key);
-  if (!a || !a.win) throw new Error("There's no Windows version of that app.");
+  if (!a || !a.win) throw new Error("There's no " + OSN + " version of that app.");
   // aGoldenTimer saves its timers with their end times, so it's closed and reopened like the others: they carry on.
   // It's first asked to close the normal way, so it saves the very last change, then ended if it's still there.
   let gentlyClosed = false;
   if (key === "flipfuse" && findExe(a) && await isRunning(exeOf(a))) {
     gentlyClosed = true;
-    await new Promise((res) => execFile("taskkill.exe", ["/T", "/IM", exeOf(a)], { windowsHide: true, timeout: 15000 }, () => res()));
+    await askClose(exeOf(a));
     await new Promise((r) => setTimeout(r, 1500));
   }
   const L = D.latest[key] || {};
-  if (!L.url) throw new Error("Couldn't find the Windows file in the newest release. Click Check for updates and try again.");
-  const tmp = path.join(os.tmpdir(), "aGoldenHub-" + a.win.exe);
+  if (!L.url) throw new Error("Couldn't find the " + OSN + " file in the newest release. Click Check for updates and try again.");
+  const zipped = !LNX && !!a.win.zip;
+  // a zipped app's file is downloaded beside where it goes (%LOCALAPPDATA%\Programs), not into Temp
+  const tmp = zipped ? path.join(path.dirname(path.dirname(defaultPath(a))), "." + a.win.folder + "-update.zip") : path.join(os.tmpdir(), "aGoldenHub-" + a.win.exe);
+  if (zipped && !L.sha) throw new Error("GitHub didn't give this file's SHA-256, so it isn't installed. Click Check for updates and try again.");
+  fs.mkdirSync(path.dirname(tmp), { recursive: true });
   await download(key, L.url, tmp);
+  // it must be exactly the file GitHub lists for that release (its SHA-256), or it isn't used
+  if (L.sha) {
+    const got = await new Promise((r) => { const h = require("crypto").createHash("sha256"); fs.createReadStream(tmp).on("data", (d) => h.update(d)).on("end", () => r(h.digest("hex"))).on("error", () => r("")); });
+    if (got !== L.sha) { try { fs.unlinkSync(tmp); } catch {} throw new Error("The download didn't match the SHA-256 GitHub lists for it, so it wasn't used. Try again."); }
+  }
   if (key === "hub") {
-    if (!selfExe) throw new Error("aGoldenHub can only update itself when it runs as its own exe (not from the source).");
+    if (!selfExe) throw new Error("aGoldenHub can only update itself when it runs as its own " + (LNX ? "AppImage" : "exe") + " (not from the source).");
+    if (LNX) {
+      try { lnx.place(tmp, selfExe); } finally { try { fs.unlinkSync(tmp); } catch {} }
+      lnx.restartInto(selfExe);
+      quitting = true;
+      setTimeout(() => app.quit(), 400);
+      return { note: "aGoldenHub restarts with the new version in a few seconds." };
+    }
     const script = path.join(os.tmpdir(), "aGoldenHub-update.cmd");
     fs.writeFileSync(script, ["@echo off", "set tries=0", ":wait", "timeout /t 1 /nobreak >nul", `copy /y "${tmp}" "${selfExe}" >nul 2>&1 && goto run`,
       "set /a tries+=1", "if %tries% lss 60 goto wait", "exit /b 1", ":run", `start "" "${selfExe}"`, `del "${tmp}"`, 'del "%~f0"'].join("\r\n"));
@@ -478,7 +543,9 @@ async function install(key, all) {
     return { note: "aGoldenHub restarts with the new version in a few seconds." };
   }
   const found = findExe(a), moving = isOld(a, found);
-  const existing = moving ? "" : found;
+  // a zipped app replaces a whole folder: only one that already holds that app's folder (its resources beside the exe),
+  // never the folder a single-file copy was sitting in (Downloads, the desktop): that one goes to %LOCALAPPDATA%\Programs
+  const existing = moving ? "" : zipped && found && !fs.existsSync(path.join(path.dirname(found), "resources")) && path.basename(path.dirname(found)).toLowerCase() !== a.win.folder.toLowerCase() ? "" : found;
   const target = existing || defaultPath(a);
   // close the app if it's open (force, so it can't hold the file), and reopen it afterwards
   const running = found ? path.basename(found) : a.win.exe;
@@ -487,8 +554,20 @@ async function install(key, all) {
   try {
     fs.mkdirSync(path.dirname(target), { recursive: true });
     let lastErr = null;
+    // zipped: unpacked by Windows' own tar.exe next to the app's folder, then copied over it (its settings folder, in
+    // %APPDATA%, isn't touched)
+    let unz = "";
+    if (zipped) {
+      unz = path.join(path.dirname(path.dirname(target)), "." + a.win.folder + "-new");
+      fs.rmSync(unz, { recursive: true, force: true }); fs.mkdirSync(unz, { recursive: true });
+      const tar = path.join(process.env.SystemRoot || process.env.WINDIR || "C:\\Windows", "System32", "tar.exe");
+      const ok = await new Promise((r) => execFile(tar, ["-xf", tmp, "-C", unz], { windowsHide: true, timeout: 300000 }, (err) => r(!err)));
+      const top = path.join(unz, a.win.folder);
+      if (!ok || !fs.existsSync(path.join(top, a.win.exe))) { fs.rmSync(unz, { recursive: true, force: true }); throw new Error("Couldn't unpack " + a.win.zip + " (Windows' tar.exe, part of Windows 10 and 11)."); }
+      unz = top;
+    }
     for (let i = 0; i < 20; i++) {                         // Windows can take a moment to let go of a closed exe
-      try { fs.copyFileSync(tmp, target); lastErr = null; break; }
+      try { if (LNX) lnx.place(tmp, target); else if (zipped) fs.cpSync(unz, path.dirname(target), { recursive: true, force: true }); else fs.copyFileSync(tmp, target); lastErr = null; break; }
       catch (e) {
         lastErr = e;
         if (!["EBUSY", "EPERM", "EACCES"].includes(e.code)) throw e;
@@ -496,12 +575,13 @@ async function install(key, all) {
         await new Promise((r) => setTimeout(r, 500));
       }
     }
-    if (lastErr) throw new Error(`Couldn't replace ${a.name}: Windows still has it open. Restart the PC and click Update again.`);
-  } finally { try { fs.unlinkSync(tmp); } catch {} }
-  D.paths[key] = target; D.installedVer[key] = { version: L.version, path: target }; delete D.notified[key]; save(); exeMap = null;
-  if (wasRunning) { try { spawn(target, [], { cwd: path.dirname(target), detached: true, stdio: "ignore" }).unref(); } catch {} }
-  if (!existing && D.shortcut) startMenuShortcut(a, target);          // only when "Add a Start-menu shortcut when installing an app" is on
+    if (lastErr) throw new Error(LNX ? `Couldn't replace ${a.name} (${lastErr.code || lastErr.message}). Close it and click Update again.` : `Couldn't replace ${a.name}: Windows still has it open. Restart the PC and click Update again.`);
+  } finally { try { fs.unlinkSync(tmp); } catch {} if (zipped) { try { fs.rmSync(path.join(path.dirname(path.dirname(target)), "." + a.win.folder + "-new"), { recursive: true, force: true }); } catch {} } }
+  D.paths[key] = target; D.installedVer[key] = { version: L.version, path: target, sig: LNX ? fileSig(target) : undefined }; delete D.notified[key]; save(); exeMap = null;
+  if (wasRunning) { try { if (LNX) lnx.launch(target); else spawn(target, [], { cwd: path.dirname(target), detached: true, stdio: "ignore" }).unref(); } catch {} }
+  if ((!existing && D.shortcut) || LNX) startMenuShortcut(a, target);          // Windows: only when "Add a Start-menu shortcut when installing an app" is on (Linux: only when "Add apps to the app menu" is on, checked inside)
   return { note: existing ? `${a.name} is updated to ${tidy(L.version)}.` + (wasRunning ? " It was open, so it was closed and reopened." : "")
+                          : LNX ? `${a.name} is installed in ${target}` + (D.menu ? " and added to your app menu." : ". Open it from here, or turn on \"Add apps to the app menu\" in Settings.")
                           : `${a.name} is installed.` + (D.shortcut ? " It's in your Start menu." : " Open it from here with Open.") };
 }
 
@@ -517,7 +597,8 @@ async function uninstall(key) {
   const a = APPS.find((x) => x.key === key);
   if (!a || !a.win || key === "hub") throw new Error("That can't be uninstalled from here.");
   const exe = findExe(a);
-  if (!exe) throw new Error(a.name + " isn't installed on this PC.");
+  if (!exe) throw new Error(a.name + " isn't installed on this " + (LNX ? "computer" : "PC") + ".");
+  if (LNX) return uninstallLinux(a, exe);
   const dataDirs = [path.join(app.getPath("appData"), a.win.data || a.name)];
   const hasData = dataDirs.some((d) => { try { return fs.statSync(d).isDirectory(); } catch { return false; } });
   const extra = key === "flipfuse" ? "\n\nA timer that's running stops." : "";
@@ -553,6 +634,28 @@ async function uninstall(key) {
   return { note: a.name + " is uninstalled" + (r.checkboxChecked ? ", with its settings and data." : ". Its settings are kept in case you install it again.") };
 }
 
+/* Linux: closes it, takes it out of the app menu and out of starting when you sign in, deletes its AppImage, and, if
+   asked (the box starts unticked), its settings and saved data in ~/.config (aGoldenTimer: ~/.local/share). */
+async function uninstallLinux(a, exe) {
+  const key = a.key;
+  const dataDirs = [...new Set([a.win.data, a.win.folder].filter(Boolean))].map((d) => path.join(a.win.home === "share" ? lnx.DATA_HOME : app.getPath("appData"), d));
+  const hasData = dataDirs.some((d) => { try { return fs.statSync(d).isDirectory(); } catch { return false; } });
+  const r = await dialog.showMessageBox(win, { type: "warning", title: "Uninstall " + a.name, noLink: true, defaultId: 1, cancelId: 1,
+    message: "Uninstall " + a.name + " from this computer?",
+    detail: "It's closed if it's open, removed from the app menu and from starting when you sign in, and " + exe + " is deleted." + (key === "flipfuse" ? "\n\nA timer that's running stops." : "") + "\n\nYou can install it again from aGoldenHub any time.",
+    checkboxLabel: hasData ? "Also delete its settings and saved data" : undefined, checkboxChecked: false,
+    buttons: ["Uninstall", "Cancel"] });
+  if (r.response !== 0) return { cancelled: true };
+  progress(key, 100, "Uninstalling " + a.name + "…");
+  await closeGently(path.basename(exe));
+  lnx.autostartRemoveFor(exe);
+  lnx.menuRemove(exe);
+  try { fs.unlinkSync(exe); } catch (e) { if (e.code !== "ENOENT") throw new Error("Couldn't delete " + exe + " (" + (e.code || e.message) + ")."); }
+  if (r.checkboxChecked) for (const d of dataDirs) { try { fs.rmSync(d, { recursive: true, force: true }); } catch {} }
+  delete D.paths[key]; delete D.installedVer[key]; delete D.notified[key]; save(); exeMap = null;
+  return { note: a.name + " is uninstalled" + (r.checkboxChecked ? ", with its settings and data." : ". Its settings are kept in case you install it again.") };
+}
+
 /* ------------------------------------------------------------------ watching for updates */
 async function backgroundCheck() {
   if (!D.notify) return;
@@ -569,6 +672,7 @@ async function backgroundCheck() {
   if (win && !win.isDestroyed()) win.webContents.executeJavaScript("window.hubRefresh&&window.hubRefresh()").catch(() => {});
 }
 function applyStartup() {
+  if (LNX) { lnx.autostart(app.getName(), selfExe, !!D.startup, ["--hidden"]); return; }
   try { app.setLoginItemSettings({ openAtLogin: !!D.startup, path: selfExe || process.execPath, args: ["--hidden"] }); } catch {}
 }
 
@@ -577,8 +681,16 @@ const calls = {
   status: (a) => status(a && a.fresh),
   install: (a) => install(a.key, !!a.all),
   uninstall: (a) => uninstall(a.key),
-  open: async (a) => { noteOpened(a.key); const x = APPS.find((y) => y.key === a.key); const p = x && x.win ? findExe(x) : ""; if (!p) throw new Error("It isn't installed on this PC."); if (x.key === "hub") return {};
+  open: async (a) => { noteOpened(a.key); const x = APPS.find((y) => y.key === a.key); const p = x && x.win ? findExe(x) : ""; if (!p) throw new Error("It isn't installed on this " + (LNX ? "computer" : "PC") + "."); if (x.key === "hub") return {};
     // already open: bring its window to the front instead of starting a second copy (which would only ask what to do)
+    if (LNX) {
+      // already open: Electron apps show their window when a second copy knocks ("--hidden" makes it leave quietly)
+      if (await isRunning(path.basename(p)).catch(() => false)) {
+        if (NOT_ELECTRON.has(x.key)) return { note: x.name + " is already open (look for it in the tray)." };
+        lnx.launch(p, ["--hidden"]); return { front: true };
+      }
+      lnx.launch(p); return {};
+    }
     if (await isRunning(path.basename(p)).catch(() => false)) {
       // "1": its window is in front now. "2": it has a window but Windows wouldn't hand it the front. "0": no window (it sits in the tray).
       const front = () => helperAsk("front|" + exeBase(path.basename(p)), 3000).catch(() => null);
@@ -599,8 +711,8 @@ const calls = {
   link: async (a) => { if (/^https?:\/\//.test(a.url)) shell.openExternal(a.url); return {}; },
   locate: async (a) => {
     const x = APPS.find((y) => y.key === a.key);
-    const r = await dialog.showOpenDialog(win, { title: `Where is ${x.win.exe}?`, properties: ["openFile"], filters: [{ name: "Programs", extensions: ["exe"] }] });
-    if (!r.canceled && r.filePaths[0]) { D.paths[a.key] = r.filePaths[0]; save(); exeMap = null; }
+    const r = await dialog.showOpenDialog(win, { title: `Where is ${x.win.exe}?`, properties: ["openFile"], filters: [{ name: "Programs", extensions: [LNX ? "AppImage" : "exe"] }] });
+    if (!r.canceled && r.filePaths[0]) { D.paths[a.key] = r.filePaths[0]; save(); exeMap = null; if (LNX && D.menu) lnx.menuAdd(x, r.filePaths[0], iconPng(x.key)); }
     return {};
   },
   settings: async (a) => {
@@ -608,6 +720,7 @@ const calls = {
     if ("startup" in a) { D.startup = !!a.startup; applyStartup(); }
     if ("shortcut" in a) D.shortcut = !!a.shortcut;
     if ("useTrack" in a) { D.useTrack = !!a.useTrack; if (D.useTrack) trackUse(); else { try { clearInterval(fgProc); fgProc = null; if (fgOld) { fgOld.removeAllListeners("exit"); fgOld.kill(); fgOld = null; } } catch {} } }
+    if ("menu" in a && LNX) { D.menu = !!a.menu; save(); applyMenu(); }
     save();
     return {};
   },
@@ -631,7 +744,7 @@ calls.stop = async (a) => {
   if (!x || !x.win || x.key === "hub") throw new Error("That can't be stopped from here.");
   if (x.win.service) throw new Error(x.name + " runs as a Windows service: stop it from its own window.");
   if (!(await isRunning(exeOf(x)))) return { note: x.name + " isn't running." };
-  await new Promise((res) => execFile("taskkill.exe", ["/T", "/IM", exeOf(x)], { windowsHide: true, timeout: 15000 }, () => res()));
+  await askClose(exeOf(x));
   for (let i = 0; i < 12; i++) { await new Promise((r) => setTimeout(r, 500)); if (!(await isRunning(exeOf(x)))) return { note: x.name + " was stopped." }; }
   const r = await dialog.showMessageBox(win, { type: "warning", title: "Stop " + x.name, noLink: true, defaultId: 1, cancelId: 1,
     message: x.name + " is still running. Force close it?",
@@ -639,7 +752,7 @@ calls.stop = async (a) => {
     buttons: ["Force close", "Leave it running"] });
   if (r.response !== 0) return { cancelled: true, note: x.name + " is still running." };
   await closeApp(exeOf(x));
-  return { note: (await isRunning(exeOf(x))) ? "Windows couldn't stop " + x.name + " (it may need admin)." : x.name + " was force closed." };
+  return { note: (await isRunning(exeOf(x))) ? OSN + " couldn't stop " + x.name + " (it may need admin)." : x.name + " was force closed." };
 };
 /* Force close: ends every copy of an app (and what it started) right away, for when it's stuck or won't close */
 calls.forceClose = async (a) => {
@@ -653,7 +766,7 @@ calls.forceClose = async (a) => {
     buttons: ["Force close", "Cancel"] });
   if (r.response !== 0) return { cancelled: true };
   const ok = await closeApp(exeOf(x));
-  return { note: ok ? x.name + " was force closed." : "Windows couldn't close " + x.name + " (it may need admin)." };
+  return { note: ok ? x.name + " was force closed." : OSN + " couldn't close " + x.name + " (it may need admin)." };
 };
 
 ipcMain.handle("hub", async (_e, name, args) => {
@@ -672,7 +785,7 @@ function createWindow() {
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:\/\//.test(url)) shell.openExternal(url); return { action: "deny" }; });
   win.webContents.on("will-navigate", (e, url) => { if (!url.startsWith("file://")) e.preventDefault(); });
   win.loadFile(path.join(__dirname, "web", "index.html"));
-  require("./tray").attach(win, { ownClose: true, name: "aGoldenHub", tray: () => tray, ui: {"row": "swb", "spots": [["#settings", "append"]]} });   // the "Minimize to the system tray" switch
+  require("./tray").attach(win, { noStart: true, ownClose: true, name: "aGoldenHub", tray: () => tray, ui: {"row": "swb", "spots": [["#settings", "append"]]} });   // the "Minimize to the system tray" switch
   // closing the window keeps aGoldenHub in the tray while it's set to tell you about updates
   win.on("close", (e) => { if (!quitting && (D.notify || require("./tray").close())) { e.preventDefault(); win.hide(); } });
   // coming back to the window looks at what's installed again, but not more than once a minute (it starts PowerShell and searches folders)
@@ -684,6 +797,7 @@ app.whenReady().then(async () => {
   helperStart();                               // warm by the time the window asks what's running
   setTimeout(() => { if (D.useTrack) trackUse(); }, 5000);          // only when "Sort my apps by how much I use them" is on
   loadData();
+  if (LNX) { applyMenu(); if (D.startup) applyStartup(); }      // entries follow the AppImage if it was moved
   createWindow();
   try {
     tray = new Tray(nativeImage.createFromPath(path.join(__dirname, "icon.png")).resize({ width: 16, height: 16 }));

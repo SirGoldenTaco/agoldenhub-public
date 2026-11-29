@@ -2,6 +2,13 @@
 
 Newest first. Each release on GitHub also lists the files changed since the one before.
 
+## 1.3
+
+- **New: Linux (64-bit).** Download `aGoldenHub.AppImage` from the release, make it runnable and open it; nothing to install, no administrator rights. Built by GitHub on its own Linux machine, with its SHA-256, a build attestation and a VirusTotal scan on the release page, like the Windows and Android files. On Linux it installs the apps into `~/Applications`; *Add apps to the app menu* and *Start when I sign in* are optional (off).
+- **Every download is checked:** before an app is installed or updated, its SHA-256 must match the one GitHub lists for that release; if it doesn't, nothing is installed.
+- **[aGoldenDiagnose](https://github.com/SirGoldenTaco/agoldendiagnose-app) on Windows now installs from its zip** (`aGoldenDiagnose-windows.zip`, the app and its helper side by side) into `%LOCALAPPDATA%\Programs\aGoldenDiagnose`; its settings and reports aren't touched. On Linux it installs its `.AppImage`.
+- **New, off: Install right away when I press Check for updates** (Settings → Updates). On: a new version found by a check you start installs at once. Off (the default): the app only says what it found and waits for you to press Update. Update all / Later stays the default.
+
 ## 1.2
 
 - **[aGoldenDiagnose](https://github.com/SirGoldenTaco/agoldendiagnose-app) (Windows) is now in the list:** install, open, update and uninstall it from aGoldenHub, like the other apps. It comes from its own public repo, [agoldendiagnose-app](https://github.com/SirGoldenTaco/agoldendiagnose-app).

@@ -1,6 +1,6 @@
 # aGoldenHub
 
-All the aGolden apps in one place, on Windows and Android: what's installed on this device, which version, the newest version, and one click to install, open, update or uninstall any of them.
+All the aGolden apps in one place, on Windows, Linux and Android: what's installed on this device, which version, the newest version, and one click to install, open, update or uninstall any of them.
 
 Free and open source. The downloads are built from the code in this repository by GitHub, and you can check that yourself (see [Checking it yourself](#checking-it-yourself)).
 
@@ -15,16 +15,19 @@ Free and open source. The downloads are built from the code in this repository b
 
 ## What it does
 
-- **Every aGolden app in one list:** [aGoldenTimer](https://github.com/SirGoldenTaco/agoldentimer-public), [aGoldenSpecs](https://github.com/SirGoldenTaco/agoldenspecs-public), [aGoldenNoise](https://github.com/SirGoldenTaco/agoldennoise-public) and [aGoldenMeme](https://github.com/SirGoldenTaco/agoldenmeme-public), plus [aGoldenDiagnose](https://github.com/SirGoldenTaco/agoldendiagnose-app) on Windows, with the version you have and the newest one.
+- **Every aGolden app in one list:** [aGoldenTimer](https://github.com/SirGoldenTaco/agoldentimer-public), [aGoldenSpecs](https://github.com/SirGoldenTaco/agoldenspecs-public), [aGoldenNoise](https://github.com/SirGoldenTaco/agoldennoise-public) and [aGoldenMeme](https://github.com/SirGoldenTaco/agoldenmeme-public), plus [aGoldenDiagnose](https://github.com/SirGoldenTaco/agoldendiagnose-app) on Windows and Linux, with the version you have and the newest one.
 - **One click:** Install, Open, Update, Uninstall, and a link to each app's GitHub page.
-- **Check for updates:** checks every app at once (Windows: the button at the top; Android: pull down) and shows what it found, with **Update all** and **Later**. Nothing downloads until you press **Update all** or an app's own **Update**.
+- **Check for updates:** checks every app at once (Windows: the button at the top; Android: pull down) and shows what it found, with **Update all** and **Later**. Nothing downloads until you press **Update all** or an app's own **Update**, unless you turn on *Install right away when I press Check for updates* (Settings → Updates, off).
+- **Every download is checked:** its SHA-256 must match the one GitHub lists for that release, or it isn't installed.
+- **[aGoldenDiagnose](https://github.com/SirGoldenTaco/agoldendiagnose-app) on Windows** comes as a zip of its whole folder: it's unpacked into `%LOCALAPPDATA%\Programs\aGoldenDiagnose` (with Windows' own `tar.exe`); its settings and reports, kept elsewhere, aren't touched.
+- **On Linux:** apps go into `~/Applications` (your own folder, no administrator rights). Optional (off): *Add apps to the app menu* (one small `.desktop` file per app in `~/.local/share/applications`).
 - **Update notifications (optional):** off until you turn on *Tell me about updates*; checked a few times a day, on Windows from the tray.
 - **✨ What's new (optional):** with your own Claude API key: what changed in an update, in plain words.
 - **Sort my apps by how much I use them (optional, off):** the apps you use most come first, with quick-launch tiles at the top (see *What it touches*). Off: alphabetical.
-- **Root on Android (optional, off):** *Install without asking* installs without Android's prompt; *Update my apps automatically* keeps your apps up to date in the background. It's the only way updates ever install by themselves.
+- **Root on Android (optional, off):** *Install without asking* installs without Android's prompt; *Update my apps automatically* keeps your apps up to date in the background. Apart from *Install right away* (for checks you start), it's the only way updates ever install by themselves.
 - **Start-menu shortcuts (optional, off, Windows):** *Add a Start-menu shortcut when installing an app*. Off: open your apps from the Hub with **Open**.
 - **Clean uninstall:** removes the app, its Start-menu shortcut (if there is one) and its "start with Windows" entry; *Also delete its settings and saved data* is a separate box that starts unticked. (It deletes the app's folder in `%APPDATA%`; files an app saved elsewhere, like [aGoldenDiagnose](https://github.com/SirGoldenTaco/agoldendiagnose-app)'s reports in Documents or your saved memes, stay.)
-- **Your look:** Light, Dark and AMOLED themes, text size; minimize / close to the system tray and start with Windows (all off).
+- **Your look:** Light, Dark and AMOLED themes, text size; minimize / close to the system tray and *Start with Windows* (Linux: *Start when I sign in*), all off. On Linux the tray icon needs AppIndicator support (on GNOME, an extension).
 
 **Everything starts off.** Every switch in Settings is off the first time you open it, and the app doesn't go online until you press something. The theme follows your device's light / dark setting until you pick one.
 
@@ -34,6 +37,11 @@ Free and open source. The downloads are built from the code in this repository b
 1. Download **`aGoldenHub.exe`** from the [latest release](https://github.com/SirGoldenTaco/agoldenhub-public/releases/latest).
 2. Run it. Nothing to install.
 3. The file isn't code-signed (that costs money every year), so Windows may say *"Windows protected your PC"*: click **More info → Run anyway**. To be sure the file is really built from this code, see [Checking it yourself](#checking-it-yourself).
+
+### Linux (64-bit)
+1. Download **`aGoldenHub.AppImage`** from the [latest release](https://github.com/SirGoldenTaco/agoldenhub-public/releases/latest).
+2. Make it runnable: right-click → Properties → *Allow executing file as program*, or `chmod +x aGoldenHub.AppImage`.
+3. Open it. Nothing to install, no administrator rights. Keep it anywhere, for example in `~/Applications` with the apps it installs. If it doesn't open, start it from a terminal to see why; some systems need FUSE 2 for AppImages (Ubuntu 24.04 or newer: `sudo apt install libfuse2t64`).
 
 ### Android 10 or newer
 1. Download **`aGoldenHub.apk`** from the [latest release](https://github.com/SirGoldenTaco/agoldenhub-public/releases/latest) on your phone.
@@ -50,6 +58,14 @@ Free and open source. The downloads are built from the code in this repository b
 | **Changes to Windows** | Only if you turn on *Start with Windows*: one entry in your user's startup list. Uninstalling an app removes that app's own startup entry and shortcut. |
 | **Administrator rights** | Never asked for. |
 
+### Linux
+| | |
+|---|---|
+| **Reads** | Only if *Sort my apps by how much I use them* is on: the name of the program in front, every 30 s. The list of running programs (to show which aGolden apps are open). `~/Applications`, Desktop, Downloads and Documents, one folder deep, looking only for the aGolden apps' `.AppImage` names. |
+| **Writes** | `~/.config/aGoldenHub` (its list, settings, your Claude key if you add one, and, only with usage sorting on, minutes per day in each aGolden app for 60 days). Apps it installs go in `~/Applications`; app-menu entries in `~/.local/share/applications` only if you turn that on. |
+| **Changes to your system** | Only if you turn on *Start when I sign in*: one file in `~/.config/autostart`, removed when you turn it off. |
+| **Administrator rights** | Never asked for. |
+
 ### Android
 | | |
 |---|---|
@@ -60,26 +76,27 @@ Free and open source. The downloads are built from the code in this repository b
 
 ## What it sends over the internet
 
-**By itself:** nothing. It only checks when you press *Check for updates* (Windows) or pull down (Android), or a few times a day if you turn on *Tell me about updates*. Updates install by themselves only with root and *Update my apps automatically* on.
+**By itself:** nothing. It only checks when you press *Check for updates* (Windows and Linux) or pull down (Android), or a few times a day if you turn on *Tell me about updates*. Nothing installs by itself, except: right after a check you started, if *Install right away when I press Check for updates* is on; and on Android with root and *Update my apps automatically* on.
 
 - **On Windows,** the built-in spell checker is off, so no spelling dictionary is downloaded when the app opens.
 
 Everything else happens only when you use the feature:
 
 - **Update checks:** `api.github.com`: which release is newest for each of the aGolden public repos (the 5 `agolden…-public` repos, and `agoldendiagnose-app` on Windows). No account, no token.
-- **Install / Update / Update all:** downloads that app's `.exe` or `.apk` from its GitHub release, only when you press it.
+- **Install / Update / Update all:** downloads that app's `.exe`, `.zip` ([aGoldenDiagnose](https://github.com/SirGoldenTaco/agoldendiagnose-app)), `.AppImage` or `.apk` from its GitHub release, only when you press it (or right after a check you started, if *Install right away* is on). Its SHA-256 is checked against GitHub's before it's used.
 - **✨ What's new (optional):** gets the list of changes (commit messages) between your version and the newest from GitHub, and sends it to `api.anthropic.com` with your own Claude API key.
 
 That's the complete list of addresses in the code. There's no account, no ads, no analytics and no log server. A Claude API key, if you add one, stays on your device and goes only to `api.anthropic.com` (each answer costs a few cents on your own Claude Console account).
 
 ## Checking it yourself
 
-- **The code:** everything the app runs is in this repo (`desktop/` and `ui/` for Windows, `android/` for Android).
+- **The code:** everything the app runs is in this repo (`desktop/` and `ui/` for Windows and Linux, `android/` for Android).
 - **Built by GitHub:** every release is made by GitHub Actions from this code ([`.github/workflows/build.yml`](.github/workflows/build.yml)), on GitHub's own machines; nothing is uploaded by hand. Each release names the commit and links to the exact build.
 - **Signed attestations:** GitHub signs a record of which build made each file. With the [GitHub CLI](https://cli.github.com):
   ```
   gh attestation verify aGoldenHub.exe -R SirGoldenTaco/agoldenhub-public
   gh attestation verify aGoldenHub.apk -R SirGoldenTaco/agoldenhub-public
+  gh attestation verify aGoldenHub.AppImage -R SirGoldenTaco/agoldenhub-public
   ```
 - **SHA-256 and VirusTotal:** every release lists each file's SHA-256 and links its VirusTotal scan (about 70 antivirus engines).
 - **No log server:** the app has no address to send logs or reports to.
@@ -93,6 +110,13 @@ That's the complete list of addresses in the code. There's no account, no ads, n
   npm install
   npm run dist
   ```
+  Linux (Node.js 22):
+  ```
+  cd desktop
+  mkdir -p web && cp ../ui/index.html web/index.html
+  npm install
+  npm run dist:linux
+  ```
   Android (JDK 17, Android SDK, Gradle 8.9):
   ```
   cd android
@@ -103,11 +127,13 @@ That's the complete list of addresses in the code. There's no account, no ads, n
 
 **Windows:** Close it (also from the tray), delete `aGoldenHub.exe`, then delete `%APPDATA%\aGoldenHub` and the *Start menu → aGolden* folder if you want its settings and shortcuts gone. Apps it installed stay until you uninstall them (from the Hub, or by deleting `%LOCALAPPDATA%\Programs\<App>`).
 
+**Linux:** Close it (also from the tray) and delete `aGoldenHub.AppImage`, then `~/.config/aGoldenHub` if you want its settings gone. Apps it installed stay in `~/Applications` until you uninstall them. If you turned on *Start when I sign in*, turn it off first (or delete its file in `~/.config/autostart`).
+
 **Android:** uninstall it like any app (long-press its icon → Uninstall); its data goes with it.
 
 ## Notes
 
-- Windows 10 / 11 (64-bit) and Android 10 or newer.
+- Windows 10 / 11 (64-bit), Linux (64-bit) and Android 10 or newer.
 - Usage sorting is off until you turn it on; on Android it also needs *Usage access*.
 - A hobby project, provided as is, without warranty.
 - Found a bug? [Open an issue](../../issues/new/choose) (keep personal details out of it). A security problem? See [SECURITY.md](.github/SECURITY.md).
@@ -122,4 +148,4 @@ See [CHANGELOG.md](CHANGELOG.md). Each release also lists the files changed sinc
 
 ## About
 
-All the aGolden apps in one place, on Windows and Android: what's installed, which version, what's new, and one click to install, open, update or uninstall them. No account, no tracking.
+All the aGolden apps in one place, on Windows, Linux and Android: what's installed, which version, what's new, and one click to install, open, update or uninstall them. No account, no tracking.
