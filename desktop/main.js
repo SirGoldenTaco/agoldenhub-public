@@ -45,7 +45,6 @@ function cmp(a, b) { const x = nums(a), y = nums(b); for (let i = 0; i < Math.ma
 const tidy = (v) => { const p = String(v || "").trim().split("."); while (p.length > 2 && p[p.length - 1] === "0") p.pop(); return p.join("."); };
 
 /* Each app's exe, or a copy of it found elsewhere. exeOf(a): the exe name of whichever copy is on this PC (for "is it open", stop, force close). */
-const oldPath = (a) => a.win.old ? path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), "AppData", "Local"), "Programs", a.win.old.folder, a.win.old.exe) : "";
 const exeOf = (a) => { const p = findExe(a); return p ? path.basename(p) : a.win.exe; };
 const born = () => Infinity, RENAMED = 0;
 const isOld = () => false;                                    // there are no older copies to move from
@@ -60,7 +59,7 @@ async function scanFolders() {
   if (scan.map && Date.now() - scan.at < 5 * 60000) return scan.map;
   if (scan.busy) return scan.busy;
   scan.busy = (async () => {
-    const want = new Set(APPS.filter((a) => a.win).flatMap((a) => [a.win.exe, a.win.old && a.win.old.exe].filter(Boolean).map((x) => x.toLowerCase()))), map = {};
+    const want = new Set(APPS.filter((a) => a.win).flatMap((a) => [a.win.exe].map((x) => x.toLowerCase()))), map = {};
     const look = async (dir, deeper) => {
       let list; try { list = await fs.promises.readdir(dir, { withFileTypes: true }); } catch { return; }
       const subs = [];
@@ -83,14 +82,12 @@ async function findExeAsync(a) {
   for (const p of [D.paths[a.key], defaultPath(a)]) if (await isFile(p) && !isOld(a, p)) return p;
   const m = await scanFolders(), p = m[a.win.exe.toLowerCase()];
   if (p && (await isFile(p))) return p;
-  for (const q of [D.paths[a.key], oldPath(a), a.win.old && m[a.win.old.exe.toLowerCase()]]) if (q && isOld(a, q) && (await isFile(q))) return q;
   return "";
 }
 /** Same, without waiting (install / open / uninstall): the picked or usual place, else what the last scan found. */
 function findExe(a) {
   if (a.key === "hub" && selfExe) return selfExe;
   for (const p of [D.paths[a.key], defaultPath(a), scan.map && scan.map[a.win.exe.toLowerCase()]]) { try { if (p && !isOld(a, p) && fs.statSync(p).isFile()) return p; } catch {} }
-  for (const p of [D.paths[a.key], oldPath(a), a.win.old && scan.map && scan.map[a.win.old.exe.toLowerCase()]]) { try { if (p && isOld(a, p) && fs.statSync(p).isFile()) return p; } catch {} }
   return "";
 }
 
@@ -514,7 +511,7 @@ async function install(key, all) {
 /** Which of the apps are open right now: one tasklist for all of them. */
 async function runningKeys() {
   const names = await procNames();
-  return APPS.filter((a) => a.win && a.key !== "hub" && (names.has(exeBase(a.win.exe)) || (a.win.old && names.has(exeBase(a.win.old.exe)) && isOld(a, findExe(a))))).map((a) => a.key);
+  return APPS.filter((a) => a.win && a.key !== "hub" && (names.has(exeBase(a.win.exe)))).map((a) => a.key);
 }
 async function uninstall(key) {
   const a = APPS.find((x) => x.key === key);
@@ -550,7 +547,7 @@ async function uninstall(key) {
   if (!gone) throw new Error("Windows still has " + exeName + " open, so it couldn't be deleted. Restart the PC and try again.");
   // its own folder (only the app's usual folder, never Desktop / Downloads where you may have put it yourself)
   const dir = path.dirname(exe);
-  if ([a.win.folder, a.win.old && born(dir) < RENAMED && a.win.old.folder].filter(Boolean).some((f) => path.basename(dir).toLowerCase() === f.toLowerCase())) { try { fs.rmSync(dir, { recursive: true, force: true }); } catch {} }
+  if (path.basename(dir).toLowerCase() === a.win.folder.toLowerCase()) { try { fs.rmSync(dir, { recursive: true, force: true }); } catch {} }
   if (r.checkboxChecked) for (const d of dataDirs) { try { fs.rmSync(d, { recursive: true, force: true }); } catch {} }
   delete D.paths[key]; delete D.installedVer[key]; delete D.notified[key]; save(); exeMap = null;
   return { note: a.name + " is uninstalled" + (r.checkboxChecked ? ", with its settings and data." : ". Its settings are kept in case you install it again.") };

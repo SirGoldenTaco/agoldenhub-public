@@ -6,5 +6,6 @@ exports.APPS = [
   { key: "agoldenspecs", name: "aGoldenSpecs", icon: "🧾", desc: "Spec report of this device (general, detailed, highly detailed), saved as a picture and a text file", repo: "agoldenspecs-public", win: { exe: "aGoldenSpecs.exe", folder: "aGoldenSpecs", data: "aGoldenSpecs" }, android: true },
   { key: "agoldennoise", name: "aGoldenNoise", icon: "🌊", desc: "Makes long brown, pink or white noise files that loop seamlessly (for a USB key)", repo: "agoldennoise-public", win: { exe: "aGoldenNoise.exe", folder: "aGoldenNoise", data: "aGoldenNoise" }, android: true },
   { key: "agoldenmeme", name: "aGoldenMeme", icon: "😂", desc: "Makes memes from popular templates or your own pictures: text, pictures, drawing", repo: "agoldenmeme-public", win: { exe: "aGoldenMeme.exe", folder: "aGoldenMeme", data: "aGoldenMeme" }, android: true },
+  { key: "agoldendiagnose", name: "aGoldenDiagnose", icon: "🩺", desc: "Watches your games and gathers everything about a crash into one report: Windows events, logs, dumps, and what to try (Windows)", repo: "agoldendiagnose-app", win: { exe: "aGoldenDiagnose.exe", folder: "aGoldenDiagnose", data: "aGoldenDiagnose" }, android: false },
 ];
 exports.EXTRAS = [];
