@@ -15,7 +15,7 @@ Free and open source. The downloads are built from the code in this repository b
 
 ## What it does
 
-- **Every aGolden app in one list:** aGoldenTimer, aGoldenSpecs, aGoldenNoise and aGoldenMeme, plus [aGoldenDiagnose](https://github.com/SirGoldenTaco/agoldendiagnose-app) on Windows, with the version you have and the newest one.
+- **Every aGolden app in one list:** [aGoldenTimer](https://github.com/SirGoldenTaco/agoldentimer-public), [aGoldenSpecs](https://github.com/SirGoldenTaco/agoldenspecs-public), [aGoldenNoise](https://github.com/SirGoldenTaco/agoldennoise-public) and [aGoldenMeme](https://github.com/SirGoldenTaco/agoldenmeme-public), plus [aGoldenDiagnose](https://github.com/SirGoldenTaco/agoldendiagnose-app) on Windows, with the version you have and the newest one.
 - **One click:** Install, Open, Update, Uninstall, and a link to each app's GitHub page.
 - **Check for updates:** checks every app at once (Windows: the button at the top; Android: pull down) and shows what it found, with **Update all** and **Later**. Nothing downloads until you press **Update all** or an app's own **Update**.
 - **Update notifications (optional):** off until you turn on *Tell me about updates*; checked a few times a day, on Windows from the tray.
@@ -23,7 +23,7 @@ Free and open source. The downloads are built from the code in this repository b
 - **Sort my apps by how much I use them (optional, off):** the apps you use most come first, with quick-launch tiles at the top (see *What it touches*). Off: alphabetical.
 - **Root on Android (optional, off):** *Install without asking* installs without Android's prompt; *Update my apps automatically* keeps your apps up to date in the background. It's the only way updates ever install by themselves.
 - **Start-menu shortcuts (optional, off, Windows):** *Add a Start-menu shortcut when installing an app*. Off: open your apps from the Hub with **Open**.
-- **Clean uninstall:** removes the app, its Start-menu shortcut (if there is one) and its "start with Windows" entry; *Also delete its settings and saved data* is a separate box that starts unticked. (It deletes the app's folder in `%APPDATA%`; files an app saved elsewhere, like aGoldenDiagnose's reports in Documents or your saved memes, stay.)
+- **Clean uninstall:** removes the app, its Start-menu shortcut (if there is one) and its "start with Windows" entry; *Also delete its settings and saved data* is a separate box that starts unticked. (It deletes the app's folder in `%APPDATA%`; files an app saved elsewhere, like [aGoldenDiagnose](https://github.com/SirGoldenTaco/agoldendiagnose-app)'s reports in Documents or your saved memes, stay.)
 - **Your look:** Light, Dark and AMOLED themes, text size; minimize / close to the system tray and start with Windows (all off).
 
 **Everything starts off.** Every switch in Settings is off the first time you open it, and the app doesn't go online until you press something. The theme follows your device's light / dark setting until you pick one.
