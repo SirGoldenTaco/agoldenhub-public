@@ -103,6 +103,7 @@ That's the complete list of addresses in the code. There's no account, no ads, n
   gh attestation verify aGoldenHub.AppImage -R SirGoldenTaco/agoldenhub-public
   ```
 - **SHA-256 and VirusTotal:** every release lists each file's SHA-256 and links its VirusTotal scan (about 70 antivirus engines).
+- **Antivirus warnings:** a few antivirus engines may flag the Windows `.exe` because it downloads and installs other apps and updates itself. Its build attestation and SHA-256 above show it is exactly the file GitHub built from this code. The false positive has been reported.
 - **No log server:** the app has no address to send logs or reports to.
 - **The Android signing key** belongs to the aGolden public editions only; its certificate names no person (`CN=aGolden public edition`).
 - **Build it yourself:** fork the repo and run the *Build apps* workflow, or on your PC:
