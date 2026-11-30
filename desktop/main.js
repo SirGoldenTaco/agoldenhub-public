@@ -3,7 +3,6 @@
 // The screen is web/index.html (shared with the Android app); this file is the Windows side of it.
 const { app, BrowserWindow, WebContentsView, session, ipcMain, shell, Notification, Tray, Menu, dialog, nativeImage, safeStorage } = require("electron");
 require("electron").app.on("session-created", (s) => { try { s.setSpellCheckerEnabled(false); s.setSpellCheckerLanguages([]); } catch (e) {} });   // no spelling dictionary downloaded from Google when the app opens
-if (process.platform === "win32") require("./rename").migrate();      // (Windows only) the settings folder moved with the new Windows name: the old one is copied over once, and kept
 
 // Ctrl + / Ctrl - / Ctrl 0 change the text size (each aGolden page handles it), instead of Electron's own zoom
 app.on("web-contents-created", (_e, wc) => {

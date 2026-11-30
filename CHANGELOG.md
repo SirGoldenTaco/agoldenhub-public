@@ -2,7 +2,11 @@
 
 Newest first. Each release on GitHub also lists the files changed since the one before.
 
-## 1.3
+## 1.4
+
+- **Fixed:** on Windows, 1.3 closed with an error as it opened.
+
+## 1.3 (taken down: closed with an error on Windows; replaced by 1.4)
 
 - **New: Linux (64-bit).** Download `aGoldenHub.AppImage` from the release, make it runnable and open it; nothing to install, no administrator rights. Built by GitHub on its own Linux machine, with its SHA-256, a build attestation and a VirusTotal scan on the release page, like the Windows and Android files. On Linux it installs the apps into `~/Applications`; *Add apps to the app menu* and *Start when I sign in* are optional (off).
 - **Every download is checked:** before an app is installed or updated, its SHA-256 must match the one GitHub lists for that release; if it doesn't, nothing is installed.
