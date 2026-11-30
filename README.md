@@ -13,9 +13,13 @@ Free and open source. The downloads are built from the code in this repository b
 
 <sub>The screenshots are the app's own interface made from this code (the small *Web* / *Android* label next to its name is the preview mode they were taken in). The apps, versions and paths shown are made up (`C:\Users\You\…`).</sub>
 
+## First start
+
+The first time you open it (and once after an update), a short **Start setup** goes through every setting, one screen at a time. Nothing changes unless you change it; **Skip the start setup** leaves everything as it is, and Settings → Start setup → **Run the start setup again** shows it again. **Ask before quitting** (Settings, off) makes the X and Quit ask first.
+
 ## What it does
 
-- **Every aGolden app in one list:** [aGoldenTimer](https://github.com/SirGoldenTaco/agoldentimer-public), [aGoldenSpecs](https://github.com/SirGoldenTaco/agoldenspecs-public), [aGoldenNoise](https://github.com/SirGoldenTaco/agoldennoise-public) and [aGoldenMeme](https://github.com/SirGoldenTaco/agoldenmeme-public), plus [aGoldenDiagnose](https://github.com/SirGoldenTaco/agoldendiagnose-app), [aGoldenFinder](https://github.com/SirGoldenTaco/agoldenfinder-public) and [aGoldenReaction](https://github.com/SirGoldenTaco/agoldenreaction-public) on Windows and Linux, with the version you have and the newest one.
+- **Every aGolden app in one list:** [aGoldenTimer](https://github.com/SirGoldenTaco/agoldentimer-public), [aGoldenSpecs](https://github.com/SirGoldenTaco/agoldenspecs-public), [aGoldenNoise](https://github.com/SirGoldenTaco/agoldennoise-public) and [aGoldenMeme](https://github.com/SirGoldenTaco/agoldenmeme-public), plus [aGoldenDiagnose](https://github.com/SirGoldenTaco/agoldendiagnose-app), [aGoldenFinder](https://github.com/SirGoldenTaco/agoldenfinder-public), [aGoldenReaction](https://github.com/SirGoldenTaco/agoldenreaction-public), [aGoldenEditor](https://github.com/SirGoldenTaco/agoldeneditor-public), [aGoldenConverter](https://github.com/SirGoldenTaco/agoldenconverter-public), [aGoldenGIF](https://github.com/SirGoldenTaco/agoldengif-public), [aGoldenCapture](https://github.com/SirGoldenTaco/agoldencapture-public) and [aGoldenStorage](https://github.com/SirGoldenTaco/agoldenstorage-public) on Windows and Linux, with the version you have and the newest one.
 - **One click:** Install, Open, Update, Uninstall, and a link to each app's GitHub page.
 - **Check for updates:** checks every app at once (Windows: the button at the top; Android: pull down) and shows what it found, with **Update all** and **Later**. Nothing downloads until you press **Update all** or an app's own **Update**, unless you turn on *Install right away when I press Check for updates* (Settings → Updates, off).
 - **Every download is checked:** its SHA-256 must match the one GitHub lists for that release, or it isn't installed.
@@ -125,7 +129,11 @@ That's the complete list of addresses in the code. There's no account, no ads, n
 
 ## Removing it
 
-**Windows:** Close it (also from the tray), delete `aGoldenHub.exe`, then delete `%APPDATA%\aGoldenHub` and the *Start menu → aGolden* folder if you want its settings and shortcuts gone. Apps it installed stay until you uninstall them (from the Hub, or by deleting `%LOCALAPPDATA%\Programs\<App>`).
+**From the app:** Settings → **Danger zone** (dark red, folded until you open it). Press a button 3 times, then the app asks once more and shows what will be deleted; nothing happens unless you say Yes. **Reset the app** deletes its settings and opens it again; **Uninstall** removes the app's own file (or, in an unzipped copy, only the files on its own list that are still exactly as built: same name, size and SHA-256), its Start menu shortcuts and starting with Windows; **Uninstall and delete its settings** does both. Folders go only if nothing else is left in them. One plain, visible command window does what only works once the app has closed. Files you saved with it always stay. On Android, Uninstall opens Android's own uninstall screen.
+
+**By hand:**
+
+**Windows:** Close it (also from the tray), delete `aGoldenHub.exe`, then delete `%APPDATA%\aGoldenHub` and the *Start menu → aGolden* folder if you want its settings and shortcuts gone. **Update all** updates aGoldenHub itself last. Settings has an update log (last 500 lines, **Clear the log**). Apps it installed stay until you uninstall them (from the Hub, or by deleting `%LOCALAPPDATA%\Programs\<App>`).
 
 **Linux:** Close it (also from the tray) and delete `aGoldenHub.AppImage`, then `~/.config/aGoldenHub` if you want its settings gone. Apps it installed stay in `~/Applications` until you uninstall them. If you turned on *Start when I sign in*, turn it off first (or delete its file in `~/.config/autostart`).
 

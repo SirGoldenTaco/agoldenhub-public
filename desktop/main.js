@@ -104,63 +104,16 @@ function findExe(a) {
   return "";
 }
 
-/* ------------------------------------------------------------------ one hidden PowerShell helper, kept running
- * Windows questions used to start a new program every time: tasklist.exe every 12 s (which apps are open) and a fresh
- * PowerShell (1-2 s) for exe versions. Now one PowerShell stays open and answers in a few milliseconds:
- *   ps          -> the names of every running program        fg -> the program whose window is in front
- *   ver|<path>  -> the version stamped into that exe
- * If it isn't there (still starting, or it died) the old ways are used, so nothing depends on it. */
-const HELPER_PS = [
-  'Add-Type @"',
-  "using System;using System.Runtime.InteropServices;",
-  'public class FG{[DllImport("user32.dll")]public static extern IntPtr GetForegroundWindow();[DllImport("user32.dll")]public static extern uint GetWindowThreadProcessId(IntPtr h,out uint p);[DllImport("user32.dll")]public static extern bool SetForegroundWindow(IntPtr h);[DllImport("user32.dll")]public static extern bool ShowWindowAsync(IntPtr h,int c);[DllImport("user32.dll")]public static extern bool IsIconic(IntPtr h);[DllImport("user32.dll")]static extern bool AttachThreadInput(uint a,uint b,bool f);[DllImport("kernel32.dll")]static extern uint GetCurrentThreadId();[DllImport("user32.dll")]static extern bool BringWindowToTop(IntPtr h);[DllImport("user32.dll")]static extern void keybd_event(byte k,byte s,uint f,UIntPtr e);public static bool Front(IntPtr h){if(IsIconic(h))ShowWindowAsync(h,9);IntPtr fg=GetForegroundWindow();if(fg==h)return true;uint p;uint t1=GetWindowThreadProcessId(fg,out p),t2=GetCurrentThreadId();bool a=t1!=0&&t1!=t2&&AttachThreadInput(t2,t1,true);BringWindowToTop(h);SetForegroundWindow(h);if(a)AttachThreadInput(t2,t1,false);if(GetForegroundWindow()==h)return true;keybd_event(0x12,0,0,UIntPtr.Zero);keybd_event(0x12,0,2,UIntPtr.Zero);SetForegroundWindow(h);System.Threading.Thread.Sleep(60);return GetForegroundWindow()==h;}}',
-  '"@',
-  "[Console]::Out.WriteLine('ready');[Console]::Out.Flush()",
-  "while(($l=[Console]::In.ReadLine()) -ne $null){",
-  " $o=''",
-  " if($l -eq 'ps'){$s=New-Object 'System.Collections.Generic.HashSet[string]';foreach($p in [System.Diagnostics.Process]::GetProcesses()){[void]$s.Add($p.ProcessName);$p.Dispose()};$o=[string]::Join('|',$s)}",
-  " elseif($l -eq 'fg'){$i=0;[void][FG]::GetWindowThreadProcessId([FG]::GetForegroundWindow(),[ref]$i);try{$o=[System.Diagnostics.Process]::GetProcessById($i).ProcessName}catch{}}",
-  " elseif($l.StartsWith('front|')){$o='0';foreach($p in [System.Diagnostics.Process]::GetProcessesByName($l.Substring(6))){$h=$p.MainWindowHandle;if($h -ne [IntPtr]::Zero){if([FG]::Front($h)){$o='1'}else{$o='2'};break}}}",
-  " elseif($l.StartsWith('ver|')){try{$v=[System.Diagnostics.FileVersionInfo]::GetVersionInfo($l.Substring(4));$o=''+$v.FileMajorPart+'.'+$v.FileMinorPart+'.'+$v.FileBuildPart}catch{}}",
-  " [Console]::Out.WriteLine($o);[Console]::Out.Flush()",
-  "}",
-].join("\n");
-const helper = { proc: null, ready: false, queue: [], buf: "", fails: 0 };
-function helperStart() {
-  if (process.platform !== "win32" || helper.proc || quitting || helper.fails > 5) return;
-  let pr;
-  try { pr = spawn("powershell.exe", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-EncodedCommand", Buffer.from(HELPER_PS, "utf16le").toString("base64")], { windowsHide: true, stdio: ["pipe", "pipe", "ignore"] }); }
-  catch { return; }
-  helper.proc = pr; helper.ready = false; helper.buf = ""; helper.queue = [];
-  pr.stdout.setEncoding("utf8");
-  pr.stdout.on("data", (d) => {
-    helper.buf += d; let i;
-    while ((i = helper.buf.indexOf("\n")) >= 0) {
-      const line = helper.buf.slice(0, i).replace(/\r$/, ""); helper.buf = helper.buf.slice(i + 1);
-      if (!helper.ready) { if (line.trim() === "ready") { helper.ready = true; helper.fails = 0; } continue; }
-      const q = helper.queue.shift(); if (q) { clearTimeout(q.t); q.done(line); }
-    }
-  });
-  const gone = () => {
-    if (helper.proc !== pr) return;
-    helper.proc = null; helper.ready = false;
-    for (const q of helper.queue.splice(0)) { clearTimeout(q.t); q.done(null); }
-    if (!quitting) { helper.fails++; setTimeout(helperStart, 30000); }
-  };
-  pr.on("exit", gone); pr.on("error", gone);
-  pr.stdin.on("error", () => {});
-}
-/** One question to the helper. Resolves to its one-line answer, or null when it can't answer (the caller falls back). */
-function helperAsk(cmd, ms) {
-  return new Promise((done) => {
-    if (!helper.proc || !helper.ready) return done(null);
-    const pr = helper.proc;
-    // no answer in time: answers would be out of step from here on, so this helper is dropped and a new one starts
-    const q = { done, t: setTimeout(() => { if (helper.proc === pr) { try { pr.kill(); } catch {} } }, ms || 4000) };
-    helper.queue.push(q);
-    try { pr.stdin.write(cmd + "\n"); } catch { clearTimeout(q.t); helper.queue.pop(); done(null); }
-  });
-}
+/* ------------------------------------------------------------------ the helper program (no PowerShell)
+ * Windows questions go to native\aghelper.exe (kit helper/AgHelper.cs, built by this app's own GitHub build): one
+ * small program with no window that runs nothing else. It answers in a few milliseconds:
+ *   ps -> the names of every running program    fg -> the program whose window is in front
+ *   front|<name> -> brings that app's window forward    ver|<path> -> the version stamped into that exe
+ * If it isn't there, tasklist answers "ps", and the rest goes without (no version shown, no use tracking). */
+const AH = require("./aghelper");
+const helper = { get ready() { return AH.ready(); }, get fails() { return AH.available() ? 0 : 99; } };
+const helperStart = () => AH.start();
+const helperAsk = (cmd, ms) => AH.ask(cmd, ms);
 /** Names of every running program (lower case, no ".exe"). Through the helper, else one tasklist. Shared for 1.5 s. */
 let procsAt = 0, procsBusy = null, procsLast = null;
 function procNames(fresh) {
@@ -186,8 +139,8 @@ function procNames(fresh) {
 const NOT_ELECTRON = new Set(["flipfuse"]);     // these don't answer a second launch by showing themselves
 const exeBase = (exeName) => String(exeName || "").toLowerCase().replace(/\.(exe|appimage)$/, "");
 
-/** The version number stamped into each exe file. Kept per file (path + size + date), so PowerShell only starts when
- *  an exe actually changed: starting it took a second or two on every refresh. */
+/** The version number stamped into each exe file. Kept per file (path + size + date), so the helper is only asked when
+ *  an exe actually changed. */
 async function fileVersions(paths) {
   D.verCache = D.verCache || {};
   const out = {}, todo = [], sig = {};
@@ -205,24 +158,9 @@ async function fileVersions(paths) {
 }
 async function psVersions(paths) {
   if (!paths.length || LNX) return {};             // an AppImage has no version stamped in it: the one aGoldenHub installed is used
-  if (helper.ready) {                          // the helper answers each file in a few ms
-    const res = {}, left = [];
-    for (const p of paths) { const v = /[\r\n]/.test(p) ? null : await helperAsk("ver|" + p, 4000); if (v && /^\d+\.\d+\.\d+$/.test(v.trim())) res[p] = v.trim(); else left.push(p); }
-    if (!left.length || helper.ready) return res;          // (a file it couldn't read has no version to find the slow way either)
-    return Object.assign(res, await psVersionsSlow(left));
-  }
-  return psVersionsSlow(paths);
-}
-function psVersionsSlow(paths) {
-  return new Promise((resolve) => {
-    if (!paths.length) return resolve({});
-    const script = paths.map((p) => `try{$v=(Get-Item -LiteralPath '${p.replace(/'/g, "''")}').VersionInfo;Write-Output ('${p.replace(/'/g, "''")}|'+$v.FileMajorPart+'.'+$v.FileMinorPart+'.'+$v.FileBuildPart)}catch{}`).join(";");
-    execFile("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", script], { windowsHide: true, timeout: 20000 }, (_e, out) => {
-      const res = {};
-      for (const line of String(out || "").split(/\r?\n/)) { const i = line.lastIndexOf("|"); if (i > 0) res[line.slice(0, i)] = line.slice(i + 1).trim(); }
-      resolve(res);
-    });
-  });
+  const res = {};
+  for (const p of paths) { const v = /[\r\n|]/.test(p) ? null : await helperAsk("ver|" + p, 4000); if (v && /^\d+\.\d+\.\d+$/.test(v.trim())) res[p] = v.trim(); }
+  return res;
 }
 
 
@@ -324,7 +262,7 @@ function lastUsedNow(x) {
 }
 function noteOpened(key) { D.lastOpened = D.lastOpened || {}; D.lastOpened[key] = Date.now(); useOf(key).opens++; save(); setImmediate(trayMenu); }
 
-/* How much each app is really used, for the order of the list: a small hidden PowerShell loop says every 30 s which program
+/* How much each app is really used, for the order of the list: the helper program says every 30 s which program
    is in front (the window you're using, not one sitting in the tray). Minutes in front count, and so does each time you
    come back to it after 10+ minutes away (an "open"). Kept for the last 60 days, day by day. */
 const useOf = (key) => { D.use = D.use || {}; const day = new Date().toISOString().slice(0, 10), u = (D.use[key] = D.use[key] || {}); return (u[day] = u[day] || { min: 0, opens: 0 }); };
@@ -348,7 +286,7 @@ function trackUse() {
   helperStart();
   fgProc = setInterval(async () => {
     const ans = await helperAsk("fg", 3000);
-    if (ans === null) { if (helper.fails > 5) { clearInterval(fgProc); trackUseOld(); } else helperStart(); return; }
+    if (ans === null) { if (!AH.available()) clearInterval(fgProc); return; }
     const name = ans.trim().toLowerCase();
     const key = (exeMap || exeKeys())[name]; if (!key) { fgLast = ""; return; }
     const u = useOf(key); u.min += 0.5;
@@ -356,28 +294,6 @@ function trackUse() {
     fgSince[key] = Date.now(); fgLast = key; D.lastFront = D.lastFront || {}; if (D.lastFront[key] < Date.now() - 60000 || !D.lastFront[key]) { D.lastFront[key] = Date.now(); setImmediate(trayMenu); }
     if (++fgDirty >= 10) { fgDirty = 0; save(); }
   }, 30000);
-}
-/* The tracker as it was before the helper (its own PowerShell loop): only used if the helper can't start on this PC. */
-let fgOld = null;
-function trackUseOld() {
-  if (process.platform !== "win32" || fgOld) return;
-  const ps = 'Add-Type @"\nusing System;using System.Runtime.InteropServices;\npublic class FG{[DllImport("user32.dll")]public static extern IntPtr GetForegroundWindow();[DllImport("user32.dll")]public static extern uint GetWindowThreadProcessId(IntPtr h,out uint p);}\n"@\n' +
-    "while($true){$p=0;[void][FG]::GetWindowThreadProcessId([FG]::GetForegroundWindow(),[ref]$p);$n='';try{$n=(Get-Process -Id $p -ErrorAction Stop).ProcessName}catch{};[Console]::Out.WriteLine($n);[Console]::Out.Flush();Start-Sleep -Seconds 30}";
-  try { fgOld = spawn("powershell.exe", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", "-"], { windowsHide: true, stdio: ["pipe", "pipe", "ignore"] }); } catch { fgOld = null; return; }
-  fgOld.stdin.end(ps);
-  let buf = "";
-  fgOld.stdout.on("data", (d) => {
-    buf += d; let i;
-    while ((i = buf.indexOf("\n")) >= 0) {
-      const name = buf.slice(0, i).trim().toLowerCase(); buf = buf.slice(i + 1);
-      const key = (exeMap || exeKeys())[name]; if (!key) { fgLast = ""; continue; }
-      const u = useOf(key); u.min += 0.5;
-      if (fgLast !== key && Date.now() - (fgSince[key] || 0) > 10 * 60000) u.opens++;
-      fgSince[key] = Date.now(); fgLast = key; D.lastFront = D.lastFront || {}; if (D.lastFront[key] < Date.now() - 60000 || !D.lastFront[key]) { D.lastFront[key] = Date.now(); setImmediate(trayMenu); }
-      if (++fgDirty >= 10) { fgDirty = 0; save(); }
-    }
-  });
-  fgOld.on("exit", () => { fgOld = null; if (!quitting) setTimeout(trackUseOld, 60000); });
 }
 function iconsFor() {
   if (trayIcons) return trayIcons;
@@ -407,7 +323,7 @@ function trayMenu() {
     T.push({ type: "separator" }, { label: "Recent apps", enabled: false });
     for (const x of mine) T.push({ label: x.name, icon: ic[x.key], click: () => noteOpened(x.key) || (LNX ? lnx.launch(x.path) : shell.openPath(x.path).then((err) => { if (err) alogSafe("open " + x.key + ": " + err); })) });
   }
-  T.push({ type: "separator" }, { label: "Quit", click: () => { quitting = true; app.quit(); } });
+  T.push({ type: "separator" }, { label: "Quit", click: () => { if (!require("./tray").okToQuit()) return; quitting = true; app.quit(); } });
   try { tray.setContextMenu(Menu.buildFromTemplate(T)); } catch {}
 }
 let checkingTray = false;
@@ -500,7 +416,23 @@ function closeGently(exeName) {           // asks it to close the normal way (so
 }
 /** Is the app open right now? (tasklist's CSV lists the exe name in quotes; the "nothing found" text is translated) */
 async function isRunning(exeName) { return (await procNames(true)).has(exeBase(exeName)); }
+/* Every update and install is written down in update-log.txt beside aGoldenHub's settings (the last 500 lines), so what
+   happened during an "Update all" can be read afterwards, even after aGoldenHub restarted itself. */
+const ulogFile = () => path.join(app.getPath("userData"), "update-log.txt");
+function ulog(m) {
+  try {
+    const line = new Date().toISOString().replace("T", " ").slice(0, 19) + "  " + m + "\n";
+    fs.appendFileSync(ulogFile(), line);
+    const L = fs.readFileSync(ulogFile(), "utf8").split("\n"); if (L.length > 560) fs.writeFileSync(ulogFile(), L.slice(-501).join("\n"));      // only the last 500 lines are kept
+  } catch {}
+}
 async function install(key, all) {
+  const t0 = Date.now(), L = D.latest[key] || {};
+  ulog(key + ": " + (all ? "update all" : "update") + " to " + (L.version || "?") + " starts");
+  try { const r = await installCore(key, all); ulog(key + ": done in " + Math.round((Date.now() - t0) / 1000) + " s · " + ((r && r.note) || "")); return r; }
+  catch (e) { ulog(key + ": FAILED after " + Math.round((Date.now() - t0) / 1000) + " s · " + (e && e.message || e)); throw e; }
+}
+async function installCore(key, all) {
   const a = APPS.find((x) => x.key === key);
   if (!a || !a.win) throw new Error("There's no " + OSN + " version of that app.");
   // aGoldenTimer saves its timers with their end times, so it's closed and reopened like the others: they carry on.
@@ -519,6 +451,7 @@ async function install(key, all) {
   if (zipped && !L.sha) throw new Error("GitHub didn't give this file's SHA-256, so it isn't installed. Click Check for updates and try again.");
   fs.mkdirSync(path.dirname(tmp), { recursive: true });
   await download(key, L.url, tmp);
+  try { ulog(key + ": downloaded " + path.basename(tmp) + " (" + fs.statSync(tmp).size + " bytes)"); } catch {}
   // it must be exactly the file GitHub lists for that release (its SHA-256), or it isn't used
   if (L.sha) {
     const got = await new Promise((r) => { const h = require("crypto").createHash("sha256"); fs.createReadStream(tmp).on("data", (d) => h.update(d)).on("end", () => r(h.digest("hex"))).on("error", () => r("")); });
@@ -533,9 +466,11 @@ async function install(key, all) {
       setTimeout(() => app.quit(), 400);
       return { note: "aGoldenHub restarts with the new version in a few seconds." };
     }
-    const script = path.join(os.tmpdir(), "aGoldenHub-update.cmd");
+    const script = path.join(os.tmpdir(), "aGoldenHub-update.cmd"), lg = ulogFile();
+    ulog("hub: restarting into " + (L.version || "?") + " (" + selfExe + ")");
     fs.writeFileSync(script, ["@echo off", "set tries=0", ":wait", "timeout /t 1 /nobreak >nul", `copy /y "${tmp}" "${selfExe}" >nul 2>&1 && goto run`,
-      "set /a tries+=1", "if %tries% lss 60 goto wait", "exit /b 1", ":run", `start "" "${selfExe}"`, `del "${tmp}"`, 'del "%~f0"'].join("\r\n"));
+      "set /a tries+=1", "if %tries% lss 60 goto wait", `>>"${lg}" echo %date% %time%  hub: COULDN'T REPLACE the exe after 60 tries (still open?)`, "exit /b 1",
+      ":run", `>>"${lg}" echo %date% %time%  hub: replaced after %tries% tries, starting it`, `start "" "${selfExe}"`, `del "${tmp}"`, 'del "%~f0"'].join("\r\n"));
     spawn("cmd.exe", ["/c", script], { detached: true, stdio: "ignore", windowsHide: true }).unref();
     quitting = true;
     setTimeout(() => app.quit(), 400);
@@ -550,6 +485,7 @@ async function install(key, all) {
   const running = found ? path.basename(found) : a.win.exe;
   const wasRunning = (found ? await closeApp(running) : false) || gentlyClosed;
   if (wasRunning) progress(key, 100, "Closed " + a.name + ", replacing it…");
+  ulog(key + ": " + (wasRunning ? "was open (closed) · " : "") + "replacing " + target + (found && found !== target ? " (found at " + found + ")" : ""));
   try {
     fs.mkdirSync(path.dirname(target), { recursive: true });
     let lastErr = null;
@@ -577,6 +513,7 @@ async function install(key, all) {
     if (lastErr) throw new Error(LNX ? `Couldn't replace ${a.name} (${lastErr.code || lastErr.message}). Close it and click Update again.` : `Couldn't replace ${a.name}: Windows still has it open. Restart the PC and click Update again.`);
   } finally { try { fs.unlinkSync(tmp); } catch {} if (zipped) { try { fs.rmSync(path.join(path.dirname(path.dirname(target)), "." + a.win.folder + "-new"), { recursive: true, force: true }); } catch {} } }
   D.paths[key] = target; D.installedVer[key] = { version: L.version, path: target, sig: LNX ? fileSig(target) : undefined }; delete D.notified[key]; save(); exeMap = null;
+  try { const st = fs.statSync(target); ulog(key + ": " + target + " is now " + st.size + " bytes, changed " + new Date(st.mtimeMs).toISOString()); } catch (e) { ulog(key + ": can't read the new file: " + e.message); }
   if (wasRunning) { try { if (LNX) lnx.launch(target); else spawn(target, [], { cwd: path.dirname(target), detached: true, stdio: "ignore" }).unref(); } catch {} }
   if ((!existing && D.shortcut) || LNX) startMenuShortcut(a, target);          // Windows: only when "Add a Start-menu shortcut when installing an app" is on (Linux: only when "Add apps to the app menu" is on, checked inside)
   return { note: existing ? `${a.name} is updated to ${tidy(L.version)}.` + (wasRunning ? " It was open, so it was closed and reopened." : "")
@@ -679,6 +616,7 @@ function applyStartup() {
 const calls = {
   status: (a) => status(a && a.fresh),
   install: (a) => install(a.key, !!a.all),
+  updateLog: (a) => { if (a && a.clear) { try { fs.unlinkSync(ulogFile()); } catch {} return ""; } if (a && a.note) { ulog("summary: " + String(a.note).slice(0, 2000)); return true; } try { return fs.readFileSync(ulogFile(), "utf8").split("\n").slice(-200).join("\n"); } catch { return ""; } },
   uninstall: (a) => uninstall(a.key),
   open: async (a) => { noteOpened(a.key); const x = APPS.find((y) => y.key === a.key); const p = x && x.win ? findExe(x) : ""; if (!p) throw new Error("It isn't installed on this " + (LNX ? "computer" : "PC") + "."); if (x.key === "hub") return {};
     // already open: bring its window to the front instead of starting a second copy (which would only ask what to do)
@@ -782,17 +720,19 @@ function createWindow() {
   win = new BrowserWindow({ width: 620, height: 900, minWidth: 400, minHeight: 420, title: "aGoldenHub", autoHideMenuBar: true, backgroundColor: "#121417", show: !startHidden || !!win,
     icon: path.join(__dirname, "icon.png"), webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, nodeIntegration: false, sandbox: true } });
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:\/\//.test(url)) shell.openExternal(url); return { action: "deny" }; });
-  win.webContents.on("will-navigate", (e, url) => { if (!url.startsWith("file://")) e.preventDefault(); });
+  win.webContents.on("will-navigate", (e, url) => { if (String(url).split("#")[0] === String(win.webContents.getURL()).split("#")[0]) return;      // the page reloading itself (a new language): allowed
+    if (!url.startsWith("file://")) e.preventDefault(); });
   win.loadFile(path.join(__dirname, "web", "index.html"));
   require("./tray").attach(win, { noStart: true, ownClose: true, name: "aGoldenHub", tray: () => tray, ui: {"row": "swb", "spots": [["#settings", "append"]]} });   // the "Minimize to the system tray" switch
-  // closing the window keeps aGoldenHub in the tray while it's set to tell you about updates
-  win.on("close", (e) => { if (!quitting && (D.notify || require("./tray").close())) { e.preventDefault(); win.hide(); } });
-  // coming back to the window looks at what's installed again, but not more than once a minute (it starts PowerShell and searches folders)
+  // the X: only "Close to the system tray" decides (off: it quits, whatever else is on)
+  win.on("close", (e) => { if (!quitting && require("./tray").close()) { e.preventDefault(); win.hide(); } else if (!quitting && !require("./tray").okToQuit()) e.preventDefault(); });
+  // coming back to the window looks at what's installed again, but not more than once a minute (it asks for versions and searches folders)
   let focusAt = 0;
   win.on("focus", () => { if (Date.now() - focusAt < 60000) return; focusAt = Date.now(); win.webContents.executeJavaScript("window.hubRefresh&&window.hubRefresh()").catch(() => {}); });
 }
 app.on("second-instance", showWindow);
 app.whenReady().then(async () => {
+  ulog("aGoldenHub " + app.getVersion() + " starts" + (process.argv.includes("--hidden") ? " (hidden)" : ""));
   helperStart();                               // warm by the time the window asks what's running
   setTimeout(() => { if (D.useTrack) trackUse(); }, 5000);          // only when "Sort my apps by how much I use them" is on
   loadData();
@@ -811,5 +751,5 @@ app.whenReady().then(async () => {
   setTimeout(backgroundCheck, 8000);
   setInterval(backgroundCheck, CHECK_EVERY);
 });
-app.on("window-all-closed", () => { if (!D.notify) app.quit(); });
-app.on("before-quit", () => { quitting = true; try { clearInterval(fgProc); if (helper.proc) helper.proc.kill(); if (fgOld) fgOld.kill(); } catch {} if (fgDirty) save(); });
+app.on("window-all-closed", () => app.quit());
+app.on("before-quit", () => { ulog("aGoldenHub quits");  quitting = true; try { clearInterval(fgProc); AH.stop(); } catch {} if (fgDirty) save(); });

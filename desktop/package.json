@@ -16,6 +16,7 @@
     "electron-builder": "26.18.1"
   },
   "build": {
+    "afterPack": "./ag-afterpack.js",
     "appId": "ca.sirgoldentaco.agoldenhub.public",
     "productName": "aGoldenHub",
     "files": [
@@ -23,6 +24,9 @@
       "main.js",
       "preload.js",
       "tray.js",
+      "aghelper.js",
+      "danger.js",
+      "i18n-main.js",
       "catalog.js",
       "icon.png",
       "update-config.json",
@@ -61,7 +65,16 @@
       "artifactName": "aGoldenHub.AppImage",
       "syncDesktopName": true
     },
-    "publish": null
+    "publish": null,
+    "extraResources": [
+      {
+        "from": "native",
+        "to": "native",
+        "filter": [
+          "aghelper.exe"
+        ]
+      }
+    ]
   },
   "desktopName": "aGoldenHub.desktop"
 }
