@@ -2,6 +2,10 @@
 
 Newest first. Each release on GitHub also lists the files changed since the one before.
 
+## 1.5
+
+- **New: [aGoldenFinder](https://github.com/SirGoldenTaco/agoldenfinder-public) and [aGoldenReaction](https://github.com/SirGoldenTaco/agoldenreaction-public) are in the list** (Windows and Linux): install, open, update and uninstall them from aGoldenHub, like the other apps. Not in the Android list (no Android version yet).
+
 ## 1.4
 
 - **Fixed:** on Windows, 1.3 closed with an error as it opened.

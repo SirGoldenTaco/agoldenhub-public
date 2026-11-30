@@ -108,7 +108,8 @@ function pageScript(ui) {
           }, function () { b.disabled = false; });
         };
       });
-      paint(); t.insertAdjacentElement("afterend", d);
+      paint(); var spot = document.getElementById("agFolderSpot");      // an app can give it its own place (e.g. under a Saving heading)
+      if (spot) spot.appendChild(d); else t.insertAdjacentElement("afterend", d);
     }
     function place() {
       if (document.getElementById("trayRow")) return folderRow();
