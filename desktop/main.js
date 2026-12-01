@@ -47,7 +47,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { execFile, spawn } = require('child_process');
-const { APPS, EXTRAS } = require('./catalog');
+const { APPS } = require('./catalog');
 /* Linux: the same window and the same steps, with each app's AppImage in place of its exe (lnx.js does the Linux side).
    Each app keeps the systems it has (for the "Windows and Android only" label); a.win then means "the file for this
    computer", so the rest of this file works unchanged for both. Apps without a Linux version show as not available. */
@@ -138,9 +138,6 @@ const exeOf = (a) => {
 	const p = findExe(a);
 	return p ? path.basename(p) : a.win.exe;
 };
-const born = () => Infinity,
-	RENAMED = 0;
-const isOld = () => false; // there are no older copies to move from
 /* Where apps are installed (Windows): Settings → Install new apps in (D.installDir), or this Windows account's own
    C:\Users\<you>\aGolden (made when the first app goes in; if it can't be made, the usual per-user folder
    %LOCALAPPDATA%\Programs). Each app gets its own folder there, C:\Users\<you>\aGolden\<app>\<app>.exe, and keeps its
@@ -263,7 +260,7 @@ const isFile = async (p) => {
 async function findExeAsync(a) {
 	if (a.key === 'hub' && selfExe) return selfExe;
 	for (const p of [D.paths[a.key], defaultPath(a), cRootPath(a), legacyPath(a)])
-		if ((await isFile(p)) && !isOld(a, p)) return p;
+		if (await isFile(p)) return p;
 	const m = await scanFolders(),
 		p = m[a.win.exe.toLowerCase()];
 	if (p && (await isFile(p))) return p;
@@ -280,7 +277,7 @@ function findExe(a) {
 		scan.map && scan.map[a.win.exe.toLowerCase()]
 	]) {
 		try {
-			if (p && !isOld(a, p) && fs.statSync(p).isFile()) return p;
+			if (p && fs.statSync(p).isFile()) return p;
 		} catch {}
 	}
 	return '';
@@ -621,7 +618,6 @@ async function statusNow(fresh) {
 		shortcut: D.shortcut,
 		startup: D.startup,
 		checkedAt: D.checkedAt,
-		extras: EXTRAS,
 		apps
 	};
 }
@@ -1163,16 +1159,14 @@ async function installCore(key, all) {
 			note: 'aGoldenHub restarts with the new version in a few seconds.'
 		};
 	}
-	const found = findExe(a),
-		moving = isOld(a, found);
+	const found = findExe(a);
 	// a zipped app replaces a whole folder: only one that already holds that app's folder (its resources beside the exe),
 	// never the folder a single-file copy was sitting in (Downloads, the desktop): that one goes to %LOCALAPPDATA%\Programs
-	const existing = moving
-		? ''
-		: zipped &&
-			  found &&
-			  !fs.existsSync(path.join(path.dirname(found), 'resources')) &&
-			  path.basename(path.dirname(found)).toLowerCase() !== a.win.folder.toLowerCase()
+	const existing =
+		zipped &&
+		found &&
+		!fs.existsSync(path.join(path.dirname(found), 'resources')) &&
+		path.basename(path.dirname(found)).toLowerCase() !== a.win.folder.toLowerCase()
 			? ''
 			: found;
 	const target = existing || defaultPath(a);
@@ -1774,7 +1768,6 @@ const calls = {
 		return {};
 	}
 };
-const reachable = () => Promise.resolve(false);
 
 /* ✨ What's new: the commit messages between the version you have and the newest one (the page has Claude put them in plain words) */
 calls.changes = async (a) => {

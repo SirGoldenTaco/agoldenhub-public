@@ -64,10 +64,6 @@ exports.appimage = () => {
 	return f;
 };
 exports.file = () => exports.portable() || exports.appimage();
-exports.dir = () => {
-	const f = exports.file();
-	return f ? path.dirname(f) : '';
-};
 exports.clean = () => {
 	for (const k of KEYS) delete process.env[k];
 };

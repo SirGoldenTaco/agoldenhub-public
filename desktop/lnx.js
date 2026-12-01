@@ -153,7 +153,6 @@ const idOf = (file) =>
 		.replace(/[^\w.-]/g, '');
 const menuFile = (id) => path.join(MENU_DIR, id + '.desktop');
 const iconFile = (id) => path.join(ICON_DIR, id + '.png');
-exports.idOf = idOf;
 /** a: the app (name, desc); file: its AppImage; png: its icon. The entry's name is the file's name without .AppImage. */
 exports.menuAdd = (a, file, png) => {
 	const id = idOf(file);

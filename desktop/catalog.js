@@ -179,4 +179,3 @@ exports.APPS = [
 		android: false
 	}
 ];
-exports.EXTRAS = [];
