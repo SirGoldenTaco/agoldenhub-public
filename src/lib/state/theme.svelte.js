@@ -1,4 +1,4 @@
-// The theme (Dark, Light, AMOLED). The first-paint script in src/app.html puts the saved one on <html> (data-agtheme)
+// The theme (Dark, Light, AMOLED). The first-paint script in src/lib/boot.js puts the saved one on <html> (data-agtheme)
 // before anything shows; from then on this keeps it, saves it and tells the phone's bars.
 import { write } from '#lib/storage.js';
 
