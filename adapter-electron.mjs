@@ -5,6 +5,7 @@ import adapterStatic from '@sveltejs/adapter-static';
 // the folder desktop/main.js, android/app/build.gradle and package.json "build.files" load the page from
 const UI_DIR = 'ui-build';
 
+/** @type {Record<'win' | 'linux', { platform: 'WINDOWS' | 'LINUX'; format: string }>} */
 const TARGETS = {
 	win: { platform: 'WINDOWS', format: 'portable' },
 	linux: { platform: 'LINUX', format: 'AppImage' }

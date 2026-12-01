@@ -7,6 +7,7 @@ const fs = require('fs'),
 	path = require('path'),
 	crypto = require('crypto');
 const LIST = 'resources/app-files.json';
+/** @param {import('electron-builder').AfterPackContext} ctx */
 module.exports = async function (ctx) {
 	if (ctx.electronPlatformName !== 'win32') return;
 	const root = ctx.appOutDir,
