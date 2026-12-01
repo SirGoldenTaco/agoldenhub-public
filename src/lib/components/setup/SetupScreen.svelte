@@ -2,7 +2,6 @@
      step, then "All set" -->
 <script>
   import Card from "../ui/Card.svelte";
-  import { lendElements } from "./settingsSteps.js";
   import { texts } from "./texts.js";
 
   /** @type {{ walkthrough: typeof import("./walkthrough.svelte.js").walkthrough }} */
@@ -47,10 +46,10 @@
       {:else if walkthrough.step}
         {@const step = walkthrough.step}
         <h2>{step.title}</h2>
-        {#if step.elements.length === 1 && step.elements[0].classList.contains("card")}
-          <div {@attach lendElements(step)}></div>
+        {#if step.boxed}
+          <Card><step.component /></Card>
         {:else}
-          <Card {@attach lendElements(step)} />
+          <step.component heading={false} />
         {/if}
       {:else}
         <h2>{texts.allSet}</h2>

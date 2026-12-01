@@ -1,33 +1,26 @@
 <script>
-  import { mount, onMount, unmount } from "svelte";
+  import { onMount } from "svelte";
+  import { installHostApi } from "#lib/host.js";
   import { hub } from "#lib/state/hub.svelte.js";
+  import { tabs } from "#lib/state/tabs.svelte.js";
   import AppsTab from "./AppsTab.svelte";
   import CheckProgress from "./CheckProgress.svelte";
   import Dialog from "./Dialog.svelte";
   import { inView, onPageChange, pollRunning } from "./hub/actions.js";
   import PullToCheck from "./hub/PullToCheck.svelte";
-  import SettingsRows from "./hub/SettingsRows.svelte";
   import { prepareHub, runHub } from "./hub/start.js";
   import UpdateLog from "./hub/UpdateLog.svelte";
   import NameBar from "./NameBar.svelte";
   import SettingsTab from "./SettingsTab.svelte";
   import Tabs from "./Tabs.svelte";
+  import TextSizeToast from "./TextSizeToast.svelte";
   import Toast from "./Toast.svelte";
   import VersionBar from "./VersionBar.svelte";
 
+  installHostApi();
   prepareHub();
 
-  onMount(() => {
-    // the Settings card keeps an empty spot for the app rows
-    const rows = mount(SettingsRows, {
-      target: document.getElementById("settings-rows"),
-    });
-    const stop = runHub();
-    return () => {
-      stop();
-      unmount(rows);
-    };
-  });
+  onMount(runHub);
 </script>
 
 <svelte:window onfocus={() => pollRunning()} />
@@ -40,17 +33,25 @@
 <VersionBar />
 <main>
   <Tabs />
-  <AppsTab />
+  <div hidden={tabs.current !== "apps"}>
+    <AppsTab />
+    <p class="checked" id="checked">{hub.checkedText}</p>
+  </div>
   <SettingsTab />
-  <p class="checked" id="checked">{hub.checkedText}</p>
 </main>
 <Toast />
+<TextSizeToast />
 <Dialog />
 <CheckProgress />
 <UpdateLog />
 <PullToCheck />
 
 <style>
+  main {
+    padding: 14px 16px 40px;
+    max-width: 900px;
+    margin: 0 auto;
+  }
   .checked {
     font-size: 13.5px;
     color: var(--muted);

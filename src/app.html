@@ -91,52 +91,20 @@
       }
     </style>
     <script id="ag-theme-early">
-      /* The saved theme goes on before the first paint, so nobody sees the wrong one. The picker is
-         src/lib/components/ThemePicker.svelte. Without a saved choice: Light if the system is light, else Dark. */
+      /* The saved theme goes on before the first paint, so nobody sees the wrong one. The picker, and saving a new
+         choice, are src/lib/state/theme.svelte.js. Without a saved choice: Light if the system is light, else Dark. */
       (function () {
-        var STORAGE_KEY = "agolden-theme",
-          THEMES = { dark: true, light: true, amoled: true };
-        function savedTheme() {
-          var saved = "";
-          try {
-            saved = localStorage.getItem(STORAGE_KEY) || "";
-          } catch (e) {}
-          if (THEMES[saved]) return saved;
-          return window.matchMedia &&
+        var theme = "";
+        try {
+          theme = localStorage.getItem("agolden-theme") || "";
+        } catch (e) {}
+        if (theme !== "dark" && theme !== "light" && theme !== "amoled")
+          theme =
+            window.matchMedia &&
             matchMedia("(prefers-color-scheme: light)").matches
-            ? "light"
-            : "dark";
-        }
-        function applyTheme(theme) {
-          var root = document.documentElement;
-          root.setAttribute("data-agtheme", theme);
-          window.dispatchEvent(new Event("agthemechange"));
-          paintPhoneBars(theme);
-        }
-        /* on Android the phone's status and navigation bars take the page's background, with dark or light icons to match */
-        function paintPhoneBars(theme) {
-          if (!window.agAndroid || !agAndroid.theme) return;
-          var send = function () {
-            try {
-              agAndroid.theme(
-                theme + "|" + getComputedStyle(document.body).backgroundColor,
-              );
-            } catch (e) {}
-          };
-          if (document.body) setTimeout(send, 0);
-          else document.addEventListener("DOMContentLoaded", send);
-        }
-        window.agTheme = {
-          get: savedTheme,
-          set: function (theme) {
-            if (!THEMES[theme]) return;
-            try {
-              localStorage.setItem(STORAGE_KEY, theme);
-            } catch (e) {}
-            applyTheme(theme);
-          },
-        };
-        applyTheme(savedTheme());
+              ? "light"
+              : "dark";
+        document.documentElement.setAttribute("data-agtheme", theme);
       })();
     </script>
     <!-- aGolden start setup, first paint: the app's screen stays hidden until the start setup is up (only the first time

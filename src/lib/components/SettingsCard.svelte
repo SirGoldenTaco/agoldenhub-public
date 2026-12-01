@@ -1,13 +1,12 @@
 <script>
+  import Card from "./ui/Card.svelte";
   import DangerZone from "./DangerZone.svelte";
+  import GeneralSettings from "./GeneralSettings.svelte";
   import UpdatesCard from "./UpdatesCard.svelte";
 </script>
 
-<div class="card" id="settings">
-  <!-- the app rows, mounted by Hub.svelte -->
-  <div id="settings-rows" style="display: contents"></div>
-  <!-- the tray switches and folder rows, injected by the desktop app (desktop/tray.js, spot set in desktop/main.js) -->
-  <div id="settings-host" style="display: contents"></div>
+<Card id="settings">
+  <GeneralSettings />
   <DangerZone />
   <UpdatesCard />
-</div>
+</Card>

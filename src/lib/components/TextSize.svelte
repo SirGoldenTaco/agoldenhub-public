@@ -1,49 +1,6 @@
 <script>
-  import { onMount } from "svelte";
-  import { on } from "svelte/events";
   import { textSize } from "#lib/state/textsize.svelte.js";
-
-  const WHEEL_PAUSE_MS = 90;
-  let lastWheelStep = 0;
-
-  /** @param {KeyboardEvent} event */
-  function onKeydown(event) {
-    if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
-    if (textSize.key(event.key, event.code)) event.preventDefault();
-  }
-
-  /** @param {WheelEvent} event */
-  function onWheel(event) {
-    if (!event.ctrlKey) return;
-    event.preventDefault();
-    const now = Date.now();
-    if (now - lastWheelStep < WHEEL_PAUSE_MS) return;
-    lastWheelStep = now;
-    if (event.deltaY < 0) textSize.bigger();
-    else textSize.smaller();
-  }
-
-  /** the toast shows on every tab, so it cannot stay inside the Display card, which is hidden outside Settings */
-  function moveToBody(node) {
-    document.body.appendChild(node);
-    return () => node.remove();
-  }
-
-  onMount(() => {
-    textSize.apply();
-    // called by the desktop app (desktop/main.js), which takes Ctrl + / - / 0 before the page sees them
-    window.agTextSize = {
-      bigger: () => textSize.bigger(),
-      smaller: () => textSize.smaller(),
-      reset: () => textSize.reset(),
-      key: (key) => textSize.key(key),
-    };
-    // not <svelte:window>: a wheel listener there is passive unless told otherwise, and could not stop the browser's zoom
-    return on(window, "wheel", onWheel, { capture: true, passive: false });
-  });
 </script>
-
-<svelte:document onkeydowncapture={onKeydown} />
 
 <div id="textsize-slot">
   <div class="agts">
@@ -65,16 +22,6 @@
     >
   </div>
 </div>
-
-{#if textSize.toastVisible !== null}
-  <div
-    class="agts-toast"
-    style:opacity={textSize.toastVisible ? 1 : 0}
-    {@attach moveToBody}
-  >
-    Text size {textSize.percent}
-  </div>
-{/if}
 
 <style>
   .agts {
@@ -116,22 +63,5 @@
     min-width: 44px;
     text-align: center;
     color: var(--text, var(--fg, #eceef2));
-  }
-  .agts-toast {
-    position: fixed;
-    left: 50%;
-    bottom: 22px;
-    transform: translateX(-50%);
-    z-index: 2147483647;
-    padding: 8px 16px;
-    border-radius: 999px;
-    background: #17120bee;
-    color: #f6cd70;
-    border: 1px solid #96702e;
-    font:
-      700 14px system-ui,
-      sans-serif;
-    pointer-events: none;
-    transition: opacity 0.2s;
   }
 </style>

@@ -1,6 +1,5 @@
 <script>
   import { theme } from "#lib/state/theme.svelte.js";
-  import BackHandler from "./theme/BackHandler.svelte";
   import SegmentedControl from "./ui/SegmentedControl.svelte";
   import SettingRow from "./ui/SettingRow.svelte";
 
@@ -10,9 +9,6 @@
     { value: "amoled", label: "AMOLED" },
   ];
 </script>
-
-<!-- the page-wide Back / Esc handling; it draws nothing -->
-<BackHandler />
 
 <SettingRow
   id="ag-theme"

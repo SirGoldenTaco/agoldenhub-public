@@ -1,7 +1,7 @@
 <!--
   Settings → Danger zone: a dark red card just above Updates, folded until you open it, with "Reset the app" and
   "Uninstall". Each button is pressed 3 times, then the app itself asks once more in a pop-up (Windows / Linux /
-  Android's own), and only a Yes there does it. The start setup leaves it out (data-ag-nosetup).
+  Android's own), and only a Yes there does it.
 -->
 <script>
   import { onDestroy } from "svelte";
@@ -21,7 +21,7 @@
 </script>
 
 {#if card}
-  <div class="agd-card" id="ag-danger" data-ag-nosetup>
+  <div class="agd-card" id="ag-danger">
     <button
       type="button"
       class="agd-head"

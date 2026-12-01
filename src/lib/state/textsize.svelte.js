@@ -1,7 +1,10 @@
 // Text size: the zoom of the whole page (Ctrl + / Ctrl - / Ctrl 0, Ctrl + mouse wheel, and the A− A+ row).
+import { on } from "svelte/events";
+
 const STORAGE_KEY = "agolden-textsize";
 const STEPS = [0.75, 0.85, 0.9, 1, 1.1, 1.25, 1.4, 1.6, 1.8];
 const TOAST_MS = 1200;
+const WHEEL_PAUSE_MS = 90;
 
 function readZoom() {
   try {
@@ -55,6 +58,42 @@ class TextSize {
     else if (key === "0" || code === "Numpad0") this.reset();
     else return false;
     return true;
+  }
+
+  /**
+   * Ctrl + / Ctrl - / Ctrl 0 and Ctrl + mouse wheel, anywhere on the page. Started once, by src/lib/host.js.
+   * @returns {() => void} stops listening
+   */
+  listen() {
+    let lastWheelStep = 0;
+    const stopKeys = on(
+      document,
+      "keydown",
+      (event) => {
+        if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+        if (this.key(event.key, event.code)) event.preventDefault();
+      },
+      { capture: true },
+    );
+    // passive: false, or the browser's own zoom could not be stopped
+    const stopWheel = on(
+      window,
+      "wheel",
+      (event) => {
+        if (!event.ctrlKey) return;
+        event.preventDefault();
+        const now = Date.now();
+        if (now - lastWheelStep < WHEEL_PAUSE_MS) return;
+        lastWheelStep = now;
+        if (event.deltaY < 0) this.bigger();
+        else this.smaller();
+      },
+      { capture: true, passive: false },
+    );
+    return () => {
+      stopKeys();
+      stopWheel();
+    };
   }
 
   /** one step up (+1) or down (-1) from the step closest to the current size */

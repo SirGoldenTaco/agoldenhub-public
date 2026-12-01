@@ -103,7 +103,8 @@ class HubStore {
       : "";
     const tidy = tidyVersion(info.version || "");
     const isNumber = /^\d+(\.\d+)+$/.test(tidy);
-    const phoneNote = info.platform === "android" ? "pull down to check for updates" : "";
+    const phoneNote =
+      info.platform === "android" ? "pull down to check for updates" : "";
     this.version = isNumber ? tidy.replace(/\.0$/, "") : "";
     this.versionLine = isNumber
       ? phoneNote.charAt(0).toUpperCase() + phoneNote.slice(1)

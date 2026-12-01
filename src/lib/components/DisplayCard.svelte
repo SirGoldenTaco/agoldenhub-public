@@ -7,11 +7,14 @@
   import SectionHeading from "./ui/SectionHeading.svelte";
   import SegmentedControl from "./ui/SegmentedControl.svelte";
   import SettingRow from "./ui/SettingRow.svelte";
+
+  /** @type {{ heading?: boolean }} the start setup shows its own title instead */
+  let { heading = true } = $props();
 </script>
 
 <!-- Settings → Display: the view switch, the text size row and, under it, the Theme row -->
 <Card id="display" style="margin-top: 10px">
-  <SectionHeading>Display</SectionHeading>
+  {#if heading}<SectionHeading>Display</SectionHeading>{/if}
   <SettingRow
     title="Apps list"
     hint="How the apps are shown on the Apps tab (also switched with the buttons next to its search box)."

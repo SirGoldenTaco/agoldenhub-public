@@ -1,8 +1,15 @@
 <!-- Settings → Updates, the last thing in Settings: the "Install right away" switch, "Check for updates" and
      "Force update" -->
+<script module>
+  import { isFrench } from "#lib/state/app.svelte.js";
+
+  /** the card's heading, which is also the name of its screen in the start setup */
+  export const heading = isFrench ? "Mises à jour" : "Updates";
+</script>
+
 <script>
   import { onDestroy, tick } from "svelte";
-  import { isFrench, updates } from "#lib/state/app.svelte.js";
+  import { updates } from "#lib/state/app.svelte.js";
   import { hub } from "#lib/state/hub.svelte.js";
   import { checkFromButton } from "./hub/updating.js";
   import SwitchRow from "./updates/SwitchRow.svelte";
@@ -10,9 +17,11 @@
   import Card from "./ui/Card.svelte";
   import SectionHeading from "./ui/SectionHeading.svelte";
 
+  /** @type {{ heading?: boolean }} the start setup shows its own title instead */
+  let { heading: showHeading = true } = $props();
+
   const text = isFrench
     ? {
-        heading: "Mises à jour",
         installNow:
           "Installer tout de suite quand j'appuie sur Rechercher les mises à jour",
         installNowWhy:
@@ -28,7 +37,6 @@
         failed: "Ça n'a pas marché : ",
       }
     : {
-        heading: "Updates",
         installNow: "Install right away when I press Check for updates",
         installNowWhy:
           "On: a new version found by a check you start yourself installs at once. Off: the app only says what it found and waits for you to press Update.",
@@ -83,7 +91,7 @@
 
 <!-- the name bar and the start setup find this card by its ids and the "sec" / "ag-row" classes -->
 <Card id="ag-upd">
-  <SectionHeading>{text.heading}</SectionHeading>
+  {#if showHeading}<SectionHeading>{heading}</SectionHeading>{/if}
   <SwitchRow
     id="ag-upd-now"
     title={text.installNow}

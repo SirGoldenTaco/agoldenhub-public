@@ -2,26 +2,15 @@
 import { hub } from "#lib/state/hub.svelte.js";
 import { checkScreen, toast } from "#lib/state/hub-overlays.svelte.js";
 import { inView, load, pollRunning } from "./actions.js";
-import { onCallDone } from "./bridge.js";
-import { install, updateAll } from "./updating.js";
 
 /** window.hubProgress: how far an install or uninstall is */
-function onProgress(key, pct, text) {
+export function onProgress(key, pct, text) {
   hub.progress[key] = { pct, text };
   if (checkScreen.open) checkScreen.progress(pct);
 }
 
-/** Before the first render: the names others call, and the list from last time (shown right away; the real check
-replaces it a moment later). */
+/** Before the first render: the list from last time, shown right away (the real check replaces it a moment later). */
 export function prepareHub() {
-  // called by name from outside the page: the Android app (hubDone, hubProgress, hubRefresh) and the tray menu
-  // (updateAll, install: desktop/main.js pageDo)
-  window.hubDone = onCallDone;
-  window.hubProgress = onProgress;
-  window.hubRefresh = () => {
-    load(false);
-  };
-  Object.assign(window, { updateAll, install });
   try {
     const cached = JSON.parse(localStorage.getItem("hub.last") || "null");
     if (cached && cached.apps && !hub.apps.length) {

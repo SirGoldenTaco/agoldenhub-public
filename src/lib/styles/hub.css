@@ -1,28 +1,6 @@
 /* The few page-wide rules left. Everything else is scoped in its component; the first-paint part (colours, html/body)
    stays in src/app.html. Each block names who still needs it. */
 
-/* ---- page layout ---- */
-/* <main> (components/Hub.svelte) */
-main {
-  padding: 14px 16px 40px;
-  max-width: 900px;
-  margin: 0 auto;
-}
-/* Apps | Settings (components/Tabs.svelte sets body.set): which of main's parts and which cards show. The nodes belong
-   to several components and to the start setup, which opens the Settings tab before it reads the cards. */
-body:not(.set) [data-ag-settings],
-body:not(.set) #settings,
-body:not(.set) #aiSet,
-body:not(.set) #display {
-  display: none;
-}
-body.set
-  main
-  > *:not(h1):not(#tabs):not([data-ag-settings]):not(#settings):not(#aiSet):not(
-    #display
-  ) {
-  display: none !important;
-}
 /* the hidden attribute wins over any display rule: desktop/tray.js rows, the start setup, the cards */
 [hidden] {
   display: none !important;

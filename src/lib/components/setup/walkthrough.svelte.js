@@ -1,7 +1,8 @@
 // The start setup while it is on screen: which step shows, and what opening and closing it does to the rest of the page.
 import { flushSync, mount, unmount } from "svelte";
 import SetupScreen from "./SetupScreen.svelte";
-import { readSettingsSteps } from "./settingsSteps.js";
+import { onBack } from "#lib/host.js";
+import { settingsSteps } from "./steps.js";
 
 const DONE_KEY = "ag-setup-done";
 
@@ -37,23 +38,20 @@ class Walkthrough {
   step = $derived(this.steps[this.index - 1]);
 
   #screen;
-  #appBack;
+  #stopBack;
   #afterClose;
 
   /**
    * @param {{ afterClose?: () => void }} [options]
-   * @returns {boolean} whether the setup is on screen: not when Settings has nothing to show yet
+   * @returns {boolean} whether the setup is on screen
    */
   start({ afterClose } = {}) {
     if (this.isOpen) return true;
-    const steps = readSettingsSteps();
-    if (!steps.length) return false;
-
-    this.steps = steps;
+    this.steps = settingsSteps.filter((step) => !step.ready || step.ready());
     this.index = 0;
     this.isOpen = true;
     this.#afterClose = afterClose;
-    // on <body>: the settings it borrows are on a tab that can be hidden, and the first-open veil spares only this
+    // on <body>: the first-open veil spares only this
     this.#screen = mount(SetupScreen, {
       target: document.body,
       props: { walkthrough: this },
@@ -63,12 +61,11 @@ class Walkthrough {
     veil(false);
 
     // Android's Back key: the previous screen (on the first one, it leaves the setup as it is)
-    this.#appBack = window.agBack;
-    window.agBack = () => {
+    this.#stopBack = onBack(() => {
       if (this.isFirst) this.close();
       else this.back();
       return true;
-    };
+    });
     return true;
   }
 
@@ -83,12 +80,12 @@ class Walkthrough {
 
   close() {
     if (!this.isOpen) return;
-    unmount(this.#screen); // puts the borrowed settings back, right away
+    unmount(this.#screen);
     this.#screen = undefined;
     this.isOpen = false;
     document.documentElement.style.overflow = "";
     markSetupDone();
-    window.agBack = this.#appBack;
+    this.#stopBack?.();
     this.#afterClose?.();
   }
 }
