@@ -1,6 +1,6 @@
 // aGoldenHub for Windows: every aGolden app in one window, the version installed on this PC, the newest version
 // on GitHub, one-click install / update, and a Windows notification when something has an update.
-// The screen is static/index.html (shared with the Android app); this file is the Windows side of it.
+// The screen is ui-build/index.html (built by SvelteKit from src/) (shared with the Android app); this file is the Windows side of it.
 // this app's own portable/AppImage settings: kept (checked) in self.js, removed from the environment so nothing it
 // starts (apps it opens, tools, games) takes this app's file for its own
 require("./self").clean();
@@ -801,11 +801,11 @@ function iconsFor() {
   trayIcons = {};
   try {
     const html = fs.readFileSync(
-      path.join(__dirname, "..", "static", "index.html"),
+      path.join(__dirname, "..", "ui-build", "index.html"),
       "utf8",
     );
     for (const m of html.matchAll(
-      /"([a-z-]+)": "(data:image\/png;base64,[A-Za-z0-9+/=]+)"/g,
+      /"?([a-z-]+)"?\s*:\s*"(data:image\/png;base64,[A-Za-z0-9+/=]+)"/g,
     )) {
       try {
         trayIcons[m[1]] = nativeImage
@@ -990,10 +990,10 @@ async function download(key, url, dest) {
 function iconPng(key) {
   try {
     const m = new RegExp(
-      '"' + key + '": "data:image/png;base64,([A-Za-z0-9+/=]+)"',
+      '"?\\b' + key + '"?\\s*:\\s*"data:image/png;base64,([A-Za-z0-9+/=]+)"',
     ).exec(
       fs.readFileSync(
-        path.join(__dirname, "..", "static", "index.html"),
+        path.join(__dirname, "..", "ui-build", "index.html"),
         "utf8",
       ),
     );
@@ -2081,7 +2081,7 @@ function createWindow() {
       return; // the page reloading itself (a new language): allowed
     if (!url.startsWith("file://")) e.preventDefault();
   });
-  win.loadFile(path.join(__dirname, "..", "static", "index.html"));
+  win.loadFile(path.join(__dirname, "..", "ui-build", "index.html"));
   require("./tray").attach(win, {
     noStart: true,
     ownClose: true,

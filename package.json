@@ -7,13 +7,20 @@
   "license": "MIT",
   "main": "./desktop/main.js",
   "scripts": {
-    "start": "electron ./desktop/main.js",
-    "dist": "electron-builder --win portable --x64 --publish never",
-    "dist:linux": "electron-builder --linux AppImage --x64 --publish never"
+    "dev:ui": "vite dev",
+    "build:ui": "vite build",
+    "start": "npm run build:ui && electron ./desktop/main.js",
+    "dist": "npm run build:ui && electron-builder --win portable --x64 --publish never",
+    "dist:linux": "npm run build:ui && electron-builder --linux AppImage --x64 --publish never"
   },
   "devDependencies": {
+    "@sveltejs/adapter-static": "^4.0.1",
+    "@sveltejs/kit": "^3.4.1",
+    "@sveltejs/vite-plugin-svelte": "^7.3.2",
     "electron": "45.3.2",
-    "electron-builder": "26.18.1"
+    "electron-builder": "26.18.1",
+    "svelte": "^5.59.2",
+    "vite": "^8.4.0"
   },
   "build": {
     "afterPack": "./desktop/ag-afterpack.js",
@@ -32,7 +39,8 @@
       "desktop/admincan.js",
       "desktop/lnx.js",
       "desktop/update-config.json",
-      "static/**/*"
+      "static/icon.png",
+      "ui-build/index.html"
     ],
     "directories": {
       "output": "dist"

@@ -20,6 +20,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # the page (SvelteKit, src/ -> ui-build/index.html) comes first: the APK and the .exe both ship it
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Build the page
+        run: |
+          npm install --no-audit --no-fund
+          npm run build:ui
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -52,9 +61,6 @@ jobs:
         run: gradle :app:assembleRelease --no-daemon
       - run: cp android/app/build/outputs/apk/release/app-release.apk aGoldenHub.apk
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
       - name: Build aGoldenHub.exe
         env:
           UPDATE_TOKEN: ""

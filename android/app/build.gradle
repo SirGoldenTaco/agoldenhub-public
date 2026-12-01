@@ -22,6 +22,6 @@ android {
         release { minifyEnabled false; signingConfig signingConfigs.release }
     }
     buildFeatures { buildConfig true }
-    sourceSets { main { assets.srcDirs = ['../../static'] } }
+    sourceSets { main { assets.srcDirs = ['../../ui-build'] } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }

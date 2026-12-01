@@ -8,3 +8,5 @@ android/build/
 local.properties
 *.apk
 *.exe
+.svelte-kit/
+ui-build/

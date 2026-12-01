@@ -1549,6 +1549,7 @@
         visibility: hidden !important;
       }
     </style>
+    %sveltekit.head%
   </head>
   <body>
     <div id="verbar">&nbsp;</div>
@@ -5689,5 +5690,6 @@
         else go();
       })();
     </script>
+    <div id="svelte" style="display: contents">%sveltekit.body%</div>
   </body>
 </html>
