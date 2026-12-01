@@ -1,12 +1,12 @@
 /* The Danger zone at the bottom of Settings (above Updates): "Reset the app", "Uninstall" and "Uninstall
  * and delete its settings", so an app can be removed without anything else installed.
- * Wired by tray.js (the same window.trayOpt channel).
+ * Wired by tray.ts (the same window.trayOpt channel).
  * Each one is pressed 3 times on the page, then THIS file asks once more in a Windows/Linux pop-up, so nothing on the page
  * can do it by itself. What it can, the app removes itself; what only works once it has closed (its own .exe, its
  * settings folder in use) is done by one plain, visible command window after it quits. Uninstall deletes only the app's
  * own .exe (wherever it is) and its own install folder (%LOCALAPPDATA%\Programs\aGolden…), never any other folder.
  * An unzipped copy (a folder with the .exe and its files side by side): only the files on its own list
- * (resources\app-files.json, written at build time by ag-afterpack.js) that still have the same name, size and SHA-256 are deleted,
+ * (resources\app-files.json, written at build time by ag-afterpack.cjs) that still have the same name, size and SHA-256 are deleted,
  * then its folders and the folder itself only if nothing else is left in them. Never a pattern. Files you saved with the app (Documents\<app> or the folder you picked) are never deleted here. */
 import fs from 'node:fs';
 import os from 'node:os';
@@ -383,7 +383,7 @@ async function handle(v: unknown) {
 }
 
 let wired = false;
-let trayApi: { appName: () => string } = { appName: () => '' }; // what tray.js hands over in wire() (tray.js imports this file, so it can't be imported here)
+let trayApi: { appName: () => string } = { appName: () => '' }; // what tray.ts hands over in wire() (tray.ts imports this file, so it can't be imported here)
 export const wire = (tray: {
 	appName: () => string;
 	extend: (key: string, fn: Extension) => void;

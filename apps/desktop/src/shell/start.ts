@@ -1,5 +1,5 @@
 // Starting the app: everything with a side effect (listeners, the single-instance claim, the first window) is here,
-// and runs when main.js calls start(). Importing any other file does nothing by itself.
+// and runs when main.ts calls start(). Importing any other file does nothing by itself.
 import { app, Notification } from 'electron';
 import {
 	ICON,
@@ -19,7 +19,6 @@ import {
 	forgetUsage,
 	helperStart,
 	loadData,
-	needsUpdate,
 	refreshPage,
 	save,
 	saveUsage,
@@ -73,7 +72,7 @@ async function backgroundCheck() {
 	if (!D.notify) return;
 	await fetchLatest();
 	const s = await status(false);
-	const fresh = s.apps.filter((x) => needsUpdate(x) && D.notified[x.key] !== x.latest);
+	const fresh = s.apps.filter((x) => x.updatable && D.notified[x.key] !== x.latest);
 	if (!fresh.length) return;
 	for (const x of fresh) D.notified[x.key] = x.latest;
 	save();

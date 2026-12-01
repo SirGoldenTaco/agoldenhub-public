@@ -18,7 +18,7 @@ const tidy = (v: string | null | undefined): string => {
 	return p.join('.');
 };
 /** an app entry from status() that has a newer version to install */
-const needsUpdate = (x: AppStatus): boolean =>
+const needsUpdate = (x: Omit<AppStatus, 'updatable'>): boolean =>
 	x.here &&
 	x.installed &&
 	!x.selfUpdates &&
@@ -26,4 +26,4 @@ const needsUpdate = (x: AppStatus): boolean =>
 	!!x.version &&
 	cmp(x.latest, x.version) > 0;
 
-export { cmp, needsUpdate, tidy };
+export { needsUpdate, tidy };

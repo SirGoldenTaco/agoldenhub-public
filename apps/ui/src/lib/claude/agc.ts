@@ -9,7 +9,7 @@ import { isRecord } from '#lib/guards.js';
 import { claudeKey } from './key.svelte.js';
 
 /** a Messages API request, as it is sent */
-export type ClaudeRequest = Record<string, unknown>;
+type ClaudeRequest = Record<string, unknown>;
 
 type ContentBlock =
 	| { type: 'text'; text: string }
@@ -17,7 +17,7 @@ type ContentBlock =
 	| { type: 'other' };
 
 /** the part of a Messages API answer that is used here */
-export interface ClaudeAnswer {
+interface ClaudeAnswer {
 	content: ContentBlock[];
 }
 

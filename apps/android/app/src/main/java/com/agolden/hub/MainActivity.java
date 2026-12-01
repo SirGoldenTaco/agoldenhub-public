@@ -139,7 +139,7 @@ public class MainActivity extends Activity {
                 if (a.optString("url").startsWith("http")) { final String u = a.optString("url"); runOnUiThread(() -> openLink(u)); }
                 return new JSONObject();
             case "open": {
-                String[] app = Hub.find(a.optString("key"));
+                String[] app = Hub.find(this, a.optString("key"));
                 if (app == null) throw new Exception("Unknown app.");
                 if ("hub".equals(app[0])) return new JSONObject();
                 Intent i = getPackageManager().getLaunchIntentForPackage(app[5]);
@@ -148,7 +148,7 @@ public class MainActivity extends Activity {
                 return new JSONObject();
             }
             case "uninstall": {
-                String[] app = Hub.find(a.optString("key"));
+                String[] app = Hub.find(this, a.optString("key"));
                 if (app == null || "hub".equals(app[0])) throw new Exception("That can't be uninstalled from here.");
                 final String pkg = app[5], appName = app[1];
                 if (getPackageManager().getLaunchIntentForPackage(pkg) == null) {
@@ -196,7 +196,7 @@ public class MainActivity extends Activity {
             }
             case "running": return new JSONObject().put("keys", new org.json.JSONArray(Hub.running(this)));
             case "stop": {
-                String[] app = Hub.find(a.optString("key"));
+                String[] app = Hub.find(this, a.optString("key"));
                 if (app == null || "hub".equals(app[0])) throw new Exception("That can't be stopped from here.");
                 if (!Hub.prefs(this).getBoolean("root", false)) throw new Exception("Turn on root in Settings to stop apps from here.");
                 // stop-app (Android 14+) stops it like Force stop but leaves its alarms and jobs; older Android: force-stop
@@ -205,7 +205,7 @@ public class MainActivity extends Activity {
                 return new JSONObject().put("note", app[1] + " was stopped.");
             }
             case "forceClose": {
-                String[] app = Hub.find(a.optString("key"));
+                String[] app = Hub.find(this, a.optString("key"));
                 if (app == null || "hub".equals(app[0])) throw new Exception("That can't be force closed from here.");
                 final String pkg = app[5], appName = app[1];
                 try { getPackageManager().getPackageInfo(pkg, 0); } catch (Exception e) { throw new Exception(appName + " isn't installed on this phone."); }
@@ -239,7 +239,7 @@ public class MainActivity extends Activity {
     private final java.util.Map<Integer, java.util.concurrent.ArrayBlockingQueue<String[]>> results = new java.util.concurrent.ConcurrentHashMap<>();
 
     private JSONObject install(String key, boolean all) throws Exception {
-        String[] app = Hub.find(key);
+        String[] app = Hub.find(this, key);
         if (app == null) throw new Exception("Unknown app.");
         if (Hub.useRoot(this)) {                  // root: no Android prompt at all, also for a first install
             java.io.File f = Hub.download(this, key, pct -> js("window.hubProgress&&window.hubProgress(" + JSONObject.quote(key) + "," + pct + ",\"Downloading… " + pct + "%\")"));

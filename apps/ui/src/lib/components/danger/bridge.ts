@@ -5,7 +5,7 @@ export interface DangerInfo {
 	android?: boolean;
 	can?: Partial<Record<DangerAction, boolean>>;
 }
-export interface DangerResult {
+interface DangerResult {
 	ok?: boolean;
 	cancelled?: boolean;
 	note?: string;
@@ -41,7 +41,7 @@ function parseResult(raw: unknown): DangerResult {
 }
 
 /**
- * Who does the work: the Android app (AGDanger, Danger.java) or the Windows / Linux app (trayOpt, desktop/danger.js).
+ * Who does the work: the Android app (AGDanger, Danger.java) or the Windows / Linux app (trayOpt, apps/desktop/src/shell/danger.ts).
  * Either one asks once more in its own pop-up before it does anything.
  *
  * @param host the window

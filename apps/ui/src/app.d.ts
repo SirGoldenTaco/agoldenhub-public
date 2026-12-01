@@ -5,11 +5,11 @@ import type { InstallResult } from '#lib/types.js';
 
 declare global {
 	interface Window {
-		/** Windows / Linux app (desktop/preload.cjs): one call to the main process, answering with whatever the call returns */
+		/** Windows / Linux app (apps/desktop/preload.cjs): one call to the main process, answering with whatever the call returns */
 		HUBW?: { call(name: string, args: Record<string, unknown>): Promise<unknown> };
 		/** Android app (MainActivity.java): the answer comes later, through window.hubDone with the same id */
 		HUBA?: { call(name: string, args: string, id: number): void };
-		/** Windows / Linux app (desktop/preload.cjs): the tray / window options and the Danger zone, one channel */
+		/** Windows / Linux app (apps/desktop/preload.cjs): the tray / window options and the Danger zone, one channel */
 		trayOpt?: (value?: Record<string, unknown>) => Promise<unknown>;
 		/** Android app (Danger.java): both answer right away, in JSON */
 		AGDanger?: { info(): string; run(action: DangerAction): string };

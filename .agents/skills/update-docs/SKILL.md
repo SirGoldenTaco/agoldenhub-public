@@ -10,6 +10,7 @@ Update README.md files in the folders where code was changed. Documentation live
 ## When to Use
 
 Activate this skill when:
+
 - The user explicitly asks to update documentation after changes
 - After completing a task that adds, removes, or significantly modifies files in a component/abstraction folder
 
@@ -31,26 +32,29 @@ Each folder's README follows this skeleton (sections included only when relevant
 One-sentence overview. Contains **N files**.
 
 ## Architecture
+
 [Only if the folder has a non-obvious entry point, router, or coordination pattern]
 
 ## Components / Modules / Types
+
 [Table or bullet list of files with one-line descriptions]
 
 ## Pattern
+
 [Code snippet showing the common pattern, if one exists]
 ```
 
 ## What to Document
 
-| Change Type | Documentation Action |
-|---|---|
-| New file added | Add entry to the file list with one-line description |
-| File removed | Remove entry from the file list |
-| File renamed | Update the entry |
-| New pattern introduced | Add/update the Pattern section |
-| Architecture change | Update the Architecture section |
-| File count changed | Update the count in the overview line |
-| New block/menu/popup type | Add to the relevant type list |
+| Change Type               | Documentation Action                                 |
+| ------------------------- | ---------------------------------------------------- |
+| New file added            | Add entry to the file list with one-line description |
+| File removed              | Remove entry from the file list                      |
+| File renamed              | Update the entry                                     |
+| New pattern introduced    | Add/update the Pattern section                       |
+| Architecture change       | Update the Architecture section                      |
+| File count changed        | Update the count in the overview line                |
+| New block/menu/popup type | Add to the relevant type list                        |
 
 ## What NOT to Document
 
@@ -79,6 +83,7 @@ One-sentence overview. Contains **N files**.
 ## Examples
 
 ### File added to block/
+
 ```
 Change: Added `src/ts/component/block/ai.tsx`
 
@@ -89,6 +94,7 @@ Action: Edit `src/ts/component/block/README.md`
 ```
 
 ### New store added
+
 ```
 Change: Added `src/ts/store/theme.ts`
 
@@ -98,6 +104,7 @@ Action: Edit `src/ts/store/README.md`
 ```
 
 ### File removed from menu/
+
 ```
 Change: Removed `src/ts/component/menu/legacySearch.tsx`
 
@@ -107,6 +114,7 @@ Action: Edit `src/ts/component/menu/README.md`
 ```
 
 ### New subfolder created
+
 ```
 Change: Created `src/ts/component/block/ai/` with index.tsx, toolbar.tsx, preview.tsx
 

@@ -23,16 +23,28 @@ final class Hub {
     static final String OWNER = "SirGoldenTaco";
     static final long CHECK_EVERY = 3 * 3600 * 1000L;
 
-    /** key, name, icon, description, GitHub repo, Android package ("" = none), APK file in the release ("" = updates itself), Windows too? */
-    static final String[][] APPS = {
-            {"hub", "aGoldenHub", "🏠", "This app: all your aGolden apps, their versions and updates", "agoldenhub-public", "com.agolden.hub.public", "aGoldenHub.apk", "y"},
-            {"flipfuse", "aGoldenTimer", "🪙", "Timers, alarms, a random timer, coin flips and dice", "agoldentimer-public", "com.agolden.flipfuse.public", "aGoldenTimer.apk", "y"},
-            {"agoldenspecs", "aGoldenSpecs", "🧾", "Spec report of this device (general, detailed, highly detailed), saved as a picture and a text file", "agoldenspecs-public", "com.agolden.specs.public", "aGoldenSpecs.apk", "y"},
-            {"agoldennoise", "aGoldenNoise", "🌊", "Makes long brown, pink or white noise files that loop seamlessly (for a USB key)", "agoldennoise-public", "com.agolden.noise.public", "aGoldenNoise.apk", "y"},
-            {"agoldenmeme", "aGoldenMeme", "😂", "Makes memes from popular templates or your own pictures: text, pictures, drawing", "agoldenmeme-public", "com.agolden.meme.public", "aGoldenMeme.apk", "y"},
-    };
+    private static String[][] apps;
 
-    static String[] find(String key) { for (String[] a : APPS) if (a[0].equals(key)) return a; return null; }
+    /** The phone's apps: the entries of catalog.json (the list the page and the desktop app use too, shipped in this
+     *  APK's assets) that have an "android": { package, apk }. Each row: key, name, icon, description, GitHub repo,
+     *  Android package, APK file in the release, platforms ("both" when there is a Windows or Linux version too). */
+    static synchronized String[][] apps(Context c) {
+        if (apps != null) return apps;
+        List<String[]> out = new ArrayList<>();
+        try {
+            JSONArray all = new JSONArray(readAll(c.getAssets().open("catalog.json")));
+            for (int i = 0; i < all.length(); i++) {
+                JSONObject e = all.getJSONObject(i), an = e.optJSONObject("android");
+                if (an == null) continue;
+                boolean desktop = e.optJSONObject("win") != null || e.optJSONObject("linux") != null;
+                out.add(new String[]{e.getString("key"), e.getString("name"), e.optString("icon"), e.optString("desc"), e.getString("repo"),
+                        an.getString("package"), an.getString("apk"), desktop ? "both" : "android"});
+            }
+        } catch (Exception e) { log("catalog.json couldn't be read: " + e); }
+        return apps = out.toArray(new String[0][]);
+    }
+
+    static String[] find(Context c, String key) { for (String[] a : apps(c)) if (a[0].equals(key)) return a; return null; }
     static SharedPreferences prefs(Context c) { return c.getSharedPreferences("hub", Context.MODE_PRIVATE); }
 
     static int cmp(String a, String b) {
@@ -77,7 +89,7 @@ final class Hub {
         List<String> out = new ArrayList<>();
         if (!useRoot(c)) return out;
         StringBuilder cmd = new StringBuilder();
-        for (String[] a : APPS) if (!"hub".equals(a[0])) cmd.append("pidof ").append(a[5]).append(" >/dev/null && echo ").append(a[0]).append(";");
+        for (String[] a : apps(c)) if (!"hub".equals(a[0])) cmd.append("pidof ").append(a[5]).append(" >/dev/null && echo ").append(a[0]).append(";");
         for (String line : su(cmd.toString()).split("\n")) if (!line.trim().isEmpty()) out.add(line.trim());
         return out;
     }
@@ -86,7 +98,7 @@ final class Hub {
 
     /** Downloads the newest APK of an app into a file. */
     static java.io.File download(Context c, String key, Progress pr) throws Exception {
-        String[] app = find(key);
+        String[] app = find(c, key);
         JSONObject l = latestCache(c).optJSONObject(key);
         String url = l == null ? "" : l.optString("url");
         if (app == null || url.isEmpty()) throw new Exception("Couldn't find the Android file in the newest release. Check for updates and try again.");
@@ -168,7 +180,7 @@ final class Hub {
             try {
                 java.io.File f = download(c, u[0], null);
                 if ("hub".equals(u[0])) prefs(c).edit().putString("autoDid", String.join(", ", did)).apply();
-                if (rootInstall(c, find(u[0])[5], f).isEmpty()) did.add(u[1] + " " + u[2]);
+                if (rootInstall(c, find(c, u[0])[5], f).isEmpty()) did.add(u[1] + " " + u[2]);
             } catch (Exception ignored) { }
         }
         return did;
@@ -186,11 +198,9 @@ final class Hub {
      *  keeps the short limits. */
     static void fetchLatest(Context c, boolean manual) {
         JSONObject all = latestCache(c);
-        ExecutorService pool = Executors.newFixedThreadPool(APPS.length);
-        for (String[] a : APPS) {
-            if (a[6].isEmpty()) continue;
-            pool.execute(() -> fetchOne(all, a, manual));
-        }
+        String[][] list = apps(c);
+        ExecutorService pool = Executors.newFixedThreadPool(Math.max(1, list.length));
+        for (String[] a : list) pool.execute(() -> fetchOne(all, a, manual));
         pool.shutdown();
         try { pool.awaitTermination(manual ? 40 : 8, TimeUnit.SECONDS); } catch (InterruptedException ignored) { }
         pool.shutdownNow();
@@ -284,7 +294,7 @@ final class Hub {
     static JSONObject status(Context c, boolean fresh) throws Exception {
         boolean missing = false;        // an app just added to the list that GitHub hasn't been asked about yet
         JSONObject known = latestCache(c);
-        for (String[] a : APPS) if (!a[6].isEmpty() && !known.has(a[0])) missing = true;
+        for (String[] a : apps(c)) if (!known.has(a[0])) missing = true;
         // GitHub, the usage numbers and the running check at the same time instead of one after the other
         java.util.concurrent.Future<java.util.Map<String, Long>> useF = SIDE.submit(() -> usage(c));
         java.util.concurrent.Future<List<String>> runF = SIDE.submit(() -> running(c));
@@ -295,32 +305,26 @@ final class Hub {
         List<String> run;
         try { use = useF.get(20, TimeUnit.SECONDS); } catch (Exception e) { use = new java.util.HashMap<>(); }
         try { run = runF.get(10, TimeUnit.SECONDS); } catch (Exception e) { run = new ArrayList<>(); }
-        for (String[] a : APPS) {
+        for (String[] a : apps(c)) {
             String v = installedVersion(c, a[5]);
             JSONObject l = latest.optJSONObject(a[0]);
-            boolean self = a[6].isEmpty();
+            String newest = l == null ? "" : l.optString("version");
             apps.put(new JSONObject().put("key", a[0]).put("name", a[1]).put("icon", a[2]).put("desc", a[3]).put("repo", a[4])
-                    .put("platforms", "y".equals(a[7]) ? "both" : "android").put("here", true).put("installed", v != null).put("version", v == null ? "" : v)
-                    .put("latest", self || l == null ? "" : l.optString("version")).put("latestError", self || l == null ? "" : l.optString("error"))
-                    .put("selfUpdates", self).put("installUrl", "").put("installHint", "")
+                    .put("platforms", a[7]).put("here", true).put("installed", v != null).put("version", v == null ? "" : v)
+                    .put("latest", newest).put("latestError", l == null ? "" : l.optString("error"))
+                    .put("selfUpdates", false).put("updatable", v != null && !newest.isEmpty() && cmp(newest, v) > 0)
+                    .put("installUrl", "").put("installHint", "")
                     .put("use", use.containsKey(a[5]) ? use.get(a[5]) : 0).put("running", run.contains(a[0])));
         }
-        JSONArray extras = new JSONArray();
         return new JSONObject().put("platform", "android").put("version", BuildConfig.VERSION_NAME).put("hasToken", !BuildConfig.UPDATE_TOKEN.isEmpty())
-                .put("notify", prefs(c).getBoolean("notify", false)).put("root", useRoot(c)).put("auto", prefs(c).getBoolean("auto", false)).put("checkedAt", prefs(c).getLong("checkedAt", 0)).put("extras", extras).put("apps", apps);
-    }
-    private static JSONObject extra(String name, String icon, String desc, String l1, String u1, String l2, String u2) throws Exception {
-        JSONArray links = new JSONArray().put(new JSONObject().put("label", l1).put("url", u1));
-        if (l2 != null) links.put(new JSONObject().put("label", l2).put("url", u2));
-        return new JSONObject().put("name", name).put("icon", icon).put("desc", desc).put("links", links);
+                .put("notify", prefs(c).getBoolean("notify", false)).put("root", useRoot(c)).put("auto", prefs(c).getBoolean("auto", false)).put("checkedAt", prefs(c).getLong("checkedAt", 0)).put("apps", apps);
     }
 
     /** Apps installed here that have a newer version out: {name, version} pairs. */
     static List<String[]> updates(Context c) {
         List<String[]> out = new ArrayList<>();
         JSONObject latest = latestCache(c);
-        for (String[] a : APPS) {
-            if (a[6].isEmpty()) continue;
+        for (String[] a : apps(c)) {
             String v = installedVersion(c, a[5]);
             JSONObject l = latest.optJSONObject(a[0]);
             if (v == null || l == null || l.optString("version").isEmpty()) continue;

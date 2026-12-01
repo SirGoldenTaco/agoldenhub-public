@@ -23,7 +23,7 @@ export const APPS: App[] = catalog;
 const adminFile = readAsset('admin-can.json');
 const ADMIN_CAN: Record<string, unknown> = isRecord(adminFile) ? adminFile : {};
 
-/* On Linux the same window and the same steps, with each app's AppImage in place of its exe (platform/lnx.js does the
+/* On Linux the same window and the same steps, with each app's AppImage in place of its exe (platform/lnx.ts does the
    Linux side). Each app keeps the systems it has (for the "Windows and Android only" label); a.win then means "the file
    for this computer", so the rest of the code works unchanged for both. Apps without a Linux version show as not available. */
 for (const a of APPS) {

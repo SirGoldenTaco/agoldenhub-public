@@ -1,4 +1,4 @@
-// What the host (the desktop app's desktop/core/status.ts, or the Android app's Hub.java) sends back for "status", and
+// What the host (the desktop app's apps/desktop/src/core/status.ts, or the Android app's Hub.java) sends back for "status", and
 // how the page reads it: the answer is `unknown` when it arrives, and parseHubInfo turns it into these.
 import { asNumber, asString, asStrings, isRecord } from '#lib/guards.js';
 
@@ -25,6 +25,8 @@ export interface AppEntry {
 	latest: string;
 	latestError: string;
 	selfUpdates: boolean;
+	/** installed, and GitHub has a newer version (the host compares the versions) */
+	updatable: boolean;
 	installUrl: string;
 	installHint: string;
 	fixedPlace: boolean;
@@ -115,6 +117,7 @@ function parseApp(raw: unknown): AppEntry | null {
 		latest: asString(raw.latest),
 		latestError: asString(raw.latestError),
 		selfUpdates: !!raw.selfUpdates,
+		updatable: !!raw.updatable,
 		installUrl: asString(raw.installUrl),
 		installHint: asString(raw.installHint),
 		fixedPlace: !!raw.fixedPlace,

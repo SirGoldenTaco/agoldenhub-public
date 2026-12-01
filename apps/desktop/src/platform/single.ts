@@ -80,7 +80,7 @@ export function claim(app: App, name: string): boolean {
 		});
 		return true;
 	}
-	// a second copy: the rest of main.js doesn't run. Ask what to do, then leave.
+	// a second copy: the rest of start() doesn't run. Ask what to do, then leave.
 	// started by Windows at sign-in (--hidden) while a copy already runs: nothing to ask, just leave quietly
 	if (START_HIDDEN) {
 		app.exit(0);

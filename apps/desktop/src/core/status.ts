@@ -9,7 +9,7 @@ import { adminCan, APPS, installable } from './catalog.js';
 import { LNX, state } from '../base/index.js';
 import type { AppStatus, Latest, Status } from '../base/index.js';
 import { exeKeys, lastUsed, useScore } from './usage.js';
-import { tidy } from './versions.js';
+import { needsUpdate, tidy } from './versions.js';
 let statusBusy: Promise<Status> | null = null,
 	statusFreshBusy: Promise<Status> | null = null,
 	staleAskedAt = 0;
@@ -82,7 +82,7 @@ async function statusNow(fresh: boolean): Promise<Status> {
 							: '';
 			}
 		}
-		return {
+		const entry: Omit<AppStatus, 'updatable'> = {
 			key: a.key,
 			name: a.name,
 			icon: a.icon,
@@ -107,6 +107,7 @@ async function statusNow(fresh: boolean): Promise<Status> {
 			admin: !LNX && !!(D.admin && D.admin[a.key]) && adminCan(a.key).length > 0,
 			adminCan: LNX ? [] : adminCan(a.key)
 		};
+		return { ...entry, updatable: needsUpdate(entry) };
 	});
 	state.lastApps = apps;
 	notifyApps();

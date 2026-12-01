@@ -10,6 +10,7 @@ Analyze recent code changes in anytype-ts, map them to testable user-facing beha
 ## When to Use
 
 Activate this skill when:
+
 - After implementing a new feature or modifying existing functionality
 - After editor/component changes that affect user interactions
 - The user explicitly asks to add tests for recent changes
@@ -56,19 +57,24 @@ Write a test plan in `../anytype-desktop-suite/specs/` following this format:
 **Date:** YYYY-MM-DD
 
 ## Prerequisites
+
 - Seed: `tests/seed.spec.ts` (creates account, opens vault)
 - Any additional setup needed
 
 ### 1. Test Group Name
+
 **Seed:** `tests/seed.spec.ts`
 
 #### 1.1 Scenario Name
+
 **Steps:**
+
 1. Step description
 2. Step description
-**Expected:** What should happen
+   **Expected:** What should happen
 
 #### 1.2 Another Scenario
+
 ...
 ```
 
@@ -77,6 +83,7 @@ Write a test plan in `../anytype-desktop-suite/specs/` following this format:
 Create test files in `../anytype-desktop-suite/tests/` following these strict conventions:
 
 #### File Structure
+
 ```typescript
 // spec: specs/plan-name.md
 // seed: tests/seed.spec.ts
@@ -87,22 +94,22 @@ import { restartGrpcServer } from '../../src/helpers/test-server';
 import { SidebarPage } from '../../src/pages/main/sidebar.page';
 
 test.describe('Feature Area', () => {
-  test.describe.configure({ mode: 'serial' });
+	test.describe.configure({ mode: 'serial' });
 
-  test.beforeAll(async () => {
-    await restartGrpcServer();
-  });
+	test.beforeAll(async () => {
+		await restartGrpcServer();
+	});
 
-  test('should do the expected behavior', async ({ page, translations }) => {
-    const sidebar = new SidebarPage(page, translations);
-    await sidebar.waitForReady();
+	test('should do the expected behavior', async ({ page, translations }) => {
+		const sidebar = new SidebarPage(page, translations);
+		await sidebar.waitForReady();
 
-    // Step: Description of what we're doing
-    await page.getByText(translations.someTranslationKey).click();
+		// Step: Description of what we're doing
+		await page.getByText(translations.someTranslationKey).click();
 
-    // Verify: Expected outcome
-    await expect(page.locator('#some-element')).toBeVisible();
-  });
+		// Verify: Expected outcome
+		await expect(page.locator('#some-element')).toBeVisible();
+	});
 });
 ```
 
@@ -124,24 +131,24 @@ If the changed feature needs new page interactions not covered by existing page 
 import { BasePage } from '../base.page';
 
 export class FeaturePage extends BasePage {
-  // Locators
-  get someButton() {
-    return this.page.locator('#some-button');
-  }
+	// Locators
+	get someButton() {
+		return this.page.locator('#some-button');
+	}
 
-  get someText() {
-    return this.page.getByText(this.t('translationKey'));
-  }
+	get someText() {
+		return this.page.getByText(this.t('translationKey'));
+	}
 
-  // Actions
-  async waitForReady() {
-    await this.someButton.waitFor({ state: 'visible' });
-  }
+	// Actions
+	async waitForReady() {
+		await this.someButton.waitFor({ state: 'visible' });
+	}
 
-  async doSomething() {
-    await this.someButton.click();
-    await expect(this.someText).toBeVisible();
-  }
+	async doSomething() {
+		await this.someButton.click();
+		await expect(this.someText).toBeVisible();
+	}
 }
 ```
 
@@ -151,7 +158,7 @@ Page objects go in `../anytype-desktop-suite/src/pages/` in the appropriate subd
 
 After generating tests, provide a summary:
 
-```
+````
 ## QA Engineer Summary
 
 ### Changes Analyzed
@@ -172,7 +179,8 @@ After generating tests, provide a summary:
 ### Run Tests
 ```bash
 cd ../anytype-desktop-suite && npm test -- tests/feature/scenario-name.spec.ts
-```
+````
+
 ```
 
 ## Finding Translation Keys
@@ -214,3 +222,4 @@ To find stable selectors for elements:
 - CSS-only changes (unless they affect element visibility/layout)
 - Backend (anytype-heart) changes — those have their own tests
 - Build/config changes
+```

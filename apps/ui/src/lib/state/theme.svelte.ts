@@ -1,10 +1,10 @@
-// The theme (Dark, Light, AMOLED). The first-paint script in src/lib/boot.js puts the saved one on <html> (data-agtheme)
+// The theme (Dark, Light, AMOLED). The first-paint script in lib/boot.ts puts the saved one on <html> (data-agtheme)
 // before anything shows; from then on this keeps it, saves it and tells the phone's bars.
 import { write } from '#lib/storage.js';
 
 const STORAGE_KEY = 'agolden-theme';
 const THEMES = ['dark', 'light', 'amoled'] as const;
-export type ThemeName = (typeof THEMES)[number];
+type ThemeName = (typeof THEMES)[number];
 
 /** the theme with this name, or null when there is none */
 const asTheme = (name: string | null): ThemeName | null =>

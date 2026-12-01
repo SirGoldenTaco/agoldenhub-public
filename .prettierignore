@@ -16,3 +16,7 @@ bun.lockb
 /apps/desktop/dist/
 .svelte-kit/
 .turbo/
+
+# vendored skills
+/.agents/
+skills-lock.json

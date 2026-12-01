@@ -14,7 +14,10 @@
 			"file": "aGoldenHub.AppImage",
 			"data": "aGoldenHub"
 		},
-		"android": true
+		"android": {
+			"package": "com.agolden.hub.public",
+			"apk": "aGoldenHub.apk"
+		}
 	},
 	{
 		"key": "flipfuse",
@@ -32,7 +35,10 @@
 			"data": "aGoldenTimer",
 			"home": "share"
 		},
-		"android": true
+		"android": {
+			"package": "com.agolden.flipfuse.public",
+			"apk": "aGoldenTimer.apk"
+		}
 	},
 	{
 		"key": "agoldenspecs",
@@ -49,7 +55,10 @@
 			"file": "aGoldenSpecs.AppImage",
 			"data": "aGoldenSpecs"
 		},
-		"android": true
+		"android": {
+			"package": "com.agolden.specs.public",
+			"apk": "aGoldenSpecs.apk"
+		}
 	},
 	{
 		"key": "agoldennoise",
@@ -66,7 +75,10 @@
 			"file": "aGoldenNoise.AppImage",
 			"data": "aGoldenNoise"
 		},
-		"android": true
+		"android": {
+			"package": "com.agolden.noise.public",
+			"apk": "aGoldenNoise.apk"
+		}
 	},
 	{
 		"key": "agoldenmeme",
@@ -83,7 +95,10 @@
 			"file": "aGoldenMeme.AppImage",
 			"data": "aGoldenMeme"
 		},
-		"android": true
+		"android": {
+			"package": "com.agolden.meme.public",
+			"apk": "aGoldenMeme.apk"
+		}
 	},
 	{
 		"key": "agoldenfinder",

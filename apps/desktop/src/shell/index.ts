@@ -2,5 +2,4 @@
 // folder below it.
 // Files inside the folder import each other directly; other folders import from here.
 
-export { showWindow } from './window.js';
 export { start } from './start.js';

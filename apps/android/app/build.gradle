@@ -23,5 +23,8 @@ android {
     }
     buildFeatures { buildConfig true }
     sourceSets { main { assets.srcDirs = ['../../ui/build'] } }
+    // the ui build also holds what only the desktop app reads (admin-can.json, icon.png, icon.ico); keep them out of the
+    // APK. The rest is AGP's default list (it already skips folders starting with "_", like _app/).
+    androidResources { ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:<dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~:!admin-can.json:!icon.png:!*.ico' }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }

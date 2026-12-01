@@ -31,21 +31,6 @@ export function ago(time: number, now = Date.now()): string {
 	return new Date(time).toLocaleDateString();
 }
 
-const versionNumbers = (version: string): number[] =>
-	(version || '')
-		.replace(/^v/, '')
-		.split('.')
-		.map((part) => parseInt(part, 10) || 0);
-
-function compareVersions(a: string, b: string): number {
-	const x = versionNumbers(a),
-		y = versionNumbers(b);
-	for (let i = 0; i < Math.max(x.length, y.length); i++) {
-		if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) ? 1 : -1;
-	}
-	return 0;
-}
-
 /** "v1.2.0" -> "1.2" */
 export function tidyVersion(version: string | null | undefined): string {
 	const parts = (version || '').replace(/^v/, '').split('.');
@@ -59,7 +44,7 @@ export const isDesktop = (platform: Platform | ''): boolean =>
 const desktopName = (platform: Platform | ''): string =>
 	platform === 'linux' ? 'Linux' : 'Windows';
 
-export type StatusKind = 'na' | 'none' | 'self' | 'upd' | 'ok' | 'unk';
+type StatusKind = 'na' | 'none' | 'self' | 'upd' | 'ok' | 'unk';
 
 export function appStatus(
 	app: AppEntry,
@@ -78,8 +63,7 @@ export function appStatus(
 		};
 	if (!app.installed) return { kind: 'none', label: 'Not installed', pill: '' };
 	if (app.selfUpdates) return { kind: 'self', label: 'Installed', pill: 'ok' };
-	if (app.latest && app.version && compareVersions(app.latest, app.version) > 0)
-		return { kind: 'upd', label: 'Update available', pill: 'upd' };
+	if (app.updatable) return { kind: 'upd', label: 'Update available', pill: 'upd' };
 	if (app.latest && app.version) return { kind: 'ok', label: 'Up to date', pill: 'ok' };
 	return { kind: 'unk', label: 'Installed', pill: 'ok' };
 }
@@ -130,7 +114,7 @@ export function listOrder(apps: AppEntry[], platform: Platform | '', query: stri
 }
 
 /** a piece of an app's versions line */
-export interface VersionPart {
+interface VersionPart {
 	text: string;
 	tag: '' | 'b' | 'bad';
 }

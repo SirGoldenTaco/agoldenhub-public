@@ -3,7 +3,6 @@ import {
 	APPS,
 	events,
 	lastUsed,
-	needsUpdate,
 	noteOpened,
 	pageRun,
 	refreshPage,
@@ -44,7 +43,7 @@ function trayMenu() {
 		apps = state.lastApps;
 	const used: Record<string, number> = {};
 	for (const x of apps) if (x.here && x.installed && x.key !== 'hub') used[x.key] = lastUsed(x); // once each, not on every comparison
-	const ups = apps.filter(needsUpdate),
+	const ups = apps.filter((x) => x.updatable),
 		mine = apps
 			.filter((x) => x.key in used)
 			.sort((a, b) => (used[b.key] ?? 0) - (used[a.key] ?? 0))
@@ -113,7 +112,7 @@ async function trayCheck() {
 	trayMenu();
 	try {
 		const s = await status(true);
-		const n = s.apps.filter(needsUpdate);
+		const n = s.apps.filter((x) => x.updatable);
 		new Notification({
 			title: n.length
 				? n.length === 1
@@ -153,5 +152,3 @@ export function createTray() {
 		});
 	} catch {}
 }
-
-export { trayMenu };

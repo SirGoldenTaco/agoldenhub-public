@@ -1,5 +1,5 @@
 /** `reg query` output as one row per value: the key it sits under, its name and its data. reg.exe separates the columns with four spaces. */
-export interface RegRow {
+interface RegRow {
 	key: string;
 	name: string;
 	data: string;

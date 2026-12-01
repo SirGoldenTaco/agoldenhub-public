@@ -99,7 +99,7 @@ export const end = (file: string, force?: boolean): boolean => {
    libfuse2 the Electron apps' AppImages need: then the app is unpacked to a temporary folder and run from there instead
    (APPIMAGE_EXTRACT_AND_RUN, a standard AppImage switch: a few seconds slower to open, otherwise the same). */
 let fuseOk: boolean | null = null;
-export const fuse = (): boolean => {
+const fuse = (): boolean => {
 	if (fuseOk !== null) return fuseOk;
 	const lib = [
 		'/usr/lib/x86_64-linux-gnu/libfuse.so.2',

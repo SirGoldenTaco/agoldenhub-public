@@ -298,9 +298,3 @@ export async function changeSetting(setting: BooleanSetting, on: boolean): Promi
 	}
 	void load(false);
 }
-
-/** a change in the rows the desktop app adds to Settings (desktop/tray.js, in #settings-host): it saves them itself,
- * and the status is asked again */
-export function onHostChange(event: Event): void {
-	if (event.target instanceof Element && event.target.closest('#settings-host')) void load(false);
-}

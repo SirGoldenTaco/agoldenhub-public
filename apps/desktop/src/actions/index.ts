@@ -3,5 +3,3 @@
 
 export { calls, registerCalls } from './calls.js';
 export { applyMenu, applyStartup, iconPng } from './system.js';
-export { install } from './install.js';
-export { uninstall } from './uninstall.js';

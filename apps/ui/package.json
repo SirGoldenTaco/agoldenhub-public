@@ -6,15 +6,19 @@
 	"scripts": {
 		"dev": "vite dev",
 		"build": "vite build",
-		"typecheck": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json"
+		"typecheck": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+		"lint": "eslint ."
 	},
 	"devDependencies": {
+		"@agoldenhub/eslint-config": "*",
 		"@sveltejs/adapter-static": "^4.0.1",
 		"@sveltejs/kit": "^3.4.1",
 		"@sveltejs/vite-plugin-svelte": "^7.3.2",
+		"eslint": "^10.16.0",
+		"eslint-plugin-svelte": "^3.24.1",
 		"svelte": "^5.59.2",
 		"svelte-check": "^4.7.9",
-		"typescript": "^7.0.2",
+		"typescript": "^6.0.3",
 		"vite": "^8.4.0"
 	},
 	"imports": {

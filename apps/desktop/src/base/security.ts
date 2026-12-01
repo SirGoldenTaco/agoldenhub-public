@@ -1,5 +1,5 @@
 // The trust boundary between the page and the machine. Nothing here touches Electron or the disk, so it is testable
-// alone (test/security.test.js). Everything the page sends is untrusted input until it passed through here.
+// alone (test/security.test.ts). Everything the page sends is untrusted input until it passed through here.
 
 /** Only http(s) goes to the user's browser; no file:, javascript:, custom protocol handlers, or malformed URLs. */
 function isWebUrl(url: unknown): boolean {

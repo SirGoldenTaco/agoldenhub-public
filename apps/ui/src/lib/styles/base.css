@@ -76,7 +76,7 @@ html[data-agtheme='light'] body {
 	color: var(--text, var(--fg));
 }
 
-/* until the start setup is up the app's screen stays hidden (src/lib/boot.js sets the class; components/setup lifts it) */
+/* until the start setup is up the app's screen stays hidden (lib/boot.ts sets the class; components/setup lifts it) */
 html.agsu-wait body > *:not(#ag-setup-o) {
 	visibility: hidden !important;
 }

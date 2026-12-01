@@ -3,7 +3,7 @@ import type { BrowserWindow, Tray } from 'electron';
 import type { ChildProcess } from 'node:child_process';
 
 /** the file an app ships for this computer (apps/ui/static/catalog.json "win"; on Linux made from "linux") */
-export interface WinFile {
+interface WinFile {
 	exe: string;
 	folder: string;
 	data?: string;
@@ -14,7 +14,7 @@ export interface WinFile {
 	service?: boolean;
 }
 
-export interface LinuxFile {
+interface LinuxFile {
 	file: string;
 	data: string;
 	home?: string;
@@ -32,7 +32,8 @@ export interface App {
 	installHint?: string;
 	win?: WinFile | null;
 	linux?: LinuxFile;
-	android?: boolean;
+	/** the Android app (read by Hub.java), false: none */
+	android?: { package: string; apk: string } | false;
 	/** the systems it has, for the "Windows and Android only" label (made when the catalog loads) */
 	on: string[];
 }
@@ -52,7 +53,7 @@ export interface Latest {
 	error?: string;
 }
 
-export interface InstalledVersion {
+interface InstalledVersion {
 	version: string;
 	path: string;
 	sig?: string;
@@ -111,6 +112,8 @@ export interface AppStatus {
 	running: boolean;
 	admin: boolean;
 	adminCan: string[];
+	/** installed here and GitHub has a newer version: the page shows this instead of comparing versions itself */
+	updatable: boolean;
 }
 
 export interface Status {

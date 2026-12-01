@@ -3,7 +3,7 @@
  * which talks to this file through window.trayOpt, preload.cjs).
  * On: the minimize button / the X hides the window next to the clock instead of the taskbar / instead of quitting.
  * Ask before quitting: the X (when it doesn't close to the tray) and Quit (from the tray icon) ask "Quit <app>?" first.
- * The choice is kept in tray.json beside the app's other data. The hub makes its own tray icon (main.js) and passes
+ * The choice is kept in tray.json beside the app's other data. The hub makes its own tray icon (tray-menu.ts) and passes
  * it in, so one is only made here as a last resort, when the window is about to be hidden with no icon to bring it back. */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -252,7 +252,7 @@ function keepIconShown() {
 }
 
 /* attach(window, { name, tray: () => the hub's own tray icon or null }). The X is the caller's (close() and okToQuit()). */
-export interface AttachOptions {
+interface AttachOptions {
 	name?: string;
 	tray?: () => Tray | null;
 }

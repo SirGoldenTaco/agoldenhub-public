@@ -9,7 +9,7 @@ export interface AppsLine {
 }
 
 /** the "Run it as administrator?" question */
-export interface AdminQuestion {
+interface AdminQuestion {
 	name: string;
 	can: string[];
 	answer: (yes: boolean) => void;

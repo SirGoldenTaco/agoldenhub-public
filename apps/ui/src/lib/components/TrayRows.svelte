@@ -1,7 +1,7 @@
 <script module lang="ts">
 	import { asString, isRecord } from '#lib/guards.js';
 
-	// What the desktop app (desktop/tray.js) keeps in tray.json, shared by every copy of these rows on the page.
+	// What the desktop app (apps/desktop/src/shell/tray.ts) keeps in tray.json, shared by every copy of these rows on the page.
 	const tray = $state({ min: false, close: false, ask: false });
 	type TrayKey = keyof typeof tray;
 
@@ -16,7 +16,7 @@
 	let appDir = $state('');
 	let asked = false;
 
-	/** only the desktop app has trayOpt (desktop/preload.js) */
+	/** only the desktop app has trayOpt (apps/desktop/preload.cjs) */
 	const available = (): boolean =>
 		typeof window !== 'undefined' && typeof window.trayOpt === 'function';
 
@@ -64,7 +64,7 @@
 	}
 </script>
 
-<!-- the rows only the desktop app has: its window and tray (desktop/tray.js keeps them) -->
+<!-- the rows only the desktop app has: its window and tray (apps/desktop/src/shell/tray.ts keeps them) -->
 {#if available()}
 	{#each ROWS as [key, title, hint] (key)}
 		<SettingRow line {title} {hint}>

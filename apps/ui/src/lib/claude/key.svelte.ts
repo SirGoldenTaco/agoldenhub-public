@@ -1,4 +1,4 @@
-// The user's own Claude API key, kept on this device (localStorage). Only agc.js sends it, to api.anthropic.com.
+// The user's own Claude API key, kept on this device (localStorage). Only agc.ts sends it, to api.anthropic.com.
 import { read, write } from '#lib/storage.js';
 
 const STORAGE_KEY = 'agc.key';
