@@ -6,9 +6,17 @@ bun.lock
 bun.lockb
 
 # Miscellaneous
-/static/
+/apps/ui/static/
+/apps/android/
 
 # Build output
-/ui-build/
-/dist/
-/.svelte-kit/
+/apps/ui/build/
+/apps/desktop/out/
+/apps/desktop/page/
+/apps/desktop/dist/
+.svelte-kit/
+.turbo/
+
+# vendored skills
+/.agents/
+skills-lock.json

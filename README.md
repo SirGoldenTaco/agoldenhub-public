@@ -121,7 +121,7 @@ That's the complete list of addresses in the code. There's no account, no ads, n
 
 ## Checking it yourself
 
-- **The code:** everything the app runs is in this repo (`src/` for the screen, built with SvelteKit and shared by all three; `desktop/` for Windows and Linux; `android/` for Android).
+- **The code:** everything the app runs is in this repo (a Turborepo monorepo: `apps/ui/` for the screen, built with SvelteKit and shared by all three; `apps/desktop/` for Windows and Linux; `apps/android/` for Android).
 - **Built by GitHub:** every release is made by GitHub Actions from this code ([`.github/workflows/build.yml`](.github/workflows/build.yml)), on GitHub's own machines; nothing is uploaded by hand. Each release names the commit and links to the exact build.
 - **Signed attestations:** GitHub signs a record of which build made each file. With the [GitHub CLI](https://cli.github.com):
   ```
@@ -153,9 +153,7 @@ That's the complete list of addresses in the code. There's no account, no ads, n
 
   ```
   npm install
-  npm run build:ui
-  cd android
-  gradle :app:assembleRelease
+  npm run apk
   ```
 
 ## Removing it

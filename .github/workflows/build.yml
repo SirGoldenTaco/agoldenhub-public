@@ -20,7 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # the page (SvelteKit, src/ -> ui-build/index.html) comes first: the APK and the .exe both ship it
+      # the page (SvelteKit, apps/ui -> apps/ui/build/index.html) comes first: the APK and the .exe both ship it
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -28,7 +28,7 @@ jobs:
         run: |
           # asserting our package-lock is generated and working.
           npm clean-install --no-audit --no-fund
-          npm run build:ui
+          npx turbo run build
 
       - uses: actions/setup-java@v4
         with:
@@ -56,22 +56,21 @@ jobs:
           fi
           echo "KS_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
       - name: Build aGoldenHub.apk
-        working-directory: android
         env:
           UPDATE_TOKEN: ''
-        run: gradle :app:assembleRelease --no-daemon
-      - run: cp android/app/build/outputs/apk/release/app-release.apk aGoldenHub.apk
+        run: npm run apk
+      - run: cp apps/android/app/build/outputs/apk/release/app-release.apk aGoldenHub.apk
 
       - name: Build aGoldenHub.exe
         env:
           UPDATE_TOKEN: ''
         run: |
-          node -e "require('fs').writeFileSync('desktop/update-config.json', JSON.stringify({token: process.env.UPDATE_TOKEN || ''}))"
-          npm pkg set version="1.${{ github.run_number }}.0"
+          node -e "require('fs').writeFileSync('apps/desktop/update-config.json', JSON.stringify({token: process.env.UPDATE_TOKEN || ''}))"
+          npm pkg set version="1.${{ github.run_number }}.0" -w agoldenhub
           npm install --no-audit --no-fund
-          if [ -f desktop/helper/AgHelper.cs ]; then node desktop/helper/build.js; fi      # the helper program, built here from its source with the C# compiler that comes with Windows
+          if [ -f apps/desktop/helper/AgHelper.cs ]; then npm run helper -w agoldenhub; fi      # the helper program, built here from its source with the C# compiler that comes with Windows
           npm run dist
-          cp dist/aGoldenHub.exe aGoldenHub.exe
+          cp apps/desktop/dist/aGoldenHub.exe aGoldenHub.exe
 
       - name: Release page (what changed, SHA-256, VirusTotal, attestation)
         env:
@@ -166,11 +165,11 @@ jobs:
         env:
           UPDATE_TOKEN: ''
         run: |
-          node -e "require('fs').writeFileSync('desktop/update-config.json', JSON.stringify({token: process.env.UPDATE_TOKEN || ''}))"
-          npm pkg set version="1.${{ github.run_number }}.0"
+          node -e "require('fs').writeFileSync('apps/desktop/update-config.json', JSON.stringify({token: process.env.UPDATE_TOKEN || ''}))"
+          npm pkg set version="1.${{ github.run_number }}.0" -w agoldenhub
           npm install --no-audit --no-fund
           npm run dist:linux
-          cp dist/aGoldenHub.AppImage aGoldenHub.AppImage
+          cp apps/desktop/dist/aGoldenHub.AppImage aGoldenHub.AppImage
       - uses: actions/attest-build-provenance@v2
         with:
           subject-path: aGoldenHub.AppImage

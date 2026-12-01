@@ -1,0 +1,62 @@
+import { render, screen } from '@testing-library/svelte';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, test, vi } from 'vitest';
+import Button from '../src/Button.svelte';
+import { text } from './snippets.js';
+
+describe('Button', () => {
+	test('is a type="button" button showing its children', () => {
+		render(Button, { props: { children: text('Save') } });
+		const button = screen.getByRole('button', { name: 'Save' });
+		expect(button).toHaveAttribute('type', 'button');
+	});
+
+	test('the plain variant adds no class', () => {
+		render(Button, { props: { children: text('Plain') } });
+		expect(screen.getByRole('button').classList).not.toContain('plain');
+	});
+
+	test.each(['gold', 'danger', 'stop', 'mini'] as const)(
+		'variant %s becomes a class, next to the caller’s own',
+		(variant) => {
+			render(Button, { props: { variant, class: 'extra', children: text('Go') } });
+			const button = screen.getByRole('button');
+			expect(button).toHaveClass(variant, 'extra');
+		}
+	);
+
+	test('passes other attributes on to the element', () => {
+		render(Button, {
+			props: { id: 'go', title: 'Go now', 'aria-label': 'Go', children: text('→') }
+		});
+		const button = screen.getByRole('button', { name: 'Go' });
+		expect(button).toHaveAttribute('id', 'go');
+		expect(button).toHaveAttribute('title', 'Go now');
+	});
+
+	test('a click calls onclick', async () => {
+		const onclick = vi.fn();
+		render(Button, { props: { onclick, children: text('Go') } });
+		await userEvent.click(screen.getByRole('button'));
+		expect(onclick).toHaveBeenCalledOnce();
+	});
+
+	test('a disabled button is disabled and ignores clicks', async () => {
+		const onclick = vi.fn();
+		render(Button, { props: { onclick, disabled: true, children: text('Go') } });
+		const button = screen.getByRole('button');
+		expect(button).toBeDisabled();
+		await userEvent.click(button);
+		expect(onclick).not.toHaveBeenCalled();
+	});
+
+	test('can be pressed from the keyboard', async () => {
+		const onclick = vi.fn();
+		render(Button, { props: { onclick, children: text('Go') } });
+		await userEvent.tab();
+		expect(screen.getByRole('button')).toHaveFocus();
+		await userEvent.keyboard('{Enter}');
+		await userEvent.keyboard(' ');
+		expect(onclick).toHaveBeenCalledTimes(2);
+	});
+});
