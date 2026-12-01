@@ -24,7 +24,7 @@ const versionNumbers = (version) =>
     .split(".")
     .map((part) => parseInt(part, 10) || 0);
 
-export function compareVersions(a, b) {
+function compareVersions(a, b) {
   const x = versionNumbers(a),
     y = versionNumbers(b);
   for (let i = 0; i < Math.max(x.length, y.length); i++) {
@@ -45,7 +45,7 @@ export function tidyVersion(version) {
 // the computer this runs on: Windows or Linux (both are the desktop app; `platform` says which)
 export const isDesktop = (platform) =>
   platform === "windows" || platform === "linux";
-export const desktopName = (platform) =>
+const desktopName = (platform) =>
   platform === "linux" ? "Linux" : "Windows";
 
 /** @returns {{ kind: "na"|"none"|"self"|"upd"|"ok"|"unk", label: string, pill: string }} */

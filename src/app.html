@@ -110,7 +110,6 @@
         function applyTheme(theme) {
           var root = document.documentElement;
           root.setAttribute("data-agtheme", theme);
-          root.classList.toggle("amoled", theme === "amoled");
           window.dispatchEvent(new Event("agthemechange"));
           paintPhoneBars(theme);
         }
@@ -141,13 +140,10 @@
       })();
     </script>
     <!-- aGolden start setup, first paint: the app's screen stays hidden until the start setup is up (only the first time
-     and once after an update); the start setup block at the end of the page does the rest -->
+     and once after an update); src/lib/components/setup does the rest -->
     <script id="ag-setup-early">
       try {
-        if (
-          localStorage.getItem("ag-setup-done") !== "1" &&
-          !/[?&]editor=/.test(location.search)
-        )
+        if (localStorage.getItem("ag-setup-done") !== "1")
           document.documentElement.classList.add("agsu-wait");
       } catch (e) {}
     </script>

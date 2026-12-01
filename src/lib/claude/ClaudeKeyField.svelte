@@ -42,7 +42,7 @@
     font: inherit;
   }
   /* the light theme's fields are white; the theme is marked on <html>, outside this component */
-  :global(html[data-agtheme="light"]:not(.ag-own)) input {
+  :global(html[data-agtheme="light"]) input {
     background-color: #fff;
     color: #1b1f25;
     border-color: #c9ced6;

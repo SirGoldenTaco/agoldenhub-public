@@ -1,7 +1,6 @@
 // "Check for updates" says what it's doing: "Checking for updates…", then "✓ Up to date" (or "Couldn't check") for a
 // couple of seconds, then it fades back. The answer is read from what the page shows (its update line, cards or
 // pop-up); when an update is available the app's own screen takes over.
-import { updates } from "#lib/state/app.svelte.js";
 import { setText } from "./setText.js";
 
 const CHECK_LABEL =
@@ -59,10 +58,7 @@ export function showCheckFeedback(button) {
     observer.disconnect();
     if (answer === "avail") {
       if (showsBusy()) setText(button, label);
-      // "Install right away when I press Check for updates" (the Updates card's switch): this check was started by you.
-      // An app with its own "Update all" (this one) installs everything itself, itself last.
-      if (updates.shouldInstallNow() && !updates.hasOwnUpdateAll)
-        updates.install();
+      // installing is the main screen's own "Update all" (hub/updating.js), which also honours the Updates card's switch
       return;
     }
     if (answer === "ok") setText(button, french ? "✓ À jour" : "✓ Up to date");

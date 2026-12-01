@@ -9,8 +9,7 @@
   import SettingRow from "./ui/SettingRow.svelte";
 </script>
 
-<!-- Settings → Display: the view switch, the text size row and, under it, the Theme row (added by the theme script in
-     src/app.html) -->
+<!-- Settings → Display: the view switch, the text size row and, under it, the Theme row -->
 <Card id="display" style="margin-top: 10px">
   <SectionHeading>Display</SectionHeading>
   <SettingRow

@@ -1,6 +1,5 @@
 <script>
-  import { mount, onMount, tick, unmount } from "svelte";
-  import { startLegacy } from "#lib/legacy/index.js";
+  import { mount, onMount, unmount } from "svelte";
   import { hub } from "#lib/state/hub.svelte.js";
   import AppsTab from "./AppsTab.svelte";
   import CheckProgress from "./CheckProgress.svelte";
@@ -25,8 +24,6 @@
       target: document.getElementById("settings-rows"),
     });
     const stop = runHub();
-    // the scripts in src/lib/legacy find the page by its ids, so they start once it is all on screen
-    tick().then(startLegacy);
     return () => {
       stop();
       unmount(rows);

@@ -251,7 +251,7 @@ export const whatsNew = (key) =>
   });
 
 /** a card's "Run as administrator" switch was flipped: turning it on shows what it means and needs "Turn it on" */
-export async function toggleAdmin(input) {
+async function toggleAdmin(input) {
   const key = input.dataset.admin;
   hub.markAdminStale(key);
   const wanted = input.checked;

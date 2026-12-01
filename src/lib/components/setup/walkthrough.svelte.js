@@ -1,6 +1,5 @@
 // The start setup while it is on screen: which step shows, and what opening and closing it does to the rest of the page.
 import { flushSync, mount, unmount } from "svelte";
-import { startSetup } from "#lib/state/app.svelte.js";
 import SetupScreen from "./SetupScreen.svelte";
 import { readSettingsSteps } from "./settingsSteps.js";
 
@@ -54,7 +53,6 @@ class Walkthrough {
     this.index = 0;
     this.isOpen = true;
     this.#afterClose = afterClose;
-    startSetup.isOpen = true;
     // on <body>: the settings it borrows are on a tab that can be hidden, and the first-open veil spares only this
     this.#screen = mount(SetupScreen, {
       target: document.body,
@@ -89,7 +87,6 @@ class Walkthrough {
     this.#screen = undefined;
     this.isOpen = false;
     document.documentElement.style.overflow = "";
-    startSetup.isOpen = false;
     markSetupDone();
     window.agBack = this.#appBack;
     this.#afterClose?.();

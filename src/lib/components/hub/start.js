@@ -1,5 +1,4 @@
 // Starting the main screen.
-import { updates } from "#lib/state/app.svelte.js";
 import { hub } from "#lib/state/hub.svelte.js";
 import { checkScreen, toast } from "#lib/state/hub-overlays.svelte.js";
 import { inView, load, pollRunning } from "./actions.js";
@@ -23,9 +22,6 @@ export function prepareHub() {
     load(false);
   };
   Object.assign(window, { updateAll, install });
-  // The shared "install right away" of the name bar must not update aGoldenHub on its own while "Update all" is still
-  // going (that restarted the Hub in the middle of the other apps): here Update all does it, aGoldenHub last.
-  updates.hasOwnUpdateAll = true;
   try {
     const cached = JSON.parse(localStorage.getItem("hub.last") || "null");
     if (cached && cached.apps && !hub.apps.length) {
