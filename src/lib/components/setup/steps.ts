@@ -5,7 +5,8 @@ import { hub } from '#lib/state/index.js';
 import ClaudeCard from '../ClaudeCard.svelte';
 import DisplayCard from '../DisplayCard.svelte';
 import GeneralSettings from '../GeneralSettings.svelte';
-import UpdatesCard, { heading as updatesHeading } from '../UpdatesCard.svelte';
+import UpdatesCard from '../UpdatesCard.svelte';
+import { updatesHeading } from '../updatesHeading.js';
 import { texts } from './texts.js';
 
 export type SettingsStep = {

@@ -28,7 +28,9 @@
 			class={{ on: option.value === value }}
 			aria-pressed={option.value === value}
 			{...{ [dataAttribute]: option.value }}
-			onclick={() => onselect(option.value)}
+			onclick={() => {
+				onselect(option.value);
+			}}
 		>
 			{option.label}
 		</button>

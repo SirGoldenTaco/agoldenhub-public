@@ -60,7 +60,7 @@
 		try {
 			takeTray(await window.trayOpt?.({ [key]: on }));
 		} catch {}
-		load(false);
+		void load(false);
 	}
 </script>
 

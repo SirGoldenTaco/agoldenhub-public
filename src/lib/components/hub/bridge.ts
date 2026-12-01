@@ -1,5 +1,5 @@
 // This device's side of the page: the Android app (window.HUBA) or the Windows / Linux app (window.HUBW).
-import { asString, isRecord } from '#lib/guards.js';
+import { asString, errorMessage, isRecord } from '#lib/guards.js';
 
 interface Waiting {
 	resolve: (answer: unknown) => void;
@@ -28,7 +28,7 @@ export function call(name: string, args?: Record<string, unknown>): Promise<unkn
 	const host = window.HUBW;
 	if (host)
 		return host.call(name, args || {}).then((answer) => {
-			if (isRecord(answer) && answer.error) throw new Error(String(answer.error));
+			if (isRecord(answer) && answer.error) throw new Error(errorMessage(answer.error));
 			return answer || {};
 		});
 	const android = window.HUBA;

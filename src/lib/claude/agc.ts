@@ -86,31 +86,45 @@ const tool = (answer: ClaudeAnswer): Record<string, unknown> => {
 	throw new Error("Claude's answer couldn't be read.");
 };
 
-const escapeHtml = (raw: unknown): string =>
-	String(raw).replace(/[&<>"]/g, (char) => `&#${char.charCodeAt(0)};`);
+/** a piece of a line: plain, or **bold** */
+export interface MdPart {
+	bold: boolean;
+	text: string;
+}
+export type MdBlock = { kind: 'ul'; items: MdPart[][] } | { kind: 'h4' | 'p'; parts: MdPart[] };
 
-/** Light Markdown (bold, bullets, headings) to safe HTML, for showing Claude's text. */
-function md(markdown: string): string {
-	let html = '';
-	let inList = false;
-	for (const line of String(markdown).split('\n')) {
-		const inline = escapeHtml(line).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+/** a line's text with its **bold** pieces told apart */
+function parts(line: string): MdPart[] {
+	const result: MdPart[] = [];
+	let from = 0;
+	for (const match of line.matchAll(/\*\*(.+?)\*\*/g)) {
+		if (match.index > from) result.push({ bold: false, text: line.slice(from, match.index) });
+		result.push({ bold: true, text: match[1] });
+		from = match.index + match[0].length;
+	}
+	if (from < line.length) result.push({ bold: false, text: line.slice(from) });
+	return result;
+}
+
+/** Light Markdown (bold, bullets, headings) as blocks to draw, for showing Claude's text. Text only: nothing in
+ * Claude's answer can turn into markup. */
+function md(markdown: string): MdBlock[] {
+	const blocks: MdBlock[] = [];
+	let list: MdPart[][] | null = null;
+	for (const line of markdown.split('\n')) {
 		if (/^\s*[-*•] /.test(line)) {
-			if (!inList) {
-				html += '<ul>';
-				inList = true;
+			if (!list) {
+				list = [];
+				blocks.push({ kind: 'ul', items: list });
 			}
-			html += `<li>${inline.replace(/^\s*[-*•] /, '')}</li>`;
+			list.push(parts(line.replace(/^\s*[-*•] /, '')));
 			continue;
 		}
-		if (inList) {
-			html += '</ul>';
-			inList = false;
-		}
-		if (/^#{1,4} /.test(line)) html += `<h4>${inline.replace(/^#+ /, '')}</h4>`;
-		else if (line.trim()) html += `<p>${inline}</p>`;
+		list = null;
+		if (/^#{1,4} /.test(line)) blocks.push({ kind: 'h4', parts: parts(line.replace(/^#+ /, '')) });
+		else if (line.trim()) blocks.push({ kind: 'p', parts: parts(line) });
 	}
-	return html + (inList ? '</ul>' : '');
+	return blocks;
 }
 
 export const AGC = { ready, ask, text, tool, md };

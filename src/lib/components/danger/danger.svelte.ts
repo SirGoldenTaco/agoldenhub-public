@@ -84,10 +84,10 @@ class DangerButton {
 			(result) => {
 				// the app asks in its own pop-up; nothing happens on a No
 				this.isRunning = false;
-				if (result && result.ok === false && !result.cancelled && result.note)
+				if (result.ok === false && !result.cancelled && result.note)
 					this.#opening.message = result.note;
 			},
-			(error) => {
+			(error: unknown) => {
 				this.isRunning = false;
 				this.#opening.message = this.#texts.failed + errorMessage(error);
 			}

@@ -18,8 +18,12 @@ export function firstRun(): void {
 	let pending = true;
 
 	$effect(() => {
-		const timer = setTimeout(() => veil(false), LONGEST_VEIL);
-		return () => clearTimeout(timer);
+		const timer = setTimeout(() => {
+			veil(false);
+		}, LONGEST_VEIL);
+		return () => {
+			clearTimeout(timer);
+		};
 	});
 
 	$effect(() => {

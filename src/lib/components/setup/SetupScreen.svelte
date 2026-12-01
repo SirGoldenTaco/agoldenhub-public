@@ -25,14 +25,13 @@
 	}
 
 	// each new screen starts at the top, with Next ready to be pressed
-	function scrollToTop(body: HTMLElement) {
-		walkthrough.index;
-		body.scrollTop = 0;
-	}
-	function focusNext(button: HTMLElement) {
-		walkthrough.index;
-		button.focus({ preventScroll: true });
-	}
+	// (the screen's index is an argument so that the attachment runs again with each new screen)
+	const scrollToTop = (index: number) => (body: HTMLElement) => {
+		if (index >= 0) body.scrollTop = 0;
+	};
+	const focusNext = (index: number) => (button: HTMLElement) => {
+		if (index >= 0) button.focus({ preventScroll: true });
+	};
 </script>
 
 <!-- svelte-ignore a11y_interactive_supports_focus (only catches Escape from what is focused inside) -->
@@ -47,7 +46,7 @@
 		</span>
 	</div>
 
-	<div class="content" {@attach scrollToTop}>
+	<div class="content" {@attach scrollToTop(walkthrough.index)}>
 		{#key walkthrough.index}
 			{#if walkthrough.isFirst}
 				<h2>{texts.welcome}{appName}</h2>
@@ -75,21 +74,27 @@
 			type="button"
 			class="skip"
 			hidden={walkthrough.isLast}
-			onclick={() => walkthrough.close()}
+			onclick={() => {
+				walkthrough.close();
+			}}
 		>
 			{texts.skip}
 		</button><span class="spacer"></span><button
 			type="button"
 			class="back"
 			hidden={walkthrough.isFirst}
-			onclick={() => walkthrough.back()}
+			onclick={() => {
+				walkthrough.back();
+			}}
 		>
 			{texts.back}
 		</button><button
 			type="button"
 			class="next"
-			{@attach focusNext}
-			onclick={() => walkthrough.next()}
+			{@attach focusNext(walkthrough.index)}
+			onclick={() => {
+				walkthrough.next();
+			}}
 		>
 			{walkthrough.isFirst ? texts.start : walkthrough.isLast ? texts.done : texts.next}
 		</button>

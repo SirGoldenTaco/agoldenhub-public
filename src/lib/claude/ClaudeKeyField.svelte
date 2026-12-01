@@ -15,7 +15,9 @@
 		placeholder="Claude API key (sk-ant-…)"
 		autocomplete="off"
 		value={storedKey}
-		onchange={(event) => claudeKey.save(event.currentTarget.value)}
+		onchange={(event) => {
+			claudeKey.save(event.currentTarget.value);
+		}}
 	/>
 </div>
 <div class="message">{claudeKey.message}</div>

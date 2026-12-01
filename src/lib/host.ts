@@ -30,7 +30,7 @@ export function installHostApi(): void {
 	window.hubDone = onCallDone;
 	window.hubProgress = onProgress;
 	window.hubRefresh = () => {
-		load(false);
+		void load(false);
 	};
 	// the tray menu (desktop/main.js pageDo)
 	Object.assign(window, { updateAll, install });
@@ -43,9 +43,15 @@ export function installHostApi(): void {
 	});
 	// the desktop app takes Ctrl + / - / 0 before the page sees them and calls this instead (desktop/main.js)
 	window.agTextSize = {
-		bigger: () => textSize.bigger(),
-		smaller: () => textSize.smaller(),
-		reset: () => textSize.reset(),
+		bigger: () => {
+			textSize.bigger();
+		},
+		smaller: () => {
+			textSize.smaller();
+		},
+		reset: () => {
+			textSize.reset();
+		},
 		key: (key) => textSize.key(key)
 	};
 	textSize.apply();

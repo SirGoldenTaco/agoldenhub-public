@@ -2,7 +2,9 @@
 	import { checkScreen } from '#lib/state/index.js';
 	import { Button } from '#lib/components/ui/index.js';
 
-	const focus = (button: HTMLElement) => button.focus();
+	const focus = (button: HTMLElement) => {
+		button.focus();
+	};
 </script>
 
 <!-- "Checking for updates": covers the whole app until the check (and any updates it found) are done -->
@@ -24,11 +26,20 @@
 				<Button
 					variant="gold"
 					data-c="all"
-					onclick={() => checkScreen.answer?.(true)}
+					onclick={() => {
+						checkScreen.answer?.(true);
+					}}
 					{@attach focus}
 				>
 					Update all
-				</Button><Button data-c="later" onclick={() => checkScreen.answer?.(false)}>Later</Button>
+				</Button><Button
+					data-c="later"
+					onclick={() => {
+						checkScreen.answer?.(false);
+					}}
+				>
+					Later
+				</Button>
 			</div>
 		{/if}
 	</div>

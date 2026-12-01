@@ -1,15 +1,10 @@
 <!-- Settings → Updates, the last thing in Settings: the "Install right away" switch, "Check for updates" and
      "Force update" -->
-<script module lang="ts">
+<script lang="ts">
 	import { hub, isFrench, updates } from '#lib/state/index.js';
 	import { checkFromButton } from '#lib/components/hub/index.js';
 	import { Button, Card, SettingRow, Switch } from '#lib/components/ui/index.js';
-
-	/** the card's heading, which is also the name of its screen in the start setup */
-	export const heading = isFrench ? 'Mises à jour' : 'Updates';
-</script>
-
-<script lang="ts">
+	import { updatesHeading } from './updatesHeading.js';
 	import { onDestroy, tick } from 'svelte';
 	import { PressToConfirm } from '#lib/confirm.svelte.js';
 
@@ -56,33 +51,40 @@
 		checking = true;
 		message = text.busy;
 		await tick();
-		checkFromButton(); // the name bar's button says how it went
+		void checkFromButton(); // the name bar's button says how it went
 		message = text.answerAtTop;
 		checking = false;
 	}
 
 	// nothing in this app can reinstall itself on request
-	async function forceUpdate(): Promise<string> {
+	function forceUpdate(): string {
 		return `${text.failed}this copy can't install updates.`;
 	}
 
-	async function onforce() {
+	function onforce() {
 		if (!confirm.press()) return;
 		forcing = true;
 		message = text.busy;
-		message = await forceUpdate();
+		message = forceUpdate();
 		forcing = false;
 	}
 
-	onDestroy(() => confirm.disarm());
+	onDestroy(() => {
+		confirm.disarm();
+	});
 </script>
 
 <!-- the name bar and the start setup find this card by its ids and the "sec" / "ag-row" classes -->
-<Card id="ag-upd" heading={showHeading ? heading : undefined}>
+<Card id="ag-upd" heading={showHeading ? updatesHeading : undefined}>
 	<SettingRow title={text.installNow} hint={text.installNowWhy}>
 		<Switch
 			id="ag-upd-now"
-			bind:checked={() => updates.installNow, (on) => updates.setInstallNow(on)}
+			bind:checked={
+				() => updates.installNow,
+				(on) => {
+					updates.setInstallNow(on);
+				}
+			}
 		/>
 	</SettingRow>
 	<div class="ag-row">

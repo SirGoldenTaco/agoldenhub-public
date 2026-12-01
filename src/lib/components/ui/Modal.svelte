@@ -40,7 +40,9 @@
 	aria-labelledby={titleId}
 	tabindex="-1"
 	{@attach restoreFocus}
-	onclick={(event) => event.target === event.currentTarget && onclose()}
+	onclick={(event) => {
+		if (event.target === event.currentTarget) onclose();
+	}}
 	onkeydown={() => {}}
 >
 	<div class="box">

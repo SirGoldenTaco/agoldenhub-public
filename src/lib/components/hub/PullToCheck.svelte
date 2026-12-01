@@ -10,14 +10,14 @@
 		checking = false;
 
 	function ontouchstart(event: TouchEvent) {
-		const touch = event.touches[0];
+		const touch = event.touches.item(0);
 		startY =
 			!checking && scrollY <= 0 && event.touches.length === 1 && touch ? touch.clientY : null;
 		pulled = 0;
 	}
 
 	function ontouchmove(event: TouchEvent) {
-		const touch = event.touches[0];
+		const touch = event.touches.item(0);
 		if (startY === null || !touch) return;
 		pulled = touch.clientY - startY;
 		if (pulled <= 0 || scrollY > 0) {

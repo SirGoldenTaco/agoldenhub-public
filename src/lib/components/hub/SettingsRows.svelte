@@ -24,7 +24,7 @@
 
 {#snippet toggle(id: string, title: string, hint: string, setting: BooleanSetting)}
 	<SettingRow line {title} {hint}>
-		<Switch {id} bind:checked={() => !!info[setting], (on) => changeSetting(setting, on)} />
+		<Switch {id} bind:checked={() => info[setting], (on) => changeSetting(setting, on)} />
 	</SettingRow>
 {/snippet}
 

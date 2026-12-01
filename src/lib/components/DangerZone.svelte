@@ -23,7 +23,9 @@
 			type="button"
 			class="agd-head"
 			aria-expanded={card.isOpen}
-			onclick={() => card.toggle()}
+			onclick={() => {
+				card.toggle();
+			}}
 		>
 			<span aria-hidden="true">⚠</span>
 			<span class="agd-t">{texts.heading}</span>
@@ -40,7 +42,9 @@
 								type="button"
 								class={['agd-b', button.isArmed && 'agd-armed']}
 								disabled={button.isRunning}
-								onclick={() => button.press()}
+								onclick={() => {
+									button.press();
+								}}
 							>
 								{button.text}
 							</button>

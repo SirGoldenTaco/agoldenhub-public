@@ -10,7 +10,13 @@
 
 <div id="tabs">
 	{#each TABS as tab (tab.id)}
-		<button type="button" class={{ on: tabs.current === tab.id }} onclick={() => tabs.show(tab.id)}>
+		<button
+			type="button"
+			class={{ on: tabs.current === tab.id }}
+			onclick={() => {
+				tabs.show(tab.id);
+			}}
+		>
 			{tab.label}
 		</button>
 	{/each}

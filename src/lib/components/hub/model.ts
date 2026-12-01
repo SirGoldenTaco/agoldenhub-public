@@ -22,9 +22,9 @@ export const VIEWS = [
 ] as const;
 export type View = (typeof VIEWS)[number]['value'];
 
-export function ago(time: number): string {
+export function ago(time: number, now = Date.now()): string {
 	if (!time) return 'never';
-	const seconds = (Date.now() - time) / 1000;
+	const seconds = (now - time) / 1000;
 	if (seconds < 90) return 'just now';
 	if (seconds < 3600) return `${Math.floor(seconds / 60)} min ago`;
 	if (seconds < 86400) return `${Math.floor(seconds / 3600)} h ago`;
@@ -32,7 +32,7 @@ export function ago(time: number): string {
 }
 
 const versionNumbers = (version: string): number[] =>
-	String(version || '')
+	(version || '')
 		.replace(/^v/, '')
 		.split('.')
 		.map((part) => parseInt(part, 10) || 0);
@@ -48,9 +48,7 @@ function compareVersions(a: string, b: string): number {
 
 /** "v1.2.0" -> "1.2" */
 export function tidyVersion(version: string | null | undefined): string {
-	const parts = String(version || '')
-		.replace(/^v/, '')
-		.split('.');
+	const parts = (version || '').replace(/^v/, '').split('.');
 	while (parts.length > 2 && parts[parts.length - 1] === '0') parts.pop();
 	return parts.join('.');
 }

@@ -16,6 +16,7 @@
 	import { install } from './updating.js';
 	import type { AppEntry } from '#lib/types.js';
 	import type { WhatsNew } from '#lib/state/hub.svelte.js';
+	import type { MdPart } from '#lib/claude/agc.js';
 
 	let { app }: { app: AppEntry } = $props();
 
@@ -29,7 +30,7 @@
 	const progress = $derived(hub.progress[app.key]);
 	const news = $derived(hub.whatsNew[app.key]);
 	const adminOffered = $derived(adminApplies(app, platform));
-	const adminGains = $derived((app.adminCan || []).length);
+	const adminGains = $derived(app.adminCan.length);
 	const notHub = $derived(app.key !== 'hub');
 
 	const tooltip = $derived(
@@ -55,6 +56,10 @@
 	}
 </script>
 
+{#snippet inline(parts: MdPart[])}{#each parts as part, at (at)}{#if part.bold}<b>
+				{part.text}
+			</b>{:else}{part.text}{/if}{/each}{/snippet}
+
 {#snippet newsBox(news: WhatsNew)}
 	<div class="wn">
 		{#if news.kind === 'nokey'}
@@ -64,8 +69,18 @@
 		{:else if news.kind === 'none'}
 			No changes were listed between these versions.
 		{:else if news.kind === 'answer'}
-			<!-- AGC.md escapes Claude's text (& < > ") before it adds its own <b>, <ul>, <li>, <h4> and <p> -->
-			<b>✨ New in {news.version}</b>{@html news.html}
+			<b>✨ New in {news.version}</b>
+			{#each news.blocks as block, index (index)}
+				{#if block.kind === 'ul'}
+					<ul>
+						{#each block.items as item, at (at)}<li>{@render inline(item)}</li>{/each}
+					</ul>
+				{:else if block.kind === 'h4'}
+					<h4>{@render inline(block.parts)}</h4>
+				{:else}
+					<p>{@render inline(block.parts)}</p>
+				{/if}
+			{/each}
 		{:else}
 			<span class="bad">{news.message}</span>
 		{/if}
@@ -93,7 +108,9 @@
 			class="tclose"
 			data-tclose
 			title="Close (Esc)"
-			onclick={() => hub.closeTile()}
+			onclick={() => {
+				hub.closeTile();
+			}}
 		>
 			✕
 		</button>{/if}
@@ -122,9 +139,7 @@
 			<span>Run as administrator</span><span class="tg sm">
 				<input
 					type="checkbox"
-					bind:checked={
-						() => hub.adminSwitch[app.key] ?? !!app.admin, (on) => setAdmin(app.key, on)
-					}
+					bind:checked={() => hub.adminSwitch[app.key] ?? app.admin, (on) => setAdmin(app.key, on)}
 				/><i></i>
 			</span>
 		</label>
@@ -231,7 +246,7 @@
 		<Button data-a="github" data-k={app.key} onclick={() => openGitHub(app.key)}>GitHub</Button>
 	</div>
 	{#if progress}<div class="bar">
-			<i style:width={`${Math.max(3, +progress.pct || 0)}%`}></i>
+			<i style:width={`${Math.max(3, progress.pct || 0)}%`}></i>
 		</div>{/if}
 	{#if news?.atEnd}{@render newsBox(news)}{/if}
 </div>

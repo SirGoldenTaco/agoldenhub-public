@@ -20,7 +20,7 @@ export function prepareHub(): void {
 
 /** Once the page is on screen. @returns {() => void} stops what is still pending, and the regular checks */
 export function runHub(): () => void {
-	load(false).then(() => {
+	void load(false).then(() => {
 		const info = hub.info;
 		if (info.notify && (!info.checkedAt || Date.now() - info.checkedAt > 600000)) return load(true);
 	});
@@ -34,21 +34,19 @@ export function runHub(): () => void {
 		Date.now() - Number(last.at) < 20 * 60000
 	) {
 		const summary = last.text;
-		lastAllNote = setTimeout(
-			() =>
-				toast(
-					`Last Update all: ${summary.replace(
-						' aGoldenHub updates last and restarts now.',
-						''
-					)} (Settings → Show the update log)`,
-					20000
-				),
-			1500
-		);
+		lastAllNote = setTimeout(() => {
+			toast(
+				`Last Update all: ${summary.replace(
+					' aGoldenHub updates last and restarts now.',
+					''
+				)} (Settings → Show the update log)`,
+				20000
+			);
+		}, 1500);
 	}
 	const timer = setInterval(() => {
 		hub.now = Date.now(); // "Last checked … ago" moves on
-		if (inView()) pollRunning();
+		if (inView()) void pollRunning();
 	}, 12000);
 	return () => {
 		clearTimeout(lastAllNote);

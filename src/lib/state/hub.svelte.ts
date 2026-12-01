@@ -2,6 +2,7 @@
 import { read, write } from '#lib/storage.js';
 import { emptyHubInfo } from '#lib/types.js';
 import type { AppEntry, HubInfo, InstallProgress } from '#lib/types.js';
+import type { MdBlock } from '#lib/claude/agc.js';
 import {
 	VIEWS,
 	type View,
@@ -23,7 +24,7 @@ export type WhatsNewContent =
 	| { kind: 'nokey' }
 	| { kind: 'reading' }
 	| { kind: 'none' }
-	| { kind: 'answer'; version: string; html: string }
+	| { kind: 'answer'; version: string; blocks: MdBlock[] }
 	| { kind: 'error'; message: string };
 export type WhatsNew = WhatsNewContent & {
 	/** added at the end of the card (the next list from the app puts it in its place) */
@@ -77,8 +78,8 @@ class HubStore {
 
 	/** "Last checked 5 min ago.", or "" before the first check */
 	checkedText = $derived.by(() => {
-		this.now; // ago() reads the clock itself: this makes the line follow it
-		return this.info.checkedAt ? `Last checked ${ago(this.info.checkedAt)}.` : '';
+		// the clock is passed in, so the line follows it
+		return this.info.checkedAt ? `Last checked ${ago(this.info.checkedAt, this.now)}.` : '';
 	});
 
 	#tidy = $derived(tidyVersion(this.info.version || ''));

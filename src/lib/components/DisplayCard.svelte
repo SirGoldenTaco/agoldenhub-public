@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { hub, textSize, theme } from '#lib/state/index.js';
-	import { VIEWS } from '#lib/components/hub/index.js';
+	import { VIEWS, type View } from '#lib/components/hub/index.js';
 	import { Card, SegmentedControl, SettingRow } from '#lib/components/ui/index.js';
 
 	/** `heading`: false when the start setup shows its own title instead */
@@ -25,7 +25,9 @@
 			options={hub.drawn ? VIEWS : []}
 			value={hub.view}
 			dataAttribute="data-view"
-			onselect={(view) => hub.setView(view)}
+			onselect={(view: View) => {
+				hub.setView(view);
+			}}
 		/>
 	</SettingRow>
 	<SettingRow
@@ -33,13 +35,35 @@
 		hint="Click the percentage to go back to 100%. On a PC, Ctrl + mouse wheel also changes it."
 	>
 		<div class="agts">
-			<button type="button" aria-label="Smaller text" onclick={() => textSize.smaller()}>A−</button>
+			<button
+				type="button"
+				aria-label="Smaller text"
+				onclick={() => {
+					textSize.smaller();
+				}}
+			>
+				A−
+			</button>
 			<!-- a plain span, as it has always been: a click shortcut next to the two buttons -->
 			<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-			<span class="v" title="Back to 100%" onclick={() => textSize.reset()}>
+			<span
+				class="v"
+				title="Back to 100%"
+				onclick={() => {
+					textSize.reset();
+				}}
+			>
 				{textSize.percent}
 			</span>
-			<button type="button" aria-label="Bigger text" onclick={() => textSize.bigger()}>A+</button>
+			<button
+				type="button"
+				aria-label="Bigger text"
+				onclick={() => {
+					textSize.bigger();
+				}}
+			>
+				A+
+			</button>
 		</div>
 	</SettingRow>
 	<SettingRow
@@ -53,7 +77,9 @@
 			label="Theme"
 			options={THEME_OPTIONS}
 			value={theme.current}
-			onselect={(name) => theme.set(name)}
+			onselect={(name: string) => {
+				theme.set(name);
+			}}
 		/>
 	</SettingRow>
 </Card>

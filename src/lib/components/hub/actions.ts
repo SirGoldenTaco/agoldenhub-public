@@ -38,14 +38,14 @@ export async function pollRunning(): Promise<void> {
 		const running = new Set(asStrings(answer.keys));
 		for (const app of hub.apps) {
 			const isRunning = running.has(app.key);
-			if (!!app.running !== isRunning) app.running = isRunning;
+			if (app.running !== isRunning) app.running = isRunning;
 		}
 	} catch {
 	} finally {
 		polling = false;
 		if (pollAgain) {
 			pollAgain = false;
-			pollRunning();
+			void pollRunning();
 		}
 	}
 }
@@ -72,7 +72,7 @@ export async function openApp(key: string): Promise<void> {
 		delete hub.starting[key];
 		if (message) toast(message, ms || 6000, true);
 	};
-	const wasRunning = !!app.running;
+	const wasRunning = app.running;
 	const before = app.last;
 	app.last = Date.now(); // its tile goes right after the running ones at once
 	hub.starting[key] = true;
@@ -96,7 +96,7 @@ export async function openApp(key: string): Promise<void> {
 	} // the phone: Android opens it right away
 	if (wasRunning || answer.front) {
 		end(note || `${app.name} is open`, 5000);
-		pollRunning();
+		void pollRunning();
 		return;
 	}
 	const startedAt = Date.now();
@@ -107,7 +107,7 @@ export async function openApp(key: string): Promise<void> {
 			if (asStrings(running.keys).includes(key)) {
 				app.running = true;
 				end(`${app.name} is open`, 5000);
-				pollRunning();
+				void pollRunning();
 				return;
 			}
 		} catch {}
@@ -116,7 +116,7 @@ export async function openApp(key: string): Promise<void> {
 		`${app.name} didn't start${note ? ` (${note})` : ' (nothing was running 15 seconds later)'}.`,
 		10000
 	);
-	pollRunning();
+	void pollRunning();
 }
 
 /** `which`: the folder the app saves its files in, or the one it is installed in */
@@ -225,7 +225,7 @@ export const whatsNew = (key: string): Promise<void> =>
 			show({
 				kind: 'answer',
 				version: tidyVersion(app.latest),
-				html: AGC.md(AGC.text(reply))
+				blocks: AGC.md(AGC.text(reply))
 			});
 		} catch (error) {
 			show({ kind: 'error', message: errorMessage(error) });
@@ -296,11 +296,11 @@ export async function changeSetting(setting: BooleanSetting, on: boolean): Promi
 		hub.info = { ...hub.info, [setting]: before };
 		toast(errorMessage(err));
 	}
-	load(false);
+	void load(false);
 }
 
 /** a change in the rows the desktop app adds to Settings (desktop/tray.js, in #settings-host): it saves them itself,
  * and the status is asked again */
 export function onHostChange(event: Event): void {
-	if (event.target instanceof Element && event.target.closest('#settings-host')) load(false);
+	if (event.target instanceof Element && event.target.closest('#settings-host')) void load(false);
 }

@@ -25,7 +25,13 @@
 </div>
 <!-- Tiles: the dimmed page behind an opened tile; a click on it closes the tile -->
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-<div id="tileBack" hidden={!tileOpen} onclick={() => hub.closeTile()}></div>
+<div
+	id="tileBack"
+	hidden={!tileOpen}
+	onclick={() => {
+		hub.closeTile();
+	}}
+></div>
 
 <style>
 	.muted {

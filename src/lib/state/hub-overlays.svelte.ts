@@ -91,7 +91,7 @@ class Overlays {
 		return new Promise((resolve) => {
 			this.adminQuestion = {
 				name: app.name,
-				can: app.adminCan || [],
+				can: app.adminCan,
 				answer: (yes) => {
 					this.adminQuestion = null;
 					resolve(yes);
@@ -136,5 +136,6 @@ export const checkScreen = new CheckScreen();
 export const checkButton = new CheckButton();
 export const overlays = new Overlays();
 
-export const toast = (message: string, ms?: number, closable?: boolean): void =>
+export const toast = (message: string, ms?: number, closable?: boolean): void => {
 	toastState.show(message, ms, closable);
+};

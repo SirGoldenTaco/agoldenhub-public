@@ -201,7 +201,7 @@ export async function clearUpdateLog(): Promise<void> {
 }
 
 export async function showUpdateLog(): Promise<void> {
-	let text = '';
+	let text: string;
 	try {
 		// the desktop app answers with the log's text; "" (nothing logged yet) comes back as an empty object
 		const answer = await call('updateLog', {});

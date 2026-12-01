@@ -8,7 +8,9 @@
 			class="tx"
 			title="Close"
 			aria-label="Close"
-			onclick={() => toastState.close()}
+			onclick={() => {
+				toastState.close();
+			}}
 		>
 			✕
 		</Button>{:else}{toastState.message}{/if}

@@ -24,7 +24,9 @@ export class PressToConfirm {
 	press(): boolean {
 		this.left--;
 		if (this.left > 0) {
-			this.#timer.start(() => this.disarm(), this.#windowMs);
+			this.#timer.start(() => {
+				this.disarm();
+			}, this.#windowMs);
 			return false;
 		}
 		this.disarm();

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { hub } from '#lib/state/index.js';
 	import { Button, SegmentedControl } from '#lib/components/ui/index.js';
-	import { AppList, Launcher, VIEWS } from '#lib/components/hub/index.js';
+	import { AppList, Launcher, VIEWS, type View } from '#lib/components/hub/index.js';
 	import { updateAllFromBar } from '#lib/components/hub/updating.js';
 
 	const count = $derived(hub.updatable.length);
@@ -40,7 +40,9 @@
 		options={hub.drawn ? VIEWS : []}
 		value={hub.view}
 		dataAttribute="data-view"
-		onselect={(view) => hub.setView(view)}
+		onselect={(view: View) => {
+			hub.setView(view);
+		}}
 	/>
 </div>
 <p class="small muted" id="hint" hidden={!hub.nothingAsked}>

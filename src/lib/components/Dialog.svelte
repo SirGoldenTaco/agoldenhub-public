@@ -4,7 +4,9 @@
 
 	// Cancel has the focus: Enter alone never turns anything on. After the pop-up has noted what had the focus before.
 	function focusFirst(button: HTMLElement) {
-		queueMicrotask(() => button.focus());
+		queueMicrotask(() => {
+			button.focus();
+		});
 	}
 </script>
 
@@ -14,7 +16,9 @@
 	<Modal
 		id="agm"
 		title={`Run ${question.name} as administrator?`}
-		onclose={() => question.answer(false)}
+		onclose={() => {
+			question.answer(false);
+		}}
 	>
 		<div class="can">
 			<b>As administrator, {question.name} can also:</b>
@@ -44,9 +48,21 @@
 		</ul>
 		<p class="muted small last">Turn it off any time on its card.</p>
 		{#snippet actions()}
-			<Button data-m="no" onclick={() => question.answer(false)} {@attach focusFirst}>
+			<Button
+				data-m="no"
+				onclick={() => {
+					question.answer(false);
+				}}
+				{@attach focusFirst}
+			>
 				Cancel
-			</Button><Button variant="gold" data-m="yes" onclick={() => question.answer(true)}>
+			</Button><Button
+				variant="gold"
+				data-m="yes"
+				onclick={() => {
+					question.answer(true);
+				}}
+			>
 				Turn it on
 			</Button>
 		{/snippet}
