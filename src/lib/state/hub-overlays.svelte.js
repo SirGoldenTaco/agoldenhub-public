@@ -1,10 +1,11 @@
 // What shows over the page: the toast, the "Checking for updates" screen, the administrator question, the update log.
+import { Timer } from '#lib/timer.js';
 
 class Toast {
 	message = $state('');
 	shown = $state(false);
 	closable = $state(false);
-	#timer;
+	#timer = new Timer();
 
 	show(message, ms, closable) {
 		// while the check screen covers the page, messages go on it
@@ -15,12 +16,11 @@ class Toast {
 		this.closable = !!closable;
 		this.message = message;
 		this.shown = true;
-		clearTimeout(this.#timer);
-		this.#timer = setTimeout(() => (this.shown = false), ms || 3500);
+		this.#timer.start(() => (this.shown = false), ms || 3500);
 	}
 
 	close() {
-		clearTimeout(this.#timer);
+		this.#timer.stop();
 		this.shown = false;
 		this.closable = false;
 	}
@@ -94,11 +94,12 @@ class CheckButton {
 	label = $state('Check for updates');
 	busy = $state(false);
 	faded = $state(false);
-	#timers = [];
+	#fade = new Timer();
+	#reset = new Timer();
 
 	start() {
-		this.#timers.forEach(clearTimeout);
-		this.#timers = [];
+		this.#fade.stop();
+		this.#reset.stop();
 		this.busy = true;
 		this.faded = false;
 		this.label = 'Checking for updates…';
@@ -108,17 +109,13 @@ class CheckButton {
 	finish(result) {
 		this.busy = false;
 		this.label = result;
-		this.#timers.push(
-			setTimeout(() => {
-				this.faded = true;
-				this.#timers.push(
-					setTimeout(() => {
-						this.label = 'Check for updates';
-						this.faded = false;
-					}, 300)
-				);
-			}, 2500)
-		);
+		this.#fade.start(() => {
+			this.faded = true;
+			this.#reset.start(() => {
+				this.label = 'Check for updates';
+				this.faded = false;
+			}, 300);
+		}, 2500);
 	}
 }
 

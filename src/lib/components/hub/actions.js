@@ -3,6 +3,7 @@ import { tick } from 'svelte';
 import { AGC } from '#lib/claude/index.js';
 import { hub, overlays, toast } from '#lib/state/index.js';
 import { writeJson } from '#lib/storage.js';
+import { sleep } from '#lib/timer.js';
 import { call } from './bridge.js';
 import { isDesktop, tidyVersion } from './model.js';
 
@@ -95,7 +96,7 @@ export async function openApp(key) {
 	}
 	const startedAt = Date.now();
 	while (Date.now() - startedAt < 15000) {
-		await new Promise((resolve) => setTimeout(resolve, 700));
+		await sleep(700);
 		try {
 			const running = await call('running', {});
 			if ((running.keys || []).includes(key)) {

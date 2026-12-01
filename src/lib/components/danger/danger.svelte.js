@@ -1,5 +1,7 @@
 // The state of the Danger zone card. Each button is pressed 3 times before the app is asked to do anything.
 
+import { PressToConfirm } from '#lib/confirm.svelte.js';
+
 /**
  * @import { DangerAction, DangerBridge, DangerInfo } from "./bridge.js"
  * @import { DangerTexts } from "./texts.js"
@@ -41,10 +43,9 @@ function offeredActions(info, texts) {
 }
 
 class DangerButton {
-	#pressesLeft = $state(PRESSES_NEEDED);
+	#presses = new PressToConfirm(PRESSES_NEEDED, DISARM_AFTER_MS);
 	/** the app has been asked and hasn't answered yet (its own pop-up is up) */
 	isRunning = $state(false);
-	#disarmTimer;
 	#opening;
 	#action;
 	#label;
@@ -67,23 +68,17 @@ class DangerButton {
 	}
 
 	get isArmed() {
-		return this.#pressesLeft < PRESSES_NEEDED;
+		return this.#presses.isArmed;
 	}
 
 	get text() {
-		return this.isArmed ? this.#texts.pressMore(this.#pressesLeft) : this.#label;
+		return this.isArmed ? this.#texts.pressMore(this.#presses.left) : this.#label;
 	}
 
 	press() {
 		// the disabled attribute only reaches the DOM a moment later, so it's checked here too
 		if (this.isRunning) return;
-		clearTimeout(this.#disarmTimer);
-		this.#pressesLeft--;
-		if (this.#pressesLeft > 0) {
-			this.#disarmTimer = setTimeout(() => this.disarm(), DISARM_AFTER_MS);
-			return;
-		}
-		this.disarm();
+		if (!this.#presses.press()) return;
 		this.isRunning = true;
 		this.#opening.message = '';
 		Promise.resolve(this.#bridge.run(this.#action)).then(
@@ -101,8 +96,7 @@ class DangerButton {
 	}
 
 	disarm() {
-		clearTimeout(this.#disarmTimer);
-		this.#pressesLeft = PRESSES_NEEDED;
+		this.#presses.disarm();
 	}
 }
 

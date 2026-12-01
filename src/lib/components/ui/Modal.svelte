@@ -1,4 +1,6 @@
 <script>
+	import Button from './Button.svelte';
+
 	/** the app's own pop-up (instead of the system's white message boxes): ✕, Esc or a click outside close it
 	 * @type {{ title: string, onclose: () => void, id?: string, children: import("svelte").Snippet,
 	 *          actions?: import("svelte").Snippet }} */
@@ -33,9 +35,7 @@
 	onkeydown={() => {}}
 >
 	<div class="box">
-		<button type="button" class="close" title="Close (Esc)" aria-label="Close" onclick={onclose}>
-			✕
-		</button>
+		<Button class="close" title="Close (Esc)" aria-label="Close" onclick={onclose}>✕</Button>
 		<h2 id={titleId}>{title}</h2>
 		<div class="body">{@render children()}</div>
 		{#if actions}<div class="actions">{@render actions()}</div>{/if}
@@ -81,16 +81,12 @@
 		flex-wrap: wrap;
 		margin-top: 16px;
 	}
-	.close {
+	/* :global: the button is ui/Button's own element */
+	.box > :global(.close) {
 		position: absolute;
 		top: 10px;
 		right: 10px;
 		padding: 4px 10px;
-		font: 600 14px/inherit system-ui;
-		background: var(--card2);
-		color: var(--text);
-		border: 1px solid var(--line);
-		border-radius: 11px;
-		cursor: pointer;
+		font-size: 14px;
 	}
 </style>

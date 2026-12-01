@@ -1,6 +1,7 @@
 // Installing, "Update all", checking for updates, and the log of what they did.
 import { checkButton, checkScreen, hub, overlays, toast, updates } from '#lib/state/index.js';
 import { writeJson } from '#lib/storage.js';
+import { sleep } from '#lib/timer.js';
 import { hold, load } from './actions.js';
 import { call } from './bridge.js';
 
@@ -74,7 +75,7 @@ export async function updateAll() {
 		if (ownApp) writeJson('hub.lastAll', { at: Date.now(), text: summary });
 		toast(summary, ownApp ? 8000 : 15000);
 		if (ownApp) {
-			await new Promise((resolve) => setTimeout(resolve, 2500));
+			await sleep(2500);
 			await install('hub', true);
 		}
 	} finally {
@@ -126,7 +127,7 @@ export async function checkAll() {
 		await load(true);
 		let unchecked = unreachable();
 		if (unchecked.length || hub.error !== null) {
-			await new Promise((resolve) => setTimeout(resolve, 1200));
+			await sleep(1200);
 			await load(true);
 			unchecked = unreachable();
 		}
@@ -154,7 +155,7 @@ export async function checkAll() {
 					? "Couldn't check everything"
 					: 'Everything is up to date';
 		checkScreen.done = true;
-		await new Promise((resolve) => setTimeout(resolve, go ? 4500 : 2200)); // long enough to read the result
+		await sleep(go ? 4500 : 2200); // long enough to read the result
 	} finally {
 		checkScreen.hide();
 		checking = false;

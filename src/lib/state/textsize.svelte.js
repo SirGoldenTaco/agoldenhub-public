@@ -1,5 +1,6 @@
 // Text size: the zoom of the whole page (Ctrl + / Ctrl - / Ctrl 0, Ctrl + mouse wheel, and the A− A+ row).
 import { on } from 'svelte/events';
+import { Timer } from '#lib/timer.js';
 import { read, write } from '#lib/storage.js';
 
 const STORAGE_KEY = 'agolden-textsize';
@@ -11,7 +12,7 @@ class TextSize {
 	zoom = $state(parseFloat(read(STORAGE_KEY)) || 1);
 	/** null until the first change (there is no toast yet), then whether the toast is showing */
 	toastVisible = $state(null);
-	#toastTimer = 0;
+	#toastTimer = new Timer();
 
 	get percent() {
 		return `${Math.round(this.zoom * 100)}%`;
@@ -101,10 +102,7 @@ class TextSize {
 		this.zoom = zoom;
 		this.apply();
 		this.toastVisible = true;
-		clearTimeout(this.#toastTimer);
-		this.#toastTimer = setTimeout(() => {
-			this.toastVisible = false;
-		}, TOAST_MS);
+		this.#toastTimer.start(() => (this.toastVisible = false), TOAST_MS);
 	}
 }
 

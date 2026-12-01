@@ -1,17 +1,17 @@
 <script>
 	import { toastState } from '#lib/state/index.js';
+	import { Button } from '#lib/components/ui/index.js';
 </script>
 
 <div id="toast" class={{ show: toastState.shown, closable: toastState.closable }}>
-	{#if toastState.closable}<span>{toastState.message}</span><button
-			type="button"
+	{#if toastState.closable}<span>{toastState.message}</span><Button
 			class="tx"
 			title="Close"
 			aria-label="Close"
 			onclick={() => toastState.close()}
 		>
 			✕
-		</button>{:else}{toastState.message}{/if}
+		</Button>{:else}{toastState.message}{/if}
 </div>
 
 <style>
@@ -47,17 +47,9 @@
 	#toast.closable > span {
 		flex: 1;
 	}
-	.tx {
-		font: inherit;
-		font-weight: 600;
+	#toast > :global(.tx) {
 		font-size: 13px;
-		border: 1px solid var(--line);
-		background: var(--card2);
-		color: var(--text);
-		border-radius: 11px;
 		padding: 2px 9px;
-		cursor: pointer;
-		white-space: nowrap;
 		flex: none;
 	}
 </style>

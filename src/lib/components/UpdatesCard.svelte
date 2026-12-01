@@ -11,6 +11,7 @@
 
 <script>
 	import { onDestroy, tick } from 'svelte';
+	import { PressToConfirm } from '#lib/confirm.svelte.js';
 	import SwitchRow from './updates/SwitchRow.svelte';
 
 	/** @type {{ heading?: boolean }} the start setup shows its own title instead */
@@ -50,8 +51,7 @@
 	let checking = $state(false);
 	let forcing = $state(false);
 	/** Force update was tapped once and waits a few seconds for the second tap */
-	let armed = $state(false);
-	let disarmTimer;
+	const confirm = new PressToConfirm(2, 4000);
 
 	async function check() {
 		checking = true;
@@ -68,20 +68,14 @@
 	}
 
 	async function onforce() {
-		clearTimeout(disarmTimer);
-		if (!armed) {
-			armed = true;
-			disarmTimer = setTimeout(() => (armed = false), 4000);
-			return;
-		}
-		armed = false;
+		if (!confirm.press()) return;
 		forcing = true;
 		message = text.busy;
 		message = await forceUpdate();
 		forcing = false;
 	}
 
-	onDestroy(() => clearTimeout(disarmTimer));
+	onDestroy(() => confirm.disarm());
 </script>
 
 <!-- the name bar and the start setup find this card by its ids and the "sec" / "ag-row" classes -->
@@ -105,7 +99,7 @@
 			{text.check}
 		</Button>
 		<Button class="small" id="ag-upd-f" disabled={forcing} onclick={onforce}>
-			{armed ? text.confirmForce : text.force}
+			{confirm.isArmed ? text.confirmForce : text.force}
 		</Button>
 	</div>
 	<div id="ag-upd-m">{message}</div>
