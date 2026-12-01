@@ -753,18 +753,14 @@ function trackUse() {
 function iconsFor() {
 	if (trayIcons) return trayIcons;
 	trayIcons = {};
-	try {
-		const html = fs.readFileSync(path.join(__dirname, '..', 'ui-build', 'index.html'), 'utf8');
-		for (const m of html.matchAll(
-			/"?([a-z-]+)"?\s*:\s*"(data:image\/png;base64,[A-Za-z0-9+/=]+)"/g
-		)) {
-			try {
-				trayIcons[m[1]] = nativeImage
-					.createFromDataURL(m[2])
-					.resize({ width: 16, height: 16, quality: 'best' });
-			} catch {}
-		}
-	} catch {}
+	// the same src/lib/assets/apps/<key>.png the page shows (the page has them inlined, so there is nothing to scrape there)
+	for (const x of APPS) {
+		const png = iconPng(x.key);
+		if (png)
+			trayIcons[x.key] = nativeImage
+				.createFromBuffer(png)
+				.resize({ width: 16, height: 16, quality: 'best' });
+	}
 	return trayIcons;
 }
 const pageDo = (js) => {
@@ -1916,12 +1912,9 @@ function createWindow() {
 	});
 	win.loadFile(path.join(__dirname, '..', 'ui-build', 'index.html'));
 	require('./tray').attach(win, {
-		noStart: true,
-		ownClose: true,
 		name: 'aGoldenHub',
-		tray: () => tray,
-		ui: { row: 'swb', spots: [['#settings-host', 'append']] }
-	}); // the "Minimize to the system tray" switch
+		tray: () => tray
+	}); // the window's placement, and what the tray switches in Settings do
 	// the X: only "Close to the system tray" decides (off: it quits, whatever else is on)
 	win.on('close', (e) => {
 		if (!quitting && require('./tray').close()) {

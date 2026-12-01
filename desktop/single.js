@@ -1,16 +1,8 @@
-/* Shared file: kept the same in every app that uses it (one source, copied out to each). */
 /* One copy at a time (same file in every Windows app that uses it).
  * The first copy takes Electron's lock and notes its process id. A second copy doesn't start: it shows a message
  * saying the app is already open, with a choice to force-close the other copy and open this one instead.
- * Use at the very top of main.js:   if (!require("./single").claim(app, "MyApp")) return;
- * opts.quiet: this launch only hands something to the open copy (no question asked).                        */
-const tt = (s, ...v) => {
-	try {
-		return require('./i18n-main').t(s, ...v);
-	} catch {
-		return s.replace(/\{(\d)\}/g, (m, n) => v[n - 1]);
-	}
-}; // the app's language (kit i18n-main.js)
+ * Use at the very top of main.js:   if (!require("./single").claim(app, "aGoldenHub")) return; */
+const tt = (s, ...v) => s.replace(/\{(\d)\}/g, (m, n) => v[n - 1]); // "{1}" is filled with the first value
 const fs = require('fs'),
 	path = require('path'),
 	{ execFileSync } = require('child_process');
@@ -51,7 +43,7 @@ function nameOf(pid) {
 	}
 }
 
-exports.claim = function (app, name, opts) {
+exports.claim = function (app, name) {
 	if (app.requestSingleInstanceLock()) {
 		const write = () => {
 			try {
@@ -78,8 +70,7 @@ exports.claim = function (app, name, opts) {
 	}
 	// a second copy: the rest of main.js doesn't run. Ask what to do, then leave.
 	// started by Windows at sign-in (--hidden) while a copy already runs: nothing to ask, just leave quietly
-	// (or opts.quiet: a launch that only passes a message to the open copy, like a taskbar folder opening)
-	if (process.argv.includes('--hidden') || (opts && opts.quiet)) {
+	if (process.argv.includes('--hidden')) {
 		app.exit(0);
 		return false;
 	}

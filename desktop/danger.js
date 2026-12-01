@@ -1,14 +1,13 @@
-/* aGolden kit: the Danger zone at the bottom of Settings (above Updates): "Reset the app", "Uninstall" and "Uninstall
+/* The Danger zone at the bottom of Settings (above Updates): "Reset the app", "Uninstall" and "Uninstall
  * and delete its settings", so an app can be removed without anything else installed.
- * Wired by tray.js on its own (the same window.trayOpt channel, no preload change): copy this file next to tray.js.
+ * Wired by tray.js (the same window.trayOpt channel).
  * Each one is pressed 3 times on the page, then THIS file asks once more in a Windows/Linux pop-up, so nothing on the page
  * can do it by itself. What it can, the app removes itself; what only works once it has closed (its own .exe, its
  * settings folder in use) is done by one plain, visible command window after it quits. Uninstall deletes only the app's
  * own .exe (wherever it is) and its own install folder (%LOCALAPPDATA%\Programs\aGolden…), never any other folder.
  * An unzipped copy (a folder with the .exe and its files side by side): only the files on its own list
  * (resources\app-files.json, written at build time by ag-afterpack.js) that still have the same name, size and SHA-256 are deleted,
- * then its folders and the folder itself only if nothing else is left in them. Never a pattern. Files you saved with the app (Documents\<app> or the folder you picked) are never deleted here.
- *   require("./danger").addData(dir)   an extra folder the app keeps its own data in (reset / delete settings take it too) */
+ * then its folders and the folder itself only if nothing else is left in them. Never a pattern. Files you saved with the app (Documents\<app> or the folder you picked) are never deleted here. */
 'use strict';
 const { app, dialog, BrowserWindow } = require('electron');
 const fs = require('fs'),
@@ -16,26 +15,12 @@ const fs = require('fs'),
 	cp = require('child_process'),
 	crypto = require('crypto');
 const LNX = process.platform === 'linux';
-const extra = [];
-exports.addData = (d) => {
-	if (d && !extra.includes(d)) extra.push(d);
-};
-// an app can say what else its settings folder holds (shown in the Uninstall pop-up, which keeps that folder)
-const notes = [];
-exports.note = (t) => {
-	if (t && !notes.includes(t)) notes.push(String(t));
-};
-// an app can undo what it changed outside its own folders (e.g. a Windows setting) before Reset or Uninstall goes ahead
-const gone = [];
-exports.onGone = (fn) => {
-	if (typeof fn === 'function') gone.push(fn);
-};
 
 const self = require('./self'); // this app's own file, checked (never one inherited from the app that opened it)
 const exe = () =>
 	LNX ? self.appimage() : self.portable() || (app.isPackaged ? process.execPath : '');
 const dataDirs = () =>
-	[app.getPath('userData')].concat(extra).filter((d) => {
+	[app.getPath('userData')].filter((d) => {
 		try {
 			return fs.statSync(d).isDirectory();
 		} catch {
@@ -44,13 +29,7 @@ const dataDirs = () =>
 	});
 const sh = (s) => "'" + String(s).replace(/'/g, "'\\''") + "'"; // a shell string
 
-const t = (s, ...v) => {
-	try {
-		return require('./i18n-main').t(s, ...v);
-	} catch {
-		return s.replace(/\{(\d)\}/g, (m, n) => v[n - 1]);
-	}
-};
+const t = (s, ...v) => s.replace(/\{(\d)\}/g, (m, n) => v[n - 1]); // "{1}" is filled with the first value
 function texts(name) {
 	const W = !LNX,
 		data = dataDirs().join('\n'),
@@ -86,7 +65,6 @@ function texts(name) {
 				gone +
 				' ' +
 				t('Its settings stay in case you install it again.') +
-				(notes.length ? ' ' + notes.join(' ') : '') +
 				' ' +
 				t('Files you saved with it (in its Files folder, or the folder you picked) stay.'),
 			y: t('Yes, uninstall it')
@@ -236,9 +214,6 @@ function zText(z) {
 // What the app can do itself while it still runs: its Start menu / desktop shortcuts and its "start with Windows" entry
 // (Windows), or its app menu / autostart entries and the AppImage itself (Linux: a running file can be deleted).
 function cleanupNow(file) {
-	try {
-		require('./tray').unstart();
-	} catch {}
 	if (LNX) {
 		const home = require('os').homedir();
 		for (const d of [
@@ -363,16 +338,8 @@ async function handle(v) {
 		noLink: true
 	});
 	if (r.response !== 0) return { ok: false, cancelled: true };
-	for (const f of gone) {
-		try {
-			await f(v);
-		} catch {}
-	}
 	const file = exe();
 	if (v === 'reset') {
-		try {
-			require('./tray').unstart();
-		} catch {}
 		afterQuit(t('Resetting {1}...', name), '', dataDirs(), file || process.execPath, '');
 	} else {
 		const own = ownFolder(file),
