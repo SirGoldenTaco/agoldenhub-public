@@ -33,7 +33,7 @@ test('router: own entries only, plain args, errors contained', async () => {
 
 test('trusted sender must be the built page', () => {
 	const page = 'file:///app/ui-build/index.html';
-	assert.ok(s.isTrustedSender({ senderFrame: { url: page + '#x' } }, page));
+	assert.ok(s.isTrustedSender({ senderFrame: { url: `${page}#x` } }, page));
 	assert.equal(s.isTrustedSender({ senderFrame: { url: 'https://evil.example/' } }, page), false);
 	assert.equal(s.isTrustedSender({}, page), false);
 });

@@ -13,7 +13,7 @@
 	{@const question = overlays.adminQuestion}
 	<Modal
 		id="agm"
-		title={'Run ' + question.name + ' as administrator?'}
+		title={`Run ${question.name} as administrator?`}
 		onclose={() => question.answer(false)}
 	>
 		<div class="can">

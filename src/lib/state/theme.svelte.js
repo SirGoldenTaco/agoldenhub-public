@@ -11,7 +11,7 @@ function paintPhoneBars(name) {
 	if (!window.agAndroid?.theme) return;
 	setTimeout(() => {
 		try {
-			window.agAndroid.theme(name + '|' + getComputedStyle(document.body).backgroundColor);
+			window.agAndroid.theme(`${name}|${getComputedStyle(document.body).backgroundColor}`);
 		} catch {}
 	}, 0);
 }

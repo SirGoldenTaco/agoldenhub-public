@@ -33,7 +33,7 @@ async function ask(app, request) {
 		throw new Error('Claude is busy right now. Try again in a minute.');
 	if (!response.ok)
 		throw new Error(
-			answer?.error?.message || answer?.error || "Claude couldn't answer (" + response.status + ').'
+			answer?.error?.message || answer?.error || `Claude couldn't answer (${response.status}).`
 		);
 	return answer;
 }
@@ -51,8 +51,7 @@ const tool = (answer) => {
 	return toolUse.input || {};
 };
 
-const escapeHtml = (raw) =>
-	String(raw).replace(/[&<>"]/g, (char) => '&#' + char.charCodeAt(0) + ';');
+const escapeHtml = (raw) => String(raw).replace(/[&<>"]/g, (char) => `&#${char.charCodeAt(0)};`);
 
 /** Light Markdown (bold, bullets, headings) to safe HTML, for showing Claude's text. */
 function md(markdown) {
@@ -65,15 +64,15 @@ function md(markdown) {
 				html += '<ul>';
 				inList = true;
 			}
-			html += '<li>' + inline.replace(/^\s*[-*•] /, '') + '</li>';
+			html += `<li>${inline.replace(/^\s*[-*•] /, '')}</li>`;
 			continue;
 		}
 		if (inList) {
 			html += '</ul>';
 			inList = false;
 		}
-		if (/^#{1,4} /.test(line)) html += '<h4>' + inline.replace(/^#+ /, '') + '</h4>';
-		else if (line.trim()) html += '<p>' + inline + '</p>';
+		if (/^#{1,4} /.test(line)) html += `<h4>${inline.replace(/^#+ /, '')}</h4>`;
+		else if (line.trim()) html += `<p>${inline}</p>`;
 	}
 	return html + (inList ? '</ul>' : '');
 }

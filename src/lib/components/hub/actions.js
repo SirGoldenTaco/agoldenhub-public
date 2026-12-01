@@ -77,12 +77,12 @@ export async function openApp(key) {
 		answer = await call('open', { key });
 	} catch (err) {
 		app.last = before;
-		end(app.name + " didn't start: " + err.message, 9000);
+		end(`${app.name} didn't start: ${err.message}`, 9000);
 		return;
 	}
 	if (answer && answer.cancelled) {
 		app.last = before;
-		end("Cancelled in Windows' prompt: " + app.name + " wasn't opened.", 8000);
+		end(`Cancelled in Windows' prompt: ${app.name} wasn't opened.`, 8000);
 		return;
 	}
 	if (!isDesktop(hub.info.platform)) {
@@ -90,7 +90,7 @@ export async function openApp(key) {
 		return;
 	} // the phone: Android opens it right away
 	if (wasRunning || (answer && answer.front)) {
-		end(answer && answer.note ? answer.note : app.name + ' is open', 5000);
+		end(answer && answer.note ? answer.note : `${app.name} is open`, 5000);
 		pollRunning();
 		return;
 	}
@@ -101,19 +101,16 @@ export async function openApp(key) {
 			const running = await call('running', {});
 			if ((running.keys || []).includes(key)) {
 				app.running = true;
-				end(app.name + ' is open', 5000);
+				end(`${app.name} is open`, 5000);
 				pollRunning();
 				return;
 			}
 		} catch (e) {}
 	}
 	end(
-		app.name +
-			" didn't start" +
-			(answer && answer.note
-				? ' (' + answer.note + ')'
-				: ' (nothing was running 15 seconds later)') +
-			'.',
+		`${app.name} didn't start${
+			answer && answer.note ? ` (${answer.note})` : ' (nothing was running 15 seconds later)'
+		}.`,
 		10000
 	);
 	pollRunning();
@@ -132,7 +129,7 @@ export const openFolder = (key, which) =>
 export const openGitHub = (key) =>
 	guarded(() =>
 		call('link', {
-			url: 'https://github.com/SirGoldenTaco/' + hub.find(key).repo
+			url: `https://github.com/SirGoldenTaco/${hub.find(key).repo}`
 		})
 	);
 
@@ -159,7 +156,7 @@ export function hold(id, label) {
 
 export const uninstall = (key) =>
 	guarded(async () => {
-		const release = hold(key + ':uninstall');
+		const release = hold(`${key}:uninstall`);
 		const answer = await call('uninstall', { key }).finally(() => {
 			release();
 			delete hub.progress[key];
@@ -171,7 +168,7 @@ export const uninstall = (key) =>
 /** @param {"stop" | "forceClose"} action */
 export const closeApp = (key, action) =>
 	guarded(async () => {
-		const release = hold(key + ':' + action, action === 'stop' ? 'Stopping…' : 'Closing…');
+		const release = hold(`${key}:${action}`, action === 'stop' ? 'Stopping…' : 'Closing…');
 		const answer = await call(action, { key }).finally(release);
 		if (answer && answer.note) toast(answer.note, 5000);
 		const app = hub.find(key);
@@ -212,16 +209,16 @@ export const whatsNew = (key) =>
 				messages: [
 					{
 						role: 'user',
-						content:
-							"These are the developer's notes for the changes in the app " +
-							app.name +
-							' between version ' +
-							tidyVersion(app.version) +
-							' and ' +
-							tidyVersion(app.latest) +
-							':\n\n' +
-							changes.join('\n---\n').slice(0, 30000) +
-							"\n\nTell the app's user what's new for them, in plain words, as 3 to 8 short Markdown bullets (most useful first). Leave out internal or build-only changes."
+						content: `These are the developer's notes for the changes in the app ${
+							app.name
+						} between version ${tidyVersion(app.version)} and ${tidyVersion(
+							app.latest
+						)}:\n\n${changes
+							.join('\n---\n')
+							.slice(
+								0,
+								30000
+							)}\n\nTell the app's user what's new for them, in plain words, as 3 to 8 short Markdown bullets (most useful first). Leave out internal or build-only changes.`
 					}
 				]
 			});

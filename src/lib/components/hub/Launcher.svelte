@@ -23,10 +23,10 @@
 			disabled={starting}
 			aria-busy={starting ? 'true' : undefined}
 			title={starting
-				? 'Starting ' + app.name + '…'
+				? `Starting ${app.name}…`
 				: app.running
-					? app.name + ' is running: bring it up'
-					: 'Open ' + app.name}
+					? `${app.name} is running: bring it up`
+					: `Open ${app.name}`}
 			onclick={() => openApp(app.key)}
 		>
 			{@render icon(app)}{#if starting}<small>

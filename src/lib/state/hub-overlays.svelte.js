@@ -53,7 +53,7 @@ class CheckScreen {
 
 	progress(pct) {
 		this.barShown = true;
-		this.barWidth = Math.max(3, pct) + '%';
+		this.barWidth = `${Math.max(3, pct)}%`;
 	}
 
 	/** @returns {Promise<boolean>} true: "Update all" */

@@ -46,26 +46,28 @@ export async function updateAll() {
 			for (let i = 0; i < list.length; i++) {
 				const app = list[i];
 				toast(
-					(pass ? 'Trying again: ' : 'Updating ') +
+					`${
+						(pass ? 'Trying again: ' : 'Updating ') +
 						app.name +
-						(list.length > 1 ? ' (' + (i + 1) + ' of ' + list.length + ')' : '') +
-						'…',
+						(list.length > 1 ? ` (${i + 1} of ${list.length})` : '')
+					}…`,
 					600000
 				);
 				const result = await install(app.key, true);
-				if (result.skipped) skipped.push(app.name + ' (' + result.note + ')');
+				if (result.skipped) skipped.push(`${app.name} (${result.note})`);
 				else if (result.ok) done.push(app.name);
 				else failed.push({ app, note: result.note });
 			}
 			if (!failed.length) break;
 		}
 		const parts = [];
-		if (done.length) parts.push('Updated: ' + done.join(', ') + '.');
-		if (skipped.length) parts.push('Not now: ' + skipped.join('; '));
+		if (done.length) parts.push(`Updated: ${done.join(', ')}.`);
+		if (skipped.length) parts.push(`Not now: ${skipped.join('; ')}`);
 		if (failed.length)
 			parts.push(
-				"Didn't update: " +
-					failed.map((failure) => failure.app.name + ' (' + failure.note + ')').join('; ')
+				`Didn't update: ${failed
+					.map((failure) => `${failure.app.name} (${failure.note})`)
+					.join('; ')}`
 			);
 		if (ownApp) parts.push('aGoldenHub updates last and restarts now.');
 		const summary = parts.join(' ') || 'Nothing to update.';
@@ -107,12 +109,12 @@ function checkResult(unchecked, found) {
 			rest:
 				unchecked.length === hub.apps.filter((app) => !app.selfUpdates).length
 					? "couldn't reach GitHub (check your connection)"
-					: "couldn't check " + unchecked.map((app) => app.name).join(', ')
+					: `couldn't check ${unchecked.map((app) => app.name).join(', ')}`
 		};
 	if (found.length)
 		return {
-			bold: found.length + ' update' + (found.length > 1 ? 's' : '') + ' found',
-			rest: ': ' + found.map((app) => app.name).join(', ')
+			bold: `${found.length} update${found.length > 1 ? 's' : ''} found`,
+			rest: `: ${found.map((app) => app.name).join(', ')}`
 		};
 	return { bold: '', rest: 'up to date' };
 }
@@ -139,11 +141,11 @@ export async function checkAll() {
 			// screen stays until the last one is done. Off: shown, and nothing is downloaded until you press Update all.
 			go = updates.installNow;
 			if (!go) {
-				checkScreen.title = count > 1 ? count + ' updates found' : '1 update found';
+				checkScreen.title = count > 1 ? `${count} updates found` : '1 update found';
 				go = await checkScreen.offerUpdate();
 			}
 			if (go) {
-				checkScreen.title = 'Updating ' + (count > 1 ? count + ' apps' : found[0].name) + '…';
+				checkScreen.title = `Updating ${count > 1 ? `${count} apps` : found[0].name}…`;
 				await updateAll();
 				const left = hub.updatable.length;
 				checkScreen.barShown = false;

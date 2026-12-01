@@ -67,9 +67,9 @@
 		<SettingRow
 			line
 			title="Install new apps in"
-			hint={(info.installDir || '') +
-				(info.installCustom ? '' : ' (the default)') +
-				'. Each app gets its own folder there, and keeps what you save with it in its Files folder. Apps already installed stay where they are and are updated there. A new, empty folder right on a drive (like D:\\aGolden) is opened to this Windows account only; another folder you pick keeps its own permissions.'}
+			hint={`${
+				(info.installDir || '') + (info.installCustom ? '' : ' (the default)')
+			}. Each app gets its own folder there, and keeps what you save with it in its Files folder. Apps already installed stay where they are and are updated there. A new, empty folder right on a drive (like D:\\aGolden) is opened to this Windows account only; another folder you pick keeps its own permissions.`}
 		>
 			<span class="buttons">
 				<Button variant="mini" data-a="instdir" data-v="pick" onclick={() => setInstallDir('pick')}>

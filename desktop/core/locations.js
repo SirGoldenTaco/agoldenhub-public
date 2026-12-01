@@ -9,36 +9,36 @@ import { file as ownFile, lnx } from '../platform/index.js';
 import { ulog } from './log.js';
 import { D } from './settings.js';
 import { installable } from './catalog.js';
-const assetOf = (a) => (!a.win ? `` : !LNX && a.win.zip ? a.win.zip : a.win.exe);
+const assetOf = (a) => (!a.win ? '' : !LNX && a.win.zip ? a.win.zip : a.win.exe);
 const exeOf = (a) => {
 	const p = findExe(a);
 	return p ? path.basename(p) : a.win.exe;
 };
 const LEGACY = () =>
-	path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), `AppData`, `Local`), `Programs`);
-const C_ROOT = () => path.join((process.env.SystemDrive || `C:`) + `\\`, `aGolden`);
+	path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local'), 'Programs');
+const C_ROOT = () => path.join(`${process.env.SystemDrive || 'C:'}\\`, 'aGolden');
 // the place before (kept for apps already there)
-const DEFAULT_ROOT = () => path.join(os.homedir(), `aGolden`);
+const DEFAULT_ROOT = () => path.join(os.homedir(), 'aGolden');
 // a new, empty folder you pick right in a drive (D:\aGolden) would let every account on the PC change the apps in it:
 // only this account, SYSTEM and the administrators keep access (Windows' own icacls; nothing inherited from the drive)
 function lockDown(d) {
 	try {
 		const who =
-			(process.env.USERDOMAIN ? process.env.USERDOMAIN + `\\` : ``) + process.env.USERNAME;
+			(process.env.USERDOMAIN ? `${process.env.USERDOMAIN}\\` : '') + process.env.USERNAME;
 		execFileSync(
-			path.join(process.env.SystemRoot || `C:\\Windows`, `System32`, `icacls.exe`),
+			path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'icacls.exe'),
 			[
 				d,
-				`/inheritance:r`,
-				`/grant:r`,
-				who + `:(OI)(CI)F`,
-				`*S-1-5-18:(OI)(CI)F`,
-				`*S-1-5-32-544:(OI)(CI)F`
+				'/inheritance:r',
+				'/grant:r',
+				`${who}:(OI)(CI)F`,
+				'*S-1-5-18:(OI)(CI)F',
+				'*S-1-5-32-544:(OI)(CI)F'
 			],
-			{ windowsHide: true, timeout: 15000, stdio: `ignore` }
+			{ windowsHide: true, timeout: 15000, stdio: 'ignore' }
 		);
 	} catch (e) {
-		ulog(`couldn't lock ` + d + `: ` + e.message);
+		ulog(`couldn't lock ${d}: ${e.message}`);
 	}
 }
 function installRoot(make) {
@@ -51,7 +51,7 @@ function installRoot(make) {
 				state.rootOk = true;
 			}
 		} catch (e) {
-			state.rootOk = e.code === `ENOENT` ? null : false;
+			state.rootOk = e.code === 'ENOENT' ? null : false;
 		}
 		if (state.rootOk === null && make) {
 			try {
@@ -66,14 +66,14 @@ function installRoot(make) {
 	return state.rootOk === false ? LEGACY() : c;
 }
 const legacyPath = (a) =>
-	LNX || a.win.service ? `` : path.join(LEGACY(), a.win.folder, a.win.exe);
-const cRootPath = (a) => (LNX || a.win.service ? `` : path.join(C_ROOT(), a.win.folder, a.win.exe));
+	LNX || a.win.service ? '' : path.join(LEGACY(), a.win.folder, a.win.exe);
+const cRootPath = (a) => (LNX || a.win.service ? '' : path.join(C_ROOT(), a.win.folder, a.win.exe));
 // installed in C:\aGolden before
 const defaultPath = (a) =>
 	LNX
 		? path.join(lnx.APPS_DIR, a.win.exe)
 		: a.win.service
-			? path.join(process.env.ProgramFiles || `C:\\Program Files`, a.win.folder, a.win.exe)
+			? path.join(process.env.ProgramFiles || 'C:\\Program Files', a.win.folder, a.win.exe)
 			: path.join(installRoot(), a.win.folder, a.win.exe);
 let scan = { at: 0, map: null, busy: null };
 async function scanFolders() {
@@ -98,7 +98,7 @@ async function scanFolders() {
 			await Promise.all(subs.map((x) => look(x, false)));
 		};
 		await Promise.all(
-			[app.getPath(`desktop`), app.getPath(`downloads`), app.getPath(`documents`)].map((b) =>
+			[app.getPath('desktop'), app.getPath('downloads'), app.getPath('documents')].map((b) =>
 				look(b, true)
 			)
 		);
@@ -110,22 +110,22 @@ async function scanFolders() {
 const fileSig = (p) => {
 	try {
 		const st = fs.statSync(p);
-		return st.size + `:` + Math.round(st.mtimeMs);
+		return `${st.size}:${Math.round(st.mtimeMs)}`;
 	} catch {
-		return ``;
+		return '';
 	}
 };
 async function findExeAsync(a) {
-	if (a.key === `hub` && selfExe) return selfExe;
+	if (a.key === 'hub' && selfExe) return selfExe;
 	for (const p of [D.paths[a.key], defaultPath(a), cRootPath(a), legacyPath(a)])
 		if (await isFile(p)) return p;
 	const m = await scanFolders(),
 		p = m[a.win.exe.toLowerCase()];
 	if (p && (await isFile(p))) return p;
-	return ``;
+	return '';
 }
 function findExe(a) {
-	if (a.key === `hub` && selfExe) return selfExe;
+	if (a.key === 'hub' && selfExe) return selfExe;
 	for (const p of [
 		D.paths[a.key],
 		defaultPath(a),
@@ -135,7 +135,7 @@ function findExe(a) {
 	]) {
 		if (isFileSync(p)) return p;
 	}
-	return ``;
+	return '';
 }
 
 /** this app's own file (the portable .exe or the AppImage), '' when it isn't one (run from source) */

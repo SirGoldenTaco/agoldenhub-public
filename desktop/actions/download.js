@@ -20,28 +20,28 @@ async function download(key, url, dest) {
 		// Not net.fetch: it sends the Authorization header on to the download host after the redirect, and it rejects
 		// redirect: 'manual'. The redirect is followed by hand below, without the token.
 		let res = await fetch(url, {
-			headers: gh(`application/octet-stream`),
-			redirect: `manual`,
+			headers: gh('application/octet-stream'),
+			redirect: 'manual',
 			signal: stop.signal
 		});
 		if (res.status >= 300 && res.status < 400) {
 			alive();
-			res = await fetch(res.headers.get(`location`), { signal: stop.signal });
+			res = await fetch(res.headers.get('location'), { signal: stop.signal });
 		}
-		if (!res.ok) throw new Error(`The download failed (` + res.status + `).`);
-		const total = Number(res.headers.get(`content-length`)) || 0;
+		if (!res.ok) throw new Error(`The download failed (${res.status}).`);
+		const total = Number(res.headers.get('content-length')) || 0;
 		fs.mkdirSync(path.dirname(dest), { recursive: true });
 		out = fs.createWriteStream(dest);
 		let done = 0,
 			last = -1;
 		for await (const chunk of res.body) {
 			alive();
-			if (!out.write(chunk)) await new Promise((r) => out.once(`drain`, r));
+			if (!out.write(chunk)) await new Promise((r) => out.once('drain', r));
 			done += chunk.length;
 			const pct = total ? Math.floor((done * 100) / total) : 0;
 			if (pct !== last) {
 				last = pct;
-				progress(key, pct, `Downloading… ` + pct + `%`);
+				progress(key, pct, `Downloading… ${pct}%`);
 			}
 		}
 		clearTimeout(idle);
@@ -50,7 +50,7 @@ async function download(key, url, dest) {
 		if (out) out.destroy();
 		if (stop.signal.aborted)
 			throw new Error(
-				`The download stopped (no answer for 30 seconds). Check the connection and try again.`
+				'The download stopped (no answer for 30 seconds). Check the connection and try again.'
 			);
 		throw e;
 	} finally {

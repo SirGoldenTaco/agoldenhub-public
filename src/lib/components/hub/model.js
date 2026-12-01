@@ -24,8 +24,8 @@ export function ago(time) {
 	if (!time) return 'never';
 	const seconds = (Date.now() - time) / 1000;
 	if (seconds < 90) return 'just now';
-	if (seconds < 3600) return Math.floor(seconds / 60) + ' min ago';
-	if (seconds < 86400) return Math.floor(seconds / 3600) + ' h ago';
+	if (seconds < 3600) return `${Math.floor(seconds / 60)} min ago`;
+	if (seconds < 86400) return `${Math.floor(seconds / 3600)} h ago`;
 	return new Date(time).toLocaleDateString();
 }
 
@@ -119,7 +119,7 @@ export function listOrder(apps, platform, query) {
 				!query ||
 				query
 					.split(/\s+/)
-					.every((word) => (app.name + ' ' + (app.desc || '')).toLowerCase().includes(word))
+					.every((word) => `${app.name} ${app.desc || ''}`.toLowerCase().includes(word))
 		);
 }
 
@@ -131,7 +131,7 @@ const bad = (text) => ({ text, tag: 'bad' });
 export function versionLine(app, platform) {
 	if (!app.here)
 		return [
-			plain('No ' + (isDesktop(platform) ? desktopName(platform) : 'Android') + ' version yet'),
+			plain(`No ${isDesktop(platform) ? desktopName(platform) : 'Android'} version yet`),
 			...(app.latest ? [plain(' · newest is '), bold(tidyVersion(app.latest))] : [])
 		];
 	if (app.installed)

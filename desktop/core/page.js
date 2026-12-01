@@ -8,4 +8,4 @@ export function pageRun(js) {
 }
 
 /** Tells the page the list of apps may have changed (window.hubRefresh, see src/lib/host.js). */
-export const refreshPage = () => pageRun(`window.hubRefresh&&window.hubRefresh()`);
+export const refreshPage = () => pageRun('window.hubRefresh&&window.hubRefresh()');

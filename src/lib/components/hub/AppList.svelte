@@ -11,7 +11,7 @@
 
 <svelte:document {onkeydown} />
 
-<div id="apps" class={[hub.drawn && 'v-' + hub.view]}>
+<div id="apps" class={[hub.drawn && `v-${hub.view}`]}>
 	{#if !hub.drawn}
 		<p class="muted">Loading…</p>
 	{:else}

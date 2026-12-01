@@ -1,7 +1,7 @@
 import path from 'node:path';
 import fs from 'node:fs';
 import { app } from 'electron';
-const dataFile = () => path.join(app.getPath(`userData`), `hub.json`);
+const dataFile = () => path.join(app.getPath('userData'), 'hub.json');
 const D = {
 	notify: false,
 	useTrack: false,
@@ -19,14 +19,14 @@ function bucket(name) {
 }
 function loadData() {
 	try {
-		Object.assign(D, JSON.parse(fs.readFileSync(dataFile(), `utf8`)));
+		Object.assign(D, JSON.parse(fs.readFileSync(dataFile(), 'utf8')));
 	} catch {}
 }
 function save() {
 	try {
 		fs.mkdirSync(path.dirname(dataFile()), { recursive: true });
 		// written beside the file, then renamed over it: a kill in the middle can't leave a half-written settings file
-		const tmp = dataFile() + `.tmp`;
+		const tmp = `${dataFile()}.tmp`;
 		fs.writeFileSync(tmp, JSON.stringify(D));
 		try {
 			fs.renameSync(tmp, dataFile());

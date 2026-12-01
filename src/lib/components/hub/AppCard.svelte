@@ -36,14 +36,15 @@
 			? app.name +
 					(open
 						? ''
-						: ': click to open it' +
-							(adminOffered && adminGains
-								? ' (its buttons and Run as administrator)'
-								: ' (its buttons)'))
+						: `: click to open it${
+								adminOffered && adminGains
+									? ' (its buttons and Run as administrator)'
+									: ' (its buttons)'
+							}`)
 			: undefined
 	);
 
-	const held = (action) => hub.held[app.key + ':' + action];
+	const held = (action) => hub.held[`${app.key}:${action}`];
 
 	// Tiles: a click anywhere but on a control opens the tile. Inside the pop-up nothing closes it but ✕, Esc or outside.
 	function openTile(event) {
@@ -156,7 +157,7 @@
 					class={starting && 'starting'}
 					disabled={starting}
 					aria-busy={starting ? 'true' : undefined}
-					title={starting ? 'Starting ' + app.name + '…' : undefined}
+					title={starting ? `Starting ${app.name}…` : undefined}
 					onclick={() => openApp(app.key)}
 				>
 					{#if starting}<Spinner />Starting…{:else}Open{/if}
@@ -200,14 +201,14 @@
 				<Button
 					data-a="folder"
 					data-k={app.key}
-					title={'Open the folder ' + app.name + ' is installed in'}
+					title={`Open the folder ${app.name} is installed in`}
 					onclick={() => openFolder(app.key, 'folder')}
 				>
 					Open folder
 				</Button><Button
 					data-a="files"
 					data-k={app.key}
-					title={'Open the folder ' + app.name + ' saves its files in'}
+					title={`Open the folder ${app.name} saves its files in`}
 					onclick={() => openFolder(app.key, 'files')}
 				>
 					Files
@@ -228,7 +229,7 @@
 		<Button data-a="github" data-k={app.key} onclick={() => openGitHub(app.key)}>GitHub</Button>
 	</div>
 	{#if progress}<div class="bar">
-			<i style:width={Math.max(3, +progress.pct || 0) + '%'}></i>
+			<i style:width={`${Math.max(3, +progress.pct || 0)}%`}></i>
 		</div>{/if}
 	{#if news?.atEnd}{@render newsBox()}{/if}
 </div>

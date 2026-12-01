@@ -63,7 +63,7 @@
 
 	// nothing in this app can reinstall itself on request
 	async function forceUpdate() {
-		return text.failed + "this copy can't install updates.";
+		return `${text.failed}this copy can't install updates.`;
 	}
 
 	async function onforce() {
@@ -88,7 +88,7 @@
 	<div class="ag-row">
 		<div class="ag-t">
 			<span id="ag-upd-v">
-				{hub.version && text.installedVersion + 'v' + hub.version}
+				{hub.version && `${text.installedVersion}v${hub.version}`}
 			</span><small>{text.forceWhy}</small>
 		</div>
 	</div>

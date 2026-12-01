@@ -11,25 +11,25 @@ import path from 'node:path';
 import { app } from 'electron';
 import { isFileSync as isFile } from '../base/index.js';
 const KEYS = [
-	`PORTABLE_EXECUTABLE_FILE`,
-	`PORTABLE_EXECUTABLE_DIR`,
-	`PORTABLE_EXECUTABLE_APP_FILENAME`,
-	`APPIMAGE`,
-	`APPDIR`,
-	`ARGV0`,
-	`OWD`
+	'PORTABLE_EXECUTABLE_FILE',
+	'PORTABLE_EXECUTABLE_DIR',
+	'PORTABLE_EXECUTABLE_APP_FILENAME',
+	'APPIMAGE',
+	'APPDIR',
+	'ARGV0',
+	'OWD'
 ];
 const saved = {};
-for (const k of KEYS) saved[k] = process.env[k] || ``; // read once, when this file is first loaded
+for (const k of KEYS) saved[k] = process.env[k] || ''; // read once, when this file is first loaded
 function ownNames() {
 	const n = [
 		path
 			.basename(process.execPath)
-			.replace(/\.exe$/i, ``)
+			.replace(/\.exe$/i, '')
 			.toLowerCase()
 	];
 	try {
-		const p = JSON.parse(fs.readFileSync(path.join(app.getAppPath(), `package.json`), `utf8`));
+		const p = JSON.parse(fs.readFileSync(path.join(app.getAppPath(), 'package.json'), 'utf8'));
 		if (p.name) n.push(String(p.name).toLowerCase());
 		if (p.productName) n.push(String(p.productName).toLowerCase());
 	} catch {}
@@ -37,15 +37,15 @@ function ownNames() {
 }
 // Windows: the portable launcher names the program it unpacked (PORTABLE_EXECUTABLE_APP_FILENAME); another app's doesn't match ours
 export const portable = () => {
-	if (process.platform !== `win32`) return ``;
+	if (process.platform !== 'win32') return '';
 	const f = saved.PORTABLE_EXECUTABLE_FILE,
 		n = saved.PORTABLE_EXECUTABLE_APP_FILENAME.toLowerCase();
-	if (!f || !n || !ownNames().includes(n) || !isFile(f)) return ``;
+	if (!f || !n || !ownNames().includes(n) || !isFile(f)) return '';
 	return f;
 };
 // Linux: the AppImage's own files are mounted at APPDIR; this program has to run from inside it
 export const appimage = () => {
-	if (process.platform !== `linux`) return ``;
+	if (process.platform !== 'linux') return '';
 	const f = saved.APPIMAGE,
 		d = saved.APPDIR;
 	if (
@@ -54,7 +54,7 @@ export const appimage = () => {
 		!path.resolve(process.execPath).startsWith(path.resolve(d) + path.sep) ||
 		!isFile(f)
 	)
-		return ``;
+		return '';
 	return f;
 };
 export const file = () => portable() || appimage();

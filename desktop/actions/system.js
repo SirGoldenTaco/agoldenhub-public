@@ -6,7 +6,7 @@ import { APPS, D, defaultPath, findApp, findExe, selfExe } from '../core/index.j
 import { APP_ICONS, LNX } from '../base/index.js';
 function iconPng(key) {
 	try {
-		return fs.readFileSync(path.join(APP_ICONS, key + `.png`));
+		return fs.readFileSync(path.join(APP_ICONS, `${key}.png`));
 	} catch {
 		return null;
 	}
@@ -14,27 +14,27 @@ function iconPng(key) {
 function applyMenu() {
 	if (!LNX) return;
 	for (const a of APPS) {
-		if (!a.win || a.key === `hub`) continue;
+		if (!a.win || a.key === 'hub') continue;
 		const p = findExe(a) || defaultPath(a);
 		if (D.menu && findExe(a)) lnx.menuAdd(a, p, iconPng(a.key));
 		else lnx.menuRemove(p);
 	}
-	const hub = findApp(`hub`);
+	const hub = findApp('hub');
 	if (hub && selfExe) {
-		if (D.menu) lnx.menuAdd(hub, selfExe, iconPng(`hub`));
+		if (D.menu) lnx.menuAdd(hub, selfExe, iconPng('hub'));
 		else lnx.menuRemove(selfExe);
 	}
 }
 /** Windows: where the app's Start menu shortcut is (and goes) */
 export const shortcutPath = (a) =>
 	path.join(
-		app.getPath(`appData`),
-		`Microsoft`,
-		`Windows`,
-		`Start Menu`,
-		`Programs`,
-		`aGolden`,
-		a.name.replace(/[<>:"/\\|?*]/g, ``) + `.lnk`
+		app.getPath('appData'),
+		'Microsoft',
+		'Windows',
+		'Start Menu',
+		'Programs',
+		'aGolden',
+		`${a.name.replace(/[<>:"/\\|?*]/g, '')}.lnk`
 	);
 function startMenuShortcut(a, target) {
 	if (LNX) {
@@ -44,7 +44,7 @@ function startMenuShortcut(a, target) {
 	try {
 		const link = shortcutPath(a);
 		fs.mkdirSync(path.dirname(link), { recursive: true });
-		shell.writeShortcutLink(link, `create`, {
+		shell.writeShortcutLink(link, 'create', {
 			target,
 			cwd: path.dirname(target),
 			description: a.name
@@ -55,14 +55,14 @@ function startMenuShortcut(a, target) {
 /** "Start when I sign in" follows the setting */
 function applyStartup() {
 	if (LNX) {
-		lnx.autostart(app.getName(), selfExe, !!D.startup, [`--hidden`]);
+		lnx.autostart(app.getName(), selfExe, !!D.startup, ['--hidden']);
 		return;
 	}
 	try {
 		app.setLoginItemSettings({
 			openAtLogin: !!D.startup,
 			path: selfExe || process.execPath,
-			args: [`--hidden`]
+			args: ['--hidden']
 		});
 	} catch {}
 }

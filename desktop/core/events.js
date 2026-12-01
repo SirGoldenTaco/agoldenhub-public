@@ -7,4 +7,4 @@ import { EventEmitter } from 'node:events';
 export const events = new EventEmitter();
 
 /** tells the tray menu (and whatever else listens) the list or the use counts changed, once the current work is done */
-export const notifyApps = () => setImmediate(() => events.emit(`apps`));
+export const notifyApps = () => setImmediate(() => events.emit('apps'));

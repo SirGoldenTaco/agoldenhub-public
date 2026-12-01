@@ -34,9 +34,9 @@ function lastUsedNow(x) {
 	const a = findApp(x.key);
 	for (const n of a ? [a.name, a.win && a.win.folder] : []) {
 		if (!n) continue;
-		for (const f of [`window.json`, `tray.json`]) {
+		for (const f of ['window.json', 'tray.json']) {
 			try {
-				t = Math.max(t, fs.statSync(path.join(app.getPath(`appData`), n, f)).mtimeMs);
+				t = Math.max(t, fs.statSync(path.join(app.getPath('appData'), n, f)).mtimeMs);
 			} catch {}
 		}
 	}
@@ -45,14 +45,14 @@ function lastUsedNow(x) {
 function noteOpened(key) {
 	openedNow[key] = Date.now();
 	if (NOTE_USE()) {
-		bucket(`lastOpened`)[key] = Date.now();
+		bucket('lastOpened')[key] = Date.now();
 		useOf(key).opens++;
 		save();
 	}
 	notifyApps();
 }
 const useOf = (key) => {
-	const use = bucket(`use`);
+	const use = bucket('use');
 	const day = new Date().toISOString().slice(0, 10),
 		u = (use[key] ||= {});
 	return (u[day] = u[day] || { min: 0, opens: 0 });
@@ -72,28 +72,28 @@ function useScore(key) {
 	return Math.round(s);
 }
 let fgSince = {},
-	fgLast = ``,
+	fgLast = '',
 	fgDirty = 0;
 function exeKeys(found) {
 	const m = {};
 	for (const a of APPS) {
-		if (!a.win || a.key === `hub`) continue;
+		if (!a.win || a.key === 'hub') continue;
 		const p = found ? found[a.key] : findExe(a);
 		if (p)
 			m[
 				path
 					.basename(p)
-					.replace(/\.exe$/i, ``)
+					.replace(/\.exe$/i, '')
 					.toLowerCase()
 			] = a.key;
 	}
 	return (state.exeMap = m);
 }
 function trackUse() {
-	if (process.platform !== `win32` || state.fgProc) return;
+	if (process.platform !== 'win32' || state.fgProc) return;
 	helperStart();
 	state.fgProc = setInterval(async () => {
-		const ans = await helperAsk(`fg`, 3000);
+		const ans = await helperAsk('fg', 3000);
 		if (ans === null) {
 			if (!AH.available()) stopTracking();
 			return;
@@ -101,7 +101,7 @@ function trackUse() {
 		const name = ans.trim().toLowerCase();
 		const key = (state.exeMap || exeKeys())[name];
 		if (!key) {
-			fgLast = ``;
+			fgLast = '';
 			return;
 		}
 		const u = useOf(key);
@@ -109,7 +109,7 @@ function trackUse() {
 		if (fgLast !== key && Date.now() - (fgSince[key] || 0) > 10 * 60000) u.opens++;
 		fgSince[key] = Date.now();
 		fgLast = key;
-		const front = bucket(`lastFront`);
+		const front = bucket('lastFront');
 		if (front[key] < Date.now() - 60000 || !front[key]) {
 			front[key] = Date.now();
 			notifyApps();

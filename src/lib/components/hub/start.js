@@ -29,9 +29,10 @@ export function runHub() {
 		lastAllNote = setTimeout(
 			() =>
 				toast(
-					'Last Update all: ' +
-						last.text.replace(' aGoldenHub updates last and restarts now.', '') +
-						' (Settings → Show the update log)',
+					`Last Update all: ${last.text.replace(
+						' aGoldenHub updates last and restarts now.',
+						''
+					)} (Settings → Show the update log)`,
 					20000
 				),
 			1500

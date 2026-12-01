@@ -1,7 +1,7 @@
 /** `reg query` output as one row per value: the key it sits under, its name and its data. reg.exe separates the columns with four spaces. */
 export function parseRegQuery(out) {
 	const rows = [];
-	let key = ``;
+	let key = '';
 	for (const line of String(out).split(/\r?\n/)) {
 		if (/^HKEY_/i.test(line)) {
 			key = line.trim();

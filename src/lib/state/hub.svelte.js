@@ -63,7 +63,7 @@ class HubStore {
 	/** "Last checked 5 min ago.", or "" before the first check */
 	checkedText = $derived.by(() => {
 		this.now; // ago() reads the clock itself: this makes the line follow it
-		return this.info.checkedAt ? 'Last checked ' + ago(this.info.checkedAt) + '.' : '';
+		return this.info.checkedAt ? `Last checked ${ago(this.info.checkedAt)}.` : '';
 	});
 
 	#tidy = $derived(tidyVersion(this.info.version || ''));
@@ -75,7 +75,7 @@ class HubStore {
 	versionLine = $derived(
 		this.#isNumber
 			? this.#phoneNote.charAt(0).toUpperCase() + this.#phoneNote.slice(1)
-			: 'aGoldenHub ' + this.#tidy + (this.#phoneNote ? ' · ' + this.#phoneNote : '')
+			: `aGoldenHub ${this.#tidy}${this.#phoneNote ? ` · ${this.#phoneNote}` : ''}`
 	);
 
 	find(key) {
