@@ -1,12 +1,12 @@
 <script>
-  import { ICONS } from "#lib/data/icons.js";
   import { hub } from "#lib/state/hub.svelte.js";
   import { openApp } from "./actions.js";
+  import { appIconUrl } from "./model.js";
   import Spinner from "./Spinner.svelte";
 </script>
 
 {#snippet icon(app)}
-  {#if ICONS[app.key]}<img alt="" src={ICONS[app.key]} />{:else}<span>
+  {#if appIconUrl(app.key)}<img alt="" src={appIconUrl(app.key)} />{:else}<span>
       {app.icon}
     </span>{/if}
 {/snippet}

@@ -1,5 +1,16 @@
 // What can be worked out from the list of apps alone: statuses, order, and the words shown about versions.
 
+// each app's own icon (small copies, so the list looks the same on Windows and Android), inlined into the page
+const appIcons = import.meta.glob("#lib/assets/apps/*.png", {
+  eager: true,
+  import: "default",
+});
+
+/** the icon of the app with this key, or undefined (the card then shows the app's emoji) */
+export function appIconUrl(key) {
+  return appIcons[`/src/lib/assets/apps/${key}.png`];
+}
+
 /** how the apps list is shown: Cards (everything), Grid (cards side by side), List (one line each), Tiles (icons; click
 one for its buttons) */
 export const VIEWS = [

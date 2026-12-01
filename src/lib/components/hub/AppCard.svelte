@@ -1,6 +1,5 @@
 <script>
   import Button from "#lib/components/ui/Button.svelte";
-  import { ICONS } from "#lib/data/icons.js";
   import { hub } from "#lib/state/hub.svelte.js";
   import {
     closeApp,
@@ -11,7 +10,13 @@
     uninstall,
     whatsNew,
   } from "./actions.js";
-  import { adminApplies, appStatus, isDesktop, versionLine } from "./model.js";
+  import {
+    adminApplies,
+    appIconUrl,
+    appStatus,
+    isDesktop,
+    versionLine,
+  } from "./model.js";
   import Spinner from "./Spinner.svelte";
   import { install } from "./updating.js";
 
@@ -96,9 +101,9 @@
     </button>{/if}
   <div class="top">
     <div class="ic">
-      {#if ICONS[app.key]}<img
+      {#if appIconUrl(app.key)}<img
           alt=""
-          src={ICONS[app.key]}
+          src={appIconUrl(app.key)}
         />{:else}{app.icon}{/if}
     </div>
     <div class="t"><b>{app.name}</b><small>{app.desc}</small></div>
