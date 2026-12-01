@@ -75,12 +75,15 @@ in front), then list order */
 export function launcherOrder(apps) {
   return apps
     .filter((app) => app.here && app.installed && app.key !== "hub")
-    .map((app, position) => ({ app, position }))
+    .map((app, position) => ({
+      app,
+      position,
+      running: !!app.running,
+      last: app.last || 0,
+    }))
     .sort(
       (x, y) =>
-        !!y.app.running - !!x.app.running ||
-        (y.app.last || 0) - (x.app.last || 0) ||
-        x.position - y.position,
+        y.running - x.running || y.last - x.last || x.position - y.position,
     )
     .map((entry) => entry.app);
 }
@@ -98,13 +101,13 @@ export function listOrder(apps, platform, query) {
         ? 0.5
         : STATUS_RANK[appStatus(app, platform).kind] || 5;
   return apps
-    .map((app, position) => ({ app, position }))
-    .sort(
-      (x, y) =>
-        rank(x.app) - rank(y.app) ||
-        (y.app.use || 0) - (x.app.use || 0) ||
-        x.position - y.position,
-    )
+    .map((app, position) => ({
+      app,
+      position,
+      rank: rank(app),
+      use: app.use || 0,
+    }))
+    .sort((x, y) => x.rank - y.rank || y.use - x.use || x.position - y.position)
     .map((entry) => entry.app)
     .filter(
       (app) =>
