@@ -115,7 +115,7 @@ That's the complete list of addresses in the code. There's no account, no ads, n
 
 ## Checking it yourself
 
-- **The code:** everything the app runs is in this repo (`desktop/` and `ui/` for Windows and Linux, `android/` for Android).
+- **The code:** everything the app runs is in this repo (`desktop/` and `static/` for Windows and Linux, `android/` for Android).
 - **Built by GitHub:** every release is made by GitHub Actions from this code ([`.github/workflows/build.yml`](.github/workflows/build.yml)), on GitHub's own machines; nothing is uploaded by hand. Each release names the commit and links to the exact build.
 - **Signed attestations:** GitHub signs a record of which build made each file. With the [GitHub CLI](https://cli.github.com):
   ```
@@ -131,15 +131,11 @@ That's the complete list of addresses in the code. There's no account, no ads, n
 
   Windows (Node.js 22):
   ```
-  cd desktop
-  mkdir web & copy ..\ui\index.html web\index.html
   npm install
   npm run dist
   ```
   Linux (Node.js 22):
   ```
-  cd desktop
-  mkdir -p web && cp ../ui/index.html web/index.html
   npm install
   npm run dist:linux
   ```

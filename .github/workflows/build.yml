@@ -56,17 +56,15 @@ jobs:
         with:
           node-version: "22"
       - name: Build aGoldenHub.exe
-        working-directory: desktop
         env:
           UPDATE_TOKEN: ''
         run: |
-          rm -rf web && mkdir web && cp ../ui/index.html web/index.html
-          node -e "require('fs').writeFileSync('update-config.json', JSON.stringify({token: process.env.UPDATE_TOKEN || ''}))"
+          node -e "require('fs').writeFileSync('desktop/update-config.json', JSON.stringify({token: process.env.UPDATE_TOKEN || ''}))"
           npm pkg set version="1.${{ github.run_number }}.0"
           npm install --no-audit --no-fund
-          if [ -f helper/AgHelper.cs ]; then node helper/build.js; fi      # the helper program, built here from its source with the C# compiler that comes with Windows
+          if [ -f desktop/helper/AgHelper.cs ]; then node desktop/helper/build.js; fi      # the helper program, built here from its source with the C# compiler that comes with Windows
           npm run dist
-          cp dist/aGoldenHub.exe ../aGoldenHub.exe
+          cp dist/aGoldenHub.exe aGoldenHub.exe
 
       - name: Release page (what changed, SHA-256, VirusTotal, attestation)
         env:
@@ -158,16 +156,14 @@ jobs:
         with:
           node-version: "22"
       - name: Build aGoldenHub.AppImage
-        working-directory: desktop
         env:
           UPDATE_TOKEN: ''
         run: |
-          rm -rf web && mkdir web && cp ../ui/index.html web/index.html
-          node -e "require('fs').writeFileSync('update-config.json', JSON.stringify({token: process.env.UPDATE_TOKEN || ''}))"
+          node -e "require('fs').writeFileSync('desktop/update-config.json', JSON.stringify({token: process.env.UPDATE_TOKEN || ''}))"
           npm pkg set version="1.${{ github.run_number }}.0"
           npm install --no-audit --no-fund
           npm run dist:linux
-          cp dist/aGoldenHub.AppImage ../aGoldenHub.AppImage
+          cp dist/aGoldenHub.AppImage aGoldenHub.AppImage
       - uses: actions/attest-build-provenance@v2
         with:
           subject-path: aGoldenHub.AppImage

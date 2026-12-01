@@ -1,6 +1,6 @@
 // aGoldenHub for Windows: every aGolden app in one window, the version installed on this PC, the newest version
 // on GitHub, one-click install / update, and a Windows notification when something has an update.
-// The screen is web/index.html (shared with the Android app); this file is the Windows side of it.
+// The screen is static/index.html (shared with the Android app); this file is the Windows side of it.
 // this app's own portable/AppImage settings: kept (checked) in self.js, removed from the environment so nothing it
 // starts (apps it opens, tools, games) takes this app's file for its own
 require("./self").clean();
@@ -341,7 +341,7 @@ function iconsFor() {
   if (trayIcons) return trayIcons;
   trayIcons = {};
   try {
-    const html = fs.readFileSync(path.join(__dirname, "web", "index.html"), "utf8");
+    const html = fs.readFileSync(path.join(__dirname, "..", "static", "index.html"), "utf8");
     for (const m of html.matchAll(/"([a-z-]+)": "(data:image\/png;base64,[A-Za-z0-9+/=]+)"/g)) {
       try { trayIcons[m[1]] = nativeImage.createFromDataURL(m[2]).resize({ width: 16, height: 16, quality: "best" }); } catch {}
     }
@@ -374,7 +374,7 @@ async function trayCheck() {
   try {
     const s = await status(true); const n = s.apps.filter(needsUpdate);
     new Notification({ title: n.length ? (n.length === 1 ? n[0].name + " has an update" : n.length + " apps have updates") : "Everything is up to date",
-      body: n.length ? n.map((x) => x.name + " " + tidy(x.latest)).join(", ") + ". Right-click the aGoldenHub icon to update." : "All your aGolden apps on this " + (LNX ? "computer" : "PC") + " are on the newest version.", icon: path.join(__dirname, "icon.png") }).show();
+      body: n.length ? n.map((x) => x.name + " " + tidy(x.latest)).join(", ") + ". Right-click the aGoldenHub icon to update." : "All your aGolden apps on this " + (LNX ? "computer" : "PC") + " are on the newest version.", icon: path.join(__dirname, "..", "static", "icon.png") }).show();
     if (win && !win.isDestroyed()) win.webContents.executeJavaScript("window.hubRefresh&&window.hubRefresh()").catch(() => {});
   } catch (e) { }
   checkingTray = false; trayMenu();
@@ -415,7 +415,7 @@ async function download(key, url, dest) {
 }
 /* Linux: the app-menu entry, only while "Add apps to the app menu" is on (off at first). Its icon is the one this page shows. */
 function iconPng(key) {
-  try { const m = new RegExp('"' + key + '": "data:image/png;base64,([A-Za-z0-9+/=]+)"').exec(fs.readFileSync(path.join(__dirname, "web", "index.html"), "utf8")); return m ? Buffer.from(m[1], "base64") : null; } catch { return null; }
+  try { const m = new RegExp('"' + key + '": "data:image/png;base64,([A-Za-z0-9+/=]+)"').exec(fs.readFileSync(path.join(__dirname, "..", "static", "index.html"), "utf8")); return m ? Buffer.from(m[1], "base64") : null; } catch { return null; }
 }
 function applyMenu() {
   if (!LNX) return;
@@ -650,7 +650,7 @@ async function backgroundCheck() {
   for (const x of fresh) D.notified[x.key] = x.latest;
   save();
   const n = new Notification({ title: fresh.length === 1 ? `${fresh[0].name} has an update` : `${fresh.length} apps have updates`,
-    body: fresh.map((x) => `${x.name} ${tidy(x.latest)}`).join(", ") + ". Click to open aGoldenHub.", icon: path.join(__dirname, "icon.png") });
+    body: fresh.map((x) => `${x.name} ${tidy(x.latest)}`).join(", ") + ". Click to open aGoldenHub.", icon: path.join(__dirname, "..", "static", "icon.png") });
   n.on("click", showWindow);
   n.show();
   if (win && !win.isDestroyed()) win.webContents.executeJavaScript("window.hubRefresh&&window.hubRefresh()").catch(() => {});
@@ -806,11 +806,11 @@ function agShow(w) { const max = w.isMaximized(); if (!w.isVisible()) w.show(); 
 function showWindow() { if (!win || win.isDestroyed()) createWindow(); else agShow(win); }
 function createWindow() {
   win = new BrowserWindow({ width: 620, height: 900, minWidth: 400, minHeight: 420, title: "aGoldenHub", autoHideMenuBar: true, backgroundColor: "#121417", show: !startHidden || !!win,
-    icon: path.join(__dirname, "icon.png"), webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, nodeIntegration: false, sandbox: true } });
+    icon: path.join(__dirname, "..", "static", "icon.png"), webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, nodeIntegration: false, sandbox: true } });
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:\/\//.test(url)) shell.openExternal(url); return { action: "deny" }; });
   win.webContents.on("will-navigate", (e, url) => { if (String(url).split("#")[0] === String(win.webContents.getURL()).split("#")[0]) return;      // the page reloading itself (a new language): allowed
     if (!url.startsWith("file://")) e.preventDefault(); });
-  win.loadFile(path.join(__dirname, "web", "index.html"));
+  win.loadFile(path.join(__dirname, "..", "static", "index.html"));
   require("./tray").attach(win, { noStart: true, ownClose: true, name: "aGoldenHub", tray: () => tray, ui: {"row": "swb", "spots": [["#settings", "append"]]} });   // the "Minimize to the system tray" switch
   // the X: only "Close to the system tray" decides (off: it quits, whatever else is on)
   win.on("close", (e) => { if (!quitting && require("./tray").close()) { e.preventDefault(); win.hide(); } else if (!quitting && !require("./tray").okToQuit()) e.preventDefault(); });
@@ -827,7 +827,7 @@ app.whenReady().then(async () => {
   if (LNX) { applyMenu(); if (D.startup) applyStartup(); }      // entries follow the AppImage if it was moved
   createWindow();
   try {
-    tray = new Tray(nativeImage.createFromPath(path.join(__dirname, "icon.png")).resize({ width: 16, height: 16 }));
+    tray = new Tray(nativeImage.createFromPath(path.join(__dirname, "..", "static", "icon.png")).resize({ width: 16, height: 16 }));
     tray.setToolTip("aGoldenHub");
     trayMenu();
     tray.on("click", showWindow);

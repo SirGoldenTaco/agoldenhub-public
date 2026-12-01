@@ -38,7 +38,7 @@ function sync(lastResort) {
   if (own && (theirs || !want)) { try { own.destroy(); } catch {} own = null; }
   if (want && !theirs && !own && (!appManaged || lastResort)) {
     try {
-      own = new Tray(nativeImage.createFromPath(path.join(__dirname, "icon.png")).resize({ width: 16, height: 16 }));
+      own = new Tray(nativeImage.createFromPath(path.join(__dirname, "..", "static", "icon.png")).resize({ width: 16, height: 16 }));
       own.setToolTip(name);
       own.on("click", show);
       own.setContextMenu(Menu.buildFromTemplate([{ label: tr("Show {1}", name), click: show }, { type: "separator" }, { label: tr("Quit"), click: () => { if (beforeQuit && !beforeQuit("tray")) return; if (!okToQuit()) return; quitting = true; try { own.destroy(); } catch {} own = null; app.quit(); } }]));

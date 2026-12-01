@@ -1,13 +1,13 @@
 {
   "name": "agoldenhub",
   "productName": "aGoldenHub",
-  "version": "1.0.0",
+  "version": "1.8.0",
   "description": "aGoldenHub: all your aGolden apps in one place, with their versions and updates",
   "author": "SirGoldenTaco",
-  "license": "UNLICENSED",
-  "main": "main.js",
+  "license": "MIT",
+  "main": "./desktop/main.js",
   "scripts": {
-    "start": "electron .",
+    "start": "electron ./desktop/main.js",
     "dist": "electron-builder --win portable --x64 --publish never",
     "dist:linux": "electron-builder --linux AppImage --x64 --publish never"
   },
@@ -16,21 +16,15 @@
     "electron-builder": "26.18.1"
   },
   "build": {
-    "afterPack": "./ag-afterpack.js",
     "appId": "ca.sirgoldentaco.agoldenhub.public",
     "productName": "aGoldenHub",
     "files": [
-      "self.js",
-      "single.js",
-      "main.js",
-      "preload.js",
-      "tray.js",
-      "aghelper.js",
-      "danger.js",
-      "i18n-main.js",
-      "catalog.js",
-      "admincan.js",
-      "icon.png",
+      "./desktop/single.js",
+      "./desktop/main.js",
+      "./desktop/preload.js",
+      "./desktop/tray.js",
+      "./desktop/catalog.js",
+      "./desktop/icon.png",
       "update-config.json",
       "web/**/*",
       "lnx.js"
@@ -67,16 +61,7 @@
       "artifactName": "aGoldenHub.AppImage",
       "syncDesktopName": true
     },
-    "publish": null,
-    "extraResources": [
-      {
-        "from": "native",
-        "to": "native",
-        "filter": [
-          "aghelper.exe"
-        ]
-      }
-    ]
+    "publish": null
   },
   "desktopName": "aGoldenHub.desktop"
 }
