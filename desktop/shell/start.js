@@ -1,13 +1,29 @@
 // Starting the app: everything with a side effect (listeners, the single-instance claim, the first window) is here,
 // and runs when main.js calls start(). Importing any other file does nothing by itself.
-import { state, UPDATE_CONFIG } from '../base/index.js';
-import { claim } from '../platform/index.js';
-import { registerCalls } from '../actions/index.js';
-import { showWindow } from './window.js';
-import { onReady } from './ready.js';
-import { quit } from './quit.js';
 import fs from 'node:fs';
-import { app } from 'electron';
+import { app, Notification } from 'electron';
+import { ICON, LNX, state, UPDATE_CONFIG } from '../base/index.js';
+import { claim, stop as stopHelper } from '../platform/index.js';
+import { registerCalls, applyMenu, applyStartup } from '../actions/index.js';
+import {
+	CHECK_EVERY,
+	D,
+	fetchLatest,
+	forgetUsage,
+	helperStart,
+	loadData,
+	needsUpdate,
+	refreshPage,
+	save,
+	saveUsage,
+	status,
+	stopTracking,
+	tidy,
+	trackUse,
+	ulog
+} from '../core/index.js';
+import { createWindow, showWindow, startHidden } from './window.js';
+import { createTray } from './tray-menu.js';
 
 // no spelling dictionary downloaded from Google when the app opens
 function noSpellcheck() {
@@ -42,6 +58,58 @@ function loadToken() {
 	try {
 		state.token = JSON.parse(fs.readFileSync(UPDATE_CONFIG, `utf8`)).token || ``;
 	} catch {}
+}
+
+/** The regular check (when 'Tell me about updates' is on): a notification for each app with a newer version. */
+async function backgroundCheck() {
+	if (!D.notify) return;
+	await fetchLatest();
+	const s = await status(false);
+	const fresh = s.apps.filter((x) => needsUpdate(x) && D.notified[x.key] !== x.latest);
+	if (!fresh.length) return;
+	for (const x of fresh) D.notified[x.key] = x.latest;
+	save();
+	const n = new Notification({
+		title:
+			fresh.length === 1 ? `${fresh[0].name} has an update` : `${fresh.length} apps have updates`,
+		body:
+			fresh.map((x) => `${x.name} ${tidy(x.latest)}`).join(`, `) + `. Click to open aGoldenHub.`,
+		icon: ICON
+	});
+	n.on(`click`, showWindow);
+	n.show();
+	refreshPage();
+}
+
+/** Once Electron is ready: the first window, the tray icon and the regular checks. */
+async function onReady() {
+	ulog(`aGoldenHub ` + app.getVersion() + ` starts` + (startHidden ? ` (hidden)` : ``));
+	helperStart(); // warm by the time the window asks what's running
+	// only when "Sort my apps by how much I use them" is on; off: what an earlier version noted is forgotten
+	setTimeout(() => {
+		if (D.useTrack) trackUse();
+		else forgetUsage();
+	}, 5000);
+	loadData();
+	if (LNX) {
+		applyMenu();
+		if (D.startup) applyStartup();
+	} // entries follow the AppImage if it was moved
+	createWindow();
+	createTray();
+	setTimeout(backgroundCheck, 8000);
+	setInterval(backgroundCheck, CHECK_EVERY);
+}
+
+/** app 'before-quit': stop the watchers and keep what use tracking noted since the last save. */
+function quit() {
+	ulog(`aGoldenHub quits`);
+	state.quitting = true;
+	try {
+		stopTracking();
+		stopHelper();
+	} catch {}
+	saveUsage();
 }
 
 /** @returns {boolean} false: another copy is open (it was asked what to do) and this one ends */
