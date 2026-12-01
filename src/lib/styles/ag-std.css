@@ -114,21 +114,6 @@ label.toggle > small {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* the Display card in Settings */
-#textsize-slot .agts {
-  margin: 0 !important;
-  padding: 6px 10px;
-}
-#textsize-slot .agts > span:first-child {
-  display: none;
-}
-#textsize-slot .agts {
-  background: transparent !important;
-  border-color: var(--line, #2c3038) !important;
-}
-#textsize-slot .agts .v {
-  color: var(--text, var(--fg, #eceef2)) !important;
-}
 html[data-agtheme="light"]:not(.ag-own)
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
     [type="color"]
@@ -151,33 +136,4 @@ html[data-agtheme="light"] label.toggle > input[type="checkbox"]:checked {
 }
 html[data-agtheme="light"] ::-webkit-scrollbar-thumb {
   background: #c3c8cf;
-}
-.agth {
-  display: inline-flex;
-  border: 1px solid var(--line, #2c3038);
-  border-radius: 8px;
-  overflow: hidden;
-  flex: 0 0 auto;
-}
-.agth > button {
-  background: transparent !important;
-  color: var(--text, var(--fg, #eceef2)) !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  margin: 0 !important;
-  padding: 7px 13px !important;
-  font: inherit;
-  font-size: 14px !important;
-  font-weight: 600;
-  cursor: pointer;
-  min-width: 0;
-  width: auto !important;
-  box-shadow: none !important;
-}
-.agth > button + button {
-  border-left: 1px solid var(--line, #2c3038) !important;
-}
-.agth > button.on {
-  background: var(--gold, var(--accent, #e3b341)) !important;
-  color: var(--gold-ink, var(--ink, var(--on-accent, #1b1503))) !important;
 }

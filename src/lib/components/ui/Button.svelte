@@ -1,0 +1,45 @@
+<script>
+  /** @type {{ variant?: "plain" | "gold" | "danger" | "stop" | "mini", class?: any, children: import("svelte").Snippet, [key: string]: any }} */
+  let { variant = "plain", class: extraClass, children, ...rest } = $props();
+</script>
+
+<button type="button" class={[variant !== "plain" && variant, extraClass]} {...rest}
+  >{@render children()}</button
+>
+
+<style>
+  button {
+    font: inherit;
+    font-weight: 600;
+    font-size: 14.5px;
+    border: 1px solid var(--line);
+    background: var(--card2);
+    color: var(--text);
+    border-radius: 11px;
+    padding: 8px 13px;
+    cursor: pointer;
+    white-space: nowrap;
+    display: inline-block;
+  }
+  .gold {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: var(--ink);
+  }
+  .danger {
+    color: #ff7b72;
+    border-color: rgba(255, 123, 114, 0.35);
+  }
+  .stop {
+    background: #d93a32;
+    border-color: #d93a32;
+    color: #fff;
+    font-weight: 700;
+  }
+  .stop:hover {
+    background: #e84b43;
+  }
+  button:disabled {
+    opacity: 0.5;
+  }
+</style>
