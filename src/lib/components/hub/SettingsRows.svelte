@@ -1,11 +1,9 @@
 <script>
 	// The app rows at the top of the Settings card.
-	import { Switch } from '#lib/components/ui/index.js';
+	import { Button, SettingRow, Switch } from '#lib/components/ui/index.js';
 	import { hub } from '#lib/state/index.js';
 	import { changeSetting, setInstallDir } from './actions.js';
-	import MiniButton from './MiniButton.svelte';
 	import { isDesktop } from './model.js';
-	import SettingLine from './SettingLine.svelte';
 	import { clearUpdateLog, showUpdateLog } from './updating.js';
 
 	const info = $derived(hub.info);
@@ -24,9 +22,9 @@
 </script>
 
 {#snippet toggle(id, title, hint, setting)}
-	<SettingLine {title} {hint}>
+	<SettingRow line {title} {hint}>
 		<Switch {id} bind:checked={() => !!info[setting], (on) => changeSetting(setting, on)} />
-	</SettingLine>
+	</SettingRow>
 {/snippet}
 
 {#if hub.drawn}
@@ -37,16 +35,17 @@
 		'notify'
 	)}
 	{#if isDesktop(platform)}
-		<SettingLine title="Update log" hint={UPDATE_LOG_HINT}>
+		<SettingRow line title="Update log" hint={UPDATE_LOG_HINT}>
 			<span class="buttons">
-				<MiniButton onclick={showUpdateLog}>Show the update log</MiniButton><MiniButton
+				<Button variant="mini" onclick={showUpdateLog}>Show the update log</Button><Button
+					variant="mini"
 					disabled={!!hub.held.clearLog}
 					onclick={clearUpdateLog}
 				>
 					Clear the log
-				</MiniButton>
+				</Button>
 			</span>
-		</SettingLine>
+		</SettingRow>
 	{/if}
 	{#if platform === 'android'}
 		{@render toggle(
@@ -65,24 +64,26 @@
 		{/if}
 	{/if}
 	{#if platform === 'windows'}
-		<SettingLine
+		<SettingRow
+			line
 			title="Install new apps in"
 			hint={(info.installDir || '') +
 				(info.installCustom ? '' : ' (the default)') +
 				'. Each app gets its own folder there, and keeps what you save with it in its Files folder. Apps already installed stay where they are and are updated there. A new, empty folder right on a drive (like D:\\aGolden) is opened to this Windows account only; another folder you pick keeps its own permissions.'}
 		>
 			<span class="buttons">
-				<MiniButton data-a="instdir" data-v="pick" onclick={() => setInstallDir('pick')}>
+				<Button variant="mini" data-a="instdir" data-v="pick" onclick={() => setInstallDir('pick')}>
 					Change…
-				</MiniButton>{#if info.installCustom}<MiniButton
+				</Button>{#if info.installCustom}<Button
+						variant="mini"
 						data-a="instdir"
 						data-v="default"
 						onclick={() => setInstallDir('default')}
 					>
 						Use the default ({info.installDefault || ''})
-					</MiniButton>{/if}
+					</Button>{/if}
 			</span>
-		</SettingLine>
+		</SettingRow>
 		{@render toggle(
 			's_short',
 			'Add a Start-menu shortcut when installing an app',

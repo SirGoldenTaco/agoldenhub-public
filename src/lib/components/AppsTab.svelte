@@ -1,7 +1,10 @@
 <script>
 	import { hub } from '#lib/state/index.js';
-	import { SegmentedControl } from '#lib/components/ui/index.js';
-	import { AppList, Launcher, UpdateAllBar, VIEWS } from '#lib/components/hub/index.js';
+	import { Button, SegmentedControl } from '#lib/components/ui/index.js';
+	import { AppList, Launcher, VIEWS } from '#lib/components/hub/index.js';
+	import { updateAllFromBar } from '#lib/components/hub/updating.js';
+
+	const count = $derived(hub.updatable.length);
 
 	function onkeydown(event) {
 		if (event.key === 'Escape') hub.search = '';
@@ -9,7 +12,18 @@
 </script>
 
 <Launcher />
-<UpdateAllBar />
+<div class="card" id="allbar" hidden={!count}>
+	{#if count}
+		<div class="t">
+			<b>⬆️ {count} update{count > 1 ? 's' : ''} ready</b><small>
+				{hub.updatable.map((app) => app.name).join(', ')}
+			</small>
+		</div>
+		<Button variant="gold" data-a="all" disabled={!!hub.held.all} onclick={updateAllFromBar}>
+			Update all
+		</Button>
+	{/if}
+</div>
 <p class="small bad" id="err" hidden={hub.error === null}>{hub.error}</p>
 <div id="appbar">
 	<input
@@ -39,6 +53,14 @@
 <AppList />
 
 <style>
+	/* the shared .card (hub.css) and .t rows, in the gold look */
+	#allbar {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		background: #2c2410;
+		border-color: var(--gold);
+	}
 	.small {
 		font-size: 13.5px;
 	}

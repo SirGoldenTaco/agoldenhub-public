@@ -6,7 +6,6 @@
 		PullToCheck,
 		UpdateLog,
 		inView,
-		onHostChange,
 		pollRunning,
 		prepareHub,
 		runHub
@@ -19,9 +18,7 @@
 	import SettingsTab from './SettingsTab.svelte';
 	import SetupScreen from './setup/SetupScreen.svelte';
 	import Tabs from './Tabs.svelte';
-	import TextSizeToast from './TextSizeToast.svelte';
 	import Toast from './Toast.svelte';
-	import VersionBar from './VersionBar.svelte';
 
 	installHostApi();
 	prepareHub();
@@ -30,10 +27,9 @@
 </script>
 
 <svelte:window onfocus={() => pollRunning()} />
-<svelte:document onchange={onHostChange} onvisibilitychange={() => inView() && pollRunning()} />
+<svelte:document onvisibilitychange={() => inView() && pollRunning()} />
 
 <NameBar />
-<VersionBar />
 <main>
 	<Tabs />
 	<div hidden={tabs.current !== 'apps'}>
@@ -43,7 +39,6 @@
 	<SettingsTab />
 </main>
 <Toast />
-<TextSizeToast />
 <Dialog />
 <CheckProgress />
 <UpdateLog />

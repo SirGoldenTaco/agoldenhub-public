@@ -7,7 +7,7 @@
 }
 
 /* ---- base elements ---- */
-/* cards: SettingsCard.svelte (#settings), UpdateAllBar.svelte (#allbar) */
+/* cards: SettingsTab.svelte (#settings), AppsTab.svelte (#allbar) */
 .card {
 	background: var(--card);
 	border: 1px solid var(--line);

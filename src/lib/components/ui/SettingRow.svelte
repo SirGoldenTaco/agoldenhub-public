@@ -1,15 +1,24 @@
 <script>
-	/** a Settings row: name (with an explanation under it) on the left, its control on the right
-	 * @type {{ title: string, hint?: string, id?: string, children?: import("svelte").Snippet }} */
-	let { title, hint, id, children } = $props();
+	/** a Settings row: name (with an explanation under it) on the left, its control on the right.
+	 * line: the app's own rows in Settings (bold name, a rule under each), in the same look (.sw, .t) as the rows
+	 * the desktop app adds under them
+	 * @type {{ title: string, hint?: string, id?: string, line?: boolean, children?: import("svelte").Snippet }} */
+	let { title, hint, id, line = false, children } = $props();
 </script>
 
-<div class="ag-row" {id}>
-	<div class="ag-t">
-		{title}{#if hint}<small>{hint}</small>{/if}
+{#if line}
+	<div class="sw" {id}>
+		<div class="t"><b>{title}</b><small>{hint}</small></div>
+		{@render children?.()}
 	</div>
-	{@render children?.()}
-</div>
+{:else}
+	<div class="ag-row" {id}>
+		<div class="ag-t">
+			{title}{#if hint}<small>{hint}</small>{/if}
+		</div>
+		{@render children?.()}
+	</div>
+{/if}
 
 <style>
 	.ag-row {
@@ -29,5 +38,27 @@
 		color: var(--dim, #9aa1ad);
 		font-size: 12.5px;
 		margin-top: 2px;
+	}
+	/* every line keeps its rule, the last one too: more rows follow (the tray switches, the cards below) */
+	.sw {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		padding: 10px 0;
+		border-bottom: 1px solid var(--line);
+	}
+	.t {
+		flex: 1;
+		min-width: 0;
+	}
+	.t b {
+		display: block;
+		font-size: 17px;
+	}
+	.t small {
+		display: block;
+		color: var(--muted);
+		font-size: 13.5px;
 	}
 </style>

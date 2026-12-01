@@ -12,6 +12,9 @@
 			? 'Windows'
 			: 'Web';
 
+	// a space holds the line's height until the first answer; then it shows only what the name bar does not say
+	const words = $derived(hub.drawn ? hub.versionLine : '\u00a0');
+
 	// a phone has no button: it pulls down instead
 	const onPhone = $derived(hub.drawn && hub.info.platform === 'android');
 </script>
@@ -35,8 +38,16 @@
 		</button>
 	</span>
 </div>
+<!-- the line above the title: on a phone how to check for updates -->
+<div id="verbar" hidden={!words}>{words}</div>
 
 <style>
+	#verbar {
+		text-align: center;
+		font-size: 12.5px;
+		color: var(--muted);
+		padding: 10px 16px 0;
+	}
 	#agname {
 		--agname-gold: #e3b341;
 		--agname-badge-line: rgba(227, 179, 65, 0.45);

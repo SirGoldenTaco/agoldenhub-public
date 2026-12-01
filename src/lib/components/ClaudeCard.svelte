@@ -1,13 +1,12 @@
 <script>
 	import { ClaudeKeyField } from '#lib/claude/index.js';
-	import { Card, SectionHeading } from '#lib/components/ui/index.js';
+	import { Card } from '#lib/components/ui/index.js';
 
 	/** @type {{ heading?: boolean }} the start setup shows its own title instead */
 	let { heading = true } = $props();
 </script>
 
-<Card id="aiSet">
-	{#if heading}<SectionHeading>Claude</SectionHeading>{/if}
+<Card id="aiSet" heading={heading ? 'Claude' : undefined}>
 	<div id="agcBox">
 		<ClaudeKeyField />
 	</div>

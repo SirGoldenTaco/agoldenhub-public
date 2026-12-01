@@ -21,6 +21,16 @@
 		white-space: nowrap;
 		display: inline-block;
 	}
+	/* the small buttons of the update log and the Settings rows */
+	.mini {
+		font-size: 12.5px;
+		padding: 4px 10px;
+		margin: 4px 4px 0 0;
+		border-radius: 8px;
+	}
+	.mini:hover {
+		border-color: var(--gold);
+	}
 	.gold {
 		background: var(--gold);
 		border-color: var(--gold);

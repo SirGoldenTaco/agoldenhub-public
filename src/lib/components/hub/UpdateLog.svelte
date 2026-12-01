@@ -1,6 +1,6 @@
 <script>
+	import { Button } from '#lib/components/ui/index.js';
 	import { overlays } from '#lib/state/index.js';
-	import MiniButton from './MiniButton.svelte';
 	import { clearOpenUpdateLog } from './updating.js';
 
 	const close = () => (overlays.updateLog = null);
@@ -16,13 +16,14 @@
 	<div class="backdrop" onclick={(event) => event.target === event.currentTarget && close()}>
 		<div class="box">
 			<div class="head">
-				<b>Update log (newest at the bottom, the last 500 lines)</b><MiniButton
+				<b>Update log (newest at the bottom, the last 500 lines)</b><Button
+					variant="mini"
 					data-x="clear"
 					style="margin-right: 6px"
 					onclick={clearOpenUpdateLog}
 				>
 					Clear the log
-				</MiniButton><MiniButton data-x="close" onclick={close}>Close</MiniButton>
+				</Button><Button variant="mini" data-x="close" onclick={close}>Close</Button>
 			</div>
 			<pre {@attach toBottom}>{overlays.updateLog.text}</pre>
 		</div>

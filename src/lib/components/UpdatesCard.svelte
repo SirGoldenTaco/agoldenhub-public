@@ -3,7 +3,7 @@
 <script module>
 	import { hub, isFrench, updates } from '#lib/state/index.js';
 	import { checkFromButton } from '#lib/components/hub/index.js';
-	import { Button, Card, SectionHeading } from '#lib/components/ui/index.js';
+	import { Button, Card, SettingRow, Switch } from '#lib/components/ui/index.js';
 
 	/** the card's heading, which is also the name of its screen in the start setup */
 	export const heading = isFrench ? 'Mises à jour' : 'Updates';
@@ -12,7 +12,6 @@
 <script>
 	import { onDestroy, tick } from 'svelte';
 	import { PressToConfirm } from '#lib/confirm.svelte.js';
-	import SwitchRow from './updates/SwitchRow.svelte';
 
 	/** @type {{ heading?: boolean }} the start setup shows its own title instead */
 	let { heading: showHeading = true } = $props();
@@ -79,14 +78,13 @@
 </script>
 
 <!-- the name bar and the start setup find this card by its ids and the "sec" / "ag-row" classes -->
-<Card id="ag-upd">
-	{#if showHeading}<SectionHeading>{heading}</SectionHeading>{/if}
-	<SwitchRow
-		id="ag-upd-now"
-		title={text.installNow}
-		hint={text.installNowWhy}
-		bind:checked={() => updates.installNow, (on) => updates.setInstallNow(on)}
-	/>
+<Card id="ag-upd" heading={showHeading ? heading : undefined}>
+	<SettingRow title={text.installNow} hint={text.installNowWhy}>
+		<Switch
+			id="ag-upd-now"
+			bind:checked={() => updates.installNow, (on) => updates.setInstallNow(on)}
+		/>
+	</SettingRow>
 	<div class="ag-row">
 		<div class="ag-t">
 			<span id="ag-upd-v">

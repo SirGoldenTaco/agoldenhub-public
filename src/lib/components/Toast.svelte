@@ -1,5 +1,5 @@
 <script>
-	import { toastState } from '#lib/state/index.js';
+	import { textSize, toastState } from '#lib/state/index.js';
 	import { Button } from '#lib/components/ui/index.js';
 </script>
 
@@ -13,6 +13,13 @@
 			✕
 		</Button>{:else}{toastState.message}{/if}
 </div>
+
+<!-- "Text size 110%" for a moment after each change, on every tab -->
+{#if textSize.toastVisible !== null}
+	<div class="agts-toast" style:opacity={textSize.toastVisible ? 1 : 0}>
+		Text size {textSize.percent}
+	</div>
+{/if}
 
 <style>
 	#toast {
@@ -51,5 +58,23 @@
 		font-size: 13px;
 		padding: 2px 9px;
 		flex: none;
+	}
+
+	.agts-toast {
+		position: fixed;
+		left: 50%;
+		bottom: 22px;
+		transform: translateX(-50%);
+		z-index: 2147483647;
+		padding: 8px 16px;
+		border-radius: 999px;
+		background: #17120bee;
+		color: #f6cd70;
+		border: 1px solid #96702e;
+		font:
+			700 14px system-ui,
+			sans-serif;
+		pointer-events: none;
+		transition: opacity 0.2s;
 	}
 </style>

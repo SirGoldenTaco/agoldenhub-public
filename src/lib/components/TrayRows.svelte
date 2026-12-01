@@ -22,9 +22,7 @@
 <script>
 	import { load } from '#lib/components/hub/index.js';
 	import { onMount } from 'svelte';
-	import MiniButton from './hub/MiniButton.svelte';
-	import SettingLine from './hub/SettingLine.svelte';
-	import { Switch } from './ui/index.js';
+	import { Button, SettingRow, Switch } from './ui/index.js';
 
 	onMount(read);
 
@@ -55,15 +53,15 @@
 <!-- the rows only the desktop app has: its window and tray (desktop/tray.js keeps them) -->
 {#if available()}
 	{#each ROWS as [key, title, hint] (key)}
-		<SettingLine {title} {hint}>
+		<SettingRow line {title} {hint}>
 			<Switch id={'s_tray_' + key} bind:checked={() => tray[key], (on) => change(key, on)} />
-		</SettingLine>
+		</SettingRow>
 	{/each}
 	{#if appDir}
-		<SettingLine title="This app's folder" hint={appDir}>
+		<SettingRow line title="This app's folder" hint={appDir}>
 			<Button variant="mini" onclick={() => window.trayOpt({ __x: 'appdir', v: 'open' })}>
 				Open
 			</Button>
-		</SettingLine>
+		</SettingRow>
 	{/if}
 {/if}
