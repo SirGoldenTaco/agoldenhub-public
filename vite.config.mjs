@@ -15,4 +15,6 @@ export default defineConfig(({ mode }) => ({
       output: { bundleStrategy: "inline" },
     }),
   ],
+  // the one-file page has no place for separate assets: every imported image (static/apps, static/brand) becomes a data: URI in it
+  build: { assetsInlineLimit: Number.MAX_SAFE_INTEGER },
 }));

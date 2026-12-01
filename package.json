@@ -40,7 +40,8 @@
       "desktop/lnx.js",
       "desktop/update-config.json",
       "static/icon.png",
-      "ui-build/index.html"
+      "ui-build/index.html",
+      "ui-build/apps/*.png"
     ],
     "directories": {
       "output": "dist"
