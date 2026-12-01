@@ -1,33 +1,25 @@
 <script>
-  import { mount, onMount, unmount } from "svelte";
+  import { onMount } from "svelte";
   import { hub } from "#lib/state/hub.svelte.js";
   import AppsTab from "./AppsTab.svelte";
   import CheckProgress from "./CheckProgress.svelte";
   import Dialog from "./Dialog.svelte";
   import { inView, onHostChange, pollRunning } from "./hub/actions.js";
   import PullToCheck from "./hub/PullToCheck.svelte";
-  import SettingsRows from "./hub/SettingsRows.svelte";
   import { prepareHub, runHub } from "./hub/start.js";
   import UpdateLog from "./hub/UpdateLog.svelte";
   import NameBar from "./NameBar.svelte";
   import SettingsTab from "./SettingsTab.svelte";
+  import SetupScreen from "./setup/SetupScreen.svelte";
+  import { walkthrough } from "./setup/walkthrough.svelte.js";
   import Tabs from "./Tabs.svelte";
+  import TextSizeToast from "./TextSizeToast.svelte";
   import Toast from "./Toast.svelte";
   import VersionBar from "./VersionBar.svelte";
 
   prepareHub();
 
-  onMount(() => {
-    // the Settings card keeps an empty spot for the app rows
-    const rows = mount(SettingsRows, {
-      target: document.getElementById("settings-rows"),
-    });
-    const stop = runHub();
-    return () => {
-      stop();
-      unmount(rows);
-    };
-  });
+  onMount(runHub);
 </script>
 
 <svelte:window onfocus={() => pollRunning()} />
@@ -49,6 +41,10 @@
 <CheckProgress />
 <UpdateLog />
 <PullToCheck />
+<TextSizeToast />
+{#if walkthrough.isOpen}
+  <SetupScreen {walkthrough} />
+{/if}
 
 <style>
   .checked {

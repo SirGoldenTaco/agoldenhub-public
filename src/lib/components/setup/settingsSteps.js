@@ -63,11 +63,6 @@ export function readSettingsSteps() {
   ];
 }
 
-/** have the rows and cards that are drawn after the page (hub's rows wait for the app's answer) arrived? */
-export const settingsAreDrawn = () =>
-  !!document.querySelector("#ag-upd") &&
-  !!document.querySelector(`#settings-rows :is(${CONTROLS})`);
-
 /**
  * Attachment: shows a step's elements inside the box. A comment keeps each one's spot (between whatever surrounds it,
  * Svelte's own comment anchors included), and it goes back exactly there when the box goes away.

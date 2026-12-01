@@ -1,5 +1,6 @@
 // Starting the main screen.
 import { hub } from "#lib/state/hub.svelte.js";
+import { tabs } from "#lib/state/tabs.svelte.js";
 import { checkScreen, toast } from "#lib/state/hub-overlays.svelte.js";
 import { inView, load, pollRunning } from "./actions.js";
 import { onCallDone } from "./bridge.js";
@@ -14,8 +15,9 @@ function onProgress(key, pct, text) {
 /** Before the first render: the names others call, and the list from last time (shown right away; the real check
 replaces it a moment later). */
 export function prepareHub() {
-  // called by name from outside the page: the Android app (hubDone, hubProgress, hubRefresh) and the tray menu
-  // (updateAll, install: desktop/main.js pageDo)
+  // called by name from outside the page: the Android app (hubDone, hubProgress, hubRefresh, agBack) and the tray menu
+  // (updateAll, install: desktop/main.js pageDo). The start setup puts its own agBack in while it is up.
+  window.agBack = () => tabs.back();
   window.hubDone = onCallDone;
   window.hubProgress = onProgress;
   window.hubRefresh = () => {

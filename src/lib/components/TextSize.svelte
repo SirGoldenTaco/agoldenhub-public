@@ -23,12 +23,6 @@
     else textSize.smaller();
   }
 
-  /** the toast shows on every tab, so it cannot stay inside the Display card, which is hidden outside Settings */
-  function moveToBody(node) {
-    document.body.appendChild(node);
-    return () => node.remove();
-  }
-
   onMount(() => {
     textSize.apply();
     // called by the desktop app (desktop/main.js), which takes Ctrl + / - / 0 before the page sees them
@@ -65,16 +59,6 @@
     >
   </div>
 </div>
-
-{#if textSize.toastVisible !== null}
-  <div
-    class="agts-toast"
-    style:opacity={textSize.toastVisible ? 1 : 0}
-    {@attach moveToBody}
-  >
-    Text size {textSize.percent}
-  </div>
-{/if}
 
 <style>
   .agts {
@@ -116,22 +100,5 @@
     min-width: 44px;
     text-align: center;
     color: var(--text, var(--fg, #eceef2));
-  }
-  .agts-toast {
-    position: fixed;
-    left: 50%;
-    bottom: 22px;
-    transform: translateX(-50%);
-    z-index: 2147483647;
-    padding: 8px 16px;
-    border-radius: 999px;
-    background: #17120bee;
-    color: #f6cd70;
-    border: 1px solid #96702e;
-    font:
-      700 14px system-ui,
-      sans-serif;
-    pointer-events: none;
-    transition: opacity 0.2s;
   }
 </style>

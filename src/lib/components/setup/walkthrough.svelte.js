@@ -1,6 +1,5 @@
 // The start setup while it is on screen: which step shows, and what opening and closing it does to the rest of the page.
-import { flushSync, mount, unmount } from "svelte";
-import SetupScreen from "./SetupScreen.svelte";
+import { flushSync } from "svelte";
 import { readSettingsSteps } from "./settingsSteps.js";
 
 const DONE_KEY = "ag-setup-done";
@@ -36,7 +35,6 @@ class Walkthrough {
   /** the settings group on screen; undefined on the welcome and last screens */
   step = $derived(this.steps[this.index - 1]);
 
-  #screen;
   #appBack;
   #afterClose;
 
@@ -51,16 +49,8 @@ class Walkthrough {
 
     this.steps = steps;
     this.index = 0;
-    this.isOpen = true;
     this.#afterClose = afterClose;
-    // on <body>: the settings it borrows are on a tab that can be hidden, and the first-open veil spares only this
-    this.#screen = mount(SetupScreen, {
-      target: document.body,
-      props: { walkthrough: this },
-    });
-    flushSync();
-    document.documentElement.style.overflow = "hidden";
-    veil(false);
+    this.isOpen = true; // Hub.svelte shows SetupScreen
 
     // Android's Back key: the previous screen (on the first one, it leaves the setup as it is)
     this.#appBack = window.agBack;
@@ -83,10 +73,8 @@ class Walkthrough {
 
   close() {
     if (!this.isOpen) return;
-    unmount(this.#screen); // puts the borrowed settings back, right away
-    this.#screen = undefined;
     this.isOpen = false;
-    document.documentElement.style.overflow = "";
+    flushSync(); // the screen goes now, and puts the borrowed settings back before the tab changes
     markSetupDone();
     window.agBack = this.#appBack;
     this.#afterClose?.();
