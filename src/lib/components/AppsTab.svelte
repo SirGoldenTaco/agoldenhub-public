@@ -1,6 +1,6 @@
 <script>
 	import { hub } from '#lib/state/index.js';
-	import { Button, SegmentedControl } from '#lib/components/ui/index.js';
+	import { Button, Card, SegmentedControl } from '#lib/components/ui/index.js';
 	import { AppList, Launcher, VIEWS } from '#lib/components/hub/index.js';
 	import { updateAllFromBar } from '#lib/components/hub/updating.js';
 
@@ -12,38 +12,38 @@
 </script>
 
 <Launcher />
-<div class="card" id="allbar" hidden={!count}>
-	{#if count}
-		<div class="t">
-			<b>⬆️ {count} update{count > 1 ? 's' : ''} ready</b><small>
-				{hub.updatable.map((app) => app.name).join(', ')}
-			</small>
+{#if count}
+	<Card highlighted style="--card: #2c2410">
+		<div class="allbar">
+			<div class="grow">
+				<b>⬆️ {count} update{count > 1 ? 's' : ''} ready</b><small>
+					{hub.updatable.map((app) => app.name).join(', ')}
+				</small>
+			</div>
+			<Button variant="gold" disabled={!!hub.held.all} onclick={updateAllFromBar}>
+				Update all
+			</Button>
 		</div>
-		<Button variant="gold" data-a="all" disabled={!!hub.held.all} onclick={updateAllFromBar}>
-			Update all
-		</Button>
-	{/if}
-</div>
-<p class="small bad" id="err" hidden={hub.error === null}>{hub.error}</p>
-<div id="appbar">
+	</Card>
+{/if}
+<p class="small bad" hidden={hub.error === null}>{hub.error}</p>
+<div class="appbar">
 	<input
 		type="search"
-		id="appQ"
+		class="query"
 		placeholder="Search apps"
 		aria-label="Search apps"
 		bind:value={hub.search}
 		{onkeydown}
 	/>
 	<SegmentedControl
-		id="viewSw"
 		label="How the apps are shown"
 		options={hub.drawn ? VIEWS : []}
 		value={hub.view}
-		dataAttribute="data-view"
 		onselect={(view) => hub.setView(view)}
 	/>
 </div>
-<p class="small muted" id="hint" hidden={!hub.nothingAsked}>
+<p class="small muted hint" hidden={!hub.nothingAsked}>
 	{#if hub.nothingAsked}
 		{hub.info.platform === 'android'
 			? 'Pull down to see what you can install.'
@@ -53,35 +53,36 @@
 <AppList />
 
 <style>
-	/* the shared .card (hub.css) and .t rows, in the gold look */
-	#allbar {
+	.allbar {
 		display: flex;
 		align-items: center;
 		gap: 10px;
-		background: #2c2410;
-		border-color: var(--gold);
 	}
-	.small {
+	.grow {
+		flex: 1;
+		min-width: 0;
+	}
+	.grow small {
+		display: block;
+		color: var(--muted);
 		font-size: 13.5px;
 	}
-	.muted {
-		color: var(--muted);
+	.grow b {
+		display: block;
+		font-size: 17px;
 	}
-	.bad {
-		color: var(--bad);
-	}
-	#hint {
+	.hint {
 		margin: 0 2px 10px;
 	}
 	/* the apps list's bar: a search box and four ways to show it */
-	#appbar {
+	.appbar {
 		display: flex;
 		gap: 8px;
 		align-items: center;
 		flex-wrap: wrap;
 		margin-bottom: 10px;
 	}
-	#appQ {
+	.query {
 		flex: 1 1 200px;
 		min-width: 0;
 		background: var(--card);
@@ -92,10 +93,10 @@
 		font: inherit;
 	}
 	/* the border the light theme gave every text field */
-	:global(html[data-agtheme='light']) #appQ {
+	:global(html[data-agtheme='light']) .query {
 		border-color: #c9ced6;
 	}
-	#appQ:focus {
+	.query:focus {
 		outline: none;
 		border-color: var(--gold);
 	}

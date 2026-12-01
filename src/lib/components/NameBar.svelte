@@ -28,7 +28,6 @@
 		<button
 			type="button"
 			class="check"
-			id="checkBtn"
 			hidden={onPhone}
 			disabled={checkButton.busy}
 			style:opacity={checkButton.faded ? 0 : 1}

@@ -2,9 +2,9 @@
 	import Button from './Button.svelte';
 
 	/** the app's own pop-up (instead of the system's white message boxes): ✕, Esc or a click outside close it
-	 * @type {{ title: string, onclose: () => void, id?: string, children: import("svelte").Snippet,
+	 * @type {{ title: string, onclose: () => void, children: import("svelte").Snippet,
 	 *          actions?: import("svelte").Snippet }} */
-	let { title, onclose, id, children, actions } = $props();
+	let { title, onclose, children, actions } = $props();
 	const titleId = $props.id();
 
 	function onkeydowncapture(event) {
@@ -25,7 +25,6 @@
 
 <div
 	class="backdrop"
-	{id}
 	role="dialog"
 	aria-modal="true"
 	aria-labelledby={titleId}

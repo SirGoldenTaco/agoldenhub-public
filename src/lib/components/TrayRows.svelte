@@ -54,7 +54,7 @@
 {#if available()}
 	{#each ROWS as [key, title, hint] (key)}
 		<SettingRow line {title} {hint}>
-			<Switch id={'s_tray_' + key} bind:checked={() => tray[key], (on) => change(key, on)} />
+			<Switch bind:checked={() => tray[key], (on) => change(key, on)} />
 		</SettingRow>
 	{/each}
 	{#if appDir}

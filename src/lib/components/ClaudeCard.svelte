@@ -6,10 +6,8 @@
 	let { heading = true } = $props();
 </script>
 
-<Card id="aiSet" heading={heading ? 'Claude' : undefined}>
-	<div id="agcBox">
-		<ClaudeKeyField />
-	</div>
+<Card heading={heading ? 'Claude' : undefined}>
+	<ClaudeKeyField />
 	<!-- inline margin: the start setup's own rule for paragraphs would beat a scoped one -->
 	<p class="hint" style="margin: 8px 0 0">
 		With a key, an app with an update shows ✨ What's new: what changed, in plain words.

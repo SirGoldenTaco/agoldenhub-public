@@ -17,8 +17,6 @@
 		{@const starting = hub.starting[app.key]}
 		<button
 			type="button"
-			data-a="open"
-			data-k={app.key}
 			class={{ starting, run: !starting && app.running }}
 			disabled={starting}
 			aria-busy={starting ? 'true' : undefined}

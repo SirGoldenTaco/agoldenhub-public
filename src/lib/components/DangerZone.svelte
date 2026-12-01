@@ -18,7 +18,7 @@
 </script>
 
 {#if card}
-	<div class="agd-card" id="ag-danger">
+	<div class="agd-card">
 		<button
 			type="button"
 			class="agd-head"

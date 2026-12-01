@@ -6,36 +6,31 @@
 </script>
 
 <!-- "Checking for updates": covers the whole app until the check (and any updates it found) are done -->
-<div id="chk" class={{ done: checkScreen.done }} hidden={!checkScreen.open}>
+<div class={['chk', { done: checkScreen.done }]} hidden={!checkScreen.open}>
 	<div class="in">
 		<div class="sp"></div>
-		<h2 id="chkT">{checkScreen.title}</h2>
-		<p class="ln" id="chkA">
+		<h2>{checkScreen.title}</h2>
+		<p class="ln">
 			{#if checkScreen.appsLine}Apps: {#if checkScreen.appsLine.bold}<b>
 						{checkScreen.appsLine.bold}
 					</b>{/if}{checkScreen.appsLine.rest}{/if}
 		</p>
-		<p class="ln" id="chkN">{checkScreen.note}</p>
-		<div class="bar" id="chkBar" hidden={!checkScreen.barShown}>
+		<p class="ln">{checkScreen.note}</p>
+		<div class="bar" hidden={!checkScreen.barShown}>
 			<i style:width={checkScreen.barWidth}></i>
 		</div>
 		{#if checkScreen.answer}
 			<div class="choice">
-				<Button
-					variant="gold"
-					data-c="all"
-					onclick={() => checkScreen.answer?.(true)}
-					{@attach focus}
-				>
+				<Button variant="gold" onclick={() => checkScreen.answer?.(true)} {@attach focus}>
 					Update all
-				</Button><Button data-c="later" onclick={() => checkScreen.answer?.(false)}>Later</Button>
+				</Button><Button onclick={() => checkScreen.answer?.(false)}>Later</Button>
 			</div>
 		{/if}
 	</div>
 </div>
 
 <style>
-	#chk {
+	.chk {
 		position: fixed;
 		inset: 0;
 		z-index: 2147483000;
@@ -45,9 +40,6 @@
 		justify-content: center;
 		padding: 24px;
 		text-align: center;
-	}
-	#chk[hidden] {
-		display: none;
 	}
 	.in {
 		max-width: 520px;
@@ -62,7 +54,7 @@
 		margin: 0 auto 22px;
 		animation: chkspin 0.9s linear infinite;
 	}
-	#chk.done .sp {
+	.chk.done .sp {
 		animation: none;
 		border-color: var(--ok);
 	}
@@ -87,7 +79,7 @@
 	}
 	.bar {
 		height: 8px;
-		background: var(--well, #0e1013);
+		background: var(--well);
 		border-radius: 6px;
 		overflow: hidden;
 		margin: 18px auto 0;

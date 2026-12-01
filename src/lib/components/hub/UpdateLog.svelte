@@ -18,12 +18,11 @@
 			<div class="head">
 				<b>Update log (newest at the bottom, the last 500 lines)</b><Button
 					variant="mini"
-					data-x="clear"
 					style="margin-right: 6px"
 					onclick={clearOpenUpdateLog}
 				>
 					Clear the log
-				</Button><Button variant="mini" data-x="close" onclick={close}>Close</Button>
+				</Button><Button variant="mini" onclick={close}>Close</Button>
 			</div>
 			<pre {@attach toBottom}>{overlays.updateLog.text}</pre>
 		</div>

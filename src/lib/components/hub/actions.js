@@ -301,9 +301,3 @@ export async function changeSetting(setting, on) {
 	}
 	load(false);
 }
-
-/** a change in the rows the desktop app adds to Settings (desktop/tray.js, in #settings-host): it saves them itself,
- * and the status is asked again */
-export function onHostChange(event) {
-	if (event.target.closest?.('#settings-host')) load(false);
-}

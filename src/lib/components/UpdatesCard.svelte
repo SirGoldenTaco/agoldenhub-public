@@ -77,51 +77,26 @@
 	onDestroy(() => confirm.disarm());
 </script>
 
-<!-- the name bar and the start setup find this card by its ids and the "sec" / "ag-row" classes -->
-<Card id="ag-upd" heading={showHeading ? heading : undefined}>
+<Card heading={showHeading ? heading : undefined}>
 	<SettingRow title={text.installNow} hint={text.installNowWhy}>
-		<Switch
-			id="ag-upd-now"
-			bind:checked={() => updates.installNow, (on) => updates.setInstallNow(on)}
-		/>
+		<Switch bind:checked={() => updates.installNow, (on) => updates.setInstallNow(on)} />
 	</SettingRow>
-	<div class="ag-row">
-		<div class="ag-t">
-			<span id="ag-upd-v">
-				{hub.version && text.installedVersion + 'v' + hub.version}
-			</span><small>{text.forceWhy}</small>
-		</div>
-	</div>
+	<SettingRow
+		title={hub.version && text.installedVersion + 'v' + hub.version}
+		hint={text.forceWhy}
+	/>
 	<div class="actions">
-		<Button class="small" id="ag-upd-c" disabled={checking} onclick={check}>
+		<Button class="small" disabled={checking} onclick={check}>
 			{text.check}
 		</Button>
-		<Button class="small" id="ag-upd-f" disabled={forcing} onclick={onforce}>
+		<Button class="small" disabled={forcing} onclick={onforce}>
 			{confirm.isArmed ? text.confirmForce : text.force}
 		</Button>
 	</div>
-	<div id="ag-upd-m">{message}</div>
+	<div class="message">{message}</div>
 </Card>
 
 <style>
-	.ag-row {
-		display: flex;
-		align-items: center;
-		gap: 12px;
-		padding: 2px 0 10px;
-		flex-wrap: wrap;
-	}
-	.ag-t {
-		flex: 1;
-		min-width: 180px;
-		font-size: 15px;
-	}
-	small {
-		display: block;
-		color: var(--dim, #9aa1ad);
-		font-size: 12.5px;
-		margin-top: 2px;
-	}
 	.actions {
 		display: flex;
 		gap: 8px;
@@ -133,7 +108,7 @@
 		margin: 0;
 		font-size: 13.5px;
 	}
-	#ag-upd-m {
+	.message {
 		margin-top: 8px;
 		font-size: 13px;
 		opacity: 0.85;

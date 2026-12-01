@@ -1,5 +1,5 @@
 <script>
-	import { Button } from '#lib/components/ui/index.js';
+	import { Button, Switch } from '#lib/components/ui/index.js';
 	import { hub } from '#lib/state/index.js';
 	import {
 		closeApp,
@@ -18,6 +18,7 @@
 	/** @type {{ app: any }} */
 	let { app } = $props();
 
+	const adminId = $props.id();
 	const platform = $derived(hub.info.platform);
 	const desktop = $derived(isDesktop(platform));
 	const status = $derived(appStatus(app, platform));
@@ -81,14 +82,12 @@
 			'in-tiles': tiles
 		}
 	]}
-	data-card={app.key}
 	title={tooltip}
 	onclick={openTile}
 >
 	{#if tiles}<button
 			type="button"
 			class="tclose"
-			data-tclose
 			title="Close (Esc)"
 			onclick={() => hub.closeTile()}
 		>
@@ -115,16 +114,14 @@
 	<!-- Windows: "Run as administrator" (off at first); an app that gains nothing from it has no switch, only a line saying so -->
 	{#if adminOffered && !adminGains}<p class="admno">Nothing gained from admin!</p>{/if}
 	{#if adminOffered && adminGains}
-		<label class="adm" title="Open it as administrator from aGoldenHub (Windows asks each time)">
-			<span>Run as administrator</span><span class="tg sm">
-				<input
-					type="checkbox"
-					bind:checked={
-						() => hub.adminSwitch[app.key] ?? !!app.admin, (on) => setAdmin(app.key, on)
-					}
-				/><i></i>
-			</span>
-		</label>
+		<div class="adm" title="Open it as administrator from aGoldenHub (Windows asks each time)">
+			<label for={adminId}>Run as administrator</label>
+			<Switch
+				small
+				id={adminId}
+				bind:checked={() => hub.adminSwitch[app.key] ?? !!app.admin, (on) => setAdmin(app.key, on)}
+			/>
+		</div>
 	{/if}
 	{#if news && !news.atEnd}{@render newsBox()}{/if}
 	{#if app.path}<p class="small muted path">{app.path}</p>{/if}
@@ -133,16 +130,12 @@
 			{#if app.installed && notHub && app.running && !app.service}
 				<Button
 					variant="stop"
-					data-a="stop"
-					data-k={app.key}
 					title="Close it the normal way"
 					disabled={!!held('stop')}
 					onclick={() => closeApp(app.key, 'stop')}
 				>
 					{held('stop')?.label || 'Stop'}
 				</Button><Button
-					data-a="forceClose"
-					data-k={app.key}
 					title="End it right away, if it's stuck or won't close"
 					disabled={!!held('forceClose')}
 					onclick={() => closeApp(app.key, 'forceClose')}
@@ -151,8 +144,6 @@
 				</Button>
 			{:else if app.installed && notHub}
 				<Button
-					data-a="open"
-					data-k={app.key}
 					class={starting && 'starting'}
 					disabled={starting}
 					aria-busy={starting ? 'true' : undefined}
@@ -163,17 +154,9 @@
 				</Button>
 			{/if}
 			{#if status.kind === 'upd'}
-				<Button
-					variant="gold"
-					data-a="install"
-					data-k={app.key}
-					disabled={busy}
-					onclick={() => install(app.key)}
-				>
+				<Button variant="gold" disabled={busy} onclick={() => install(app.key)}>
 					{busy ? 'Updating…' : 'Update'}
 				</Button><Button
-					data-a="whatsnew"
-					data-k={app.key}
 					title="What changed since your version, in plain words (Claude)"
 					onclick={() => whatsNew(app.key)}
 				>
@@ -181,32 +164,22 @@
 				</Button>
 			{/if}
 			{#if status.kind === 'none' && (app.latest || app.installUrl)}
-				<Button
-					variant="gold"
-					data-a="install"
-					data-k={app.key}
-					disabled={busy}
-					onclick={() => install(app.key)}
-				>
+				<Button variant="gold" disabled={busy} onclick={() => install(app.key)}>
 					{busy ? 'Installing…' : 'Install'}
 				</Button>
 			{/if}
 			{#if desktop && !app.fixedPlace}
-				<Button data-a="locate" data-k={app.key} onclick={() => locate(app.key)}>
+				<Button onclick={() => locate(app.key)}>
 					{app.installed ? 'Change location' : 'I already have it…'}
 				</Button>
 			{/if}
 			{#if desktop && app.installed && app.path}
 				<Button
-					data-a="folder"
-					data-k={app.key}
 					title={'Open the folder ' + app.name + ' is installed in'}
 					onclick={() => openFolder(app.key, 'folder')}
 				>
 					Open folder
 				</Button><Button
-					data-a="files"
-					data-k={app.key}
 					title={'Open the folder ' + app.name + ' saves its files in'}
 					onclick={() => openFolder(app.key, 'files')}
 				>
@@ -216,8 +189,6 @@
 			{#if app.installed && notHub}
 				<Button
 					variant="danger"
-					data-a="uninstall"
-					data-k={app.key}
 					disabled={busy || !!held('uninstall')}
 					onclick={() => uninstall(app.key)}
 				>
@@ -225,7 +196,7 @@
 				</Button>
 			{/if}
 		{/if}
-		<Button data-a="github" data-k={app.key} onclick={() => openGitHub(app.key)}>GitHub</Button>
+		<Button onclick={() => openGitHub(app.key)}>GitHub</Button>
 	</div>
 	{#if progress}<div class="bar">
 			<i style:width={Math.max(3, +progress.pct || 0) + '%'}></i>
@@ -327,15 +298,6 @@
 	.ver b {
 		color: var(--text);
 	}
-	.bad {
-		color: var(--bad);
-	}
-	.small {
-		font-size: 13.5px;
-	}
-	.muted {
-		color: var(--muted);
-	}
 	.path {
 		margin: 4px 0 0;
 	}
@@ -376,7 +338,7 @@
 	}
 	.bar {
 		height: 6px;
-		background: var(--well, #0e1013);
+		background: var(--well);
 		border-radius: 6px;
 		overflow: hidden;
 		margin-top: 10px;
@@ -390,6 +352,9 @@
 	}
 
 	/* "Run as administrator" */
+	.adm label {
+		cursor: pointer;
+	}
 	.adm {
 		display: flex;
 		align-items: center;
@@ -397,44 +362,8 @@
 		margin: 10px 0 0;
 		font-size: 13.5px;
 		color: var(--muted);
-		cursor: pointer;
 		width: max-content;
 		max-width: 100%;
-	}
-	.tg.sm {
-		position: relative;
-		width: 40px;
-		height: 22px;
-		flex: none;
-	}
-	.tg.sm input {
-		opacity: 0;
-		width: 0;
-		height: 0;
-	}
-	.tg.sm i {
-		position: absolute;
-		inset: 0;
-		background: #3a4250;
-		border-radius: 20px;
-		transition: 0.2s;
-	}
-	.tg.sm i::before {
-		content: '';
-		position: absolute;
-		width: 16px;
-		height: 16px;
-		left: 3px;
-		top: 3px;
-		background: #fff;
-		border-radius: 50%;
-		transition: 0.2s;
-	}
-	.tg.sm input:checked + i {
-		background: var(--gold);
-	}
-	.tg.sm input:checked + i::before {
-		transform: translateX(18px);
 	}
 	/* an app that gains nothing from running as administrator: no switch, this line */
 	.admno {

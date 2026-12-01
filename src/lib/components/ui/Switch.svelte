@@ -1,11 +1,11 @@
 <script>
 	/** an on/off switch
-	 * @type {{ checked?: boolean, id?: string, label?: string, small?: boolean, [key: string]: any }} */
-	let { checked = $bindable(false), id, label, small = false, ...rest } = $props();
+	 * @type {{ checked?: boolean, label?: string, small?: boolean, [key: string]: any }} */
+	let { checked = $bindable(false), label, small = false, ...rest } = $props();
 </script>
 
 <label class={['tg', small && 'sm']}>
-	<input type="checkbox" {id} aria-label={label} bind:checked {...rest} /><i></i>
+	<input type="checkbox" aria-label={label} bind:checked {...rest} /><i></i>
 </label>
 
 <style>

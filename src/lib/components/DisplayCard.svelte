@@ -14,7 +14,7 @@
 </script>
 
 <!-- Settings → Display: the view switch, the text size row and, under it, the Theme row -->
-<Card id="display" heading={heading ? 'Display' : undefined} style="margin-top: 10px">
+<Card heading={heading ? 'Display' : undefined} style="margin-top: 10px">
 	<SettingRow
 		title="Apps list"
 		hint="How the apps are shown on the Apps tab (also switched with the buttons next to its search box)."
@@ -24,7 +24,6 @@
 			label="Apps list"
 			options={hub.drawn ? VIEWS : []}
 			value={hub.view}
-			dataAttribute="data-view"
 			onselect={(view) => hub.setView(view)}
 		/>
 	</SettingRow>
@@ -42,14 +41,9 @@
 			<button type="button" aria-label="Bigger text" onclick={() => textSize.bigger()}>A+</button>
 		</div>
 	</SettingRow>
-	<SettingRow
-		id="ag-theme"
-		title="Theme"
-		hint="AMOLED is pure black: on a phone screen those pixels switch off."
-	>
+	<SettingRow title="Theme" hint="AMOLED is pure black: on a phone screen those pixels switch off.">
 		<SegmentedControl
 			variant="theme"
-			dataAttribute="data-t"
 			label="Theme"
 			options={THEME_OPTIONS}
 			value={theme.current}
@@ -93,6 +87,6 @@
 	.v {
 		min-width: 44px;
 		text-align: center;
-		color: var(--text, var(--fg, #eceef2));
+		color: var(--text);
 	}
 </style>

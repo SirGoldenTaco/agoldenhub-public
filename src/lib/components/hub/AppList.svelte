@@ -28,9 +28,6 @@
 <div id="tileBack" hidden={!tileOpen} onclick={() => hub.closeTile()}></div>
 
 <style>
-	.muted {
-		color: var(--muted);
-	}
 	.none {
 		padding: 18px;
 		text-align: center;

@@ -10,7 +10,8 @@
 	--ink: #1b1503;
 	--ok: #56d364;
 	--bad: #ff7b72;
-	--warn: #f0b849;
+	--dim: #9aa1ad;
+	--well: #0e1013;
 }
 * {
 	box-sizing: border-box;
@@ -40,9 +41,6 @@ html[data-agtheme='amoled'] {
 	--card: #0c0d10;
 	--card2: #15171b;
 	--line: #24282f;
-	--surface: #0c0d10;
-	--panel: #0c0d10;
-	--panel2: #15171b;
 	--well: #000;
 }
 html[data-agtheme='light'] {
@@ -52,28 +50,13 @@ html[data-agtheme='light'] {
 	--card2: #eceef2;
 	--line: #d3d8df;
 	--text: #1b1f25;
-	--fg: #1b1f25;
 	--dim: #5b6370;
 	--muted: #5b6370;
 	--gold: #8c6400;
-	--gold2: #a87a0e;
-	--gold-ink: #ffffff;
 	--ink: #ffffff;
 	--bad: #c22b2b;
-	--good: #1a7f37;
 	--ok: #1a7f37;
-	--warn: #8a5a00;
-	--surface: #ffffff;
-	--panel: #ffffff;
-	--panel2: #eceef2;
 	--well: #f7f8fa;
-}
-html[data-agtheme],
-html[data-agtheme] body {
-	background-color: var(--bg);
-}
-html[data-agtheme='light'] body {
-	color: var(--text, var(--fg));
 }
 
 /* until the start setup is up the app's screen stays hidden (src/lib/boot.js sets the class; components/setup lifts it) */

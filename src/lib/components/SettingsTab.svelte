@@ -11,7 +11,7 @@
 
 <!-- the Settings tab, in the order the cards show -->
 <div hidden={tabs.current !== 'set'}>
-	<Card id="settings">
+	<Card>
 		<GeneralSettings />
 		<DangerZone />
 		<UpdatesCard />

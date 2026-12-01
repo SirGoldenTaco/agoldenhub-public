@@ -2,17 +2,17 @@
 	/** a Settings row: name (with an explanation under it) on the left, its control on the right.
 	 * line: the app's own rows in Settings (bold name, a rule under each), in the same look (.sw, .t) as the rows
 	 * the desktop app adds under them
-	 * @type {{ title: string, hint?: string, id?: string, line?: boolean, children?: import("svelte").Snippet }} */
-	let { title, hint, id, line = false, children } = $props();
+	 * @type {{ title: string, hint?: string, line?: boolean, children?: import("svelte").Snippet }} */
+	let { title, hint, line = false, children } = $props();
 </script>
 
 {#if line}
-	<div class="sw" {id}>
+	<div class="sw">
 		<div class="t"><b>{title}</b><small>{hint}</small></div>
 		{@render children?.()}
 	</div>
 {:else}
-	<div class="ag-row" {id}>
+	<div class="ag-row">
 		<div class="ag-t">
 			{title}{#if hint}<small>{hint}</small>{/if}
 		</div>

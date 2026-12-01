@@ -34,7 +34,7 @@
 	<Tabs />
 	<div hidden={tabs.current !== 'apps'}>
 		<AppsTab />
-		<p class="checked" id="checked">{hub.checkedText}</p>
+		<p class="checked">{hub.checkedText}</p>
 	</div>
 	<SettingsTab />
 </main>

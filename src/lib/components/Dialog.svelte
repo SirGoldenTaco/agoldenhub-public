@@ -44,9 +44,10 @@
 		</ul>
 		<p class="muted small last">Turn it off any time on its card.</p>
 		{#snippet actions()}
-			<Button data-m="no" onclick={() => question.answer(false)} {@attach focusFirst}>
-				Cancel
-			</Button><Button variant="gold" data-m="yes" onclick={() => question.answer(true)}>
+			<Button onclick={() => question.answer(false)} {@attach focusFirst}>Cancel</Button><Button
+				variant="gold"
+				onclick={() => question.answer(true)}
+			>
 				Turn it on
 			</Button>
 		{/snippet}
@@ -73,12 +74,6 @@
 	}
 	.intro {
 		margin: 0 0 4px;
-	}
-	.muted {
-		color: var(--muted);
-	}
-	.small {
-		font-size: 13.5px;
 	}
 	.last {
 		margin: 0;
