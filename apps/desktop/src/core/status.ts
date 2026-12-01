@@ -2,7 +2,7 @@ import { fileVersions, runningKeys } from './procs.js';
 import { notifyApps } from './events.js';
 import { refreshPage } from './page.js';
 import { app } from 'electron';
-import { DEFAULT_ROOT, fileSig, findExeAsync, installRoot, scan } from './locations.js';
+import { DEFAULT_ROOT, fileSig, findExeAnywhere, installRoot, scan } from './locations.js';
 import { D } from './settings.js';
 import { CHECK_EVERY, fetchLatest, latestBusy } from './github.js';
 import { adminCan, APPS, installable } from './catalog.js';
@@ -51,14 +51,25 @@ async function statusNow(fresh: boolean): Promise<Status> {
 	const found: Record<string, string> = {};
 	await Promise.all(
 		installable().map(async (a) => {
-			found[a.key] = await findExeAsync(a);
+			found[a.key] = await findExeAnywhere(a);
 		})
 	);
-	exeKeys(found);
+	const sigs: Record<string, string> = {},
+		last: Record<string, number> = {};
 	const [vers, runList] = await Promise.all([
 		fileVersions(Object.values(found).filter(Boolean)),
 		running,
-		gitHub
+		gitHub,
+		exeKeys(found),
+		// Linux: each found AppImage's size and time (an AppImage has no version inside it, see below)
+		...(LNX
+			? Object.entries(found).map(async ([key, p]) => {
+					if (p && key !== 'hub') sigs[key] = await fileSig(p);
+				})
+			: []),
+		...APPS.filter((a) => a.win && a.key !== 'hub').map(async (a) => {
+			last[a.key] = Math.round(await lastUsed(a));
+		})
 	]);
 	const run = new Set(runList);
 	const apps = APPS.map((a): AppStatus => {
@@ -73,7 +84,7 @@ async function statusNow(fresh: boolean): Promise<Status> {
 			// that updated itself since then is the newest when it's exactly the size of the newest release's file, else "unknown".
 			if (LNX && a.key !== 'hub') {
 				const iv = D.installedVer[a.key],
-					sg = fileSig(p);
+					sg = sigs[a.key] ?? '';
 				version =
 					iv && iv.path === p && iv.sig === sg
 						? iv.version
@@ -102,7 +113,7 @@ async function statusNow(fresh: boolean): Promise<Status> {
 			fixedPlace: !!(a.win && a.win.service) || a.key === 'hub',
 			service: !!(a.win && a.win.service),
 			use: useScore(a.key),
-			last: a.win && a.key !== 'hub' ? Math.round(lastUsed(a)) : 0,
+			last: last[a.key] ?? 0,
 			running: run.has(a.key),
 			admin: !LNX && !!(D.admin && D.admin[a.key]) && adminCan(a.key).length > 0,
 			adminCan: LNX ? [] : adminCan(a.key)
@@ -114,7 +125,7 @@ async function statusNow(fresh: boolean): Promise<Status> {
 	return {
 		platform: LNX ? 'linux' : 'windows',
 		menu: !!D.menu,
-		installDir: LNX ? '' : installRoot(),
+		installDir: LNX ? '' : await installRoot(),
 		installCustom: !!D.installDir,
 		installDefault: DEFAULT_ROOT(),
 		version: app.getVersion(),

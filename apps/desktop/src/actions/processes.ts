@@ -4,7 +4,7 @@ import { lnx } from '../platform/index.js';
 /** Force-closes every copy of an app (and what it started). Resolves to true when one was running. */
 async function closeApp(exeName: string): Promise<boolean> {
 	if (LNX) {
-		const hit = lnx.end(exeName, true);
+		const hit = await lnx.end(exeName, true);
 		await sleep(400);
 		return hit;
 	}
@@ -14,7 +14,7 @@ async function closeApp(exeName: string): Promise<boolean> {
 /** Asks an app to close the normal way (like clicking its X): taskkill without /F on Windows, SIGTERM on Linux. */
 async function askClose(exeName: string): Promise<boolean> {
 	if (LNX) {
-		lnx.end(exeName, false);
+		await lnx.end(exeName, false);
 		return false;
 	}
 	return (await run('taskkill.exe', ['/T', '/IM', exeName])).ok;

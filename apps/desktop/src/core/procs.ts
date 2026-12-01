@@ -1,7 +1,7 @@
 import { APPS } from './catalog.js';
 import { bucket } from './settings.js';
 import { LNX, run } from '../base/index.js';
-import fs from 'node:fs';
+import fs from 'node:fs/promises';
 import { aghelper as AH, lnx } from '../platform/index.js';
 import { save } from '../core/settings.js';
 const helperStart = (): void => {
@@ -13,14 +13,15 @@ let procsAt = 0,
 	procsLast: Set<string> | null = null;
 function procNames(fresh?: boolean): Promise<Set<string>> {
 	if (!fresh && procsLast && Date.now() - procsAt < 1500) return Promise.resolve(procsLast);
-	if (LNX) {
-		procsLast = lnx.names();
-		procsAt = Date.now();
-		return Promise.resolve(procsLast);
-	} // read straight from /proc (a few ms)
-	if (procsBusy) return procsBusy;
-	procsBusy = (async () => {
-		let set: Set<string> | null = null;
+	// one look at a time: a call while one runs shares its answer (it is only moments old)
+	return (procsBusy ||= readProcNames().finally(() => {
+		procsBusy = null;
+	}));
+}
+async function readProcNames(): Promise<Set<string>> {
+	let set: Set<string> | null = null;
+	if (LNX) set = await lnx.names(); // read straight from /proc (a few ms)
+	else {
 		const ans = await helperAsk('ps', 3000);
 		if (ans)
 			set = new Set(
@@ -43,14 +44,12 @@ function procNames(fresh?: boolean): Promise<Set<string>> {
 					)
 				: null;
 		}
-		if (set) {
-			procsLast = set;
-			procsAt = Date.now();
-		}
-		procsBusy = null;
-		return set || new Set<string>();
-	})();
-	return procsBusy;
+	}
+	if (set) {
+		procsLast = set;
+		procsAt = Date.now();
+	}
+	return set || new Set<string>();
 }
 // what an app can do only as administrator
 const NOT_ELECTRON = new Set(['flipfuse']);
@@ -65,7 +64,7 @@ async function fileVersions(paths: string[]): Promise<Record<string, string>> {
 	await Promise.all(
 		paths.map(async (p) => {
 			try {
-				const st = await fs.promises.stat(p);
+				const st = await fs.stat(p);
 				sig[p] = `${st.size}:${Math.round(st.mtimeMs)}`;
 			} catch {
 				return;
@@ -82,7 +81,7 @@ async function fileVersions(paths: string[]): Promise<Record<string, string>> {
 				out[p] = got[p];
 				verCache[p] = { sig: sig[p] ?? '', v: got[p] };
 			}
-		save();
+		await save();
 	}
 	return out;
 }

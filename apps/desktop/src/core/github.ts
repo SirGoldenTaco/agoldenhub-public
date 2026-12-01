@@ -128,7 +128,7 @@ async function fetchLatestNow(): Promise<void> {
 		})
 	);
 	D.checkedAt = Date.now();
-	save();
+	await save();
 }
 
 export { fetchLatest, gh, latestBusy };

@@ -1,5 +1,6 @@
 import { gh, pageRun } from '../core/index.js';
 import fs from 'node:fs';
+import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 /** tells the page how far an install is (window.hubProgress, see apps/ui/src/lib/components/hub/start.ts) */
 function progress(key: string, pct: number, text: string): void {
@@ -35,7 +36,7 @@ async function download(key: string, url: string, dest: string): Promise<void> {
 		}
 		if (!res.ok) throw new Error(`The download failed (${res.status}).`);
 		const total = Number(res.headers.get('content-length')) || 0;
-		fs.mkdirSync(path.dirname(dest), { recursive: true });
+		await mkdir(path.dirname(dest), { recursive: true });
 		if (!res.body) throw new Error('The download failed (no data).');
 		const file = fs.createWriteStream(dest);
 		out = file;

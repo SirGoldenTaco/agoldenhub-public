@@ -2,7 +2,8 @@ import { confirmBox, D, findApp, findExe, folderKey, isHere, save } from '../cor
 import {
 	errorCode,
 	errorMessage,
-	isDirSync,
+	exists,
+	isDir,
 	LNX,
 	run,
 	state,
@@ -10,7 +11,7 @@ import {
 	type HereApp
 } from '../base/index.js';
 import path from 'node:path';
-import fs from 'node:fs';
+import fs from 'node:fs/promises';
 import { app } from 'electron';
 import { lnx, parseRegQuery } from '../platform/index.js';
 import { progress } from './download.js';
@@ -25,13 +26,13 @@ function dataFolders(a: HereApp): string[] {
 }
 
 /** what the uninstall question says apart from its title */
-function question(a: HereApp, exe: string): string {
+async function question(a: HereApp, exe: string): Promise<string> {
 	const timer = a.key === 'flipfuse' ? "\n\nA timer that's running stops." : '';
 	const again = '\n\nYou can install it again from aGoldenHub any time.';
 	if (LNX)
 		return `It's closed if it's open, removed from the app menu and from starting when you sign in, and ${exe} is deleted.${timer}${again}`;
 	const files = path.join(path.dirname(exe), 'Files');
-	const kept = fs.existsSync(files) ? `\n\nWhat you saved with it stays, in ${files}.` : '';
+	const kept = (await exists(files)) ? `\n\nWhat you saved with it stays, in ${files}.` : '';
 	return `It's closed if it's open, removed from the Start menu and from starting with Windows, and ${exe} is deleted.${timer}${kept}${again}`;
 }
 
@@ -50,14 +51,12 @@ async function removeWindows(a: HereApp, exe: string): Promise<void> {
 		await Promise.all(names.map((n) => run('reg.exe', ['delete', RUN_KEY, '/v', n, '/f'])));
 	}
 	// the Start menu shortcut
-	try {
-		fs.unlinkSync(shortcutPath(a));
-	} catch {}
+	await fs.unlink(shortcutPath(a)).catch(() => {});
 	// the exe (Windows can take a moment to let go of a closed one)
 	let gone = false;
 	for (let i = 0; i < 20 && !gone; i++) {
 		try {
-			fs.unlinkSync(exe);
+			await fs.unlink(exe);
 			gone = true;
 		} catch (e) {
 			if (errorCode(e) === 'ENOENT') gone = true;
@@ -75,29 +74,22 @@ async function removeWindows(a: HereApp, exe: string): Promise<void> {
 	// never its Files folder: what you saved with the app stays (<install folder>\<app>\Files), and so does the folder then
 	const dir = path.dirname(exe);
 	if (path.basename(dir).toLowerCase() === folderKey(a)) {
-		let list: string[] = [];
-		try {
-			list = fs.readdirSync(dir);
-		} catch {}
-		for (const n of list)
-			if (n.toLowerCase() !== 'files') {
-				try {
-					fs.rmSync(path.join(dir, n), { recursive: true, force: true });
-				} catch {}
-			}
-		try {
-			fs.rmdirSync(dir);
-		} catch {}
+		const list = await fs.readdir(dir).catch((): string[] => []);
+		await Promise.all(
+			list
+				.filter((n) => n.toLowerCase() !== 'files')
+				.map((n) => fs.rm(path.join(dir, n), { recursive: true, force: true }).catch(() => {}))
+		);
+		await fs.rmdir(dir).catch(() => {});
 	}
 }
 
 /** Linux: asks it to close, removes its app-menu and autostart entries, then the AppImage */
 async function removeLinux(exe: string): Promise<void> {
 	await closeGently(path.basename(exe));
-	lnx.autostartRemoveFor(exe);
-	lnx.menuRemove(exe);
+	await Promise.all([lnx.autostartRemoveFor(exe), lnx.menuRemove(exe)]);
 	try {
-		fs.unlinkSync(exe);
+		await fs.unlink(exe);
 	} catch (e) {
 		if (errorCode(e) !== 'ENOENT')
 			throw new Error(`Couldn't delete ${exe} (${errorCode(e) || errorMessage(e)}).`, { cause: e });
@@ -109,14 +101,18 @@ type UninstallResult = { cancelled: true } | { note: string };
 async function uninstall(key: string): Promise<UninstallResult> {
 	const a = findApp(key);
 	if (!isHere(a) || key === 'hub') throw new Error("That can't be uninstalled from here.");
-	const exe = findExe(a);
+	const exe = await findExe(a);
 	if (!exe) throw new Error(`${a.name} isn't installed on this ${THIS_MACHINE}.`);
 	const dataDirs = dataFolders(a);
+	const [detail, hasData] = await Promise.all([
+		question(a, exe),
+		Promise.all(dataDirs.map(isDir)).then((found) => found.includes(true))
+	]);
 	const r = await confirmBox({
 		title: `Uninstall ${a.name}`,
 		message: `Uninstall ${a.name} from this ${THIS_MACHINE}?`,
-		detail: question(a, exe),
-		...(dataDirs.some(isDirSync) && { checkboxLabel: 'Also delete its settings and saved data' }),
+		detail,
+		...(hasData && { checkboxLabel: 'Also delete its settings and saved data' }),
 		checkboxChecked: false,
 		buttons: ['Uninstall', 'Cancel']
 	});
@@ -124,16 +120,14 @@ async function uninstall(key: string): Promise<UninstallResult> {
 	progress(key, 100, `Uninstalling ${a.name}…`);
 	await (LNX ? removeLinux(exe) : removeWindows(a, exe));
 	if (r.checkboxChecked)
-		for (const d of dataDirs) {
-			try {
-				fs.rmSync(d, { recursive: true, force: true });
-			} catch {}
-		}
+		await Promise.all(
+			dataDirs.map((d) => fs.rm(d, { recursive: true, force: true }).catch(() => {}))
+		);
 	delete D.paths[key];
 	delete D.installedVer[key];
 	delete D.notified[key];
-	save();
 	state.exeMap = null;
+	await save();
 	return {
 		note: `${a.name} is uninstalled${
 			r.checkboxChecked

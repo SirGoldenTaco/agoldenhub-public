@@ -130,6 +130,27 @@ export async function writeFileAtomic(file: string, data: string): Promise<void>
 	}
 }
 
+/**
+ * fn over every item, at most `limit` at a time, the answers in the items' order. For many small file reads at once
+ * (each open file holds a handle until it is read, and a process may only hold so many).
+ */
+export async function mapLimit<T, R>(
+	items: readonly T[],
+	limit: number,
+	fn: (item: T) => Promise<R>
+): Promise<R[]> {
+	const out = new Array<R>(items.length);
+	let next = 0;
+	const worker = async (): Promise<void> => {
+		while (next < items.length) {
+			const i = next++;
+			out[i] = await fn(items[i] as T);
+		}
+	};
+	await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+	return out;
+}
+
 /** what serial() gives: call it to queue the job; idle() resolves once nothing is queued or running */
 export type Serial = (() => Promise<void>) & { idle: () => Promise<void> };
 

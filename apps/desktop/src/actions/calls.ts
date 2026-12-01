@@ -2,6 +2,7 @@ import {
 	adminCan,
 	bucket,
 	C_ROOT,
+	clearLog,
 	confirmBox,
 	D,
 	DEFAULT_ROOT,
@@ -9,7 +10,7 @@ import {
 	exeOf,
 	findApp,
 	findExe,
-	findExeAsync,
+	findExeAnywhere,
 	forgetUsage,
 	ghFetch,
 	helperAsk,
@@ -19,13 +20,13 @@ import {
 	lockDown,
 	NOT_ELECTRON,
 	noteOpened,
+	readLog,
 	runningKeys,
 	save,
 	status,
 	stopTracking,
 	trackUse,
-	ulog,
-	ulogFile
+	ulog
 } from '../core/index.js';
 import {
 	argBool,
@@ -33,7 +34,7 @@ import {
 	createRouter,
 	type CallTable,
 	type HereApp,
-	isDirSync,
+	isDir,
 	isRecord,
 	readJson,
 	isTrustedSender,
@@ -45,7 +46,7 @@ import {
 	THIS_MACHINE,
 	UI_URL
 } from '../base/index.js';
-import fs from 'node:fs';
+import fs from 'node:fs/promises';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import os from 'node:os';
@@ -63,28 +64,22 @@ const pick = (options: Electron.OpenDialogOptions): Promise<Electron.OpenDialogR
 const calls: CallTable = {
 	status: (a) => status(argBool(a, 'fresh')),
 	install: (a) => install(argStr(a, 'key'), argBool(a, 'all')),
-	updateLog: (a) => {
+	updateLog: async (a) => {
 		if (argBool(a, 'clear')) {
-			try {
-				fs.unlinkSync(ulogFile());
-			} catch {}
+			await clearLog();
 			return '';
 		}
 		if (argStr(a, 'note')) {
 			ulog(`summary: ${argStr(a, 'note').slice(0, 2000)}`);
 			return true;
 		}
-		try {
-			return fs.readFileSync(ulogFile(), 'utf8').split('\n').slice(-200).join('\n');
-		} catch {
-			return '';
-		}
+		return readLog(200);
 	},
 	uninstall: (a) => uninstall(argStr(a, 'key')),
 	open: async (a) => {
 		noteOpened(argStr(a, 'key'));
 		const x = findApp(argStr(a, 'key'));
-		const p = isHere(x) ? findExe(x) : '';
+		const p = isHere(x) ? await findExe(x) : '';
 		if (!isHere(x) || !p) throw new Error(`It isn't installed on this ${THIS_MACHINE}.`);
 		if (x.key === 'hub') return {};
 		// already open: bring its window to the front instead of starting a second copy (which would only ask what to do)
@@ -95,10 +90,10 @@ const calls: CallTable = {
 					return {
 						note: `${x.name} is already open (look for it in the tray).`
 					};
-				lnx.launch(p, ['--hidden']);
+				await lnx.launch(p, ['--hidden']);
 				return { front: true };
 			}
-			lnx.launch(p);
+			await lnx.launch(p);
 			return {};
 		}
 		if (await isOpen(p)) {
@@ -148,30 +143,37 @@ const calls: CallTable = {
 	folder: async (a) => {
 		const x = findApp(argStr(a, 'key'));
 		if (!isHere(x)) return {};
-		const exe = await findExeAsync(x);
+		const exe = await findExeAnywhere(x);
 		if (!exe) throw new Error(`${x.name} isn't installed here.`);
 		let d = path.dirname(exe);
 		if (argStr(a, 'kind') === 'files') {
-			let chosen = '';
-			for (const n of [x.win.data, x.win.folder, x.name].filter((s): s is string => !!s)) {
+			// every place is looked at at once; the first in this order that has the folder wins
+			const firstDir = async (dirs: string[]): Promise<string> => {
+				const there = await Promise.all(dirs.map(isDir));
+				return dirs[there.indexOf(true)] ?? '';
+			};
+			const savedDir = async (n: string): Promise<string> => {
 				try {
-					const j = readJson(path.join(app.getPath('appData'), n, 'savedir.json'));
-					if (isRecord(j) && typeof j['dir'] === 'string' && isDirSync(j['dir'])) {
-						chosen = j['dir'];
-						break;
-					}
-				} catch {}
-			}
+					const j = await readJson(path.join(app.getPath('appData'), n, 'savedir.json'));
+					return isRecord(j) && typeof j['dir'] === 'string' ? j['dir'] : '';
+				} catch {
+					return '';
+				}
+			};
+			const chosen = await firstDir(
+				await Promise.all(
+					[x.win.data, x.win.folder, x.name].filter((s): s is string => !!s).map(savedDir)
+				)
+			);
 			const own = x.win.folder;
 			d =
 				chosen ||
-				[
+				(await firstDir([
 					path.join(path.dirname(exe), 'Files'),
 					path.join(os.homedir(), 'aGolden', own, 'Files'),
 					path.join(C_ROOT(), own, 'Files'),
 					path.join(app.getPath('documents'), 'aGolden', own, 'Files')
-				].find(isDirSync) ||
-				'';
+				]));
 			if (!d) return { note: `${x.name} hasn't saved any files yet.` };
 		}
 		const err = await shell.openPath(d);
@@ -189,9 +191,9 @@ const calls: CallTable = {
 		const chosen = r.filePaths[0];
 		if (!r.canceled && chosen) {
 			D.paths[x.key] = chosen;
-			save();
 			state.exeMap = null;
-			if (LNX && D.menu) lnx.menuAdd(x, chosen, iconPng(x.key));
+			await save();
+			if (LNX && D.menu) await lnx.menuAdd(x, chosen, await iconPng(x.key));
 		}
 		return {};
 	},
@@ -199,7 +201,7 @@ const calls: CallTable = {
 		if ('notify' in a) D.notify = !!a['notify'];
 		if ('startup' in a) {
 			D.startup = !!a['startup'];
-			applyStartup();
+			await applyStartup();
 		}
 		if ('shortcut' in a) D.shortcut = !!a['shortcut'];
 		if ('useTrack' in a) {
@@ -212,8 +214,8 @@ const calls: CallTable = {
 		}
 		if ('menu' in a && LNX) {
 			D.menu = !!a['menu'];
-			save();
-			applyMenu();
+			await save();
+			await applyMenu();
 		}
 		// an app's "Run as administrator" switch (its card): the page shows what that means first (its own pop-up) and sends
 		// on only after "Turn it on"; an app that gains nothing from it has no switch
@@ -225,7 +227,7 @@ const calls: CallTable = {
 			const admin = bucket('admin');
 			if (argBool(req, 'on') && adminCan(x.key).length) admin[x.key] = true;
 			else delete admin[x.key];
-			save();
+			await save();
 			return { admin: admin[x.key] };
 		}
 		// Settings → Install new apps in: a folder you pick, or "" for the default (C:\Users\<you>\aGolden). Apps already installed stay
@@ -233,7 +235,7 @@ const calls: CallTable = {
 		if (a['installDir'] === 'pick' && !LNX) {
 			const r = await pick({
 				title: 'Where should new apps be installed?',
-				defaultPath: installRoot(),
+				defaultPath: await installRoot(),
 				buttonLabel: 'Install new apps here',
 				properties: ['openDirectory', 'createDirectory']
 			});
@@ -246,16 +248,16 @@ const calls: CallTable = {
 					if (
 						D.installDir &&
 						/^[a-z]:\\[^\\]+$/i.test(path.resolve(d)) &&
-						!fs.readdirSync(d).length
+						!(await fs.readdir(d)).length
 					)
-						lockDown(d);
+						await lockDown(d);
 				} catch {}
 			}
 		} else if (a['installDir'] === 'default') {
 			D.installDir = '';
 			state.rootOk = null;
 		}
-		save();
+		await save();
 		return {};
 	}
 };
@@ -298,11 +300,12 @@ function stoppable(key: string, what: string): HereApp {
 }
 calls['stop'] = async (a) => {
 	const x = stoppable(argStr(a, 'key'), 'stopped');
-	if (!(await isRunning(exeOf(x)))) return { note: `${x.name} isn't running.` };
-	await askClose(exeOf(x));
+	const exe = await exeOf(x);
+	if (!(await isRunning(exe))) return { note: `${x.name} isn't running.` };
+	await askClose(exe);
 	for (let i = 0; i < 12; i++) {
 		await sleep(500);
-		if (!(await isRunning(exeOf(x)))) return { note: `${x.name} was stopped.` };
+		if (!(await isRunning(exe))) return { note: `${x.name} was stopped.` };
 	}
 	const r = await confirmBox({
 		title: `Stop ${x.name}`,
@@ -311,16 +314,17 @@ calls['stop'] = async (a) => {
 		buttons: ['Force close', 'Leave it running']
 	});
 	if (r.response !== 0) return { cancelled: true, note: `${x.name} is still running.` };
-	await closeApp(exeOf(x));
+	await closeApp(exe);
 	return {
-		note: (await isRunning(exeOf(x)))
+		note: (await isRunning(exe))
 			? `${OSN} couldn't stop ${x.name} (it may need admin).`
 			: `${x.name} was force closed.`
 	};
 };
 calls['forceClose'] = async (a) => {
 	const x = stoppable(argStr(a, 'key'), 'force closed');
-	if (!(await isRunning(exeOf(x)))) return { note: `${x.name} isn't running.` };
+	const exe = await exeOf(x);
+	if (!(await isRunning(exe))) return { note: `${x.name} isn't running.` };
 	const r = await confirmBox({
 		title: `Force close ${x.name}`,
 		message: `Force close ${x.name}?`,
@@ -328,7 +332,7 @@ calls['forceClose'] = async (a) => {
 		buttons: ['Force close', 'Cancel']
 	});
 	if (r.response !== 0) return { cancelled: true };
-	const ok = await closeApp(exeOf(x));
+	const ok = await closeApp(exe);
 	return {
 		note: ok
 			? `${x.name} was force closed.`

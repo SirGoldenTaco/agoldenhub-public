@@ -2,7 +2,7 @@ import { notifyApps } from './events.js';
 import { APPS, findApp, isHere } from './catalog.js';
 import { bucket, D } from './settings.js';
 import { aghelper as AH } from '../platform/index.js';
-import fs from 'node:fs';
+import fs from 'node:fs/promises';
 import path from 'node:path';
 import { app } from 'electron';
 import { save } from '../core/settings.js';
@@ -22,33 +22,39 @@ const noted = (k: string): number =>
 			? Math.max((D.lastOpened && D.lastOpened[k]) || 0, (D.lastFront && D.lastFront[k]) || 0)
 			: 0
 	);
-function lastUsed(x: { key: string }): number {
+/** when the app was last used: opened from here, in front, or its window or tray settings written */
+async function lastUsed(x: { key: string }): Promise<number> {
 	const hit = usedCache[x.key];
 	const live = noted(x.key);
 	if (hit && Date.now() - hit.at < 120000) return Math.max(hit.t, live); // the files are looked at every 2 minutes at most
-	const t = lastUsedNow(x);
+	const t = await lastUsedNow(x);
 	usedCache[x.key] = { at: Date.now(), t };
 	return t;
 }
-function lastUsedNow(x: { key: string }): number {
-	let t = noted(x.key); // opened from here, or last the window in front (only what's noted)
+async function lastUsedNow(x: { key: string }): Promise<number> {
 	const a = findApp(x.key);
-	for (const n of a ? [a.name, a.win && a.win.folder] : []) {
-		if (!n) continue;
-		for (const f of ['window.json', 'tray.json']) {
-			try {
-				t = Math.max(t, fs.statSync(path.join(app.getPath('appData'), n, f)).mtimeMs);
-			} catch {}
-		}
-	}
-	return t;
+	const files: string[] = [];
+	for (const n of a ? [a.name, a.win && a.win.folder] : [])
+		if (n)
+			for (const f of ['window.json', 'tray.json'])
+				files.push(path.join(app.getPath('appData'), n, f));
+	const times = await Promise.all(
+		files.map((f) =>
+			fs.stat(f).then(
+				(st) => st.mtimeMs,
+				() => 0
+			)
+		)
+	);
+	// opened from here, or last the window in front (only what's noted): read after the files, so it is the newest
+	return Math.max(noted(x.key), ...times);
 }
 function noteOpened(key: string): void {
 	openedNow[key] = Date.now();
 	if (NOTE_USE()) {
 		bucket('lastOpened')[key] = Date.now();
 		useOf(key).opens++;
-		save();
+		void save();
 	}
 	notifyApps();
 }
@@ -75,11 +81,15 @@ function useScore(key: string): number {
 const fgSince: Record<string, number> = {};
 let fgLast = '',
 	fgDirty = 0;
-function exeKeys(found?: Record<string, string>): Record<string, string> {
+/** exe name -> app key for the apps found here (`found`: app key -> path, already looked up), kept on state.exeMap */
+async function exeKeys(found?: Record<string, string>): Promise<Record<string, string>> {
 	const m: Record<string, string> = {};
-	for (const a of APPS) {
-		if (!isHere(a) || a.key === 'hub') continue;
-		const p = found ? found[a.key] : findExe(a);
+	const here = APPS.filter(isHere).filter((a) => a.key !== 'hub');
+	const paths = found
+		? here.map((a) => found[a.key])
+		: await Promise.all(here.map((a) => findExe(a)));
+	for (const [i, a] of here.entries()) {
+		const p = paths[i];
 		if (p)
 			m[
 				path
@@ -100,7 +110,7 @@ function trackUse(): void {
 			return;
 		}
 		const name = ans.trim().toLowerCase();
-		const key = (state.exeMap || exeKeys())[name];
+		const key = (state.exeMap || (await exeKeys()))[name];
 		if (!key) {
 			fgLast = '';
 			return;
@@ -118,7 +128,7 @@ function trackUse(): void {
 		}
 		if (++fgDirty >= 10) {
 			fgDirty = 0;
-			save();
+			void save();
 		}
 	};
 	state.fgProc = setInterval(() => {
@@ -127,8 +137,8 @@ function trackUse(): void {
 }
 
 /** what use tracking noted since the last save is written (on quit) */
-export function saveUsage(): void {
-	if (fgDirty) save();
+export async function saveUsage(): Promise<void> {
+	if (fgDirty) await save();
 }
 
 export { exeKeys, lastUsed, noteOpened, trackUse, useScore };
@@ -145,5 +155,5 @@ export function forgetUsage(): void {
 	delete D.use;
 	delete D.lastOpened;
 	delete D.lastFront;
-	save();
+	void save();
 }

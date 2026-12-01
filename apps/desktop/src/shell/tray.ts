@@ -6,12 +6,20 @@
  * The choice is kept in tray.json beside the app's other data. The hub makes its own tray icon (tray-menu.ts) and passes
  * it in, so one is only made here as a last resort, when the window is about to be hidden with no icon to bring it back. */
 import fs from 'node:fs';
+
 import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { trayIcon } from './tray-icon.js';
 import { app, dialog, ipcMain, Menu, screen, shell, Tray } from 'electron';
 import type { BrowserWindow, WebContents } from 'electron';
-import { isRecord, isTrustedSender, readJson, UI_URL } from '../base/index.js';
+import {
+	isRecord,
+	isTrustedSender,
+	readJson,
+	serial,
+	UI_URL,
+	writeFileAtomic
+} from '../base/index.js';
 import { parseRegQuery, self } from '../platform/index.js';
 import { wire as wireDanger } from './danger.js';
 
@@ -24,22 +32,20 @@ let own: Tray | null = null,
 	win: BrowserWindow | null = null,
 	appTray: () => Tray | null = () => null;
 const file = () => path.join(app.getPath('userData'), 'tray.json');
-function load() {
+async function load(): Promise<void> {
 	let j: Record<string, unknown> = {};
 	try {
-		const saved = readJson(file());
+		const saved = await readJson(file());
 		if (isRecord(saved)) j = saved;
 	} catch {}
 	on = !!j.min;
 	closeOn = !!j.close;
 	ask = !!j.ask;
 }
-function saveOptions() {
-	try {
-		fs.mkdirSync(path.dirname(file()), { recursive: true });
-		fs.writeFileSync(file(), JSON.stringify({ min: on, close: closeOn, ask }));
-	} catch {}
-}
+/** tray.json follows the switches; two quick changes never write over each other out of order */
+const saveOptions = serial(() =>
+	writeFileAtomic(file(), JSON.stringify({ min: on, close: closeOn, ask }))
+);
 /* "Quit <app>?" when Ask before quitting is on: true to go on. Asked once per quit (the rest of the quit doesn't ask again). */
 function okToQuit() {
 	if (!ask || asked) return true;
@@ -115,19 +121,20 @@ export const extend = (key: string, fn: Extension) => {
 	EXT[key] = fn;
 };
 // the folder this copy of the app is installed in (its .exe / AppImage), for "This app's folder"; none while it isn't built
-function appDir() {
+async function appDir(): Promise<string> {
 	try {
 		if (!app.isPackaged || (process.platform !== 'win32' && process.platform !== 'linux'))
 			return '';
 		const f =
-			(process.platform === 'linux' ? self.appimage() : self.portable()) || process.execPath;
+			(await (process.platform === 'linux' ? self.appimage() : self.portable())) ||
+			process.execPath;
 		return f ? path.dirname(f) : '';
 	} catch {
 		return '';
 	}
 }
 EXT.appdir = async (v) => {
-	const d = appDir();
+	const d = await appDir();
 	if (!d) return { dir: '' };
 	if (v === 'open') {
 		try {
@@ -144,11 +151,50 @@ function placement(w: BrowserWindow, fileName?: string) {
 	if (placed.has(w)) return;
 	placed.add(w);
 	const file = path.join(app.getPath('userData'), fileName || 'window.json');
-	let saved: unknown = null;
+	void readJson(file)
+		.catch(() => null)
+		.then((saved) => {
+			place(w, saved);
+		});
+	let t: ReturnType<typeof setTimeout> | undefined;
+	// the window's place as it is now, '' while it shouldn't be kept (gone, minimized, full screen)
+	const now = (): string => {
+		if (w.isDestroyed() || w.isMinimized() || w.isFullScreen()) return '';
+		const max = w.isMaximized(),
+			b = max ? w.getNormalBounds() : w.getBounds(),
+			d = screen.getDisplayMatching(max ? w.getBounds() : b);
+		return JSON.stringify({ b, max, display: String(d.id), db: d.bounds });
+	};
+	let closed = false;
+	const write = serial(async () => {
+		const json = closed ? '' : now();
+		if (json) await fs.promises.writeFile(file, json);
+	});
+	const later = () => {
+		clearTimeout(t);
+		t = setTimeout(() => {
+			void write();
+		}, 500);
+	};
+	w.on('move', later);
+	w.on('resize', later);
+	w.on('maximize', later);
+	w.on('unmaximize', later);
+	w.on('close', () => {
+		clearTimeout(t);
+		closed = true;
+		// synchronous on purpose: closing the window can be the last thing before the app quits, and an async write
+		// still on its way then would be lost
+		try {
+			const json = now();
+			if (json) fs.writeFileSync(file, json);
+		} catch {}
+	});
+}
+/** puts the window back where window.json says it was, if that monitor is still there */
+function place(w: BrowserWindow, saved: unknown): void {
 	try {
-		saved = readJson(file);
-	} catch {}
-	try {
+		if (w.isDestroyed()) return;
 		const b = isRecord(saved) && isRecord(saved.b) ? saved.b : null;
 		if (isRecord(saved) && b) {
 			const ds = screen.getAllDisplays(),
@@ -193,28 +239,6 @@ function placement(w: BrowserWindow, fileName?: string) {
 			}
 		}
 	} catch {}
-	let t: ReturnType<typeof setTimeout> | undefined;
-	const write = () => {
-		try {
-			if (w.isDestroyed() || w.isMinimized() || w.isFullScreen()) return;
-			const max = w.isMaximized(),
-				b = max ? w.getNormalBounds() : w.getBounds(),
-				d = screen.getDisplayMatching(max ? w.getBounds() : b);
-			fs.writeFileSync(file, JSON.stringify({ b, max, display: String(d.id), db: d.bounds }));
-		} catch {}
-	};
-	const later = () => {
-		clearTimeout(t);
-		t = setTimeout(write, 500);
-	};
-	w.on('move', later);
-	w.on('resize', later);
-	w.on('maximize', later);
-	w.on('unmaximize', later);
-	w.on('close', () => {
-		clearTimeout(t);
-		write();
-	});
 }
 
 /* Keeps this app's icon next to the clock instead of hidden under the ^ after an update. Windows remembers each

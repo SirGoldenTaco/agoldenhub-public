@@ -6,10 +6,11 @@
 //   start when signing in: ~/.config/autostart/<file name>.desktop (only when "Start when I sign in" is on)
 // Each entry is named after the app's own file name, so different editions of the
 // same app on one computer never touch each other's entries.
-import fs from 'node:fs';
+import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
+import { exists, mapLimit } from '../base/index.js';
 import type { App } from '../base/index.js';
 
 const HOME = os.homedir();
@@ -35,57 +36,51 @@ const base = (p: string | null | undefined): string =>
 		.replace(/\.(appimage|exe)$/i, '');
 /* Your own running programs. An AppImage shows up twice: the small program that opens it (its file is the AppImage
    itself) and the app inside (told where it came from by APPIMAGE=...). Both count as that app. */
-function procs(withEnv: boolean): Proc[] {
-	const out: Proc[] = [],
-		me = process.getuid ? process.getuid() : -1;
+async function procs(withEnv: boolean): Promise<Proc[]> {
+	const me = process.getuid ? process.getuid() : -1;
 	let list: string[];
 	try {
-		list = fs.readdirSync('/proc');
+		list = await fs.readdir('/proc');
 	} catch {
-		return out;
+		return [];
 	}
-	for (const d of list) {
-		if (!/^\d+$/.test(d)) continue;
+	// the processes are looked at 32 at a time: each is a few small reads of its own /proc folder
+	const one = async (d: string): Promise<Proc | null> => {
+		if (!/^\d+$/.test(d)) return null;
 		const pid = +d;
-		if (pid === process.pid) continue;
+		if (pid === process.pid) return null;
 		try {
-			if (me >= 0 && fs.statSync(`/proc/${d}`).uid !== me) continue;
+			if (me >= 0 && (await fs.stat(`/proc/${d}`)).uid !== me) return null;
 		} catch {
-			continue;
+			return null;
 		}
-		let exe = '';
-		try {
-			exe = fs.readlinkSync(`/proc/${d}/exe`);
-		} catch {}
-		let img = '';
-		if (withEnv) {
-			try {
-				const m = /(?:^|\0)APPIMAGE=([^\0]*)/.exec(fs.readFileSync(`/proc/${d}/environ`, 'latin1'));
-				if (m?.[1] !== undefined) img = m[1];
-			} catch {}
-		}
-		out.push({ pid, exe, img });
-	}
-	return out;
+		const [exe, env] = await Promise.all([
+			fs.readlink(`/proc/${d}/exe`).catch(() => ''),
+			withEnv ? fs.readFile(`/proc/${d}/environ`, 'latin1').catch(() => '') : ''
+		]);
+		const m = /(?:^|\0)APPIMAGE=([^\0]*)/.exec(env);
+		return { pid, exe, img: m?.[1] ?? '' };
+	};
+	return (await mapLimit(list, 32, one)).filter((p): p is Proc => p !== null);
 }
 /** Names (lower case, without ".AppImage") of every program running under your account. */
-export const names = (): Set<string> => {
+export const names = async (): Promise<Set<string>> => {
 	const s = new Set<string>();
-	for (const p of procs(true)) {
+	for (const p of await procs(true)) {
 		if (p.exe) s.add(base(p.exe));
 		if (p.img) s.add(base(p.img));
 	}
 	return s;
 };
-const pidsOf = (file: string): number[] => {
+const pidsOf = async (file: string): Promise<number[]> => {
 	const n = base(file);
-	return procs(true)
+	return (await procs(true))
 		.filter((p) => base(p.exe) === n || base(p.img) === n)
 		.map((p) => p.pid);
 };
 /** Closes an app: the normal way (SIGTERM, like clicking its X), or right away (force: SIGKILL). True when one was running. */
-export const end = (file: string, force?: boolean): boolean => {
-	const pids = pidsOf(file);
+export const end = async (file: string, force?: boolean): Promise<boolean> => {
+	const pids = await pidsOf(file);
 	let hit = false;
 	for (const pid of pids) {
 		try {
@@ -98,32 +93,32 @@ export const end = (file: string, force?: boolean): boolean => {
 /* AppImages open themselves through FUSE. Many newer systems (Ubuntu 24.04 and later, for one) don't come with the
    libfuse2 the Electron apps' AppImages need: then the app is unpacked to a temporary folder and run from there instead
    (APPIMAGE_EXTRACT_AND_RUN, a standard AppImage switch: a few seconds slower to open, otherwise the same). */
-let fuseOk: boolean | null = null;
-const fuse = (): boolean => {
-	if (fuseOk !== null) return fuseOk;
-	const lib = [
-		'/usr/lib/x86_64-linux-gnu/libfuse.so.2',
-		'/lib/x86_64-linux-gnu/libfuse.so.2',
-		'/usr/lib64/libfuse.so.2',
-		'/lib64/libfuse.so.2',
-		'/usr/lib/libfuse.so.2'
-	].some((f) => fs.existsSync(f));
-	return (fuseOk = lib && fs.existsSync('/dev/fuse'));
-};
-/** Starts an AppImage by itself (not through xdg-open, which may open the file in a text editor instead). */
+let fuseOk: Promise<boolean> | null = null;
+const fuse = (): Promise<boolean> =>
+	(fuseOk ||= (async () => {
+		const lib = await Promise.all(
+			[
+				'/usr/lib/x86_64-linux-gnu/libfuse.so.2',
+				'/lib/x86_64-linux-gnu/libfuse.so.2',
+				'/usr/lib64/libfuse.so.2',
+				'/lib64/libfuse.so.2',
+				'/usr/lib/libfuse.so.2'
+			].map(exists)
+		);
+		return lib.some(Boolean) && (await exists('/dev/fuse'));
+	})());
 /** the environment for an AppImage this app starts: without aGoldenHub's own AppImage variables, and run unpacked where there is no FUSE */
-const childEnv = (): NodeJS.ProcessEnv => {
+const childEnv = async (): Promise<NodeJS.ProcessEnv> => {
 	const env: NodeJS.ProcessEnv = { ...process.env };
 	for (const k of ['APPIMAGE', 'APPDIR', 'ARGV0', 'OWD']) delete env[k];
-	if (!fuse()) env['APPIMAGE_EXTRACT_AND_RUN'] = '1';
+	if (!(await fuse())) env['APPIMAGE_EXTRACT_AND_RUN'] = '1';
 	return env;
 };
 
-export const launch = (file: string, args?: string[]): void => {
-	try {
-		fs.chmodSync(file, 0o755);
-	} catch {}
-	const env = childEnv();
+/** Starts an AppImage by itself (not through xdg-open, which may open the file in a text editor instead). */
+export const launch = async (file: string, args?: string[]): Promise<void> => {
+	await fs.chmod(file, 0o755).catch(() => {});
+	const env = await childEnv();
 	const p = spawn(file, args ?? [], {
 		cwd: path.dirname(file),
 		env,
@@ -134,16 +129,16 @@ export const launch = (file: string, args?: string[]): void => {
 	p.unref();
 };
 /** Puts a new AppImage in place: written beside it first, then swapped in (a running AppImage can't be written over). */
-export const place = (tmp: string, target: string): void => {
-	fs.mkdirSync(path.dirname(target), { recursive: true });
+export const place = async (tmp: string, target: string): Promise<void> => {
+	await fs.mkdir(path.dirname(target), { recursive: true });
 	const t = `${target}.new`;
-	fs.copyFileSync(tmp, t);
-	fs.chmodSync(t, 0o755);
-	fs.renameSync(t, target);
+	await fs.copyFile(tmp, t);
+	await fs.chmod(t, 0o755);
+	await fs.rename(t, target);
 };
 /** aGoldenHub updating itself: the new file is swapped in, and started again 2 seconds after this copy has quit. */
-export const restartInto = (self: string): void => {
-	const env = childEnv();
+export const restartInto = async (self: string): Promise<void> => {
+	const env = await childEnv();
 	const p = spawn('sh', ['-c', 'sleep 2; nohup "$0" >/dev/null 2>&1 &', self], {
 		env,
 		detached: true,
@@ -164,19 +159,19 @@ const idOf = (file: string): string =>
 const menuFile = (id: string): string => path.join(MENU_DIR, `${id}.desktop`);
 const iconFile = (id: string): string => path.join(ICON_DIR, `${id}.png`);
 /** a: the app (name, desc); file: its AppImage; png: its icon. The entry's name is the file's name without .AppImage. */
-export const menuAdd = (a: App, file: string, png: Buffer | null): boolean => {
+export const menuAdd = async (a: App, file: string, png: Buffer | null): Promise<boolean> => {
 	const id = idOf(file);
 	try {
-		fs.mkdirSync(MENU_DIR, { recursive: true });
+		await fs.mkdir(MENU_DIR, { recursive: true });
 		let icon = 'application-x-executable';
 		if (png) {
 			try {
-				fs.mkdirSync(ICON_DIR, { recursive: true });
-				fs.writeFileSync(iconFile(id), png);
+				await fs.mkdir(ICON_DIR, { recursive: true });
+				await fs.writeFile(iconFile(id), png);
 				icon = iconFile(id);
 			} catch {}
 		}
-		fs.writeFileSync(
+		await fs.writeFile(
 			menuFile(id),
 			[
 				'[Desktop Entry]',
@@ -197,32 +192,33 @@ export const menuAdd = (a: App, file: string, png: Buffer | null): boolean => {
 	}
 };
 /** Removes the entry made for this file (only if aGoldenHub made it: it carries the X-aGoldenHub line). */
-export const menuRemove = (file: string): void => {
+export const menuRemove = async (file: string): Promise<void> => {
 	const id = idOf(file),
 		f = menuFile(id);
 	try {
-		if (!/^X-aGoldenHub=/m.test(fs.readFileSync(f, 'utf8'))) return;
+		if (!/^X-aGoldenHub=/m.test(await fs.readFile(f, 'utf8'))) return;
 	} catch {
 		return;
 	}
-	for (const x of [f, iconFile(id)]) {
-		try {
-			fs.unlinkSync(x);
-		} catch {}
-	}
+	await Promise.all([f, iconFile(id)].map((x) => fs.unlink(x).catch(() => {})));
 };
 
 /* ---- starting when you sign in (~/.config/autostart) */
-export const autostart = (name: string, file: string, on: boolean, args: string[]): void => {
+export const autostart = async (
+	name: string,
+	file: string,
+	on: boolean,
+	args: string[]
+): Promise<void> => {
 	if (!file) return;
 	const f = path.join(AUTO_DIR, `${idOf(file)}.desktop`);
 	try {
 		if (!on) {
-			fs.unlinkSync(f);
+			await fs.unlink(f);
 			return;
 		}
-		fs.mkdirSync(AUTO_DIR, { recursive: true });
-		fs.writeFileSync(
+		await fs.mkdir(AUTO_DIR, { recursive: true });
+		await fs.writeFile(
 			f,
 			[
 				'[Desktop Entry]',
@@ -237,23 +233,30 @@ export const autostart = (name: string, file: string, on: boolean, args: string[
 	} catch {}
 };
 /** Removes every "start when I sign in" entry that starts this file (an app may have made its own). */
-export const autostartRemoveFor = (file: string): number => {
-	let n = 0;
+export const autostartRemoveFor = async (file: string): Promise<number> => {
+	let list: string[];
 	try {
-		for (const f of fs.readdirSync(AUTO_DIR)) {
-			if (!f.endsWith('.desktop')) continue;
-			const p = path.join(AUTO_DIR, f);
-			try {
-				const t = fs.readFileSync(p, 'utf8');
-				if (
-					/^Exec=/m.test(t) &&
-					t.split('\n').some((l) => l.startsWith('Exec=') && l.includes(file))
-				) {
-					fs.unlinkSync(p);
-					n++;
-				}
-			} catch {}
-		}
-	} catch {}
-	return n;
+		list = await fs.readdir(AUTO_DIR);
+	} catch {
+		return 0;
+	}
+	const removed = await Promise.all(
+		list
+			.filter((f) => f.endsWith('.desktop'))
+			.map(async (f) => {
+				const p = path.join(AUTO_DIR, f);
+				try {
+					const t = await fs.readFile(p, 'utf8');
+					if (
+						/^Exec=/m.test(t) &&
+						t.split('\n').some((l) => l.startsWith('Exec=') && l.includes(file))
+					) {
+						await fs.unlink(p);
+						return true;
+					}
+				} catch {}
+				return false;
+			})
+	);
+	return removed.filter(Boolean).length;
 };

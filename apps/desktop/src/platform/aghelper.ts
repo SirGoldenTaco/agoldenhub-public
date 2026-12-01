@@ -3,11 +3,10 @@
  * and runs nothing else. If it's missing or stops answering, ask() gives null and the app does without.
  *   import * as H from './aghelper.js';   await H.ask('fg')  ->  'brave'   (or null) */
 import path from 'node:path';
-import fs from 'node:fs';
 import { spawn, type ChildProcessByStdio } from 'node:child_process';
 import type { Readable, Writable } from 'node:stream';
 import { app } from 'electron';
-import { NATIVE_DIR } from '../base/index.js';
+import { exists, NATIVE_DIR } from '../base/index.js';
 type Helper = ChildProcessByStdio<Writable, Readable, null>;
 /** a question waiting for its answer: `done` gets the line (null when the helper went away), `t` is its time limit */
 interface Pending {
@@ -24,14 +23,19 @@ const S: {
 	waiters: (() => void)[];
 } = { proc: null, ready: false, queue: [], buf: '', fails: 0, quitting: false, waiters: [] };
 
-function exePath(): string {
+async function exePath(): Promise<string> {
 	const packed = path.join(process.resourcesPath || '', 'native', 'aghelper.exe'),
 		dev = path.join(NATIVE_DIR, 'aghelper.exe');
-	return app.isPackaged && fs.existsSync(packed) ? packed : fs.existsSync(dev) ? dev : '';
+	return app.isPackaged && (await exists(packed)) ? packed : (await exists(dev)) ? dev : '';
 }
-function start() {
+// the helper's file doesn't move while the app runs: looked for once
+let found: Promise<string> | null = null;
+/** Starts the helper if it isn't running. Resolves once it is spawned (or can't be); never rejects. */
+async function start(): Promise<void> {
 	if (process.platform !== 'win32' || S.proc || S.quitting || S.fails > 5) return;
-	const exe = exePath();
+	const exe = await (found ||= exePath());
+	// looked again after the wait: another start() may have spawned it meanwhile, or the app began to quit
+	if (S.proc || S.quitting) return;
 	if (!exe) {
 		S.fails = 99;
 		return;
@@ -87,7 +91,7 @@ function start() {
  *  for it to be ready) the first time. */
 async function ask(cmd: string, ms?: number): Promise<string | null> {
 	if (process.platform !== 'win32' || /[\r\n]/.test(cmd)) return null;
-	start();
+	await start();
 	if (S.proc && !S.ready)
 		await new Promise<void>((r) => {
 			S.waiters.push(r);

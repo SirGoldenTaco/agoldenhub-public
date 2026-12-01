@@ -1,29 +1,31 @@
-import fs from 'node:fs';
+import fs from 'node:fs/promises';
 import path from 'node:path';
 import { app, shell } from 'electron';
 import { lnx } from '../platform/index.js';
 import { D, installable, defaultPath, findApp, findExe, selfExe } from '../core/index.js';
 import { APP_ICONS, LNX, type App } from '../base/index.js';
-function iconPng(key: string): Buffer | null {
+/** the app's icon (page/apps/<key>.png), null when it has none */
+async function iconPng(key: string): Promise<Buffer | null> {
 	try {
-		return fs.readFileSync(path.join(APP_ICONS, `${key}.png`));
+		return await fs.readFile(path.join(APP_ICONS, `${key}.png`));
 	} catch {
 		return null;
 	}
 }
-function applyMenu() {
+/** Linux: every app's app-menu entry follows "Add apps to the app menu" (each app's entry is its own file: all at once) */
+async function applyMenu(): Promise<void> {
 	if (!LNX) return;
-	for (const a of installable()) {
-		if (a.key === 'hub') continue;
-		const p = findExe(a) || defaultPath(a);
-		if (D.menu && findExe(a)) lnx.menuAdd(a, p, iconPng(a.key));
-		else lnx.menuRemove(p);
-	}
+	const one = async (a: App, found: string, fallback: string): Promise<void> => {
+		if (D.menu && found) await lnx.menuAdd(a, found, await iconPng(a.key));
+		else await lnx.menuRemove(found || fallback);
+	};
+	await Promise.all(
+		installable()
+			.filter((a) => a.key !== 'hub')
+			.map(async (a) => one(a, await findExe(a), await defaultPath(a)))
+	);
 	const hub = findApp('hub');
-	if (hub && selfExe) {
-		if (D.menu) lnx.menuAdd(hub, selfExe, iconPng('hub'));
-		else lnx.menuRemove(selfExe);
-	}
+	if (hub && selfExe) await one(hub, selfExe, selfExe);
 }
 /** Windows: where the app's Start menu shortcut is (and goes) */
 export const shortcutPath = (a: App): string =>
@@ -36,14 +38,14 @@ export const shortcutPath = (a: App): string =>
 		'aGolden',
 		`${a.name.replace(/[<>:"/\\|?*]/g, '')}.lnk`
 	);
-function startMenuShortcut(a: App, target: string): void {
+async function startMenuShortcut(a: App, target: string): Promise<void> {
 	if (LNX) {
-		if (D.menu) lnx.menuAdd(a, target, iconPng(a.key));
+		if (D.menu) await lnx.menuAdd(a, target, await iconPng(a.key));
 		return;
 	}
 	try {
 		const link = shortcutPath(a);
-		fs.mkdirSync(path.dirname(link), { recursive: true });
+		await fs.mkdir(path.dirname(link), { recursive: true });
 		shell.writeShortcutLink(link, 'create', {
 			target,
 			cwd: path.dirname(target),
@@ -53,9 +55,9 @@ function startMenuShortcut(a: App, target: string): void {
 }
 
 /** "Start when I sign in" follows the setting */
-function applyStartup() {
+async function applyStartup(): Promise<void> {
 	if (LNX) {
-		lnx.autostart(app.getName(), selfExe, D.startup, ['--hidden']);
+		await lnx.autostart(app.getName(), selfExe, D.startup, ['--hidden']);
 		return;
 	}
 	try {

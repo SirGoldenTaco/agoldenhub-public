@@ -14,10 +14,11 @@ import {
 	ulog,
 	ulogFile
 } from '../core/index.js';
-import { errorCode, errorMessage, LNX, OSN, run, sleep, state } from '../base/index.js';
+import { errorCode, errorMessage, exists, LNX, OSN, run, sleep, state } from '../base/index.js';
 import path from 'node:path';
 import os from 'node:os';
-import fs from 'node:fs';
+import fs from 'node:fs/promises';
+import { createReadStream } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { app } from 'electron';
@@ -56,9 +57,9 @@ async function installCore(key: string): Promise<InstallResult> {
 	// aGoldenTimer saves its timers with their end times, so it's closed and reopened like the others: they carry on.
 	// It's first asked to close the normal way, so it saves the very last change, then ended if it's still there.
 	let gentlyClosed = false;
-	if (key === 'flipfuse' && findExe(a) && (await isRunning(exeOf(a)))) {
+	if (key === 'flipfuse' && (await findExe(a)) && (await isRunning(await exeOf(a)))) {
 		gentlyClosed = true;
-		await askClose(exeOf(a));
+		await askClose(await exeOf(a));
 		await sleep(1500);
 	}
 	const L = D.latest[key] || {};
@@ -67,25 +68,25 @@ async function installCore(key: string): Promise<InstallResult> {
 			`Couldn't find the ${OSN} file in the newest release. Click Check for updates and try again.`
 		);
 	const zipped = !LNX && !!a.win.zip;
-	if (!LNX) installRoot(true); // C:\Users\<you>\aGolden made now, if it's the place and isn't there yet
+	if (!LNX) await installRoot(true); // C:\Users\<you>\aGolden made now, if it's the place and isn't there yet
 	// a zipped app's file is downloaded beside where it goes (the install folder), not into Temp
 	const tmp = zipped
-		? path.join(path.dirname(path.dirname(defaultPath(a))), `.${a.win.folder}-update.zip`)
+		? path.join(path.dirname(path.dirname(await defaultPath(a))), `.${a.win.folder}-update.zip`)
 		: path.join(os.tmpdir(), `aGoldenHub-${a.win.exe}`);
 	if (zipped && !L.sha)
 		throw new Error(
 			"GitHub didn't give this file's SHA-256, so it isn't installed. Click Check for updates and try again."
 		);
-	fs.mkdirSync(path.dirname(tmp), { recursive: true });
+	await fs.mkdir(path.dirname(tmp), { recursive: true });
 	await download(key, L.url, tmp);
 	try {
-		ulog(`${key}: downloaded ${path.basename(tmp)} (${fs.statSync(tmp).size} bytes)`);
+		ulog(`${key}: downloaded ${path.basename(tmp)} (${(await fs.stat(tmp)).size} bytes)`);
 	} catch {}
 	// it must be exactly the file GitHub lists for that release (its SHA-256), or it isn't used
 	if (L.sha) {
 		const got = await new Promise<string>((r) => {
 			const h = createHash('sha256');
-			fs.createReadStream(tmp)
+			createReadStream(tmp)
 				.on('data', (d: string | Buffer) => h.update(d))
 				.on('end', () => {
 					r(h.digest('hex'));
@@ -95,9 +96,7 @@ async function installCore(key: string): Promise<InstallResult> {
 				});
 		});
 		if (got !== L.sha) {
-			try {
-				fs.unlinkSync(tmp);
-			} catch {}
+			await fs.unlink(tmp).catch(() => {});
 			throw new Error(
 				"The download didn't match the SHA-256 GitHub lists for it, so it wasn't used. Try again."
 			);
@@ -112,13 +111,11 @@ async function installCore(key: string): Promise<InstallResult> {
 			);
 		if (LNX) {
 			try {
-				lnx.place(tmp, selfExe);
+				await lnx.place(tmp, selfExe);
 			} finally {
-				try {
-					fs.unlinkSync(tmp);
-				} catch {}
+				await fs.unlink(tmp).catch(() => {});
 			}
-			lnx.restartInto(selfExe);
+			await lnx.restartInto(selfExe);
 			quitSoon();
 			return {
 				note: 'aGoldenHub restarts with the new version in a few seconds.'
@@ -127,7 +124,7 @@ async function installCore(key: string): Promise<InstallResult> {
 		const script = path.join(os.tmpdir(), 'aGoldenHub-update.cmd'),
 			lg = ulogFile();
 		ulog(`hub: restarting into ${L.version || '?'} (${selfExe})`);
-		fs.writeFileSync(
+		await fs.writeFile(
 			script,
 			[
 				'@echo off',
@@ -156,17 +153,17 @@ async function installCore(key: string): Promise<InstallResult> {
 			note: 'aGoldenHub restarts with the new version in a few seconds.'
 		};
 	}
-	const found = findExe(a);
+	const found = await findExe(a);
 	// a zipped app replaces a whole folder: only one that already holds that app's folder (its resources beside the exe),
 	// never the folder a single-file copy was sitting in (Downloads, the desktop): that one goes to %LOCALAPPDATA%\Programs
 	const existing =
 		zipped &&
 		found &&
-		!fs.existsSync(path.join(path.dirname(found), 'resources')) &&
+		!(await exists(path.join(path.dirname(found), 'resources'))) &&
 		path.basename(path.dirname(found)).toLowerCase() !== folderKey(a)
 			? ''
 			: found;
-	const target = existing || defaultPath(a);
+	const target = existing || (await defaultPath(a));
 	// close the app if it's open (force, so it can't hold the file), and reopen it afterwards
 	const running = found ? path.basename(found) : a.win.exe;
 	const wasRunning = (found ? await closeApp(running) : false) || gentlyClosed;
@@ -177,15 +174,15 @@ async function installCore(key: string): Promise<InstallResult> {
 		}${found && found !== target ? ` (found at ${found})` : ''}`
 	);
 	try {
-		fs.mkdirSync(path.dirname(target), { recursive: true });
+		await fs.mkdir(path.dirname(target), { recursive: true });
 		let lastErr: unknown = null;
 		// zipped: unpacked by Windows' own tar.exe next to the app's folder, then copied over it (its settings folder, in
 		// %APPDATA%, isn't touched)
 		let unz = '';
 		if (zipped) {
 			unz = path.join(path.dirname(path.dirname(target)), `.${a.win.folder}-new`);
-			fs.rmSync(unz, { recursive: true, force: true });
-			fs.mkdirSync(unz, { recursive: true });
+			await fs.rm(unz, { recursive: true, force: true });
+			await fs.mkdir(unz, { recursive: true });
 			const tar = path.join(
 				process.env.SystemRoot || process.env.WINDIR || 'C:\\Windows',
 				'System32',
@@ -193,8 +190,8 @@ async function installCore(key: string): Promise<InstallResult> {
 			);
 			const { ok } = await run(tar, ['-xf', tmp, '-C', unz], { timeout: 300000 });
 			const top = path.join(unz, a.win.folder);
-			if (!ok || !fs.existsSync(path.join(top, a.win.exe))) {
-				fs.rmSync(unz, { recursive: true, force: true });
+			if (!ok || !(await exists(path.join(top, a.win.exe)))) {
+				await fs.rm(unz, { recursive: true, force: true });
 				throw new Error(
 					`Couldn't unpack ${a.win.zip} (Windows' tar.exe, part of Windows 10 and 11).`
 				);
@@ -204,13 +201,13 @@ async function installCore(key: string): Promise<InstallResult> {
 		for (let i = 0; i < 20; i++) {
 			// Windows can take a moment to let go of a closed exe
 			try {
-				if (LNX) lnx.place(tmp, target);
+				if (LNX) await lnx.place(tmp, target);
 				else if (zipped)
-					fs.cpSync(unz, path.dirname(target), {
+					await fs.cp(unz, path.dirname(target), {
 						recursive: true,
 						force: true
 					});
-				else fs.copyFileSync(tmp, target);
+				else await fs.copyFile(tmp, target);
 				lastErr = null;
 				break;
 			} catch (e) {
@@ -227,29 +224,28 @@ async function installCore(key: string): Promise<InstallResult> {
 					: `Couldn't replace ${a.name}: Windows still has it open. Restart the PC and click Update again.`
 			);
 	} finally {
-		try {
-			fs.unlinkSync(tmp);
-		} catch {}
-		if (zipped) {
-			try {
-				fs.rmSync(path.join(path.dirname(path.dirname(target)), `.${a.win.folder}-new`), {
-					recursive: true,
-					force: true
-				});
-			} catch {}
-		}
+		await Promise.all([
+			fs.unlink(tmp).catch(() => {}),
+			zipped &&
+				fs
+					.rm(path.join(path.dirname(path.dirname(target)), `.${a.win.folder}-new`), {
+						recursive: true,
+						force: true
+					})
+					.catch(() => {})
+		]);
 	}
 	D.paths[key] = target;
 	D.installedVer[key] = {
 		version: L.version ?? '',
 		path: target,
-		sig: LNX ? fileSig(target) : undefined
+		sig: LNX ? await fileSig(target) : undefined
 	};
 	delete D.notified[key];
-	save();
 	state.exeMap = null;
+	await save();
 	try {
-		const st = fs.statSync(target);
+		const st = await fs.stat(target);
 		ulog(
 			`${key}: ${target} is now ${st.size} bytes, changed ${new Date(st.mtimeMs).toISOString()}`
 		);
@@ -258,7 +254,7 @@ async function installCore(key: string): Promise<InstallResult> {
 	}
 	if (wasRunning) {
 		try {
-			if (LNX) lnx.launch(target);
+			if (LNX) await lnx.launch(target);
 			else
 				spawn(target, [], {
 					cwd: path.dirname(target),
@@ -267,7 +263,7 @@ async function installCore(key: string): Promise<InstallResult> {
 				}).unref();
 		} catch {}
 	}
-	if ((!existing && D.shortcut) || LNX) startMenuShortcut(a, target); // Windows: only when "Add a Start-menu shortcut when installing an app" is on (Linux: only when "Add apps to the app menu" is on, checked inside)
+	if ((!existing && D.shortcut) || LNX) await startMenuShortcut(a, target); // Windows: only when "Add a Start-menu shortcut when installing an app" is on (Linux: only when "Add apps to the app menu" is on, checked inside)
 	return {
 		note: existing
 			? `${a.name} is updated to ${tidyVersion(L.version)}.${

@@ -8,33 +8,30 @@
  * An unzipped copy (a folder with the .exe and its files side by side): only the files on its own list
  * (resources\app-files.json, written at build time by ag-afterpack.cjs) that still have the same name, size and SHA-256 are deleted,
  * then its folders and the folder itself only if nothing else is left in them. Never a pattern. Files you saved with the app (Documents\<app> or the folder you picked) are never deleted here. */
-import fs from 'node:fs';
+import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import cp from 'node:child_process';
 import crypto from 'node:crypto';
+import type { Stats } from 'node:fs';
 import { app, BrowserWindow, dialog, shell } from 'electron';
 
-import { fill as t, isRecord, LNX, readJson } from '../base/index.js';
+import { fill as t, isDir, isFile, isRecord, LNX, readJson } from '../base/index.js';
 import type { Extension } from './tray.js'; // type only: tray.ts imports this file
 import { self } from '../platform/index.js'; // this app's own file, checked (never one inherited from the app that opened it)
-const exe = (): string =>
-	LNX ? self.appimage() : self.portable() || (app.isPackaged ? process.execPath : '');
-const dataDirs = (): string[] =>
-	[app.getPath('userData')].filter((d) => {
-		try {
-			return fs.statSync(d).isDirectory();
-		} catch {
-			return false;
-		}
-	});
+const exe = async (): Promise<string> =>
+	LNX ? self.appimage() : (await self.portable()) || (app.isPackaged ? process.execPath : '');
+const dataDirs = async (): Promise<string[]> => {
+	const d = app.getPath('userData');
+	return (await isDir(d)) ? [d] : [];
+};
 const sh = (s: string) => `'${s.replace(/'/g, "'\\''")}'`; // a shell string
 
-function texts(name: string) {
+async function texts(name: string, own: string) {
 	const W = !LNX,
-		data = dataDirs().join('\n'),
-		z = unzipped(exe()),
-		file = exe() + zText(z);
+		data = (await dataDirs()).join('\n'),
+		z = await unzipped(own),
+		file = own + zText(z);
 	const gone = W
 		? t("It's also taken out of the Start menu and out of starting with Windows.")
 		: t("It's also taken out of the app menu and out of starting when you sign in.");
@@ -123,13 +120,13 @@ interface Listed {
 	noList?: undefined;
 }
 type Unzipped = NoList | Listed;
-function unzipped(file: string): Unzipped | null {
-	if (LNX || !file || self.portable() || !app.isPackaged || ownFolder(file)) return null;
+async function unzipped(file: string): Promise<Unzipped | null> {
+	if (LNX || !file || !app.isPackaged || ownFolder(file) || (await self.portable())) return null;
 	const dir = path.dirname(file),
 		me = path.basename(file).toLowerCase();
 	let m: unknown = null;
 	try {
-		m = readJson(path.join(dir, LIST));
+		m = await readJson(path.join(dir, LIST));
 	} catch {}
 	if (
 		!isRecord(m) ||
@@ -137,15 +134,13 @@ function unzipped(file: string): Unzipped | null {
 		(typeof m.exe === 'string' ? m.exe : '').toLowerCase() !== me
 	) {
 		// no list of its own (or not this .exe's): only the .exe goes, as before; the rest of the folder stays
-		let asar = false;
-		try {
-			asar = fs.statSync(path.join(dir, 'resources', 'app.asar')).isFile();
-		} catch {}
+		const asar = await isFile(path.join(dir, 'resources', 'app.asar'));
 		return asar ? { dir, files: [], dirs: [], kept: [], noList: true } : null;
 	}
 	const files: string[] = [],
 		kept: string[] = [];
 	const entries: unknown[] = m.files;
+	// one file at a time: each is read whole for its SHA-256, and an app's files add up to hundreds of MB
 	for (const e of entries) {
 		if (!Array.isArray(e)) continue;
 		const row: unknown[] = e;
@@ -153,16 +148,16 @@ function unzipped(file: string): Unzipped | null {
 		if (!safeRel(rel) || !Number.isFinite(size)) continue;
 		if (rel.toLowerCase() === me) continue; // the .exe itself: deleted by its own path
 		const f = path.join(dir, rel);
-		let st: fs.Stats;
+		let st: Stats;
 		try {
-			st = fs.statSync(f);
+			st = await fs.stat(f);
 		} catch {
 			continue;
 		} // already gone
 		let same = st.isFile() && st.size === size;
 		if (same && typeof sha === 'string') {
 			try {
-				same = crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex') === sha;
+				same = crypto.createHash('sha256').update(await fs.readFile(f)).digest('hex') === sha;
 			} catch {
 				same = false;
 			}
@@ -216,48 +211,50 @@ function zText(z: Unzipped | null) {
 
 // What the app can do itself while it still runs: its Start menu / desktop shortcuts and its "start with Windows" entry
 // (Windows), or its app menu / autostart entries and the AppImage itself (Linux: a running file can be deleted).
-function cleanupNow(file: string) {
+/** every file in these folders whose name passes `named` and that `drop` says goes is deleted (each on its own) */
+async function sweep(
+	dirs: string[],
+	named: (n: string) => boolean,
+	drop: (f: string) => Promise<boolean>
+): Promise<void> {
+	await Promise.all(
+		dirs.map(async (d) => {
+			const list = await fs.readdir(d).catch((): string[] => []);
+			await Promise.all(
+				list.filter(named).map(async (n) => {
+					const f = path.join(d, n);
+					try {
+						if (await drop(f)) await fs.unlink(f);
+					} catch {}
+				})
+			);
+		})
+	);
+}
+async function cleanupNow(file: string): Promise<void> {
 	if (LNX) {
 		const home = os.homedir();
-		for (const d of [
-			path.join(home, '.local/share/applications'),
-			path.join(home, '.config/autostart')
-		]) {
-			let list: string[] = [];
-			try {
-				list = fs.readdirSync(d).filter((n) => n.endsWith('.desktop'));
-			} catch {}
-			for (const n of list) {
-				try {
-					const f = path.join(d, n);
-					if (fs.readFileSync(f, 'utf8').includes(file)) fs.unlinkSync(f);
-				} catch {}
-			}
-		}
-		try {
-			fs.unlinkSync(file);
-		} catch {}
+		await sweep(
+			[path.join(home, '.local/share/applications'), path.join(home, '.config/autostart')],
+			(n) => n.endsWith('.desktop'),
+			async (f) => (await fs.readFile(f, 'utf8')).includes(file)
+		);
+		await fs.unlink(file).catch(() => {});
 		return;
 	}
-	for (const d of [
-		path.join(app.getPath('appData'), 'Microsoft', 'Windows', 'Start Menu', 'Programs'),
-		app.getPath('desktop')
-	]) {
-		let list: string[] = [];
-		try {
-			list = fs.readdirSync(d).filter((n) => /\.lnk$/i.test(n));
-		} catch {}
-		for (const n of list) {
-			try {
-				const f = path.join(d, n);
-				if (
-					path.resolve(shell.readShortcutLink(f).target).toLowerCase() ===
+	await sweep(
+		[
+			path.join(app.getPath('appData'), 'Microsoft', 'Windows', 'Start Menu', 'Programs'),
+			app.getPath('desktop')
+		],
+		(n) => /\.lnk$/i.test(n),
+		// Electron reads a shortcut only synchronously; each is a small file
+		(f) =>
+			Promise.resolve(
+				path.resolve(shell.readShortcutLink(f).target).toLowerCase() ===
 					path.resolve(file).toLowerCase()
-				)
-					fs.unlinkSync(f);
-			} catch {}
-		}
-	}
+			)
+	);
 }
 // What only works once it has closed (its own .exe, its settings folder while in use): ONE plain, visible command
 // window ("Removing aGoldenX…") that waits a moment, deletes those, and closes. No script file, nothing hidden.
@@ -321,16 +318,17 @@ async function handle(v: unknown) {
 	try {
 		name = trayApi.appName() || name;
 	} catch {}
+	const file = await exe();
 	if (v === 'info')
 		return {
 			ok: true,
-			can: { reset: true, uninstall: !!exe(), uninstallAll: !!exe() },
-			exe: exe(),
-			data: dataDirs()
+			can: { reset: true, uninstall: !!file, uninstallAll: !!file },
+			exe: file,
+			data: await dataDirs()
 		};
 	if (!isTextKey(v)) return { ok: false };
-	const T = texts(name)[v];
-	if ((v === 'uninstall' || v === 'uninstallAll') && !exe())
+	const T = (await texts(name, file))[v];
+	if ((v === 'uninstall' || v === 'uninstallAll') && !file)
 		return {
 			ok: false,
 			note: t("This copy wasn't started from an installed file, so there's nothing to uninstall.")
@@ -348,26 +346,28 @@ async function handle(v: unknown) {
 	};
 	const r = await (w ? dialog.showMessageBox(w, ask) : dialog.showMessageBox(ask));
 	if (r.response !== 0) return { ok: false, cancelled: true };
-	const file = exe();
 	if (v === 'reset') {
-		afterQuit(t('Resetting {1}...', name), '', dataDirs(), file || process.execPath, '');
+		afterQuit(t('Resetting {1}...', name), '', await dataDirs(), file || process.execPath, '');
 	} else {
 		const own = ownFolder(file),
-			z = unzipped(file);
-		if (z && !z.noList)
-			z.files = z.files.filter((f) => {
-				try {
-					fs.unlinkSync(f);
-					return false;
-				} catch {
-					return true;
-				}
-			}); // what isn't in use goes now; the rest after it closes
-		cleanupNow(file);
+			z = await unzipped(file);
+		if (z && !z.noList) {
+			// what isn't in use goes now; the rest after it closes
+			const left = await Promise.all(
+				z.files.map((f) =>
+					fs.unlink(f).then(
+						() => false,
+						() => true
+					)
+				)
+			);
+			z.files = z.files.filter((_f, i) => left[i]);
+		}
+		await cleanupNow(file);
 		afterQuit(
 			t('Removing {1}...', name),
 			LNX ? '' : file,
-			(own ? [own] : []).concat(v === 'uninstallAll' ? dataDirs() : []),
+			(own ? [own] : []).concat(v === 'uninstallAll' ? await dataDirs() : []),
 			'',
 			v === 'uninstallAll'
 				? t('{1} is uninstalled, with its settings.', name)
