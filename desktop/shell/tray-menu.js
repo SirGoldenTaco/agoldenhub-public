@@ -28,7 +28,7 @@ function iconsFor() {
 		if (png)
 			trayIcons[x.key] = nativeImage
 				.createFromBuffer(png)
-				.resize({ width: 16, height: 16, quality: 'best' });
+				.resize({ width: 16, height: 16, quality: `best` });
 	}
 	return trayIcons;
 }
@@ -41,32 +41,32 @@ function trayMenu() {
 	const ic = iconsFor(),
 		apps = state.lastApps;
 	const used = {};
-	for (const x of apps) if (x.here && x.installed && x.key !== 'hub') used[x.key] = lastUsed(x); // once each, not on every comparison
+	for (const x of apps) if (x.here && x.installed && x.key !== `hub`) used[x.key] = lastUsed(x); // once each, not on every comparison
 	const ups = apps.filter(needsUpdate),
 		mine = apps
 			.filter((x) => x.key in used)
 			.sort((a, b) => used[b.key] - used[a.key])
 			.slice(0, 4); // the 4 most recently used
-	const T = [{ label: 'Open aGoldenHub', click: showWindow }, { type: 'separator' }];
+	const T = [{ label: `Open aGoldenHub`, click: showWindow }, { type: `separator` }];
 	T.push({
-		label: checkingTray ? 'Checking for updates…' : 'Check for updates',
+		label: checkingTray ? `Checking for updates…` : `Check for updates`,
 		enabled: !checkingTray,
 		click: trayCheck
 	});
 	if (ups.length) {
 		T.push({
-			label: 'Update all (' + ups.length + ')',
-			click: () => pageDo('updateAll()')
+			label: `Update all (` + ups.length + `)`,
+			click: () => pageDo(`updateAll()`)
 		});
 		for (const x of ups)
 			T.push({
-				label: '    Update ' + x.name + '  ' + x.version + ' → ' + tidy(x.latest),
+				label: `    Update ` + x.name + `  ` + x.version + ` → ` + tidy(x.latest),
 				icon: ic[x.key],
-				click: () => pageDo('install(' + JSON.stringify(x.key) + ')')
+				click: () => pageDo(`install(` + JSON.stringify(x.key) + `)`)
 			});
-	} else if (apps.length) T.push({ label: 'Everything is up to date', enabled: false });
+	} else if (apps.length) T.push({ label: `Everything is up to date`, enabled: false });
 	if (mine.length) {
-		T.push({ type: 'separator' }, { label: 'Recent apps', enabled: false });
+		T.push({ type: `separator` }, { label: `Recent apps`, enabled: false });
 		for (const x of mine)
 			T.push({
 				label: x.name,
@@ -76,14 +76,14 @@ function trayMenu() {
 					(LNX
 						? lnx.launch(x.path)
 						: shell.openPath(x.path).then((err) => {
-								if (err) ulog('open ' + x.key + ': ' + err);
+								if (err) ulog(`open ` + x.key + `: ` + err);
 							}))
 			});
 	}
 	T.push(
-		{ type: 'separator' },
+		{ type: `separator` },
 		{
-			label: 'Quit',
+			label: `Quit`,
 			click: () => {
 				if (!okToQuit()) return;
 				state.quitting = true;
@@ -105,13 +105,13 @@ async function trayCheck() {
 		new Notification({
 			title: n.length
 				? n.length === 1
-					? n[0].name + ' has an update'
-					: n.length + ' apps have updates'
-				: 'Everything is up to date',
+					? n[0].name + ` has an update`
+					: n.length + ` apps have updates`
+				: `Everything is up to date`,
 			body: n.length
-				? n.map((x) => x.name + ' ' + tidy(x.latest)).join(', ') +
-					'. Right-click the aGoldenHub icon to update.'
-				: 'All your aGolden apps on this ' + THIS_MACHINE + ' are on the newest version.',
+				? n.map((x) => x.name + ` ` + tidy(x.latest)).join(`, `) +
+					`. Right-click the aGoldenHub icon to update.`
+				: `All your aGolden apps on this ` + THIS_MACHINE + ` are on the newest version.`,
 			icon: ICON
 		}).show();
 		refreshPage();
@@ -124,14 +124,14 @@ async function trayCheck() {
 export function createTray() {
 	try {
 		state.tray = new Tray(trayIcon());
-		state.tray.setToolTip('aGoldenHub');
+		state.tray.setToolTip(`aGoldenHub`);
 		trayMenu();
-		events.on('apps', trayMenu);
-		state.tray.on('click', showWindow);
+		events.on(`apps`, trayMenu);
+		state.tray.on(`click`, showWindow);
 		// Windows opens the menu on right-click by itself (it's set with setContextMenu, so there's no right-click event to
 		// catch): the mouse coming over the icon re-checks quietly instead, at most once a minute, so the menu is current
 		let trayAt = 0;
-		state.tray.on('mouse-move', () => {
+		state.tray.on(`mouse-move`, () => {
 			if (Date.now() - trayAt < 60000) return;
 			trayAt = Date.now();
 			status(false)

@@ -10,38 +10,38 @@ import { fill as tt } from '../base/index.js';
 import { file as ownFile } from './self.js';
 
 function pidFile(app) {
-	return path.join(app.getPath('userData'), 'running.json');
+	return path.join(app.getPath(`userData`), `running.json`);
 }
 function alive(pid) {
 	try {
 		process.kill(pid, 0);
 		return true;
 	} catch (e) {
-		return e.code === 'EPERM';
+		return e.code === `EPERM`;
 	}
 }
 function nameOf(pid) {
 	// the program a process id belongs to, so a reused id never kills something else
-	if (process.platform === 'linux') {
+	if (process.platform === `linux`) {
 		try {
 			return fs
-				.readFileSync('/proc/' + pid + '/comm', 'utf8')
+				.readFileSync(`/proc/` + pid + `/comm`, `utf8`)
 				.trim()
 				.toLowerCase();
 		} catch (e) {
-			return '';
+			return ``;
 		}
 	}
 	try {
-		const out = execFileSync('tasklist.exe', ['/FI', 'PID eq ' + pid, '/FO', 'CSV', '/NH'], {
+		const out = execFileSync(`tasklist.exe`, [`/FI`, `PID eq ` + pid, `/FO`, `CSV`, `/NH`], {
 			windowsHide: true,
-			encoding: 'utf8',
+			encoding: `utf8`,
 			timeout: 8000
 		});
 		const m = /^"([^"]+)"/.exec(out.trim());
-		return m ? m[1].toLowerCase() : '';
+		return m ? m[1].toLowerCase() : ``;
 	} catch (e) {
-		return '';
+		return ``;
 	}
 }
 
@@ -62,9 +62,9 @@ export function claim(app, name) {
 		};
 		write();
 		app.whenReady().then(write);
-		app.on('will-quit', () => {
+		app.on(`will-quit`, () => {
 			try {
-				const j = JSON.parse(fs.readFileSync(pidFile(app), 'utf8'));
+				const j = JSON.parse(fs.readFileSync(pidFile(app), `utf8`));
 				if (j.pid === process.pid) fs.unlinkSync(pidFile(app));
 			} catch (e) {}
 		});
@@ -72,15 +72,15 @@ export function claim(app, name) {
 	}
 	// a second copy: the rest of main.js doesn't run. Ask what to do, then leave.
 	// started by Windows at sign-in (--hidden) while a copy already runs: nothing to ask, just leave quietly
-	if (process.argv.includes('--hidden')) {
+	if (process.argv.includes(`--hidden`)) {
 		app.exit(0);
 		return false;
 	}
-	app.on('window-all-closed', () => {}); // closing the hidden owner window must not quit before the choice is carried out
+	app.on(`window-all-closed`, () => {}); // closing the hidden owner window must not quit before the choice is carried out
 	app.whenReady().then(async () => {
 		let other = null;
 		try {
-			other = JSON.parse(fs.readFileSync(pidFile(app), 'utf8'));
+			other = JSON.parse(fs.readFileSync(pidFile(app), `utf8`));
 		} catch (e) {}
 		const owner = new BrowserWindow({
 			show: false,
@@ -90,16 +90,16 @@ export function claim(app, name) {
 			height: 1
 		});
 		const r = await dialog.showMessageBox(owner, {
-			type: 'info',
+			type: `info`,
 			title: name,
 			noLink: true,
 			defaultId: 0,
 			cancelId: 2,
-			message: tt('{1} is already open.', name),
+			message: tt(`{1} is already open.`, name),
 			detail: tt(
-				'Only one copy can run at a time. Close the other one first (it may be in the system tray, next to the clock), or force it to close and open this one.'
+				`Only one copy can run at a time. Close the other one first (it may be in the system tray, next to the clock), or force it to close and open this one.`
 			),
-			buttons: [tt('Show the open one'), tt('Force close it and open this one'), tt('Cancel')]
+			buttons: [tt(`Show the open one`), tt(`Force close it and open this one`), tt(`Cancel`)]
 		});
 		try {
 			owner.destroy();
@@ -112,18 +112,18 @@ export function claim(app, name) {
 				alive(pid) &&
 				(!other.exe ||
 					nameOf(pid) === other.exe ||
-					(process.platform === 'linux' && other.exe.slice(0, 15) === nameOf(pid)))
+					(process.platform === `linux` && other.exe.slice(0, 15) === nameOf(pid)))
 			) {
 				let killed = true;
-				if (process.platform === 'linux') {
+				if (process.platform === `linux`) {
 					try {
-						process.kill(pid, 'SIGKILL');
+						process.kill(pid, `SIGKILL`);
 					} catch (e) {
 						killed = false;
 					}
 				} else {
 					try {
-						execFileSync('taskkill.exe', ['/PID', String(pid), '/T', '/F'], {
+						execFileSync(`taskkill.exe`, [`/PID`, String(pid), `/T`, `/F`], {
 							windowsHide: true,
 							timeout: 15000
 						});
@@ -135,14 +135,14 @@ export function claim(app, name) {
 				if (!killed || alive(pid)) {
 					// refused (the open copy runs as administrator): leave its pid file alone
 					await dialog.showMessageBox({
-						type: 'warning',
+						type: `warning`,
 						title: name,
-						message: tt("The open copy couldn't be closed."),
+						message: tt(`The open copy couldn't be closed.`),
 						detail: tt(
-							'The open copy runs as administrator; close it from its tray icon (right-click → Quit), then open {1} again.',
+							`The open copy runs as administrator; close it from its tray icon (right-click → Quit), then open {1} again.`,
 							name
 						),
-						buttons: [tt('OK')]
+						buttons: [tt(`OK`)]
 					});
 				} else {
 					try {
@@ -156,14 +156,14 @@ export function claim(app, name) {
 				}
 			} else {
 				await dialog.showMessageBox({
-					type: 'warning',
+					type: `warning`,
 					title: name,
-					message: tt("The other copy couldn't be found."),
+					message: tt(`The other copy couldn't be found.`),
 					detail: tt(
-						'Close it from the system tray (right-click its icon → Quit), or end it in Task Manager, then open {1} again.',
+						`Close it from the system tray (right-click its icon → Quit), or end it in Task Manager, then open {1} again.`,
 						name
 					),
-					buttons: [tt('OK')]
+					buttons: [tt(`OK`)]
 				});
 			}
 		}

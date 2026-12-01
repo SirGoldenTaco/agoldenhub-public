@@ -10,19 +10,19 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { LNX, UI_BUILD } from '../base/index.js';
 
-const readJson = (name) => JSON.parse(fs.readFileSync(path.join(UI_BUILD, name), 'utf8'));
+const readJson = (name) => JSON.parse(fs.readFileSync(path.join(UI_BUILD, name), `utf8`));
 
-export const APPS = readJson('catalog.json');
-const ADMIN_CAN = readJson('admin-can.json');
+export const APPS = readJson(`catalog.json`);
+const ADMIN_CAN = readJson(`admin-can.json`);
 
 /* On Linux the same window and the same steps, with each app's AppImage in place of its exe (platform/lnx.js does the
    Linux side). Each app keeps the systems it has (for the "Windows and Android only" label); a.win then means "the file
    for this computer", so the rest of the code works unchanged for both. Apps without a Linux version show as not available. */
 for (const a of APPS) {
-	a.on = [a.win && 'Windows', a.linux && 'Linux', a.android && 'Android'].filter(Boolean);
+	a.on = [a.win && `Windows`, a.linux && `Linux`, a.android && `Android`].filter(Boolean);
 	if (LNX)
 		a.win =
-			a.linux && a.source !== 'self'
+			a.linux && a.source !== `self`
 				? { exe: a.linux.file, folder: a.linux.data, data: a.linux.data, home: a.linux.home }
 				: null;
 }

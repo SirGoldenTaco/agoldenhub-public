@@ -6,7 +6,7 @@ import { APPS, D, defaultPath, findExe, selfExe } from '../core/index.js';
 import { APP_ICONS, LNX } from '../base/index.js';
 function iconPng(key) {
 	try {
-		return fs.readFileSync(path.join(APP_ICONS, key + '.png'));
+		return fs.readFileSync(path.join(APP_ICONS, key + `.png`));
 	} catch {
 		return null;
 	}
@@ -14,14 +14,14 @@ function iconPng(key) {
 function applyMenu() {
 	if (!LNX) return;
 	for (const a of APPS) {
-		if (!a.win || a.key === 'hub') continue;
+		if (!a.win || a.key === `hub`) continue;
 		const p = findExe(a) || defaultPath(a);
 		if (D.menu && findExe(a)) lnx.menuAdd(a, p, iconPng(a.key));
 		else lnx.menuRemove(p);
 	}
-	const hub = APPS.find((a) => a.key === 'hub');
+	const hub = APPS.find((a) => a.key === `hub`);
 	if (hub && selfExe) {
-		if (D.menu) lnx.menuAdd(hub, selfExe, iconPng('hub'));
+		if (D.menu) lnx.menuAdd(hub, selfExe, iconPng(`hub`));
 		else lnx.menuRemove(selfExe);
 	}
 }
@@ -32,17 +32,17 @@ function startMenuShortcut(a, target) {
 	}
 	try {
 		const dir = path.join(
-			app.getPath('appData'),
-			'Microsoft',
-			'Windows',
-			'Start Menu',
-			'Programs',
-			'aGolden'
+			app.getPath(`appData`),
+			`Microsoft`,
+			`Windows`,
+			`Start Menu`,
+			`Programs`,
+			`aGolden`
 		);
 		fs.mkdirSync(dir, { recursive: true });
 		shell.writeShortcutLink(
-			path.join(dir, a.name.replace(/[<>:"/\\|?*]/g, '') + '.lnk'),
-			'create',
+			path.join(dir, a.name.replace(/[<>:"/\\|?*]/g, ``) + `.lnk`),
+			`create`,
 			{ target, cwd: path.dirname(target), description: a.name }
 		);
 	} catch {}
@@ -51,14 +51,14 @@ function startMenuShortcut(a, target) {
 /** "Start when I sign in" follows the setting */
 function applyStartup() {
 	if (LNX) {
-		lnx.autostart(app.getName(), selfExe, !!D.startup, ['--hidden']);
+		lnx.autostart(app.getName(), selfExe, !!D.startup, [`--hidden`]);
 		return;
 	}
 	try {
 		app.setLoginItemSettings({
 			openAtLogin: !!D.startup,
 			path: selfExe || process.execPath,
-			args: ['--hidden']
+			args: [`--hidden`]
 		});
 	} catch {}
 }

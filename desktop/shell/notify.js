@@ -15,10 +15,10 @@ async function backgroundCheck() {
 		title:
 			fresh.length === 1 ? `${fresh[0].name} has an update` : `${fresh.length} apps have updates`,
 		body:
-			fresh.map((x) => `${x.name} ${tidy(x.latest)}`).join(', ') + '. Click to open aGoldenHub.',
+			fresh.map((x) => `${x.name} ${tidy(x.latest)}`).join(`, `) + `. Click to open aGoldenHub.`,
 		icon: ICON
 	});
-	n.on('click', showWindow);
+	n.on(`click`, showWindow);
 	n.show();
 	refreshPage();
 }

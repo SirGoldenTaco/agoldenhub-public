@@ -11,7 +11,7 @@ import { app } from 'electron';
 
 // no spelling dictionary downloaded from Google when the app opens
 function noSpellcheck() {
-	app.on('session-created', (s) => {
+	app.on(`session-created`, (s) => {
 		try {
 			s.setSpellCheckerEnabled(false);
 			s.setSpellCheckerLanguages([]);
@@ -21,13 +21,13 @@ function noSpellcheck() {
 
 // Ctrl + / Ctrl - / Ctrl 0 change the text size (each aGolden page handles it), instead of Electron's own zoom
 function textSizeKeys() {
-	app.on('web-contents-created', (_e, wc) => {
-		wc.on('before-input-event', (e, i) => {
+	app.on(`web-contents-created`, (_e, wc) => {
+		wc.on(`before-input-event`, (e, i) => {
 			if (
-				i.type === 'keyDown' &&
+				i.type === `keyDown` &&
 				(i.control || i.meta) &&
 				!i.alt &&
-				['+', '=', '-', '_', '0'].includes(i.key)
+				[`+`, `=`, `-`, `_`, `0`].includes(i.key)
 			) {
 				e.preventDefault();
 				wc.executeJavaScript(`window.agTextSize && agTextSize.key(${JSON.stringify(i.key)})`).catch(
@@ -40,7 +40,7 @@ function textSizeKeys() {
 
 function loadToken() {
 	try {
-		state.token = JSON.parse(fs.readFileSync(UPDATE_CONFIG, 'utf8')).token || '';
+		state.token = JSON.parse(fs.readFileSync(UPDATE_CONFIG, `utf8`)).token || ``;
 	} catch {}
 }
 
@@ -50,12 +50,12 @@ export function start() {
 	textSizeKeys();
 	loadToken();
 	// one copy at a time: a second one offers to show or force-close the open one
-	if (!claim(app, 'aGoldenHub')) return false;
-	app.setAppUserModelId('ca.sirgoldentaco.agoldenhub.public');
+	if (!claim(app, `aGoldenHub`)) return false;
+	app.setAppUserModelId(`ca.sirgoldentaco.agoldenhub.public`);
 	registerCalls();
-	app.on('second-instance', showWindow);
+	app.on(`second-instance`, showWindow);
 	app.whenReady().then(onReady);
-	app.on('window-all-closed', () => app.quit());
-	app.on('before-quit', quit);
+	app.on(`window-all-closed`, () => app.quit());
+	app.on(`before-quit`, quit);
 	return true;
 }

@@ -20,12 +20,12 @@ let ask = false,
 	own = null,
 	win = null,
 	appTray = () => null,
-	name = '';
-const file = () => path.join(app.getPath('userData'), 'tray.json');
+	name = ``;
+const file = () => path.join(app.getPath(`userData`), `tray.json`);
 function load() {
 	let j = {};
 	try {
-		j = JSON.parse(fs.readFileSync(file(), 'utf8')) || {};
+		j = JSON.parse(fs.readFileSync(file(), `utf8`)) || {};
 	} catch {}
 	on = !!j.min;
 	closeOn = !!j.close;
@@ -42,11 +42,11 @@ function okToQuit() {
 	if (!ask || asked) return true;
 	const parent = win && !win.isDestroyed() && win.isVisible() ? win : undefined;
 	const r = dialog.showMessageBoxSync(parent, {
-		type: 'question',
+		type: `question`,
 		title: name,
 		message: `Quit ${name}?`,
-		detail: 'Settings → Ask before quitting turns this question off.',
-		buttons: ['Quit', 'Cancel'],
+		detail: `Settings → Ask before quitting turns this question off.`,
+		buttons: [`Quit`, `Cancel`],
 		defaultId: 0,
 		cancelId: 1,
 		noLink: true
@@ -76,13 +76,13 @@ function sync(lastResort) {
 		try {
 			own = new Tray(trayIcon());
 			own.setToolTip(name);
-			own.on('click', show);
+			own.on(`click`, show);
 			own.setContextMenu(
 				Menu.buildFromTemplate([
 					{ label: `Show ${name}`, click: show },
-					{ type: 'separator' },
+					{ type: `separator` },
 					{
-						label: 'Quit',
+						label: `Quit`,
 						click: () => {
 							if (!okToQuit()) return;
 							try {
@@ -109,19 +109,19 @@ export const extend = (key, fn) => {
 // the folder this copy of the app is installed in (its .exe / AppImage), for "This app's folder"; none while it isn't built
 function appDir() {
 	try {
-		if (!app.isPackaged || (process.platform !== 'win32' && process.platform !== 'linux'))
-			return '';
+		if (!app.isPackaged || (process.platform !== `win32` && process.platform !== `linux`))
+			return ``;
 		const f =
-			(process.platform === 'linux' ? self.appimage() : self.portable()) || process.execPath;
-		return f ? path.dirname(f) : '';
+			(process.platform === `linux` ? self.appimage() : self.portable()) || process.execPath;
+		return f ? path.dirname(f) : ``;
 	} catch {
-		return '';
+		return ``;
 	}
 }
 EXT.appdir = async (v) => {
 	const d = appDir();
-	if (!d) return { dir: '' };
-	if (v === 'open') {
+	if (!d) return { dir: `` };
+	if (v === `open`) {
 		try {
 			await shell.openPath(d);
 		} catch {}
@@ -135,10 +135,10 @@ const placed = new WeakSet();
 function placement(w, fileName) {
 	if (!w || placed.has(w)) return;
 	placed.add(w);
-	const file = path.join(app.getPath('userData'), fileName || 'window.json');
+	const file = path.join(app.getPath(`userData`), fileName || `window.json`);
 	let saved = null;
 	try {
-		saved = JSON.parse(fs.readFileSync(file, 'utf8'));
+		saved = JSON.parse(fs.readFileSync(file, `utf8`));
 	} catch (e) {}
 	try {
 		if (saved && saved.b) {
@@ -169,7 +169,7 @@ function placement(w, fileName) {
 				if (saved.max) {
 					if (w.isVisible()) w.maximize();
 					else
-						w.once('show', () => {
+						w.once(`show`, () => {
 							try {
 								w.maximize();
 							} catch (e) {}
@@ -192,8 +192,8 @@ function placement(w, fileName) {
 		clearTimeout(t);
 		t = setTimeout(write, 500);
 	};
-	for (const ev of ['move', 'resize', 'maximize', 'unmaximize']) w.on(ev, later);
-	w.on('close', () => {
+	for (const ev of [`move`, `resize`, `maximize`, `unmaximize`]) w.on(ev, later);
+	w.on(`close`, () => {
 		clearTimeout(t);
 		write();
 	});
@@ -203,27 +203,27 @@ function placement(w, fileName) {
    tray icon by the program's path; the portable .exe now always unpacks to the same folder (unpackDirName), and any
    entry Windows still made for this program is set to "shown" (HKCU\Control Panel\NotifyIconSettings, IsPromoted). */
 function keepIconShown() {
-	if (process.platform !== 'win32') return;
+	if (process.platform !== `win32`) return;
 	const tail = (
 		path.basename(path.dirname(process.execPath)) +
-		'\\' +
+		`\\` +
 		path.basename(process.execPath)
 	).toLowerCase();
-	const root = 'HKCU\\Control Panel\\NotifyIconSettings';
+	const root = `HKCU\\Control Panel\\NotifyIconSettings`;
 	execFile(
-		'reg.exe',
-		['query', root, '/s'],
+		`reg.exe`,
+		[`query`, root, `/s`],
 		{ windowsHide: true, maxBuffer: 8 * 1024 * 1024 },
 		(err, out) => {
 			if (err || !out) return;
 			let key = null,
-				exe = '',
+				exe = ``,
 				promoted = null;
 			const done = () => {
 				if (key && exe.toLowerCase().endsWith(tail) && promoted !== 1)
 					execFile(
-						'reg.exe',
-						['add', key, '/v', 'IsPromoted', '/t', 'REG_DWORD', '/d', '1', '/f'],
+						`reg.exe`,
+						[`add`, key, `/v`, `IsPromoted`, `/t`, `REG_DWORD`, `/d`, `1`, `/f`],
 						{ windowsHide: true },
 						() => {}
 					);
@@ -232,14 +232,14 @@ function keepIconShown() {
 				if (/^HKEY_/i.test(line)) {
 					done();
 					key = line.trim();
-					exe = '';
+					exe = ``;
 					promoted = null;
 					continue;
 				}
 				const m = /^\s+(\S+)\s+REG_\w+\s+(.*)$/.exec(line);
 				if (!m) continue;
-				if (m[1] === 'ExecutablePath') exe = m[2].trim();
-				if (m[1] === 'IsPromoted') promoted = parseInt(m[2], 16);
+				if (m[1] === `ExecutablePath`) exe = m[2].trim();
+				if (m[1] === `IsPromoted`) promoted = parseInt(m[2], 16);
 			}
 			done();
 		}
@@ -264,19 +264,19 @@ export function attach(w, o) {
 				} catch {}
 			}, ms)
 		); // once its icon exists
-		ipcMain.handle('tray-opt', (_e, v) => {
-			if (v && typeof v === 'object' && v.__x)
+		ipcMain.handle(`tray-opt`, (_e, v) => {
+			if (v && typeof v === `object` && v.__x)
 				return EXT[v.__x] ? EXT[v.__x](v.v, _e.sender) : null;
-			if (v && typeof v === 'object') {
-				if (typeof v.min === 'boolean') on = v.min;
-				if (typeof v.close === 'boolean') closeOn = v.close;
-				if (typeof v.ask === 'boolean') ask = v.ask;
+			if (v && typeof v === `object`) {
+				if (typeof v.min === `boolean`) on = v.min;
+				if (typeof v.close === `boolean`) closeOn = v.close;
+				if (typeof v.ask === `boolean`) ask = v.ask;
 				saveOptions();
 				sync();
 			}
 			return { min: on, close: closeOn, ask };
 		});
-		app.on('before-quit', () => {
+		app.on(`before-quit`, () => {
 			asked = true;
 			if (own) {
 				try {
@@ -294,12 +294,12 @@ export function attach(w, o) {
 			} catch {}
 		}, ms)
 	); // and remove ours if the hub's own has appeared since
-	w.on('minimize', () => {
+	w.on(`minimize`, () => {
 		if (!on) return;
 		sync(true);
 		if (appTray() || own) w.hide();
 	});
-	w.on('session-end', () => {
+	w.on(`session-end`, () => {
 		asked = true;
 	}); // Windows is shutting down or signing out: never ask
 }

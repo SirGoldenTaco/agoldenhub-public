@@ -5,14 +5,14 @@ import { APPS } from './catalog.js';
 import { D } from './settings.js';
 import { assetOf } from './locations.js';
 import { save } from '../core/settings.js';
-export const OWNER = 'SirGoldenTaco';
+export const OWNER = `SirGoldenTaco`;
 /** how old GitHub's answers may get before a background check asks again */
 export const CHECK_EVERY = 3 * 3600 * 1000;
 const gh = (accept) => ({
 	Accept: accept,
-	...(state.token ? { Authorization: 'Bearer ' + state.token } : {}),
-	'User-Agent': 'aGoldenHub-' + OSN,
-	'X-GitHub-Api-Version': '2022-11-28'
+	...(state.token ? { Authorization: `Bearer ` + state.token } : {}),
+	'User-Agent': `aGoldenHub-` + OSN,
+	'X-GitHub-Api-Version': `2022-11-28`
 });
 let latestBusy = null;
 function fetchLatest() {
@@ -25,7 +25,7 @@ function fetchLatest() {
 }
 async function fetchLatestNow() {
 	await Promise.all(
-		APPS.filter((a) => a.source !== 'self').map(async (a) => {
+		APPS.filter((a) => a.source !== `self`).map(async (a) => {
 			try {
 				// a slow or dropped answer is asked for once more before this app is marked "couldn't reach GitHub"
 				// "If-None-Match": when nothing changed GitHub answers 304 with no body (faster, and doesn't use up the hourly limit)
@@ -33,7 +33,7 @@ async function fetchLatestNow() {
 				const ask = () =>
 					net.fetch(`https://api.github.com/repos/${OWNER}/${a.repo}/releases/latest`, {
 						headers: Object.assign(
-							gh('application/vnd.github+json'),
+							gh(`application/vnd.github+json`),
 							prev.etag &&
 								prev.version &&
 								prev.url &&
@@ -48,9 +48,9 @@ async function fetchLatestNow() {
 				let res;
 				try {
 					res = await ask();
-					if (res.status >= 500 || res.status === 429) throw new TypeError('retry');
+					if (res.status >= 500 || res.status === 429) throw new TypeError(`retry`);
 				} catch (e) {
-					if (e.name !== 'TimeoutError' && e.name !== 'TypeError') throw e;
+					if (e.name !== `TimeoutError` && e.name !== `TypeError`) throw e;
 					await sleep(1200);
 					res = await ask();
 				}
@@ -62,32 +62,32 @@ async function fetchLatestNow() {
 				if (!res.ok)
 					throw new Error(
 						res.status === 404 || res.status === 401 || res.status === 403
-							? "GitHub couldn't find this app's releases."
-							: 'GitHub answered ' + res.status
+							? `GitHub couldn't find this app's releases.`
+							: `GitHub answered ` + res.status
 					);
 				const rel = await res.json();
 				const asset = a.win && (rel.assets || []).find((x) => x.name === assetOf(a));
 				// asset: which file name this answer was for. The answer GitHub said was unchanged ("304") was reused even after the
 				// apps' Windows file names changed, so it kept "no Windows file" for the new names: it's only reused for the same name now.
 				D.latest[a.key] = {
-					version: String(rel.tag_name || '').replace(/^v/, ''),
-					url: asset ? asset.url : '',
+					version: String(rel.tag_name || ``).replace(/^v/, ``),
+					url: asset ? asset.url : ``,
 					size: asset ? asset.size : 0,
 					sha:
 						asset && asset.digest
 							? String(asset.digest)
-									.replace(/^sha256:/, '')
+									.replace(/^sha256:/, ``)
 									.toLowerCase()
-							: '',
+							: ``,
 					at: Date.now(),
-					etag: res.headers.get('etag') || '',
+					etag: res.headers.get(`etag`) || ``,
 					asset: assetOf(a)
 				};
 			} catch (e) {
 				D.latest[a.key] = Object.assign({}, D.latest[a.key], {
 					error:
-						e.name === 'TimeoutError' || e.name === 'TypeError'
-							? "Couldn't reach GitHub."
+						e.name === `TimeoutError` || e.name === `TypeError`
+							? `Couldn't reach GitHub.`
 							: e.message
 				});
 				return;

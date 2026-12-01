@@ -9,7 +9,7 @@ async function closeApp(exeName) {
 		return hit;
 	}
 	// taskkill's exit code: 0 when it closed something (its text is translated on non-English Windows)
-	return (await run('taskkill.exe', ['/F', '/T', '/IM', exeName])).ok;
+	return (await run(`taskkill.exe`, [`/F`, `/T`, `/IM`, exeName])).ok;
 }
 /** Asks an app to close the normal way (like clicking its X): taskkill without /F on Windows, SIGTERM on Linux. */
 async function askClose(exeName) {
@@ -17,7 +17,7 @@ async function askClose(exeName) {
 		lnx.end(exeName, false);
 		return false;
 	}
-	return (await run('taskkill.exe', ['/T', '/IM', exeName])).ok;
+	return (await run(`taskkill.exe`, [`/T`, `/IM`, exeName])).ok;
 }
 /** Asks it to close the normal way (so it saves), then ends it if it's still there. */
 async function closeGently(exeName) {

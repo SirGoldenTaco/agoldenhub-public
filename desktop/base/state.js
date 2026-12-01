@@ -8,7 +8,7 @@ export const state = {
 	/** true once the app is on its way out: the X and the tray then stop asking */
 	quitting: false,
 	/** GitHub token from update-config.json (CI writes it), '' without one */
-	token: '',
+	token: ``,
 	/** whether the default install folder can be written: null = not looked at yet */
 	rootOk: null,
 	/** the last list of apps `status()` made, for the tray menu */

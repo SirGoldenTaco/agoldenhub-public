@@ -10,19 +10,19 @@ const S = {
 	proc: null,
 	ready: false,
 	queue: [],
-	buf: '',
+	buf: ``,
 	fails: 0,
 	quitting: false,
 	waiters: []
 };
 
 function exePath() {
-	const packed = path.join(process.resourcesPath || '', 'native', 'aghelper.exe'),
-		dev = path.join(import.meta.dirname, '..', 'native', 'aghelper.exe');
-	return app.isPackaged && fs.existsSync(packed) ? packed : fs.existsSync(dev) ? dev : '';
+	const packed = path.join(process.resourcesPath || ``, `native`, `aghelper.exe`),
+		dev = path.join(import.meta.dirname, `..`, `native`, `aghelper.exe`);
+	return app.isPackaged && fs.existsSync(packed) ? packed : fs.existsSync(dev) ? dev : ``;
 }
 function start() {
-	if (process.platform !== 'win32' || S.proc || S.quitting || S.fails > 5) return;
+	if (process.platform !== `win32` || S.proc || S.quitting || S.fails > 5) return;
 	const exe = exePath();
 	if (!exe) {
 		S.fails = 99;
@@ -30,24 +30,24 @@ function start() {
 	}
 	let pr;
 	try {
-		pr = spawn(exe, ['--agolden'], { stdio: ['pipe', 'pipe', 'ignore'] });
+		pr = spawn(exe, [`--agolden`], { stdio: [`pipe`, `pipe`, `ignore`] });
 	} catch {
 		S.fails++;
 		return;
 	}
 	S.proc = pr;
 	S.ready = false;
-	S.buf = '';
+	S.buf = ``;
 	S.queue = [];
-	pr.stdout.setEncoding('utf8');
-	pr.stdout.on('data', (d) => {
+	pr.stdout.setEncoding(`utf8`);
+	pr.stdout.on(`data`, (d) => {
 		S.buf += d;
 		let i;
-		while ((i = S.buf.indexOf('\n')) >= 0) {
-			const line = S.buf.slice(0, i).replace(/\r$/, '');
+		while ((i = S.buf.indexOf(`\n`)) >= 0) {
+			const line = S.buf.slice(0, i).replace(/\r$/, ``);
 			S.buf = S.buf.slice(i + 1);
 			if (!S.ready) {
-				if (line.trim() === 'ready') {
+				if (line.trim() === `ready`) {
 					S.ready = true;
 					S.fails = 0;
 					for (const w of S.waiters.splice(0)) w();
@@ -72,14 +72,14 @@ function start() {
 		for (const w of S.waiters.splice(0)) w();
 		if (!S.quitting) S.fails++;
 	};
-	pr.on('exit', gone);
-	pr.on('error', gone);
-	pr.stdin.on('error', () => {});
+	pr.on(`exit`, gone);
+	pr.on(`error`, gone);
+	pr.stdin.on(`error`, () => {});
 }
 /** One question. Resolves to the one-line answer, or null when the helper can't answer. Starts it (and waits up to 5 s
  *  for it to be ready) the first time. */
 async function ask(cmd, ms) {
-	if (process.platform !== 'win32' || /[\r\n]/.test(cmd)) return null;
+	if (process.platform !== `win32` || /[\r\n]/.test(cmd)) return null;
 	start();
 	if (S.proc && !S.ready)
 		await new Promise((r) => {
@@ -102,7 +102,7 @@ async function ask(cmd, ms) {
 		};
 		S.queue.push(q);
 		try {
-			pr.stdin.write(cmd + '\n');
+			pr.stdin.write(cmd + `\n`);
 		} catch {
 			clearTimeout(q.t);
 			S.queue.pop();
@@ -123,4 +123,4 @@ function stop() {
 }
 export { ask, start, stop };
 export const ready = () => S.ready;
-export const available = () => process.platform === 'win32' && S.fails <= 5;
+export const available = () => process.platform === `win32` && S.fails <= 5;

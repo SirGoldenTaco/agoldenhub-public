@@ -8,7 +8,7 @@ import { state } from '../base/index.js';
  */
 export function confirmBox(options) {
 	return dialog.showMessageBox(state.win, {
-		type: 'warning',
+		type: `warning`,
 		noLink: true,
 		defaultId: 1,
 		cancelId: 1,

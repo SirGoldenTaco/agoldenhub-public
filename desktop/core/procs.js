@@ -19,16 +19,16 @@ function procNames(fresh) {
 	if (procsBusy) return procsBusy;
 	procsBusy = (async () => {
 		let set = null;
-		const ans = await helperAsk('ps', 3000);
+		const ans = await helperAsk(`ps`, 3000);
 		if (ans)
 			set = new Set(
 				ans
-					.split('|')
+					.split(`|`)
 					.map((n) => n.toLowerCase())
 					.filter(Boolean)
 			);
 		if (!set || !set.size) {
-			const { ok, out } = await run('tasklist.exe', ['/FO', 'CSV', '/NH'], {
+			const { ok, out } = await run(`tasklist.exe`, [`/FO`, `CSV`, `/NH`], {
 				maxBuffer: 8 * 1024 * 1024
 			});
 			set = ok
@@ -37,7 +37,7 @@ function procNames(fresh) {
 							.split(/\r?\n/)
 							.map((l) => (l.match(/^"([^"]+)"/) || [])[1])
 							.filter(Boolean)
-							.map((n) => n.toLowerCase().replace(/\.exe$/, ''))
+							.map((n) => n.toLowerCase().replace(/\.exe$/, ``))
 					)
 				: null;
 		}
@@ -51,14 +51,14 @@ function procNames(fresh) {
 	return procsBusy;
 }
 // what an app can do only as administrator
-const NOT_ELECTRON = new Set(['flipfuse']);
+const NOT_ELECTRON = new Set([`flipfuse`]);
 // these don't answer a second launch by showing themselves
 const exeBase = (exeName) =>
-	String(exeName || '')
+	String(exeName || ``)
 		.toLowerCase()
-		.replace(/\.(exe|appimage)$/, '');
+		.replace(/\.(exe|appimage)$/, ``);
 async function fileVersions(paths) {
-	const verCache = bucket('verCache');
+	const verCache = bucket(`verCache`);
 	const out = {},
 		todo = [],
 		sig = {};
@@ -66,7 +66,7 @@ async function fileVersions(paths) {
 		paths.map(async (p) => {
 			try {
 				const st = await fs.promises.stat(p);
-				sig[p] = st.size + ':' + Math.round(st.mtimeMs);
+				sig[p] = st.size + `:` + Math.round(st.mtimeMs);
 			} catch {
 				return;
 			}
@@ -90,7 +90,7 @@ async function psVersions(paths) {
 	if (!paths.length || LNX) return {}; // an AppImage has no version stamped in it: the one aGoldenHub installed is used
 	const res = {};
 	for (const p of paths) {
-		const v = /[\r\n|]/.test(p) ? null : await helperAsk('ver|' + p, 4000);
+		const v = /[\r\n|]/.test(p) ? null : await helperAsk(`ver|` + p, 4000);
 		if (v && /^\d+\.\d+\.\d+$/.test(v.trim())) res[p] = v.trim();
 	}
 	return res;
@@ -103,7 +103,7 @@ async function isRunning(exeName) {
 /** the keys of the apps that are open right now */
 async function runningKeys() {
 	const names = await procNames();
-	return APPS.filter((a) => a.win && a.key !== 'hub' && names.has(exeBase(a.win.exe))).map(
+	return APPS.filter((a) => a.win && a.key !== `hub` && names.has(exeBase(a.win.exe))).map(
 		(a) => a.key
 	);
 }

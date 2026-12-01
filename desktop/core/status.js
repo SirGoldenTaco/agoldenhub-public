@@ -35,7 +35,7 @@ async function statusNow(fresh) {
 	// old they're asked for in the background and the page is told when they're in (it used to wait up to 15 s for them).
 	const stale =
 		Date.now() - D.checkedAt > CHECK_EVERY ||
-		APPS.some((a) => a.source !== 'self' && !D.latest[a.key]);
+		APPS.some((a) => a.source !== `self` && !D.latest[a.key]);
 	let gitHub = null;
 	if (fresh) gitHub = fetchLatest();
 	else if (D.notify && stale && !latestBusy && Date.now() - staleAskedAt > 60000) {
@@ -62,26 +62,26 @@ async function statusNow(fresh) {
 	const run = new Set(runList);
 	const apps = APPS.map((a) => {
 		const L = D.latest[a.key] || {};
-		const p = a.win ? found[a.key] : '';
-		let version = '';
+		const p = a.win ? found[a.key] : ``;
+		let version = ``;
 		if (p) {
-			version = a.key === 'hub' ? app.getVersion() : vers[p] || '';
+			version = a.key === `hub` ? app.getVersion() : vers[p] || ``;
 			if (!version || /^0(\.0)*$/.test(version))
 				version =
 					D.installedVer[a.key] && D.installedVer[a.key].path === p
 						? D.installedVer[a.key].version
-						: '';
+						: ``;
 			// Linux: an AppImage has no version inside it. The one aGoldenHub put there counts while the file is unchanged; an app
 			// that updated itself since then is the newest when it's exactly the size of the newest release's file, else "unknown".
-			if (LNX && a.key !== 'hub') {
+			if (LNX && a.key !== `hub`) {
 				const iv = D.installedVer[a.key],
 					sg = fileSig(p);
 				version =
 					iv && iv.path === p && iv.sig === sg
 						? iv.version
-						: L.size && sg && +sg.split(':')[0] === L.size
+						: L.size && sg && +sg.split(`:`)[0] === L.size
 							? L.version
-							: '';
+							: ``;
 			}
 		}
 		return {
@@ -90,32 +90,32 @@ async function statusNow(fresh) {
 			icon: a.icon,
 			desc: a.desc,
 			repo: a.repo,
-			platforms: a.win && a.android ? 'both' : a.win ? 'windows' : 'android',
-			onlyOn: a.on.length ? a.on.join(' and ') + ' only' : '',
+			platforms: a.win && a.android ? `both` : a.win ? `windows` : `android`,
+			onlyOn: a.on.length ? a.on.join(` and `) + ` only` : ``,
 			here: !!a.win,
 			installed: !!p,
 			path: p,
 			version: tidy(version),
-			latest: a.source === 'self' ? '' : L.version || '',
-			latestError: L.error || '',
-			selfUpdates: a.source === 'self',
-			installUrl: a.installUrl || '',
-			installHint: a.installHint || '',
-			fixedPlace: !!(a.win && a.win.service) || a.key === 'hub',
+			latest: a.source === `self` ? `` : L.version || ``,
+			latestError: L.error || ``,
+			selfUpdates: a.source === `self`,
+			installUrl: a.installUrl || ``,
+			installHint: a.installHint || ``,
+			fixedPlace: !!(a.win && a.win.service) || a.key === `hub`,
 			service: !!(a.win && a.win.service),
 			use: useScore(a.key),
-			last: a.win && a.key !== 'hub' ? Math.round(lastUsed(a)) : 0,
+			last: a.win && a.key !== `hub` ? Math.round(lastUsed(a)) : 0,
 			running: run.has(a.key),
 			admin: !LNX && !!(D.admin && D.admin[a.key]) && adminCan(a.key).length > 0,
 			adminCan: LNX ? [] : adminCan(a.key)
 		};
 	});
 	state.lastApps = apps;
-	setImmediate(() => events.emit('apps'));
+	setImmediate(() => events.emit(`apps`));
 	return {
-		platform: LNX ? 'linux' : 'windows',
+		platform: LNX ? `linux` : `windows`,
 		menu: !!D.menu,
-		installDir: LNX ? '' : installRoot(),
+		installDir: LNX ? `` : installRoot(),
 		installCustom: !!D.installDir,
 		installDefault: DEFAULT_ROOT(),
 		version: app.getVersion(),

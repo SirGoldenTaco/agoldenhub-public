@@ -4,7 +4,7 @@ import { stop as stopHelper } from '../platform/index.js';
 import { saveUsage, stopTracking, ulog } from '../core/index.js';
 import { state } from '../base/index.js';
 export function quit() {
-	ulog('aGoldenHub quits');
+	ulog(`aGoldenHub quits`);
 	state.quitting = true;
 	try {
 		stopTracking();
