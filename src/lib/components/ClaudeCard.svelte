@@ -1,19 +1,24 @@
 <script>
-  import { AGC } from "#lib/claude/agc.js";
-
-  // AGC draws the Claude API key field into the box
-  const mountKey = (box) => {
-    try {
-      AGC.mount(box);
-    } catch (e) {}
-  };
+  import ClaudeKeyField from "#lib/claude/ClaudeKeyField.svelte";
+  import Card from "./ui/Card.svelte";
+  import SectionHeading from "./ui/SectionHeading.svelte";
 </script>
 
-<div class="card" id="aiSet">
-  <div class="sec">Claude</div>
-  <div id="agcBox" {@attach mountKey}></div>
-  <p class="small muted" style="margin: 8px 0 0">
+<Card id="aiSet">
+  <SectionHeading>Claude</SectionHeading>
+  <div id="agcBox">
+    <ClaudeKeyField />
+  </div>
+  <!-- inline margin: the start setup's own rule for paragraphs would beat a scoped one -->
+  <p class="hint" style="margin: 8px 0 0">
     With a key, an app with an update shows ✨ What's new: what changed, in
     plain words.
   </p>
-</div>
+</Card>
+
+<style>
+  .hint {
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+</style>
