@@ -63,8 +63,37 @@ const assetOf = (a) => !a.win ? "" : !LNX && a.win.zip ? a.win.zip : a.win.exe;
 const exeOf = (a) => { const p = findExe(a); return p ? path.basename(p) : a.win.exe; };
 const born = () => Infinity, RENAMED = 0;
 const isOld = () => false;                                    // there are no older copies to move from
+/* Where apps are installed (Windows): Settings → Install new apps in (D.installDir), or this Windows account's own
+   C:\Users\<you>\aGolden (made when the first app goes in; if it can't be made, the usual per-user folder
+   %LOCALAPPDATA%\Programs). Each app gets its own folder there, C:\Users\<you>\aGolden\<app>\<app>.exe, and keeps its
+   saved files beside it in ...\<app>\Files. Each account on a shared PC has its own (only that account can open it, like
+   the rest of its user folder). Apps already installed elsewhere (C:\aGolden\<app> or %LOCALAPPDATA%\Programs\<app>,
+   from before) stay and are updated where they are. */
+const LEGACY = () => path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), "AppData", "Local"), "Programs");
+const C_ROOT = () => path.join((process.env.SystemDrive || "C:") + "\\", "aGolden");          // the place before (kept for apps already there)
+const DEFAULT_ROOT = () => path.join(os.homedir(), "aGolden");
+// a new, empty folder you pick right in a drive (D:\aGolden) would let every account on the PC change the apps in it:
+// only this account, SYSTEM and the administrators keep access (Windows' own icacls; nothing inherited from the drive)
+function lockDown(d) {
+  try { const who = (process.env.USERDOMAIN ? process.env.USERDOMAIN + "\\" : "") + process.env.USERNAME;
+    require("child_process").execFileSync(path.join(process.env.SystemRoot || "C:\\Windows", "System32", "icacls.exe"),
+      [d, "/inheritance:r", "/grant:r", who + ":(OI)(CI)F", "*S-1-5-18:(OI)(CI)F", "*S-1-5-32-544:(OI)(CI)F"], { windowsHide: true, timeout: 15000, stdio: "ignore" });
+  } catch (e) { alogSafe("couldn't lock " + d + ": " + e.message); }
+}
+let rootOk = null;
+function installRoot(make) {
+  if (D.installDir) return D.installDir;
+  const c = DEFAULT_ROOT();
+  if (rootOk === null || (make && !rootOk)) {
+    try { if (fs.statSync(c).isDirectory()) { fs.accessSync(c, fs.constants.W_OK); rootOk = true; } } catch (e) { rootOk = e.code === "ENOENT" ? null : false; }
+    if (rootOk === null && make) { try { fs.mkdirSync(c); fs.accessSync(c, fs.constants.W_OK); rootOk = true; } catch { rootOk = false; } }
+  }
+  return rootOk === false ? LEGACY() : c;
+}
+const legacyPath = (a) => LNX || a.win.service ? "" : path.join(LEGACY(), a.win.folder, a.win.exe);
+const cRootPath = (a) => LNX || a.win.service ? "" : path.join(C_ROOT(), a.win.folder, a.win.exe);      // installed in C:\aGolden before
 const defaultPath = (a) => LNX ? path.join(lnx.APPS_DIR, a.win.exe) : a.win.service ? path.join(process.env.ProgramFiles || "C:\\Program Files", a.win.folder, a.win.exe)
-  : path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), "AppData", "Local"), "Programs", a.win.folder, a.win.exe);
+  : path.join(installRoot(), a.win.folder, a.win.exe);
 
 /** Where is this app's exe on this PC? The place you picked, the usual place, or Desktop / Downloads / Documents
  *  (and their folders one level down). Those three folders used to be listed again for every app on every refresh,
@@ -95,7 +124,7 @@ const fileSig = (p) => { try { const st = fs.statSync(p); return st.size + ":" +
 const isFile = async (p) => { try { return !!p && (await fs.promises.stat(p)).isFile(); } catch { return false; } };
 async function findExeAsync(a) {
   if (a.key === "hub" && selfExe) return selfExe;
-  for (const p of [D.paths[a.key], defaultPath(a)]) if (await isFile(p) && !isOld(a, p)) return p;
+  for (const p of [D.paths[a.key], defaultPath(a), cRootPath(a), legacyPath(a)]) if (await isFile(p) && !isOld(a, p)) return p;
   const m = await scanFolders(), p = m[a.win.exe.toLowerCase()];
   if (p && (await isFile(p))) return p;
   return "";
@@ -103,7 +132,7 @@ async function findExeAsync(a) {
 /** Same, without waiting (install / open / uninstall): the picked or usual place, else what the last scan found. */
 function findExe(a) {
   if (a.key === "hub" && selfExe) return selfExe;
-  for (const p of [D.paths[a.key], defaultPath(a), scan.map && scan.map[a.win.exe.toLowerCase()]]) { try { if (p && !isOld(a, p) && fs.statSync(p).isFile()) return p; } catch {} }
+  for (const p of [D.paths[a.key], defaultPath(a), cRootPath(a), legacyPath(a), scan.map && scan.map[a.win.exe.toLowerCase()]]) { try { if (p && !isOld(a, p) && fs.statSync(p).isFile()) return p; } catch {} }
   return "";
 }
 
@@ -139,6 +168,7 @@ function procNames(fresh) {
   })();
   return procsBusy;
 }
+const ADMIN_CAN = require("./admincan"), adminCan = (k) => (Array.isArray(ADMIN_CAN[k]) ? ADMIN_CAN[k] : []);     // what an app can do only as administrator
 const NOT_ELECTRON = new Set(["flipfuse"]);     // these don't answer a second launch by showing themselves
 const exeBase = (exeName) => String(exeName || "").toLowerCase().replace(/\.(exe|appimage)$/, "");
 
@@ -237,25 +267,30 @@ async function statusNow(fresh) {
     }
     return { key: a.key, name: a.name, icon: a.icon, desc: a.desc, repo: a.repo, platforms: a.win && a.android ? "both" : a.win ? "windows" : "android", onlyOn: a.on.length ? a.on.join(" and ") + " only" : "",
       here: !!a.win, installed: !!p, path: p, version: tidy(version), latest: a.source === "self" ? "" : L.version || "", latestError: L.error || "",
-      selfUpdates: a.source === "self", installUrl: a.installUrl || "", installHint: a.installHint || "", fixedPlace: !!(a.win && a.win.service) || a.key === "hub", service: !!(a.win && a.win.service), use: useScore(a.key), running: run.has(a.key) };
+      selfUpdates: a.source === "self", installUrl: a.installUrl || "", installHint: a.installHint || "", fixedPlace: !!(a.win && a.win.service) || a.key === "hub", service: !!(a.win && a.win.service), use: useScore(a.key), last: a.win && a.key !== "hub" ? Math.round(lastUsed(a)) : 0, running: run.has(a.key), admin: !LNX && !!(D.admin && D.admin[a.key]) && adminCan(a.key).length > 0, adminCan: LNX ? [] : adminCan(a.key) };
   });
   lastApps = apps; setImmediate(() => { try { trayMenu(); } catch {} });
-  return { platform: LNX ? "linux" : "windows", menu: !!D.menu, version: app.getVersion(), hasToken: !!token, notify: D.notify, useTrack: D.useTrack, shortcut: D.shortcut, startup: D.startup, checkedAt: D.checkedAt, extras: EXTRAS, apps };
+  return { platform: LNX ? "linux" : "windows", menu: !!D.menu, installDir: LNX ? "" : installRoot(), installCustom: !!D.installDir, installDefault: DEFAULT_ROOT(), version: app.getVersion(), hasToken: !!token, notify: D.notify, useTrack: D.useTrack, shortcut: D.shortcut, startup: D.startup, checkedAt: D.checkedAt, extras: EXTRAS, apps };
 }
 /* ------------------------------------------------------------------ the tray icon's right-click menu */
 // Check for updates, update (one app or all), and every app installed on this PC to open in one click, with its icon.
 let lastApps = [], trayIcons = null;
 /* when an app was last used: opened from aGoldenHub, or (for apps that keep one) the time its window last saved where it was */
 const usedCache = {};
+// NOTE_USE: whether aGoldenHub keeps (saves) which apps you open and use. Off: apps opened from here this session are
+// remembered in memory only (openedNow), and nothing about use is written.
+const NOTE_USE = () => !!D.useTrack;
+const openedNow = {};
+const noted = (k) => Math.max(openedNow[k] || 0, NOTE_USE() ? Math.max((D.lastOpened && D.lastOpened[k]) || 0, (D.lastFront && D.lastFront[k]) || 0) : 0);
 function lastUsed(x) {
   const hit = usedCache[x.key];
-  const live = Math.max((D.lastOpened && D.lastOpened[x.key]) || 0, (D.lastFront && D.lastFront[x.key]) || 0);
+  const live = noted(x.key);
   if (hit && Date.now() - hit.at < 120000) return Math.max(hit.t, live);       // the files are looked at every 2 minutes at most
   const t = lastUsedNow(x); usedCache[x.key] = { at: Date.now(), t };
   return t;
 }
 function lastUsedNow(x) {
-  let t = Math.max((D.lastOpened && D.lastOpened[x.key]) || 0, (D.lastFront && D.lastFront[x.key]) || 0);   // opened from here, or last the window in front
+  let t = noted(x.key);                // opened from here, or last the window in front (only what's noted)
   const a = APPS.find((y) => y.key === x.key);
   for (const n of a ? [a.name, a.win && a.win.folder] : []) {
     if (!n) continue;
@@ -263,7 +298,11 @@ function lastUsedNow(x) {
   }
   return t;
 }
-function noteOpened(key) { D.lastOpened = D.lastOpened || {}; D.lastOpened[key] = Date.now(); useOf(key).opens++; save(); setImmediate(trayMenu); }
+function noteOpened(key) {
+  openedNow[key] = Date.now();
+  if (NOTE_USE()) { D.lastOpened = D.lastOpened || {}; D.lastOpened[key] = Date.now(); useOf(key).opens++; save(); }
+  setImmediate(trayMenu);
+}
 
 /* How much each app is really used, for the order of the list: the helper program says every 30 s which program
    is in front (the window you're using, not one sitting in the tray). Minutes in front count, and so does each time you
@@ -449,7 +488,8 @@ async function installCore(key, all) {
   const L = D.latest[key] || {};
   if (!L.url) throw new Error("Couldn't find the " + OSN + " file in the newest release. Click Check for updates and try again.");
   const zipped = !LNX && !!a.win.zip;
-  // a zipped app's file is downloaded beside where it goes (%LOCALAPPDATA%\Programs), not into Temp
+  if (!LNX) installRoot(true);                             // C:\Users\<you>\aGolden made now, if it's the place and isn't there yet
+  // a zipped app's file is downloaded beside where it goes (the install folder), not into Temp
   const tmp = zipped ? path.join(path.dirname(path.dirname(defaultPath(a))), "." + a.win.folder + "-update.zip") : path.join(os.tmpdir(), "aGoldenHub-" + a.win.exe);
   if (zipped && !L.sha) throw new Error("GitHub didn't give this file's SHA-256, so it isn't installed. Click Check for updates and try again.");
   fs.mkdirSync(path.dirname(tmp), { recursive: true });
@@ -543,7 +583,7 @@ async function uninstall(key) {
   const extra = key === "flipfuse" ? "\n\nA timer that's running stops." : "";
   const r = await dialog.showMessageBox(win, { type: "warning", title: "Uninstall " + a.name, noLink: true, defaultId: 1, cancelId: 1,
     message: "Uninstall " + a.name + " from this PC?",
-    detail: "It's closed if it's open, removed from the Start menu and from starting with Windows, and " + exe + " is deleted." + extra + "\n\nYou can install it again from aGoldenHub any time.",
+    detail: "It's closed if it's open, removed from the Start menu and from starting with Windows, and " + exe + " is deleted." + extra + (fs.existsSync(path.join(path.dirname(exe), "Files")) ? "\n\nWhat you saved with it stays, in " + path.join(path.dirname(exe), "Files") + "." : "") + "\n\nYou can install it again from aGoldenHub any time.",
     checkboxLabel: hasData ? "Also delete its settings and saved data" : undefined, checkboxChecked: false,
     buttons: ["Uninstall", "Cancel"] });
   if (r.response !== 0) return { cancelled: true };
@@ -565,9 +605,14 @@ async function uninstall(key) {
     try { fs.unlinkSync(exe); gone = true; } catch (e) { if (e.code === "ENOENT") gone = true; else { if (i === 4) await closeApp(exeName); await new Promise((res) => setTimeout(res, 500)); } }
   }
   if (!gone) throw new Error("Windows still has " + exeName + " open, so it couldn't be deleted. Restart the PC and try again.");
-  // its own folder (only the app's usual folder, never Desktop / Downloads where you may have put it yourself)
+  // its own folder (only the app's usual folder, never Desktop / Downloads where you may have put it yourself), but
+  // never its Files folder: what you saved with the app stays (<install folder>\<app>\Files), and so does the folder then
   const dir = path.dirname(exe);
-  if (path.basename(dir).toLowerCase() === a.win.folder.toLowerCase()) { try { fs.rmSync(dir, { recursive: true, force: true }); } catch {} }
+  if (path.basename(dir).toLowerCase() === a.win.folder.toLowerCase()) {
+    let list = []; try { list = fs.readdirSync(dir); } catch {}
+    for (const n of list) if (n.toLowerCase() !== "files") { try { fs.rmSync(path.join(dir, n), { recursive: true, force: true }); } catch {} }
+    try { fs.rmdirSync(dir); } catch {}
+  }
   if (r.checkboxChecked) for (const d of dataDirs) { try { fs.rmSync(d, { recursive: true, force: true }); } catch {} }
   delete D.paths[key]; delete D.installedVer[key]; delete D.notified[key]; save(); exeMap = null;
   return { note: a.name + " is uninstalled" + (r.checkboxChecked ? ", with its settings and data." : ". Its settings are kept in case you install it again.") };
@@ -647,8 +692,32 @@ const calls = {
         } catch {}
       } else if (first === "2") return { front: true };
     }
+    // "Run as administrator" (its card, off at first): Windows' own prompt asks first, every time
+    if (D.admin && D.admin[x.key] && adminCan(x.key).length && x.key !== "hub" && !(x.win && x.win.service)) {
+      const r = await helperAsk("runas|" + p, 120000).catch(() => "0");
+      if (r === "1") return {};
+      if (r === "c") return { cancelled: true, note: "Cancelled in Windows' prompt: " + x.name + " wasn't opened." };
+      throw new Error(x.name + " couldn't be started as administrator.");
+    }
     const err = await shell.openPath(p); if (err) throw new Error(err); return {}; },
   link: async (a) => { if (/^https?:\/\//.test(a.url)) shell.openExternal(a.url); return {}; },
+  // an installed app's card: Open folder (where it's installed) and Files (where it saves its files: the folder chosen
+  // in its Settings, else beside it, else its default or an earlier default that has them)
+  folder: async (a) => {
+    const x = APPS.find((y) => y.key === a.key); if (!x || !x.win) return {};
+    const exe = await findExeAsync(x); if (!exe) throw new Error(x.name + " isn't installed here.");
+    let d = path.dirname(exe);
+    if (a.kind === "files") {
+      const isDir = (q) => { try { return !!q && fs.statSync(q).isDirectory(); } catch { return false; } };
+      let chosen = "";
+      for (const n of [x.win.data, x.win.folder, x.name].filter(Boolean)) { try { const j = JSON.parse(fs.readFileSync(path.join(app.getPath("appData"), n, "savedir.json"), "utf8")); if (j && typeof j.dir === "string" && isDir(j.dir)) { chosen = j.dir; break; } } catch {} }
+      const own = x.win.folder;
+      d = chosen || [path.join(path.dirname(exe), "Files"), path.join(os.homedir(), "aGolden", own, "Files"), path.join(C_ROOT(), own, "Files"),
+        path.join(app.getPath("documents"), "aGolden", own, "Files")].find(isDir) || "";
+      if (!d) return { note: x.name + " hasn't saved any files yet." };
+    }
+    const err = await shell.openPath(d); if (err) throw new Error(err); return {};
+  },
   locate: async (a) => {
     const x = APPS.find((y) => y.key === a.key);
     const r = await dialog.showOpenDialog(win, { title: `Where is ${x.win.exe}?`, properties: ["openFile"], filters: [{ name: "Programs", extensions: [LNX ? "AppImage" : "exe"] }] });
@@ -659,8 +728,24 @@ const calls = {
     if ("notify" in a) D.notify = !!a.notify;
     if ("startup" in a) { D.startup = !!a.startup; applyStartup(); }
     if ("shortcut" in a) D.shortcut = !!a.shortcut;
-    if ("useTrack" in a) { D.useTrack = !!a.useTrack; if (D.useTrack) trackUse(); else { try { clearInterval(fgProc); fgProc = null; if (fgOld) { fgOld.removeAllListeners("exit"); fgOld.kill(); fgOld = null; } } catch {} } }
+    if ("useTrack" in a) { D.useTrack = !!a.useTrack; if (D.useTrack) trackUse(); else { try { clearInterval(fgProc); fgProc = null; if (fgOld) { fgOld.removeAllListeners("exit"); fgOld.kill(); fgOld = null; } } catch {} if (D.use || D.lastOpened || D.lastFront) { delete D.use; delete D.lastOpened; delete D.lastFront; save(); } } }
     if ("menu" in a && LNX) { D.menu = !!a.menu; save(); applyMenu(); }
+    // an app's "Run as administrator" switch (its card): the page shows what that means first (its own pop-up) and sends
+    // on only after "Turn it on"; an app that gains nothing from it has no switch
+    if (a.admin && !LNX) {
+      const x = APPS.find((y) => y.key === a.admin.key); if (!x || x.key === "hub" || !x.win || x.win.service) return {};
+      D.admin = D.admin || {};
+      if (a.admin.on && adminCan(x.key).length) D.admin[x.key] = true; else delete D.admin[x.key];
+      save(); return { admin: !!D.admin[x.key] };
+    }
+    // Settings → Install new apps in: a folder you pick, or "" for the default (C:\Users\<you>\aGolden). Apps already installed stay
+    // where they are and are updated there; only new installs go to the new place.
+    if (a.installDir === "pick" && !LNX) {
+      const r = await dialog.showOpenDialog(win, { title: "Where should new apps be installed?", defaultPath: installRoot(), buttonLabel: "Install new apps here", properties: ["openDirectory", "createDirectory"] });
+      if (!r.canceled && r.filePaths[0]) { const d = r.filePaths[0]; D.installDir = path.resolve(d).toLowerCase() === DEFAULT_ROOT().toLowerCase() ? "" : d; rootOk = null;
+        // a new, empty folder right in a drive (D:\aGolden): locked to this account like C:\aGolden
+        try { if (D.installDir && /^[a-z]:\\[^\\]+$/i.test(path.resolve(d)) && !fs.readdirSync(d).length) lockDown(d); } catch {} }
+    } else if (a.installDir === "default") { D.installDir = ""; rootOk = null; }
     save();
     return {};
   },
@@ -737,7 +822,7 @@ app.on("second-instance", showWindow);
 app.whenReady().then(async () => {
   ulog("aGoldenHub " + app.getVersion() + " starts" + (process.argv.includes("--hidden") ? " (hidden)" : ""));
   helperStart();                               // warm by the time the window asks what's running
-  setTimeout(() => { if (D.useTrack) trackUse(); }, 5000);          // only when "Sort my apps by how much I use them" is on
+  setTimeout(() => { if (D.useTrack) trackUse(); else if (D.use || D.lastOpened || D.lastFront) { delete D.use; delete D.lastOpened; delete D.lastFront; save(); } }, 5000);          // only when "Sort my apps by how much I use them" is on; off: what an earlier version noted is forgotten
   loadData();
   if (LNX) { applyMenu(); if (D.startup) applyStartup(); }      // entries follow the AppImage if it was moved
   createWindow();

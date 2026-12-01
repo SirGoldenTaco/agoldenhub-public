@@ -1,5 +1,5 @@
 // The public aGolden apps. The Android app has the same list in Hub.java: keep them in step.
-//   win: the release file for Windows, and the folder it lives in under %LOCALAPPDATA%\Programs
+//   win: the release file for Windows, and the folder it lives in under C:\Users\<you>\aGolden
 //        (zip: the release gives the app's whole folder zipped; it's unpacked into that folder, settings untouched)
 //   linux: the release file for Linux (kept in ~/Applications) and its settings folder (~/.config; aGoldenTimer: ~/.local/share)
 exports.APPS = [

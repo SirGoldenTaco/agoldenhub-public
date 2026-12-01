@@ -2,11 +2,23 @@
 
 Newest first. Each release on GitHub also lists the files changed since the one before.
 
-## 1.7
+## 1.8
+
+- **Fixed (privacy):** with **Sort my apps by how much I use them** off, earlier versions still saved, on this computer only, when you opened an app from aGoldenHub and how many times. Nothing was ever sent anywhere. 1.8 no longer notes anything with the switch off, and deletes what earlier versions noted as soon as it starts (and whenever you turn the switch off). Versions 1.5 to 1.7 are removed from GitHub; please update to 1.8.
+- **New: search and views.** A search box (names and descriptions; **Esc** clears it) and four views: **Cards**, **Grid**, **List** and **Tiles** (also in Settings → Display). In **Tiles**, a click opens the app's details as a pop-up.
+- **New: Run as administrator** (Windows, off, per app): only on the apps that gain something from it ([aGoldenStorage](https://github.com/SirGoldenTaco/agoldenstorage-public), [aGoldenCapture](https://github.com/SirGoldenTaco/agoldencapture-public), [aGoldenDiagnose](https://github.com/SirGoldenTaco/agoldendiagnose-app)); the others say **Nothing gained from admin!** Turning it on first shows what that app can also do as administrator; only **Turn it on** turns it on. Windows asks every time the app is opened from aGoldenHub.
+- **New: feedback when opening an app.** Its tile or button pulses gold and says **Starting…** until it's running, then **aGoldenX is open**; if it doesn't start within 15 seconds, or you press No in Windows' prompt, it says so.
+- **Tiles at the top:** running apps first, then the most recently used, then the rest. With usage sorting off, "recently used" only comes from what this computer already shows (each app's own window-position file date, only read) and the apps opened since aGoldenHub started (kept in memory, not saved).
+- **Changed: where new apps go (Windows):** `C:\Users\<you>\aGolden\<app>`, with each app's files in `<app>\Files`, so each account on a shared PC has its own. **Settings → Install new apps in** picks another folder. Apps already installed elsewhere stay and are updated there. **Open folder** and **Files** buttons on installed apps. Uninstalling never deletes an app's **Files** folder.
+- **First start:** a line says *Press Check for updates to see what you can install*; nothing is asked from GitHub by itself.
+
+No new internet connections.
+
+## 1.7 (removed from GitHub, see 1.8)
 
 - **Fixed:** apps opened from aGoldenHub no longer receive aGoldenHub's own file location. Before, an app opened this way could take aGoldenHub's file for its own: its Danger zone showed aGoldenHub's file, and its Uninstall or self-update could have acted on that file instead of its own. Every app now checks which file is really its own.
 
-## 1.6
+## 1.6 (removed from GitHub, see 1.8)
 
 - **New in the list:** [aGoldenEditor](https://github.com/SirGoldenTaco/agoldeneditor-public), [aGoldenConverter](https://github.com/SirGoldenTaco/agoldenconverter-public), [aGoldenGIF](https://github.com/SirGoldenTaco/agoldengif-public), [aGoldenCapture](https://github.com/SirGoldenTaco/agoldencapture-public) and [aGoldenStorage](https://github.com/SirGoldenTaco/agoldenstorage-public) (Windows and Linux).
 - **New: update log** (Settings): what happened during an update or **Update all** can be read afterwards, even after aGoldenHub restarted itself. It keeps the last 500 lines; **Clear the log** empties it.
@@ -21,7 +33,7 @@ Newest first. Each release on GitHub also lists the files changed since the one 
 
 No new internet connections.
 
-## 1.5
+## 1.5 (removed from GitHub, see 1.8)
 
 - **New: [aGoldenFinder](https://github.com/SirGoldenTaco/agoldenfinder-public) and [aGoldenReaction](https://github.com/SirGoldenTaco/agoldenreaction-public) are in the list** (Windows and Linux): install, open, update and uninstall them from aGoldenHub, like the other apps. Not in the Android list (no Android version yet).
 

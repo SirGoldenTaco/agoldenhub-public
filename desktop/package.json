@@ -29,6 +29,7 @@
       "danger.js",
       "i18n-main.js",
       "catalog.js",
+      "admincan.js",
       "icon.png",
       "update-config.json",
       "web/**/*",
