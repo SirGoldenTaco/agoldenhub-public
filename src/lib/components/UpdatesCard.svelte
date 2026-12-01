@@ -1,6 +1,6 @@
 <!-- Settings → Updates, the last thing in Settings: the "Install right away" switch, "Check for updates" and
      "Force update" -->
-<script module>
+<script module lang="ts">
 	import { hub, isFrench, updates } from '#lib/state/index.js';
 	import { checkFromButton } from '#lib/components/hub/index.js';
 	import { Button, Card, SettingRow, Switch } from '#lib/components/ui/index.js';
@@ -9,12 +9,12 @@
 	export const heading = isFrench ? 'Mises à jour' : 'Updates';
 </script>
 
-<script>
+<script lang="ts">
 	import { onDestroy, tick } from 'svelte';
 	import { PressToConfirm } from '#lib/confirm.svelte.js';
 
-	/** @type {{ heading?: boolean }} the start setup shows its own title instead */
-	let { heading: showHeading = true } = $props();
+	/** `heading`: false when the start setup shows its own title instead */
+	let { heading: showHeading = true }: { heading?: boolean } = $props();
 
 	const text = isFrench
 		? {
@@ -62,7 +62,7 @@
 	}
 
 	// nothing in this app can reinstall itself on request
-	async function forceUpdate() {
+	async function forceUpdate(): Promise<string> {
 		return `${text.failed}this copy can't install updates.`;
 	}
 

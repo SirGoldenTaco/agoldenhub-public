@@ -1,16 +1,16 @@
-<script>
+<script lang="ts">
 	import { hub, textSize, theme } from '#lib/state/index.js';
 	import { VIEWS } from '#lib/components/hub/index.js';
 	import { Card, SegmentedControl, SettingRow } from '#lib/components/ui/index.js';
 
-	/** @type {{ heading?: boolean }} the start setup shows its own title instead */
-	let { heading = true } = $props();
+	/** `heading`: false when the start setup shows its own title instead */
+	let { heading = true }: { heading?: boolean } = $props();
 
 	const THEME_OPTIONS = [
 		{ value: 'dark', label: 'Dark' },
 		{ value: 'light', label: 'Light' },
 		{ value: 'amoled', label: 'AMOLED' }
-	];
+	] as const;
 </script>
 
 <!-- Settings → Display: the view switch, the text size row and, under it, the Theme row -->

@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
 	import { hub } from '#lib/state/index.js';
 	import { Button, SegmentedControl } from '#lib/components/ui/index.js';
 	import { AppList, Launcher, VIEWS } from '#lib/components/hub/index.js';
@@ -6,7 +6,7 @@
 
 	const count = $derived(hub.updatable.length);
 
-	function onkeydown(event) {
+	function onkeydown(event: KeyboardEvent) {
 		if (event.key === 'Escape') hub.search = '';
 	}
 </script>

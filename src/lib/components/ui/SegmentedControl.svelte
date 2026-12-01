@@ -1,7 +1,15 @@
-<script>
-	/** a row of buttons, one of them chosen: the app list's view switch ("view") and the theme picker ("theme")
-	 * @type {{ options: { value: string, label: string }[], value: string, onselect: (value: string) => void,
-	 *          label: string, variant?: "view" | "theme", dataAttribute?: string, id?: string }} */
+<script lang="ts" generics="T extends string">
+	/** a row of buttons, one of them chosen: the app list's view switch ("view") and the theme picker ("theme") */
+	interface Props {
+		options: readonly { value: T; label: string }[];
+		value: T;
+		onselect: (value: T) => void;
+		label: string;
+		variant?: 'view' | 'theme';
+		dataAttribute?: string;
+		id?: string;
+	}
+
 	let {
 		options,
 		value,
@@ -10,7 +18,7 @@
 		variant = 'view',
 		dataAttribute = 'data-value',
 		id
-	} = $props();
+	}: Props = $props();
 </script>
 
 <div class={variant === 'view' ? 'vsw' : 'agth'} role="group" aria-label={label} {id}>

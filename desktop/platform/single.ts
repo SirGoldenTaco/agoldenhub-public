@@ -25,7 +25,7 @@ function nameOf(pid: number): string {
 	if (process.platform === 'linux') {
 		try {
 			return fs.readFileSync(`/proc/${pid}/comm`, 'utf8').trim().toLowerCase();
-		} catch (e) {
+		} catch {
 			return '';
 		}
 	}
@@ -37,7 +37,7 @@ function nameOf(pid: number): string {
 		});
 		const m = /^"([^"]+)"/.exec(out.trim());
 		return m ? m[1].toLowerCase() : '';
-	} catch (e) {
+	} catch {
 		return '';
 	}
 }
@@ -69,10 +69,10 @@ export function claim(app: App, name: string): boolean {
 						at: Date.now()
 					})
 				);
-			} catch (e) {}
+			} catch {}
 		};
 		write();
-		app.whenReady().then(write);
+		void app.whenReady().then(write);
 		app.on('will-quit', () => {
 			try {
 				if (readOther(app)?.pid === process.pid) fs.unlinkSync(pidFile(app));
@@ -87,7 +87,7 @@ export function claim(app: App, name: string): boolean {
 		return false;
 	}
 	app.on('window-all-closed', () => {}); // closing the hidden owner window must not quit before the choice is carried out
-	app.whenReady().then(async () => {
+	void app.whenReady().then(async () => {
 		const other = readOther(app);
 		const owner = new BrowserWindow({
 			show: false,
@@ -110,7 +110,7 @@ export function claim(app: App, name: string): boolean {
 		});
 		try {
 			owner.destroy();
-		} catch (e) {}
+		} catch {}
 		if (r.response === 1) {
 			const pid = other?.pid;
 			if (
@@ -125,7 +125,7 @@ export function claim(app: App, name: string): boolean {
 				if (process.platform === 'linux') {
 					try {
 						process.kill(pid, 'SIGKILL');
-					} catch (e) {
+					} catch {
 						killed = false;
 					}
 				} else {
@@ -134,7 +134,7 @@ export function claim(app: App, name: string): boolean {
 							windowsHide: true,
 							timeout: 15000
 						});
-					} catch (e) {
+					} catch {
 						killed = false;
 					}
 				}
@@ -155,7 +155,7 @@ export function claim(app: App, name: string): boolean {
 				} else {
 					try {
 						fs.unlinkSync(pidFile(app));
-					} catch (e) {}
+					} catch {}
 					// start again from the file you opened (a portable .exe runs from a temporary copy)
 					app.relaunch({
 						execPath: ownFile() || process.execPath,

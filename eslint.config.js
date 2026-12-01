@@ -35,10 +35,15 @@ export default ts.config(
 				}
 			],
 			'no-empty': ['error', { allowEmptyCatch: true }],
-			'@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }]
+			'@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
+			// the settings and status tables are dictionaries keyed by app key: deleting an entry is how they shrink
+			'@typescript-eslint/no-dynamic-delete': 'off'
 		}
 	},
-	{ files: ['**/*.svelte'], languageOptions: { parserOptions: { parser: ts.parser } } },
+	{
+		files: ['**/*.svelte', '**/*.svelte.ts'],
+		languageOptions: { parserOptions: { parser: ts.parser } }
+	},
 	{
 		files: ['desktop/**', '*.mjs', '*.config.*', 'test/**'],
 		languageOptions: { globals: globals.node }
@@ -47,6 +52,7 @@ export default ts.config(
 	{
 		files: ['**/*.cjs', '**/*.mjs', '**/*.js'],
 		extends: [ts.configs.disableTypeChecked],
+		rules: { '@typescript-eslint/no-require-imports': 'off' },
 		languageOptions: { globals: globals.node }
 	}
 );

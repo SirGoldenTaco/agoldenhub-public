@@ -1,19 +1,18 @@
 // Waiting, in the two shapes the app needs.
 
-/** @param {number} ms @returns {Promise<void>} */
-export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+export const sleep = (ms: number): Promise<void> =>
+	new Promise((resolve) => setTimeout(resolve, ms));
 
 /** One pending timeout that starting again replaces. */
 export class Timer {
-	#id;
+	#id: ReturnType<typeof setTimeout> | undefined;
 
-	/** @param {() => void} callback @param {number} ms */
-	start(callback, ms) {
+	start(callback: () => void, ms: number): void {
 		this.stop();
 		this.#id = setTimeout(callback, ms);
 	}
 
-	stop() {
+	stop(): void {
 		clearTimeout(this.#id);
 	}
 }

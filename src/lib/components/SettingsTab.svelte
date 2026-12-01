@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
 	import { Card } from '#lib/components/ui/index.js';
 	import { tabs } from '#lib/state/index.js';
 	import ClaudeCard from './ClaudeCard.svelte';

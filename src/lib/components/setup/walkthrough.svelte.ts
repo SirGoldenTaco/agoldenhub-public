@@ -1,12 +1,12 @@
 // The start setup while it is on screen: which step shows, and what opening and closing it does to the rest of the page.
 import { write } from '#lib/storage.js';
 import { onBack } from '#lib/host.js';
-import { settingsSteps } from './steps.js';
+import { settingsSteps, type SettingsStep } from './steps.js';
 
 const DONE_KEY = 'ag-setup-done';
 
 /** has this device been through the start setup? (yes when that can't be known, so it never comes back forever) */
-export function isSetupDone() {
+export function isSetupDone(): boolean {
 	try {
 		return localStorage.getItem(DONE_KEY) === '1';
 	} catch {
@@ -14,34 +14,31 @@ export function isSetupDone() {
 	}
 }
 
-function markSetupDone() {
+function markSetupDone(): void {
 	write(DONE_KEY, '1');
 }
 
 /** The first open keeps the app's screen hidden until the setup is up (class used by src/lib/styles/base.css). */
-export function veil(on) {
+export function veil(on: boolean): void {
 	document.documentElement.classList.toggle('agsu-wait', on);
 }
 
-class Walkthrough {
+export class Walkthrough {
 	isOpen = $state(false);
 	/** the groups of settings; around them, the welcome screen and the last one */
-	steps = $state.raw([]);
+	steps = $state.raw<SettingsStep[]>([]);
 	index = $state(0);
 	count = $derived(this.steps.length + 2);
 	isFirst = $derived(this.index === 0);
 	isLast = $derived(this.index === this.count - 1);
 	/** the settings group on screen; undefined on the welcome and last screens */
-	step = $derived(this.steps[this.index - 1]);
+	step = $derived<SettingsStep | undefined>(this.steps[this.index - 1]);
 
-	#stopBack;
-	#afterClose;
+	#stopBack: (() => void) | undefined;
+	#afterClose: (() => void) | undefined;
 
-	/**
-	 * @param {{ afterClose?: () => void }} [options]
-	 * @returns {boolean} whether the setup is on screen
-	 */
-	start({ afterClose } = {}) {
+	/** Returns whether the setup is on screen. */
+	start({ afterClose }: { afterClose?: () => void } = {}): boolean {
 		if (this.isOpen) return true;
 		this.steps = settingsSteps.filter((step) => !step.ready || step.ready());
 		this.index = 0;
@@ -57,16 +54,16 @@ class Walkthrough {
 		return true;
 	}
 
-	next() {
+	next(): void {
 		if (this.isLast) this.close();
 		else this.index += 1;
 	}
 
-	back() {
+	back(): void {
 		if (!this.isFirst) this.index -= 1;
 	}
 
-	close() {
+	close(): void {
 		if (!this.isOpen) return;
 		this.isOpen = false;
 		markSetupDone();

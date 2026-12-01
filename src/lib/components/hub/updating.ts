@@ -1,26 +1,29 @@
 // Installing, "Update all", checking for updates, and the log of what they did.
 import { checkButton, checkScreen, hub, overlays, toast, updates } from '#lib/state/index.js';
+import type { AppsLine } from '#lib/state/hub-overlays.svelte.js';
+import { asString, errorMessage } from '#lib/guards.js';
 import { writeJson } from '#lib/storage.js';
+import type { AppEntry, InstallResult } from '#lib/types.js';
 import { sleep } from '#lib/timer.js';
 import { hold, load } from './actions.js';
-import { call } from './bridge.js';
+import { call, callRecord } from './bridge.js';
 
-/** installs or updates one app. `all`: part of "Update all", which says what happened itself.
-@returns {Promise<{ ok: boolean, skipped?: boolean, note: string }>} */
-export async function install(key, all) {
+/** installs or updates one app. `all`: part of "Update all", which says what happened itself. */
+export async function install(key: string, all?: boolean): Promise<InstallResult> {
 	hub.busy[key] = true;
-	let result;
+	let result: InstallResult;
 	try {
-		const answer = await call('install', { key, all: !!all });
+		const answer = await callRecord('install', { key, all: !!all });
+		const note = asString(answer.note);
 		result = {
 			ok: answer.ok !== false,
 			skipped: !!answer.skipped,
-			note: answer.note || ''
+			note
 		};
-		if (answer.note && !all) toast(answer.note, 6000);
+		if (note && !all) toast(note, 6000);
 	} catch (e) {
-		result = { ok: false, note: e.message };
-		if (!all) toast(e.message, 7000);
+		result = { ok: false, note: errorMessage(e) };
+		if (!all) toast(errorMessage(e), 7000);
 	}
 	delete hub.busy[key];
 	delete hub.progress[key];
@@ -31,15 +34,15 @@ export async function install(key, all) {
 // "Update all": one app at a time, each finished (installed or failed) before the next starts. aGoldenHub goes last,
 // because updating it restarts it, which would cut off whatever was still going. A failed one gets a second try.
 let updatingAll = false;
-export async function updateAll() {
+export async function updateAll(): Promise<void> {
 	if (updatingAll) return;
 	updatingAll = true;
 	const wanted = [...hub.updatable];
 	const others = wanted.filter((app) => app.key !== 'hub'),
 		ownApp = wanted.find((app) => app.key === 'hub');
-	const done = [],
-		skipped = [],
-		failed = [];
+	const done: string[] = [],
+		skipped: string[] = [],
+		failed: { app: AppEntry; note: string }[] = [];
 	try {
 		for (let pass = 0; pass < 2; pass++) {
 			const list = pass === 0 ? others : failed.splice(0).map((failure) => failure.app);
@@ -73,7 +76,7 @@ export async function updateAll() {
 		const summary = parts.join(' ') || 'Nothing to update.';
 		try {
 			await call('updateLog', { note: summary });
-		} catch (e) {}
+		} catch {}
 		if (ownApp) writeJson('hub.lastAll', { at: Date.now(), text: summary });
 		toast(summary, ownApp ? 8000 : 15000);
 		if (ownApp) {
@@ -86,22 +89,22 @@ export async function updateAll() {
 }
 
 /** the "Update all" button above the list */
-export async function updateAllFromBar() {
+export async function updateAllFromBar(): Promise<void> {
 	const release = hold('all');
 	try {
 		await updateAll();
 	} catch (err) {
-		toast(err.message, 6000);
+		toast(errorMessage(err), 6000);
 	} finally {
 		release();
 	}
 }
 
-const unreachable = () =>
+const unreachable = (): AppEntry[] =>
 	hub.apps.filter((app) => app.latestError && /reach GitHub|answered 5/.test(app.latestError));
 
 /** the "Apps: ..." line of the check screen */
-function checkResult(unchecked, found) {
+function checkResult(unchecked: AppEntry[], found: AppEntry[]): AppsLine {
 	if (hub.error !== null) return { bold: '', rest: "couldn't be checked" };
 	if (unchecked.length)
 		return {
@@ -120,7 +123,7 @@ function checkResult(unchecked, found) {
 }
 
 let checking = false;
-export async function checkAll() {
+export async function checkAll(): Promise<void> {
 	if (checking) return;
 	checking = true;
 	checkScreen.show();
@@ -165,7 +168,7 @@ export async function checkAll() {
 }
 
 /** "Check for updates" (the name bar's button, and the Updates card's): the button says how it went for a moment. */
-export async function checkFromButton() {
+export async function checkFromButton(): Promise<void> {
 	if (checking) return;
 	checkButton.start();
 	try {
@@ -185,37 +188,39 @@ export async function checkFromButton() {
 }
 
 /** the "Clear the log" button in Settings */
-export async function clearUpdateLog() {
+export async function clearUpdateLog(): Promise<void> {
 	const release = hold('clearLog');
 	try {
 		await call('updateLog', { clear: true });
 		toast('The update log is cleared.');
 	} catch (e) {
-		toast(e.message);
+		toast(errorMessage(e));
 	} finally {
 		release();
 	}
 }
 
-export async function showUpdateLog() {
+export async function showUpdateLog(): Promise<void> {
 	let text = '';
 	try {
-		text = await call('updateLog', {});
+		// the desktop app answers with the log's text; "" (nothing logged yet) comes back as an empty object
+		const answer = await call('updateLog', {});
+		text = typeof answer === 'string' ? answer : '';
 	} catch (e) {
-		text = e.message;
+		text = errorMessage(e);
 	}
 	overlays.updateLog = {
-		text: String(text || 'Nothing yet: it fills in at the next update.')
+		text: text || 'Nothing yet: it fills in at the next update.'
 	};
 }
 
 /** the "Clear the log" button of the open update log */
-export async function clearOpenUpdateLog() {
+export async function clearOpenUpdateLog(): Promise<void> {
 	const log = overlays.updateLog;
 	try {
 		await call('updateLog', { clear: true });
-		log.text = 'Cleared. It fills in again at the next update.';
+		if (log) log.text = 'Cleared. It fills in again at the next update.';
 	} catch (e) {
-		toast(e.message);
+		toast(errorMessage(e));
 	}
 }

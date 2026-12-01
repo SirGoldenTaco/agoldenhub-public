@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
 	import { onMount } from 'svelte';
 	import { installHostApi } from '#lib/host.js';
 	import { hub, tabs } from '#lib/state/index.js';

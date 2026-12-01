@@ -10,7 +10,7 @@ class Updates {
 	/** Settings → Updates → "Install right away when I press Check for updates" */
 	installNow = $state(inBrowser && read(INSTALL_NOW_KEY) === '1');
 
-	setInstallNow(on) {
+	setInstallNow(on: boolean): void {
 		this.installNow = on;
 		write(INSTALL_NOW_KEY, on ? '1' : '0');
 	}

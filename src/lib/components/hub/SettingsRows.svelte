@@ -1,7 +1,8 @@
-<script>
+<script lang="ts">
 	// The app rows at the top of the Settings card.
 	import { Button, SettingRow, Switch } from '#lib/components/ui/index.js';
 	import { hub } from '#lib/state/index.js';
+	import type { BooleanSetting } from '#lib/types.js';
 	import { changeSetting, setInstallDir } from './actions.js';
 	import { isDesktop } from './model.js';
 	import { clearUpdateLog, showUpdateLog } from './updating.js';
@@ -11,7 +12,7 @@
 
 	const UPDATE_LOG_HINT =
 		'What each update and "Update all" did (kept on this PC), to see why one didn\'t go through.';
-	const NOTIFY_HINT = {
+	const NOTIFY_HINT: Record<'windows' | 'linux' | 'other', string> = {
 		windows:
 			'aGoldenHub checks GitHub for new versions by itself every few hours and shows a Windows notification. It checks only while aGoldenHub is running: open, in the tray (if a tray switch is on), or started hidden by Start with Windows. Off: it only checks when you press Check for updates.',
 		linux:
@@ -21,7 +22,7 @@
 	};
 </script>
 
-{#snippet toggle(id, title, hint, setting)}
+{#snippet toggle(id: string, title: string, hint: string, setting: BooleanSetting)}
 	<SettingRow line {title} {hint}>
 		<Switch {id} bind:checked={() => !!info[setting], (on) => changeSetting(setting, on)} />
 	</SettingRow>

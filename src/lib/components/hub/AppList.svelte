@@ -1,10 +1,10 @@
-<script>
+<script lang="ts">
 	import { hub } from '#lib/state/index.js';
 	import AppCard from './AppCard.svelte';
 
 	const tileOpen = $derived(hub.view === 'tiles' && !!hub.openTile);
 
-	function onkeydown(event) {
+	function onkeydown(event: KeyboardEvent) {
 		if (event.key === 'Escape' && tileOpen) hub.closeTile();
 	}
 </script>

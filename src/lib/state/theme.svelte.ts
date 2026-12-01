@@ -3,32 +3,39 @@
 import { write } from '#lib/storage.js';
 
 const STORAGE_KEY = 'agolden-theme';
-const THEMES = ['dark', 'light', 'amoled'];
+const THEMES = ['dark', 'light', 'amoled'] as const;
+export type ThemeName = (typeof THEMES)[number];
+
+/** the theme with this name, or null when there is none */
+const asTheme = (name: string | null): ThemeName | null =>
+	THEMES.find((theme) => theme === name) ?? null;
 const inBrowser = typeof document !== 'undefined';
 
 /** on Android the phone's status and navigation bars take the page's background, with dark or light icons to match */
-function paintPhoneBars(name) {
+function paintPhoneBars(name: string): void {
 	if (!window.agAndroid?.theme) return;
 	setTimeout(() => {
 		try {
-			window.agAndroid.theme(`${name}|${getComputedStyle(document.body).backgroundColor}`);
+			window.agAndroid?.theme?.(`${name}|${getComputedStyle(document.body).backgroundColor}`);
 		} catch {}
 	}, 0);
 }
 
 class Theme {
-	/** the theme that is on screen: "dark", "light" or "amoled" */
-	current = $state((inBrowser && document.documentElement.getAttribute('data-agtheme')) || 'dark');
+	/** the theme that is on screen */
+	current = $state<ThemeName>(
+		(inBrowser && asTheme(document.documentElement.getAttribute('data-agtheme'))) || 'dark'
+	);
 
 	constructor() {
 		if (inBrowser) paintPhoneBars(this.current);
 	}
 
-	/** @param {string} name */
-	set(name) {
-		if (!THEMES.includes(name)) return;
-		write(STORAGE_KEY, name);
-		this.current = name;
+	set(name: string): void {
+		const theme = asTheme(name);
+		if (!theme) return;
+		write(STORAGE_KEY, theme);
+		this.current = theme;
 		document.documentElement.setAttribute('data-agtheme', name);
 		paintPhoneBars(name);
 	}

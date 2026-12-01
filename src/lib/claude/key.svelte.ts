@@ -4,12 +4,12 @@ import { read, write } from '#lib/storage.js';
 const STORAGE_KEY = 'agc.key';
 
 class ClaudeKey {
-	value = $state(read(STORAGE_KEY, ''));
+	value = $state(read(STORAGE_KEY, '') ?? '');
 	/** the line under the key field */
 	message = $state(this.value ? 'Key saved.' : '');
 
 	/** keeps what was typed (trimmed; empty removes the key) */
-	save(typed) {
+	save(typed: string): void {
 		this.value = typed.trim();
 		write(STORAGE_KEY, this.value);
 		this.message = this.value ? 'Key saved.' : 'Key removed.';

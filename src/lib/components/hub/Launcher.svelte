@@ -1,11 +1,12 @@
-<script>
+<script lang="ts">
 	import { hub } from '#lib/state/index.js';
 	import { openApp } from './actions.js';
 	import { appIconUrl } from './model.js';
 	import Spinner from './Spinner.svelte';
+	import type { AppEntry } from '#lib/types.js';
 </script>
 
-{#snippet icon(app)}
+{#snippet icon(app: AppEntry)}
 	{#if appIconUrl(app.key)}<img alt="" src={appIconUrl(app.key)} />{:else}<span>
 			{app.icon}
 		</span>{/if}

@@ -1,8 +1,8 @@
-<script>
+<script lang="ts">
 	import { checkScreen } from '#lib/state/index.js';
 	import { Button } from '#lib/components/ui/index.js';
 
-	const focus = (button) => button.focus();
+	const focus = (button: HTMLElement) => button.focus();
 </script>
 
 <!-- "Checking for updates": covers the whole app until the check (and any updates it found) are done -->

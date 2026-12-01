@@ -1,6 +1,6 @@
 <!-- The name bar: the app's name, version and platform in the top-left corner of the window, and "Check for updates"
      on the right. -->
-<script>
+<script lang="ts">
 	import ICON from '#lib/assets/brand/name-bar.png';
 	import { checkButton, hub } from '#lib/state/index.js';
 	import { checkFromButton } from '#lib/components/hub/index.js';

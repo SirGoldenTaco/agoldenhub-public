@@ -147,7 +147,7 @@ function placement(w: BrowserWindow, fileName?: string) {
 	let saved: unknown = null;
 	try {
 		saved = readJson(file);
-	} catch (e) {}
+	} catch {}
 	try {
 		const b = isRecord(saved) && isRecord(saved.b) ? saved.b : null;
 		if (isRecord(saved) && b) {
@@ -187,12 +187,12 @@ function placement(w: BrowserWindow, fileName?: string) {
 						w.once('show', () => {
 							try {
 								w.maximize();
-							} catch (e) {}
+							} catch {}
 						});
 				}
 			}
 		}
-	} catch (e) {}
+	} catch {}
 	let t: ReturnType<typeof setTimeout> | undefined;
 	const write = () => {
 		try {
@@ -201,7 +201,7 @@ function placement(w: BrowserWindow, fileName?: string) {
 				b = max ? w.getNormalBounds() : w.getBounds(),
 				d = screen.getDisplayMatching(max ? w.getBounds() : b);
 			fs.writeFileSync(file, JSON.stringify({ b, max, display: String(d.id), db: d.bounds }));
-		} catch (e) {}
+		} catch {}
 	};
 	const later = () => {
 		clearTimeout(t);

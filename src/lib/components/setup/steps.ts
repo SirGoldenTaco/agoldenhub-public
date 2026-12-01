@@ -1,5 +1,6 @@
 // The screens of the start setup between the welcome and "All set": each shows one of the Settings cards, live (the same
 // component as in Settings, so what it sets is what Settings shows), in the order Settings shows them, Updates last.
+import type { Component } from 'svelte';
 import { hub } from '#lib/state/index.js';
 import ClaudeCard from '../ClaudeCard.svelte';
 import DisplayCard from '../DisplayCard.svelte';
@@ -7,9 +8,20 @@ import GeneralSettings from '../GeneralSettings.svelte';
 import UpdatesCard, { heading as updatesHeading } from '../UpdatesCard.svelte';
 import { texts } from './texts.js';
 
-/** @type {{ title: string, component: import("svelte").Component<any>, boxed?: boolean, ready?: () => boolean }[]}
- * boxed: the component is rows without a card of their own. ready: false until it has something to show. */
-export const settingsSteps = [
+export type SettingsStep = {
+	title: string;
+	/** false until it has something to show */
+	ready?: () => boolean;
+} & (
+	| {
+			/** the component is rows without a card of their own */
+			boxed: true;
+			component: Component<Record<string, never>>;
+	  }
+	| { boxed?: false; component: Component<{ heading?: boolean }> }
+);
+
+export const settingsSteps: SettingsStep[] = [
 	{
 		title: texts.general,
 		component: GeneralSettings,

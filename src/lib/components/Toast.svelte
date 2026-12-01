@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
 	import { textSize, toastState } from '#lib/state/index.js';
 	import { Button } from '#lib/components/ui/index.js';
 </script>

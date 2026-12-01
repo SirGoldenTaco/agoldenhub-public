@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
 	import { Button } from '#lib/components/ui/index.js';
 	import { overlays } from '#lib/state/index.js';
 	import { clearOpenUpdateLog } from './updating.js';
@@ -6,7 +6,7 @@
 	const close = () => (overlays.updateLog = null);
 
 	// opens at the newest lines
-	function toBottom(lines) {
+	function toBottom(lines: HTMLElement) {
 		lines.scrollTop = lines.scrollHeight;
 	}
 </script>

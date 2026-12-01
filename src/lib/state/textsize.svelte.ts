@@ -9,41 +9,40 @@ const TOAST_MS = 1200;
 const WHEEL_PAUSE_MS = 90;
 
 class TextSize {
-	zoom = $state(parseFloat(read(STORAGE_KEY)) || 1);
+	zoom = $state(parseFloat(read(STORAGE_KEY) ?? '') || 1);
 	/** null until the first change (there is no toast yet), then whether the toast is showing */
-	toastVisible = $state(null);
+	toastVisible = $state<boolean | null>(null);
 	#toastTimer = new Timer();
 
-	get percent() {
+	get percent(): string {
 		return `${Math.round(this.zoom * 100)}%`;
 	}
 
 	/** Zooms the page and remembers the size. Done at once, not in an effect: other code measures the zoom. */
-	apply() {
-		document.documentElement.style.zoom = this.zoom;
+	apply(): void {
+		document.documentElement.style.zoom = String(this.zoom);
 		// for CSS that wants a size on screen, not in zoomed pixels: calc(10px / var(--text-zoom, 1))
-		document.documentElement.style.setProperty('--text-zoom', this.zoom);
+		document.documentElement.style.setProperty('--text-zoom', String(this.zoom));
 		write(STORAGE_KEY, this.zoom);
 	}
 
-	bigger() {
+	bigger(): void {
 		this.#step(1);
 	}
 
-	smaller() {
+	smaller(): void {
 		this.#step(-1);
 	}
 
-	reset() {
+	reset(): void {
 		this.#change(1);
 	}
 
 	/**
-	 * @param {string} key a KeyboardEvent's `key`, pressed together with Ctrl
-	 * @param {string} [code] its `code`, for the number pad
-	 * @returns {boolean} whether it is one of the text size keys
+	 * `key` is a KeyboardEvent's `key`, pressed together with Ctrl; `code` its `code`, for the number pad.
+	 * Returns whether it is one of the text size keys.
 	 */
-	key(key, code) {
+	key(key: string, code?: string): boolean {
 		if (key === '+' || key === '=' || code === 'NumpadAdd') this.bigger();
 		else if (key === '-' || key === '_' || code === 'NumpadSubtract') this.smaller();
 		else if (key === '0' || code === 'Numpad0') this.reset();
@@ -52,10 +51,10 @@ class TextSize {
 	}
 
 	/**
-	 * Ctrl + / Ctrl - / Ctrl 0 and Ctrl + mouse wheel, anywhere on the page. Started once, by src/lib/host.js.
-	 * @returns {() => void} stops listening
+	 * Ctrl + / Ctrl - / Ctrl 0 and Ctrl + mouse wheel, anywhere on the page. Started once, by src/lib/host.ts.
+	 * Returns what stops listening.
 	 */
-	listen() {
+	listen(): () => void {
 		let lastWheelStep = 0;
 		const stopKeys = on(
 			document,
@@ -88,7 +87,7 @@ class TextSize {
 	}
 
 	/** one step up (+1) or down (-1) from the step closest to the current size */
-	#step(direction) {
+	#step(direction: number): void {
 		let nearest = 0;
 		for (let index = 0; index < STEPS.length; index++)
 			if (Math.abs(STEPS[index] - this.zoom) < Math.abs(STEPS[nearest] - this.zoom))
@@ -98,7 +97,7 @@ class TextSize {
 	}
 
 	/** a change the user asked for: applied, then announced by the toast */
-	#change(zoom) {
+	#change(zoom: number): void {
 		this.zoom = zoom;
 		this.apply();
 		this.toastVisible = true;

@@ -4,7 +4,9 @@ import { LNX, run } from '../base/index.js';
 import fs from 'node:fs';
 import { aghelper as AH, lnx } from '../platform/index.js';
 import { save } from '../core/settings.js';
-const helperStart = (): void => AH.start();
+const helperStart = (): void => {
+	AH.start();
+};
 const helperAsk = (cmd: string, ms?: number): Promise<string | null> => AH.ask(cmd, ms);
 let procsAt = 0,
 	procsBusy: Promise<Set<string>> | null = null,

@@ -10,7 +10,7 @@ const LONGEST_VEIL = 4000;
 
 /** Call while a component is being set up (SetupCard): the setup opens once every screen has something to show (the
  * app rows wait for the app's answer), or once it is known they won't (no app to answer: a plain browser). */
-export function firstRun() {
+export function firstRun(): void {
 	if (isSetupDone()) {
 		veil(false);
 		return;

@@ -1,20 +1,24 @@
 // What the buttons of the Apps tab do, and keeping the list up to date.
 import { tick } from 'svelte';
 import { AGC } from '#lib/claude/index.js';
+import { asString, asStrings, errorMessage } from '#lib/guards.js';
 import { hub, overlays, toast } from '#lib/state/index.js';
+import type { WhatsNewContent } from '#lib/state/hub.svelte.js';
 import { writeJson } from '#lib/storage.js';
 import { sleep } from '#lib/timer.js';
-import { call } from './bridge.js';
+import { type BooleanSetting, parseHubInfo } from '#lib/types.js';
+import { call, callRecord } from './bridge.js';
 import { isDesktop, tidyVersion } from './model.js';
 
-export async function load(fresh) {
+export async function load(fresh?: boolean): Promise<void> {
 	try {
-		const info = await call('status', { fresh: !!fresh });
+		const info = parseHubInfo(await call('status', { fresh: !!fresh }));
+		if (!info) throw new Error("The app's answer couldn't be read.");
 		hub.receive(info);
 		hub.error = null;
 		writeJson('hub.last', info);
 	} catch (e) {
-		hub.error = e.message;
+		hub.error = errorMessage(e);
 	}
 }
 
@@ -22,7 +26,7 @@ export async function load(fresh) {
 in front), right away when it comes back, and just after Open / Stop, so Open turns into Stop / Force close */
 let polling = false,
 	pollAgain = false;
-export async function pollRunning() {
+export async function pollRunning(): Promise<void> {
 	if (!hub.apps.length) return;
 	if (polling) {
 		pollAgain = true;
@@ -30,13 +34,13 @@ export async function pollRunning() {
 	} // one is on its way: ask again once it's back (its answer may be from before)
 	polling = true;
 	try {
-		const answer = await call('running', {});
-		const running = new Set(answer.keys || []);
+		const answer = await callRecord('running', {});
+		const running = new Set(asStrings(answer.keys));
 		for (const app of hub.apps) {
 			const isRunning = running.has(app.key);
 			if (!!app.running !== isRunning) app.running = isRunning;
 		}
-	} catch (e) {
+	} catch {
 	} finally {
 		polling = false;
 		if (pollAgain) {
@@ -46,25 +50,25 @@ export async function pollRunning() {
 	}
 }
 
-export const inView = () =>
+export const inView = (): boolean =>
 	document.visibilityState === 'visible' && (!isDesktop(hub.info.platform) || document.hasFocus());
 
 /** shows a failed button's reason */
-async function guarded(action) {
+async function guarded(action: () => Promise<unknown>): Promise<void> {
 	try {
 		await action();
 	} catch (err) {
-		toast(err.message, 6000);
+		toast(errorMessage(err), 6000);
 	}
 }
 
 /* Opening an app (the tiles at the top, Open on a card, the tile pop-up): right away its tile / button shows it's
 starting and can't be pressed again; once its program is running, "aGoldenX is open"; nothing after 15 seconds, or No
 in Windows' administrator prompt: it says so. Only this PC is asked (which apps run); nothing goes online. */
-export async function openApp(key) {
+export async function openApp(key: string): Promise<void> {
 	const app = hub.find(key);
 	if (!app || hub.starting[key]) return;
-	const end = (message, ms) => {
+	const end = (message: string, ms?: number): void => {
 		delete hub.starting[key];
 		if (message) toast(message, ms || 6000, true);
 	};
@@ -72,25 +76,26 @@ export async function openApp(key) {
 	const before = app.last;
 	app.last = Date.now(); // its tile goes right after the running ones at once
 	hub.starting[key] = true;
-	let answer;
+	let answer: Record<string, unknown>;
 	try {
-		answer = await call('open', { key });
+		answer = await callRecord('open', { key });
 	} catch (err) {
 		app.last = before;
-		end(`${app.name} didn't start: ${err.message}`, 9000);
+		end(`${app.name} didn't start: ${errorMessage(err)}`, 9000);
 		return;
 	}
-	if (answer && answer.cancelled) {
+	const note = asString(answer.note);
+	if (answer.cancelled) {
 		app.last = before;
 		end(`Cancelled in Windows' prompt: ${app.name} wasn't opened.`, 8000);
 		return;
 	}
 	if (!isDesktop(hub.info.platform)) {
-		end(answer && answer.note ? answer.note : '', 5000);
+		end(note, 5000);
 		return;
 	} // the phone: Android opens it right away
-	if (wasRunning || (answer && answer.front)) {
-		end(answer && answer.note ? answer.note : `${app.name} is open`, 5000);
+	if (wasRunning || answer.front) {
+		end(note || `${app.name} is open`, 5000);
 		pollRunning();
 		return;
 	}
@@ -98,92 +103,87 @@ export async function openApp(key) {
 	while (Date.now() - startedAt < 15000) {
 		await sleep(700);
 		try {
-			const running = await call('running', {});
-			if ((running.keys || []).includes(key)) {
+			const running = await callRecord('running', {});
+			if (asStrings(running.keys).includes(key)) {
 				app.running = true;
 				end(`${app.name} is open`, 5000);
 				pollRunning();
 				return;
 			}
-		} catch (e) {}
+		} catch {}
 	}
 	end(
-		`${app.name} didn't start${
-			answer && answer.note ? ` (${answer.note})` : ' (nothing was running 15 seconds later)'
-		}.`,
+		`${app.name} didn't start${note ? ` (${note})` : ' (nothing was running 15 seconds later)'}.`,
 		10000
 	);
 	pollRunning();
 }
 
-/** @param {"files" | "folder"} which the folder the app saves its files in, or the one it is installed in */
-export const openFolder = (key, which) =>
+/** `which`: the folder the app saves its files in, or the one it is installed in */
+export const openFolder = (key: string, which: 'files' | 'folder'): Promise<void> =>
 	guarded(async () => {
-		const answer = await call('folder', {
+		const answer = await callRecord('folder', {
 			key,
 			kind: which === 'files' ? 'files' : 'install'
 		});
-		if (answer && answer.note) toast(answer.note, 5000);
+		if (answer.note) toast(asString(answer.note), 5000);
 	});
 
-export const openGitHub = (key) =>
-	guarded(() =>
-		call('link', {
-			url: `https://github.com/SirGoldenTaco/${hub.find(key).repo}`
-		})
-	);
+export const openGitHub = (key: string): Promise<void> =>
+	guarded(async () => {
+		const app = hub.find(key);
+		if (app) await call('link', { url: `https://github.com/SirGoldenTaco/${app.repo}` });
+	});
 
-export const locate = (key) =>
+export const locate = (key: string): Promise<void> =>
 	guarded(async () => {
 		await call('locate', { key });
 		await load(false);
 	});
 
-/** @param {"pick" | "default"} choice */
-export const setInstallDir = (choice) =>
+export const setInstallDir = (choice: 'pick' | 'default'): Promise<void> =>
 	guarded(async () => {
 		await call('settings', { installDir: choice });
 		await load();
 	});
 
 /** greys a button out (with other words on it, if given) until the returned function is called */
-export function hold(id, label) {
+export function hold(id: string, label?: string): () => void {
 	hub.held[id] = { label };
 	return () => {
 		delete hub.held[id];
 	};
 }
 
-export const uninstall = (key) =>
+export const uninstall = (key: string): Promise<void> =>
 	guarded(async () => {
 		const release = hold(`${key}:uninstall`);
-		const answer = await call('uninstall', { key }).finally(() => {
+		const answer = await callRecord('uninstall', { key }).finally(() => {
 			release();
 			delete hub.progress[key];
 		});
-		if (answer && answer.note) toast(answer.note, 6000);
+		if (answer.note) toast(asString(answer.note), 6000);
 		await load(false);
 	});
 
-/** @param {"stop" | "forceClose"} action */
-export const closeApp = (key, action) =>
+export const closeApp = (key: string, action: 'stop' | 'forceClose'): Promise<void> =>
 	guarded(async () => {
 		const release = hold(`${key}:${action}`, action === 'stop' ? 'Stopping…' : 'Closing…');
-		const answer = await call(action, { key }).finally(release);
-		if (answer && answer.note) toast(answer.note, 5000);
+		const answer = await callRecord(action, { key }).finally(release);
+		if (answer.note) toast(asString(answer.note), 5000);
 		const app = hub.find(key);
-		if (app && !(answer && answer.cancelled)) app.running = false; // Open is back right away; the check below puts Stop back if it's still running
+		if (app && !answer.cancelled) app.running = false; // Open is back right away; the check below puts Stop back if it's still running
 		await pollRunning();
 	});
 
 /* ✨ What's new: what changed between the version you have and the newest, put in plain words by Claude (with your
 own key, Settings → Claude) from the changes' own descriptions */
-export const whatsNew = (key) =>
+export const whatsNew = (key: string): Promise<void> =>
 	guarded(async () => {
 		const app = hub.find(key);
 		if (!app) return;
 		// new on the card: added at its end; the next list from the app puts it in its place above the buttons
-		const show = (content) => {
+		const show = (content: WhatsNewContent): void => {
 			const atEnd = hub.whatsNew[key] ? hub.whatsNew[key].atEnd : true;
 			hub.whatsNew[key] = { ...content, atEnd };
 		};
@@ -193,12 +193,12 @@ export const whatsNew = (key) =>
 		}
 		show({ kind: 'reading' });
 		try {
-			const answer = await call('changes', {
+			const answer = await callRecord('changes', {
 				repo: app.repo,
 				from: tidyVersion(app.version),
 				to: tidyVersion(app.latest)
 			});
-			const changes = answer.commits || [];
+			const changes = asStrings(answer.commits);
 			if (!changes.length) {
 				show({ kind: 'none' });
 				return;
@@ -228,13 +228,13 @@ export const whatsNew = (key) =>
 				html: AGC.md(AGC.text(reply))
 			});
 		} catch (error) {
-			show({ kind: 'error', message: error.message });
+			show({ kind: 'error', message: errorMessage(error) });
 		}
 	});
 
 /** a card's "Run as administrator" switch was flipped: turning it on shows what it means and needs "Turn it on". The
 switch shows what is being asked meanwhile, and goes back to what is really set when that didn't happen. */
-export async function setAdmin(key, wanted) {
+export async function setAdmin(key: string, wanted: boolean): Promise<void> {
 	const app = hub.find(key);
 	if (!app) return;
 	hub.adminSwitch[key] = wanted;
@@ -246,7 +246,7 @@ export async function setAdmin(key, wanted) {
 			if (!(await overlays.askAdmin(app))) return;
 			hub.adminSwitch[key] = true;
 		}
-		const answer = await call('settings', { admin: { key, on: wanted } });
+		const answer = await callRecord('settings', { admin: { key, on: wanted } });
 		const now = hub.find(key);
 		if (now) now.admin = !!answer.admin;
 		toast(
@@ -255,14 +255,14 @@ export async function setAdmin(key, wanted) {
 				: 'It opens normally again.'
 		);
 	} catch (error) {
-		toast(error.message);
+		toast(errorMessage(error));
 	} finally {
 		delete hub.adminSwitch[key];
 	}
 }
 
 // what's said when a switch in Settings is turned on or off (the others say nothing)
-const SETTING_NOTES = {
+const SETTING_NOTES: Partial<Record<BooleanSetting, { on: string; off: string; ms?: number }>> = {
 	notify: {
 		on: "You'll get a notification when an app has an update.",
 		off: 'Update notifications are off.'
@@ -285,7 +285,7 @@ const SETTING_NOTES = {
 
 /** a switch in Settings (notify, startup, useTrack, shortcut, menu, root, auto): shown at once, then saved by the app;
  * one that didn't take goes back. Then the status is asked again. */
-export async function changeSetting(setting, on) {
+export async function changeSetting(setting: BooleanSetting, on: boolean): Promise<void> {
 	const before = hub.info[setting];
 	hub.info = { ...hub.info, [setting]: on };
 	try {
@@ -294,13 +294,13 @@ export async function changeSetting(setting, on) {
 		if (note) toast(on ? note.on : note.off, note.ms);
 	} catch (err) {
 		hub.info = { ...hub.info, [setting]: before };
-		toast(err.message);
+		toast(errorMessage(err));
 	}
 	load(false);
 }
 
 /** a change in the rows the desktop app adds to Settings (desktop/tray.js, in #settings-host): it saves them itself,
  * and the status is asked again */
-export function onHostChange(event) {
-	if (event.target.closest?.('#settings-host')) load(false);
+export function onHostChange(event: Event): void {
+	if (event.target instanceof Element && event.target.closest('#settings-host')) load(false);
 }

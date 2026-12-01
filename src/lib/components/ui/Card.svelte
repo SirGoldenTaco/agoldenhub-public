@@ -1,6 +1,14 @@
-<script>
-	/** @type {{ highlighted?: boolean, heading?: string, class?: any, children?: import("svelte").Snippet, [key: string]: any }} */
-	let { highlighted = false, heading, class: extraClass, children, ...rest } = $props();
+<script lang="ts">
+	import type { Snippet } from 'svelte';
+	import type { HTMLAttributes } from 'svelte/elements';
+
+	interface Props extends HTMLAttributes<HTMLDivElement> {
+		highlighted?: boolean;
+		heading?: string;
+		children?: Snippet;
+	}
+
+	let { highlighted = false, heading, class: extraClass, children, ...rest }: Props = $props();
 </script>
 
 <div class={['card', highlighted && 'upd', extraClass]} {...rest}>

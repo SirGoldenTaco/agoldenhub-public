@@ -42,13 +42,13 @@ function createWindow() {
 	});
 	state.win = win;
 	win.webContents.setWindowOpenHandler(({ url }) => {
-		if (isWebUrl(url)) shell.openExternal(url);
+		if (isWebUrl(url)) void shell.openExternal(url);
 		return { action: 'deny' };
 	});
 	win.webContents.on('will-navigate', (e, url) => {
 		if (!isInternalNavigation(url, win.webContents.getURL())) e.preventDefault();
 	});
-	win.loadFile(UI_INDEX);
+	void win.loadFile(UI_INDEX);
 	trayAttach(win, {
 		name: 'aGoldenHub',
 		tray: () => state.tray
@@ -65,7 +65,7 @@ function createWindow() {
 	win.on('focus', () => {
 		if (Date.now() - focusAt < 60000) return;
 		focusAt = Date.now();
-		refreshPage();
+		void refreshPage();
 	});
 }
 

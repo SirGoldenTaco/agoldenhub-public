@@ -43,7 +43,7 @@ async function statusNow(fresh: boolean): Promise<Status> {
 		staleAskedAt = Date.now();
 		fetchLatest()
 			.then(() => {
-				refreshPage();
+				void refreshPage();
 			})
 			.catch(() => {});
 	}

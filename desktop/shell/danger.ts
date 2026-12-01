@@ -370,7 +370,9 @@ async function handle(v: unknown) {
 			own ? '' : softFolder(file)
 		);
 	}
-	setTimeout(() => app.exit(0), 150); // straight out: no "close to the tray", no "ask before quitting"
+	setTimeout(() => {
+		app.exit(0);
+	}, 150); // straight out: no "close to the tray", no "ask before quitting"
 	return { ok: true };
 }
 

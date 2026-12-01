@@ -1,7 +1,10 @@
 // The list of apps and everything the Apps tab (and the app rows of Settings) shows about it.
 import { read, write } from '#lib/storage.js';
+import { emptyHubInfo } from '#lib/types.js';
+import type { AppEntry, HubInfo, InstallProgress } from '#lib/types.js';
 import {
 	VIEWS,
+	type View,
 	ago,
 	appStatus,
 	launcherOrder,
@@ -10,41 +13,53 @@ import {
 } from '#lib/components/hub/model.js';
 
 const VIEW_KEY = 'hub.view';
-function readView() {
+function readView(): View {
 	const saved = read(VIEW_KEY);
-	return VIEWS.some((view) => view.value === saved) ? saved : 'cards';
+	return VIEWS.find((view) => view.value === saved)?.value ?? 'cards';
 }
+
+/** what the "✨ What's new" part of an app's card says */
+export type WhatsNewContent =
+	| { kind: 'nokey' }
+	| { kind: 'reading' }
+	| { kind: 'none' }
+	| { kind: 'answer'; version: string; html: string }
+	| { kind: 'error'; message: string };
+export type WhatsNew = WhatsNewContent & {
+	/** added at the end of the card (the next list from the app puts it in its place) */
+	atEnd: boolean;
+};
 
 class HubStore {
 	/** the last answer to "status", as it came (its apps are kept, and changed, in `apps`) */
-	info = $state.raw({});
-	apps = $state([]);
+	info = $state.raw<HubInfo>(emptyHubInfo());
+	apps = $state<AppEntry[]>([]);
 	/** why the last "status" failed; null when it didn't */
-	error = $state(null);
+	error = $state<string | null>(null);
 
 	/** has a list arrived at least once? Until then: "Loading…", and no view buttons or setting rows */
 	drawn = $state(false);
 	/** the time "Last checked … ago" is counted from; moved on regularly by start.js */
 	now = $state(Date.now());
 
-	view = $state(readView());
+	view = $state<View>(readView());
 	/** Tiles view: the key of the app opened as a pop-up */
 	openTile = $state('');
 	/** what the search box holds */
 	search = $state('');
 
 	/** key -> { pct, text } while installing or uninstalling */
-	progress = $state({});
+	progress = $state<Record<string, InstallProgress | undefined>>({});
 	/** key -> true while installing */
-	busy = $state({});
+	busy = $state<Record<string, boolean | undefined>>({});
 	/** key -> true from pressing Open until its program runs */
-	starting = $state({});
+	starting = $state<Record<string, boolean | undefined>>({});
 	/** key -> what the "✨ What's new" part of its card says */
-	whatsNew = $state({});
+	whatsNew = $state<Record<string, WhatsNew | undefined>>({});
 	/** "key:action" -> { label? }: a pressed button, greyed out (with other words on it) until its action is done */
-	held = $state({});
+	held = $state<Record<string, { label?: string } | undefined>>({});
 	/** key -> what the card's "Run as administrator" switch shows while it differs from what is set (asking, saving) */
-	adminSwitch = $state({});
+	adminSwitch = $state<Record<string, boolean | undefined>>({});
 
 	/** what the list is filtered by */
 	query = $derived(this.search.trim().toLowerCase());
@@ -78,31 +93,31 @@ class HubStore {
 			: `aGoldenHub ${this.#tidy}${this.#phoneNote ? ` · ${this.#phoneNote}` : ''}`
 	);
 
-	find(key) {
+	find(key: string): AppEntry | undefined {
 		return this.apps.find((app) => app.key === key);
 	}
 
 	/** a new answer to "status" */
-	receive(info) {
+	receive(info: HubInfo): void {
 		this.info = info;
-		this.apps = info.apps || [];
+		this.apps = info.apps;
 		this.drawn = true;
 		if (this.openTile && !this.find(this.openTile)) this.openTile = '';
 		// a "✨ What's new" that was added at the end of its card moves to its place above the buttons
-		for (const entry of Object.values(this.whatsNew)) entry.atEnd = false;
+		for (const entry of Object.values(this.whatsNew)) if (entry) entry.atEnd = false;
 	}
 
-	setView(view) {
+	setView(view: View): void {
 		this.view = view;
 		this.openTile = '';
 		write(VIEW_KEY, view);
 	}
 
-	showTile(key) {
+	showTile(key: string): void {
 		this.openTile = key;
 	}
 
-	closeTile() {
+	closeTile(): void {
 		this.openTile = '';
 	}
 }

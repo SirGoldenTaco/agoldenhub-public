@@ -227,7 +227,7 @@ const calls: CallTable = {
 			if (argBool(req, 'on') && adminCan(x.key).length) admin[x.key] = true;
 			else delete admin[x.key];
 			save();
-			return { admin: !!admin[x.key] };
+			return { admin: admin[x.key] };
 		}
 		// Settings → Install new apps in: a folder you pick, or "" for the default (C:\Users\<you>\aGolden). Apps already installed stay
 		// where they are and are updated there; only new installs go to the new place.

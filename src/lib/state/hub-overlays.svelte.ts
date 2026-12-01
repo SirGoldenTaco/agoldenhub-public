@@ -1,5 +1,19 @@
 // What shows over the page: the toast, the "Checking for updates" screen, the administrator question, the update log.
 import { Timer } from '#lib/timer.js';
+import type { AppEntry } from '#lib/types.js';
+
+/** the "Apps: ..." line of the check screen: an optional bold start, then the rest */
+export interface AppsLine {
+	bold: string;
+	rest: string;
+}
+
+/** the "Run it as administrator?" question */
+export interface AdminQuestion {
+	name: string;
+	can: string[];
+	answer: (yes: boolean) => void;
+}
 
 class Toast {
 	message = $state('');
@@ -7,7 +21,7 @@ class Toast {
 	closable = $state(false);
 	#timer = new Timer();
 
-	show(message, ms, closable) {
+	show(message: string, ms?: number, closable?: boolean): void {
 		// while the check screen covers the page, messages go on it
 		if (checkScreen.open) {
 			checkScreen.note = message;
@@ -19,7 +33,7 @@ class Toast {
 		this.#timer.start(() => (this.shown = false), ms || 3500);
 	}
 
-	close() {
+	close(): void {
 		this.#timer.stop();
 		this.shown = false;
 		this.closable = false;
@@ -30,15 +44,15 @@ class CheckScreen {
 	open = $state(false);
 	done = $state(false);
 	title = $state('Checking for updates…');
-	/** the "Apps: ..." line: an optional bold start, then the rest; null: the line is empty */
-	appsLine = $state.raw(null);
+	/** null: the line is empty */
+	appsLine = $state.raw<AppsLine | null>(null);
 	note = $state('');
 	barShown = $state(false);
-	barWidth = $state(null);
+	barWidth = $state<string | null>(null);
 	/** set while "Update all" / "Later" are offered */
-	answer = $state.raw(null);
+	answer = $state.raw<((updateAll: boolean) => void) | null>(null);
 
-	show() {
+	show(): void {
 		this.open = true;
 		this.done = false;
 		this.title = 'Checking for updates…';
@@ -47,17 +61,17 @@ class CheckScreen {
 		this.barShown = false;
 	}
 
-	hide() {
+	hide(): void {
 		this.open = false;
 	}
 
-	progress(pct) {
+	progress(pct: number): void {
 		this.barShown = true;
 		this.barWidth = `${Math.max(3, pct)}%`;
 	}
 
-	/** @returns {Promise<boolean>} true: "Update all" */
-	offerUpdate() {
+	/** resolves true for "Update all" */
+	offerUpdate(): Promise<boolean> {
 		return new Promise((resolve) => {
 			this.answer = (updateAll) => {
 				this.answer = null;
@@ -68,13 +82,12 @@ class CheckScreen {
 }
 
 class Overlays {
-	/** the "Run it as administrator?" question: { name, can, answer(yes) } */
-	adminQuestion = $state.raw(null);
-	/** the update log while it's open: { text } */
-	updateLog = $state(null);
+	adminQuestion = $state.raw<AdminQuestion | null>(null);
+	/** the update log while it's open */
+	updateLog = $state<{ text: string } | null>(null);
 
-	/** @returns {Promise<boolean>} true for "Turn it on"; ✕, Esc, Cancel or a click outside -> false */
-	askAdmin(app) {
+	/** resolves true for "Turn it on"; ✕, Esc, Cancel or a click outside -> false */
+	askAdmin(app: AppEntry): Promise<boolean> {
 		return new Promise((resolve) => {
 			this.adminQuestion = {
 				name: app.name,
@@ -97,7 +110,7 @@ class CheckButton {
 	#fade = new Timer();
 	#reset = new Timer();
 
-	start() {
+	start(): void {
 		this.#fade.stop();
 		this.#reset.stop();
 		this.busy = true;
@@ -106,7 +119,7 @@ class CheckButton {
 	}
 
 	/** shows how it went for a moment, then fades back to the usual words */
-	finish(result) {
+	finish(result: string): void {
 		this.busy = false;
 		this.label = result;
 		this.#fade.start(() => {
@@ -123,4 +136,5 @@ export const checkScreen = new CheckScreen();
 export const checkButton = new CheckButton();
 export const overlays = new Overlays();
 
-export const toast = (message, ms, closable) => toastState.show(message, ms, closable);
+export const toast = (message: string, ms?: number, closable?: boolean): void =>
+	toastState.show(message, ms, closable);

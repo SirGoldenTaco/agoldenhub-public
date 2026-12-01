@@ -13,7 +13,7 @@ import { helperAsk, helperStart } from './procs.js';
 const usedCache: Record<string, { at: number; t: number }> = {};
 // NOTE_USE: whether aGoldenHub keeps (saves) which apps you open and use. Off: apps opened from here this session are
 // remembered in memory only (openedNow), and nothing about use is written.
-const NOTE_USE = (): boolean => !!D.useTrack;
+const NOTE_USE = (): boolean => D.useTrack;
 const openedNow: Record<string, number> = {};
 const noted = (k: string): number =>
 	Math.max(

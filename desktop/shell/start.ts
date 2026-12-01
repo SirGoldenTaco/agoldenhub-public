@@ -77,7 +77,7 @@ async function backgroundCheck() {
 	});
 	n.on('click', showWindow);
 	n.show();
-	refreshPage();
+	void refreshPage();
 }
 
 /** Once Electron is ready: the first window, the tray icon and the regular checks. */
@@ -121,8 +121,10 @@ export function start() {
 	app.setAppUserModelId('ca.sirgoldentaco.agoldenhub.public');
 	registerCalls();
 	app.on('second-instance', showWindow);
-	app.whenReady().then(onReady);
-	app.on('window-all-closed', () => app.quit());
+	void app.whenReady().then(onReady);
+	app.on('window-all-closed', () => {
+		app.quit();
+	});
 	app.on('before-quit', quit);
 	return true;
 }

@@ -1,13 +1,14 @@
 // What can be worked out from the list of apps alone: statuses, order, and the words shown about versions.
+import type { AppEntry, Platform } from '#lib/types.js';
 
 // each app's own icon (small copies, so the list looks the same on Windows and Android), inlined into the page
-const appIcons = import.meta.glob('#lib/assets/apps/*.png', {
+const appIcons = import.meta.glob<string>('#lib/assets/apps/*.png', {
 	eager: true,
 	import: 'default'
 });
 
 /** the icon of the app with this key, or undefined (the card then shows the app's emoji) */
-export function appIconUrl(key) {
+export function appIconUrl(key: string): string | undefined {
 	return appIcons[`/src/lib/assets/apps/${key}.png`];
 }
 
@@ -18,9 +19,10 @@ export const VIEWS = [
 	{ value: 'grid', label: 'Grid' },
 	{ value: 'list', label: 'List' },
 	{ value: 'tiles', label: 'Tiles' }
-];
+] as const;
+export type View = (typeof VIEWS)[number]['value'];
 
-export function ago(time) {
+export function ago(time: number): string {
 	if (!time) return 'never';
 	const seconds = (Date.now() - time) / 1000;
 	if (seconds < 90) return 'just now';
@@ -29,13 +31,13 @@ export function ago(time) {
 	return new Date(time).toLocaleDateString();
 }
 
-const versionNumbers = (version) =>
+const versionNumbers = (version: string): number[] =>
 	String(version || '')
 		.replace(/^v/, '')
 		.split('.')
 		.map((part) => parseInt(part, 10) || 0);
 
-function compareVersions(a, b) {
+function compareVersions(a: string, b: string): number {
 	const x = versionNumbers(a),
 		y = versionNumbers(b);
 	for (let i = 0; i < Math.max(x.length, y.length); i++) {
@@ -45,7 +47,7 @@ function compareVersions(a, b) {
 }
 
 /** "v1.2.0" -> "1.2" */
-export function tidyVersion(version) {
+export function tidyVersion(version: string | null | undefined): string {
 	const parts = String(version || '')
 		.replace(/^v/, '')
 		.split('.');
@@ -54,11 +56,17 @@ export function tidyVersion(version) {
 }
 
 // the computer this runs on: Windows or Linux (both are the desktop app; `platform` says which)
-export const isDesktop = (platform) => platform === 'windows' || platform === 'linux';
-const desktopName = (platform) => (platform === 'linux' ? 'Linux' : 'Windows');
+export const isDesktop = (platform: Platform | ''): boolean =>
+	platform === 'windows' || platform === 'linux';
+const desktopName = (platform: Platform | ''): string =>
+	platform === 'linux' ? 'Linux' : 'Windows';
 
-/** @returns {{ kind: "na"|"none"|"self"|"upd"|"ok"|"unk", label: string, pill: string }} */
-export function appStatus(app, platform) {
+export type StatusKind = 'na' | 'none' | 'self' | 'upd' | 'ok' | 'unk';
+
+export function appStatus(
+	app: AppEntry,
+	platform: Platform | ''
+): { kind: StatusKind; label: string; pill: string } {
 	if (!app.here)
 		return {
 			kind: 'na',
@@ -80,26 +88,26 @@ export function appStatus(app, platform) {
 
 /** the tiles at the top: running apps first, then the most recently opened (from here or anywhere else: its window last
 in front), then list order */
-export function launcherOrder(apps) {
+export function launcherOrder(apps: AppEntry[]): AppEntry[] {
 	return apps
 		.filter((app) => app.here && app.installed && app.key !== 'hub')
 		.map((app, position) => ({
 			app,
 			position,
-			running: !!app.running,
+			running: app.running ? 1 : 0,
 			last: app.last || 0
 		}))
 		.sort((x, y) => y.running - x.running || y.last - x.last || x.position - y.position)
 		.map((entry) => entry.app);
 }
 
-const STATUS_RANK = { upd: 1, ok: 2, self: 2, unk: 2, none: 3, na: 4 };
+const STATUS_RANK: Record<StatusKind, number> = { upd: 1, ok: 2, self: 2, unk: 2, none: 3, na: 4 };
 
 /** the list: aGoldenHub first, then the apps running right now, then apps with an update, then installed ones, then not
 installed, then other-device-only; inside each group the apps you use most first, then list order. `query` (already
 trimmed and lower case) keeps the apps whose name or description holds every word of it. */
-export function listOrder(apps, platform, query) {
-	const rank = (app) =>
+export function listOrder(apps: AppEntry[], platform: Platform | '', query: string): AppEntry[] {
+	const rank = (app: AppEntry): number =>
 		app.key === 'hub'
 			? 0
 			: app.running && app.installed
@@ -123,12 +131,17 @@ export function listOrder(apps, platform, query) {
 		);
 }
 
-const plain = (text) => ({ text, tag: '' });
-const bold = (text) => ({ text, tag: 'b' });
-const bad = (text) => ({ text, tag: 'bad' });
+/** a piece of an app's versions line */
+export interface VersionPart {
+	text: string;
+	tag: '' | 'b' | 'bad';
+}
+const plain = (text: string): VersionPart => ({ text, tag: '' });
+const bold = (text: string): VersionPart => ({ text, tag: 'b' });
+const bad = (text: string): VersionPart => ({ text, tag: 'bad' });
 
 /** the versions line of an app's card, in pieces: plain words, bold versions, errors in red */
-export function versionLine(app, platform) {
+export function versionLine(app: AppEntry, platform: Platform | ''): VersionPart[] {
 	if (!app.here)
 		return [
 			plain(`No ${isDesktop(platform) ? desktopName(platform) : 'Android'} version yet`),
@@ -152,5 +165,5 @@ export function versionLine(app, platform) {
 }
 
 /** Windows: can this app be offered "Run as administrator" at all (installed, not this one, not a service)? */
-export const adminApplies = (app, platform) =>
+export const adminApplies = (app: AppEntry, platform: Platform | ''): boolean =>
 	platform === 'windows' && app.installed && app.key !== 'hub' && !app.service;

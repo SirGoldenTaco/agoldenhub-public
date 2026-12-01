@@ -1,35 +1,43 @@
 // Starting the main screen.
 import { checkScreen, hub, toast } from '#lib/state/index.js';
+import { isRecord } from '#lib/guards.js';
 import { readJson, remove } from '#lib/storage.js';
+import { parseHubInfo } from '#lib/types.js';
 import { inView, load, pollRunning } from './actions.js';
 
 /** window.hubProgress: how far an install or uninstall is */
-export function onProgress(key, pct, text) {
+export function onProgress(key: string, pct: number, text: string): void {
 	hub.progress[key] = { pct, text };
 	if (checkScreen.open) checkScreen.progress(pct);
 }
 
 /** Before the first render: the list from last time, shown right away (the real check replaces it a moment later). */
-export function prepareHub() {
+export function prepareHub(): void {
 	const cached = readJson('hub.last');
-	if (cached && cached.apps && !hub.apps.length) hub.receive(cached);
+	const info = isRecord(cached) && cached.apps ? parseHubInfo(cached) : null;
+	if (info && !hub.apps.length) hub.receive(info);
 }
 
 /** Once the page is on screen. @returns {() => void} stops what is still pending, and the regular checks */
-export function runHub() {
+export function runHub(): () => void {
 	load(false).then(() => {
 		const info = hub.info;
 		if (info.notify && (!info.checkedAt || Date.now() - info.checkedAt > 600000)) return load(true);
 	});
 	// after "Update all" restarted aGoldenHub: what it did, once (also in Settings → Show the update log)
-	let lastAllNote;
+	let lastAllNote: ReturnType<typeof setTimeout> | undefined;
 	const last = readJson('hub.lastAll');
 	remove('hub.lastAll');
-	if (last && Date.now() - last.at < 20 * 60000)
+	if (
+		isRecord(last) &&
+		typeof last.text === 'string' &&
+		Date.now() - Number(last.at) < 20 * 60000
+	) {
+		const summary = last.text;
 		lastAllNote = setTimeout(
 			() =>
 				toast(
-					`Last Update all: ${last.text.replace(
+					`Last Update all: ${summary.replace(
 						' aGoldenHub updates last and restarts now.',
 						''
 					)} (Settings → Show the update log)`,
@@ -37,6 +45,7 @@ export function runHub() {
 				),
 			1500
 		);
+	}
 	const timer = setInterval(() => {
 		hub.now = Date.now(); // "Last checked … ago" moves on
 		if (inView()) pollRunning();

@@ -1,13 +1,20 @@
-<script>
+<script lang="ts">
+	import type { Snippet } from 'svelte';
 	import Button from './Button.svelte';
 
-	/** the app's own pop-up (instead of the system's white message boxes): ✕, Esc or a click outside close it
-	 * @type {{ title: string, onclose: () => void, id?: string, children: import("svelte").Snippet,
-	 *          actions?: import("svelte").Snippet }} */
-	let { title, onclose, id, children, actions } = $props();
+	/** the app's own pop-up (instead of the system's white message boxes): ✕, Esc or a click outside close it */
+	interface Props {
+		title: string;
+		onclose: () => void;
+		id?: string;
+		children: Snippet;
+		actions?: Snippet;
+	}
+
+	let { title, onclose, id, children, actions }: Props = $props();
 	const titleId = $props.id();
 
-	function onkeydowncapture(event) {
+	function onkeydowncapture(event: KeyboardEvent) {
 		if (event.key !== 'Escape') return;
 		event.preventDefault();
 		event.stopPropagation();
@@ -17,7 +24,9 @@
 	// gives the focus back to whatever had it before the pop-up
 	function restoreFocus() {
 		const before = document.activeElement;
-		return () => before?.focus?.();
+		return () => {
+			if (before instanceof HTMLElement || before instanceof SVGElement) before.focus();
+		};
 	}
 </script>
 

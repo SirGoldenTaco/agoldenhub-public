@@ -1,26 +1,25 @@
 // The state of the Danger zone card. Each button is pressed 3 times before the app is asked to do anything.
 
 import { PressToConfirm } from '#lib/confirm.svelte.js';
+import { errorMessage } from '#lib/guards.js';
+import type { DangerAction, DangerBridge, DangerInfo } from './bridge.js';
+import type { DangerTexts } from './texts.js';
 
-/**
- * @import { DangerAction, DangerBridge, DangerInfo } from "./bridge.js"
- * @import { DangerTexts } from "./texts.js"
- */
+interface Offered {
+	action: DangerAction;
+	label: string;
+	why: string;
+}
 
 const PRESSES_NEEDED = 3;
 const DISARM_AFTER_MS = 5000;
 
 /**
  * The buttons this app can offer, in the order they show.
- *
- * @param {DangerInfo} info
- * @param {DangerTexts} texts
- * @returns {{ action: DangerAction, label: string, why: string }[]}
  */
-function offeredActions(info, texts) {
+function offeredActions(info: DangerInfo, texts: DangerTexts): Offered[] {
 	const can = info.can || {};
-	/** @type {{ action: DangerAction, label: string, why: string }[]} */
-	const offered = [];
+	const offered: Offered[] = [];
 	if (can.reset)
 		offered.push({
 			action: 'reset',
@@ -46,19 +45,19 @@ class DangerButton {
 	#presses = new PressToConfirm(PRESSES_NEEDED, DISARM_AFTER_MS);
 	/** the app has been asked and hasn't answered yet (its own pop-up is up) */
 	isRunning = $state(false);
-	#opening;
-	#action;
-	#label;
-	#bridge;
-	#texts;
+	#opening: DangerOpening;
+	#action: DangerAction;
+	#label: string;
+	#bridge: DangerBridge;
+	#texts: DangerTexts;
+	readonly why: string;
 
-	/**
-	 * @param {DangerOpening} opening
-	 * @param {{ action: DangerAction, label: string, why: string }} offered
-	 * @param {DangerBridge} bridge
-	 * @param {DangerTexts} texts
-	 */
-	constructor(opening, { action, label, why }, bridge, texts) {
+	constructor(
+		opening: DangerOpening,
+		{ action, label, why }: Offered,
+		bridge: DangerBridge,
+		texts: DangerTexts
+	) {
 		this.#opening = opening;
 		this.#action = action;
 		this.#label = label;
@@ -67,15 +66,15 @@ class DangerButton {
 		this.#texts = texts;
 	}
 
-	get isArmed() {
+	get isArmed(): boolean {
 		return this.#presses.isArmed;
 	}
 
-	get text() {
+	get text(): string {
 		return this.isArmed ? this.#texts.pressMore(this.#presses.left) : this.#label;
 	}
 
-	press() {
+	press(): void {
 		// the disabled attribute only reaches the DOM a moment later, so it's checked here too
 		if (this.isRunning) return;
 		if (!this.#presses.press()) return;
@@ -90,35 +89,29 @@ class DangerButton {
 			},
 			(error) => {
 				this.isRunning = false;
-				this.#opening.message = this.#texts.failed + ((error && error.message) || error);
+				this.#opening.message = this.#texts.failed + errorMessage(error);
 			}
 		);
 	}
 
-	disarm() {
+	disarm(): void {
 		this.#presses.disarm();
 	}
 }
 
 /** What's under the heading, from one time the card is opened to the next */
 class DangerOpening {
-	/** @type {DangerButton[]} */
-	buttons = $state.raw([]);
+	buttons = $state.raw<DangerButton[]>([]);
 	/** why the last action didn't happen */
 	message = $state('');
 
-	/**
-	 * @param {DangerInfo} info
-	 * @param {DangerBridge} bridge
-	 * @param {DangerTexts} texts
-	 */
-	offer(info, bridge, texts) {
+	offer(info: DangerInfo, bridge: DangerBridge, texts: DangerTexts): void {
 		this.buttons = offeredActions(info, texts).map(
 			(offered) => new DangerButton(this, offered, bridge, texts)
 		);
 	}
 
-	dispose() {
+	dispose(): void {
 		for (const button of this.buttons) button.disarm();
 	}
 }
@@ -128,25 +121,19 @@ export class DangerCard {
 	/**
 	 * Made anew each time the card opens (all buttons ready, no message), so a late answer from an earlier opening
 	 * changes nothing on screen. Null until the first time.
-	 *
-	 * @type {DangerOpening | null}
 	 */
-	opening = $state.raw(null);
-	/** @type {DangerInfo | null} what the app said it can do, once it has answered */
-	#info = null;
-	#bridge;
-	#texts;
+	opening = $state.raw<DangerOpening | null>(null);
+	/** what the app said it can do, once it has answered */
+	#info: DangerInfo | null = null;
+	#bridge: DangerBridge;
+	#texts: DangerTexts;
 
-	/**
-	 * @param {DangerBridge} bridge
-	 * @param {DangerTexts} texts
-	 */
-	constructor(bridge, texts) {
+	constructor(bridge: DangerBridge, texts: DangerTexts) {
 		this.#bridge = bridge;
 		this.#texts = texts;
 	}
 
-	toggle() {
+	toggle(): void {
 		this.isOpen = !this.isOpen;
 		if (!this.isOpen) return;
 		this.dispose();
@@ -163,7 +150,7 @@ export class DangerCard {
 	}
 
 	/** stops the pending timers */
-	dispose() {
+	dispose(): void {
 		this.opening?.dispose();
 	}
 }

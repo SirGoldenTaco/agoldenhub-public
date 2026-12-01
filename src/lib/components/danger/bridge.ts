@@ -1,40 +1,77 @@
-/**
- * @typedef {"reset" | "uninstall" | "uninstallAll"} DangerAction
- * @typedef {{ android?: boolean, can?: Partial<Record<DangerAction, boolean>> }} DangerInfo
- * @typedef {{ ok?: boolean, cancelled?: boolean, note?: string }} DangerResult
- * @typedef {{ info: () => Promise<DangerInfo | null>, run: (action: DangerAction) => Promise<DangerResult> }} DangerBridge
- */
+import { isRecord } from '#lib/guards.js';
+
+export type DangerAction = 'reset' | 'uninstall' | 'uninstallAll';
+export interface DangerInfo {
+	android?: boolean;
+	can?: Partial<Record<DangerAction, boolean>>;
+}
+export interface DangerResult {
+	ok?: boolean;
+	cancelled?: boolean;
+	note?: string;
+}
+export interface DangerBridge {
+	info: () => Promise<DangerInfo | null>;
+	run: (action: DangerAction) => Promise<DangerResult>;
+}
+
+/** what the app said it can do; null when the answer isn't that */
+function parseInfo(raw: unknown): DangerInfo | null {
+	if (!isRecord(raw)) return null;
+	const info: DangerInfo = {};
+	if (typeof raw.android === 'boolean') info.android = raw.android;
+	if (isRecord(raw.can)) {
+		const can: Partial<Record<DangerAction, boolean>> = {};
+		if (typeof raw.can.reset === 'boolean') can.reset = raw.can.reset;
+		if (typeof raw.can.uninstall === 'boolean') can.uninstall = raw.can.uninstall;
+		if (typeof raw.can.uninstallAll === 'boolean') can.uninstallAll = raw.can.uninstallAll;
+		info.can = can;
+	}
+	return info;
+}
+
+/** what the app said happened (an answer that isn't one counts as "nothing to say") */
+function parseResult(raw: unknown): DangerResult {
+	if (!isRecord(raw)) return {};
+	const result: DangerResult = {};
+	if (typeof raw.ok === 'boolean') result.ok = raw.ok;
+	if (typeof raw.cancelled === 'boolean') result.cancelled = raw.cancelled;
+	if (typeof raw.note === 'string') result.note = raw.note;
+	return result;
+}
 
 /**
  * Who does the work: the Android app (AGDanger, Danger.java) or the Windows / Linux app (trayOpt, desktop/danger.js).
  * Either one asks once more in its own pop-up before it does anything.
  *
- * @param {any} host the window
- * @returns {DangerBridge | null} null where neither is there (a plain browser)
+ * @param host the window
+ * @returns null where neither is there (a plain browser)
  */
-export function findDangerBridge(host) {
-	if (host.AGDanger?.run)
+export function findDangerBridge(host: Window): DangerBridge | null {
+	const android = host.AGDanger;
+	if (android?.run)
 		// Android's bridge answers right away, in JSON; its methods must be called on the object itself
 		return {
 			info() {
 				try {
-					return Promise.resolve(JSON.parse(host.AGDanger.info()));
+					return Promise.resolve(parseInfo(JSON.parse(android.info())));
 				} catch {
 					return Promise.resolve(null);
 				}
 			},
 			run(action) {
 				try {
-					return Promise.resolve(JSON.parse(host.AGDanger.run(action)));
+					return Promise.resolve(parseResult(JSON.parse(android.run(action))));
 				} catch (error) {
 					return Promise.resolve({ ok: false, note: String(error) });
 				}
 			}
 		};
-	if (typeof host.trayOpt === 'function')
+	const tray = host.trayOpt;
+	if (typeof tray === 'function')
 		return {
-			info: () => host.trayOpt({ __x: 'danger', v: 'info' }),
-			run: (action) => host.trayOpt({ __x: 'danger', v: action })
+			info: async () => parseInfo(await tray({ __x: 'danger', v: 'info' })),
+			run: async (action) => parseResult(await tray({ __x: 'danger', v: action }))
 		};
 	return null;
 }

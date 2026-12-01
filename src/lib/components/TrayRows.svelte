@@ -1,32 +1,47 @@
-<script module>
+<script module lang="ts">
+	import { asString, isRecord } from '#lib/guards.js';
+
 	// What the desktop app (desktop/tray.js) keeps in tray.json, shared by every copy of these rows on the page.
 	const tray = $state({ min: false, close: false, ask: false });
+	type TrayKey = keyof typeof tray;
+
+	/** takes in what the desktop app says its options are now (only the three switches count) */
+	function takeTray(answer: unknown): void {
+		if (!isRecord(answer)) return;
+		if (typeof answer.min === 'boolean') tray.min = answer.min;
+		if (typeof answer.close === 'boolean') tray.close = answer.close;
+		if (typeof answer.ask === 'boolean') tray.ask = answer.ask;
+	}
+
 	let appDir = $state('');
 	let asked = false;
 
 	/** only the desktop app has trayOpt (desktop/preload.js) */
-	const available = () => typeof window !== 'undefined' && typeof window.trayOpt === 'function';
+	const available = (): boolean =>
+		typeof window !== 'undefined' && typeof window.trayOpt === 'function';
 
-	async function read() {
-		if (asked || !available()) return;
+	async function read(): Promise<void> {
+		const trayOpt = window.trayOpt;
+		if (asked || !trayOpt) return;
 		asked = true;
 		try {
-			Object.assign(tray, await window.trayOpt());
-			appDir = (await window.trayOpt({ __x: 'appdir', v: 'get' }))?.dir || '';
+			takeTray(await trayOpt());
+			const answer = await trayOpt({ __x: 'appdir', v: 'get' });
+			appDir = isRecord(answer) ? asString(answer.dir) : '';
 		} catch {
 			asked = false;
 		}
 	}
 </script>
 
-<script>
+<script lang="ts">
 	import { load } from '#lib/components/hub/index.js';
 	import { onMount } from 'svelte';
 	import { Button, SettingRow, Switch } from './ui/index.js';
 
 	onMount(read);
 
-	const ROWS = /** @type {const} */ ([
+	const ROWS = [
 		[
 			'min',
 			'Minimize to the system tray',
@@ -38,13 +53,12 @@
 			'The X hides the window instead of quitting; quit from the icon next to the clock.'
 		],
 		['ask', 'Ask before quitting', "The X (when it doesn't close to the tray) and Quit ask first."]
-	]);
+	] as const;
 
-	/** @param {'min' | 'close' | 'ask'} key */
-	async function change(key, on) {
+	async function change(key: TrayKey, on: boolean): Promise<void> {
 		tray[key] = on;
 		try {
-			Object.assign(tray, await window.trayOpt({ [key]: on }));
+			takeTray(await window.trayOpt?.({ [key]: on }));
 		} catch {}
 		load(false);
 	}
@@ -59,7 +73,7 @@
 	{/each}
 	{#if appDir}
 		<SettingRow line title="This app's folder" hint={appDir}>
-			<Button variant="mini" onclick={() => window.trayOpt({ __x: 'appdir', v: 'open' })}>
+			<Button variant="mini" onclick={() => window.trayOpt?.({ __x: 'appdir', v: 'open' })}>
 				Open
 			</Button>
 		</SettingRow>

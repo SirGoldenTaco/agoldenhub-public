@@ -1,7 +1,14 @@
-<script>
-	/** an on/off switch
-	 * @type {{ checked?: boolean, id?: string, label?: string, small?: boolean, [key: string]: any }} */
-	let { checked = $bindable(false), id, label, small = false, ...rest } = $props();
+<script lang="ts">
+	import type { HTMLInputAttributes } from 'svelte/elements';
+
+	/** an on/off switch */
+	interface Props extends Omit<HTMLInputAttributes, 'checked'> {
+		checked?: boolean;
+		label?: string;
+		small?: boolean;
+	}
+
+	let { checked = $bindable(false), id, label, small = false, ...rest }: Props = $props();
 </script>
 
 <label class={['tg', small && 'sm']}>

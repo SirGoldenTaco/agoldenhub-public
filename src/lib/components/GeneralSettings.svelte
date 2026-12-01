@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
 	import { SettingsRows } from '#lib/components/hub/index.js';
 	import TrayRows from './TrayRows.svelte';
 </script>

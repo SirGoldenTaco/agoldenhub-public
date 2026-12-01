@@ -5,13 +5,52 @@
  *   AGC.text(answer) / AGC.tool(answer)   the answer's text / its tool input
  *   AGC.md(markdown)        the answer's light Markdown as safe HTML
  * The key is held by key.svelte.js; its field (Settings → Claude) is ClaudeKeyField.svelte. */
+import { isRecord } from '#lib/guards.js';
 import { claudeKey } from './key.svelte.js';
 
-const ready = () => !!claudeKey.value;
+/** a Messages API request, as it is sent */
+export type ClaudeRequest = Record<string, unknown>;
 
-async function ask(app, request) {
+type ContentBlock =
+	| { type: 'text'; text: string }
+	| { type: 'tool_use'; input: Record<string, unknown> }
+	| { type: 'other' };
+
+/** the part of a Messages API answer that is used here */
+export interface ClaudeAnswer {
+	content: ContentBlock[];
+}
+
+function parseBlock(raw: unknown): ContentBlock {
+	if (isRecord(raw)) {
+		if (raw.type === 'text' && typeof raw.text === 'string')
+			return { type: 'text', text: raw.text };
+		if (raw.type === 'tool_use')
+			return { type: 'tool_use', input: isRecord(raw.input) ? raw.input : {} };
+	}
+	return { type: 'other' };
+}
+
+/** what the Messages API answered; anything that isn't an answer has no content */
+function parseAnswer(raw: unknown): ClaudeAnswer {
+	return {
+		content: isRecord(raw) && Array.isArray(raw.content) ? raw.content.map(parseBlock) : []
+	};
+}
+
+/** the reason in an error answer, or "" */
+function errorReason(raw: unknown): string {
+	if (!isRecord(raw)) return '';
+	const error = raw.error;
+	if (isRecord(error) && typeof error.message === 'string') return error.message;
+	return typeof error === 'string' ? error : '';
+}
+
+const ready = (): boolean => !!claudeKey.value;
+
+async function ask(app: string, request: ClaudeRequest): Promise<ClaudeAnswer> {
 	if (!claudeKey.value) throw new Error('Add your Claude API key first (Settings → Claude).');
-	let response;
+	let response: Response;
 	try {
 		response = await fetch('https://api.anthropic.com/v1/messages', {
 			method: 'POST',
@@ -26,35 +65,32 @@ async function ask(app, request) {
 	} catch {
 		throw new Error("Couldn't reach Claude. Check the internet connection.");
 	}
-	const answer = await response.json().catch(() => null);
+	const answer: unknown = await response.json().catch(() => null);
 	if (response.status === 401)
 		throw new Error("That Claude API key isn't accepted. Check it in Settings → Claude.");
 	if (response.status === 429 || response.status === 529)
 		throw new Error('Claude is busy right now. Try again in a minute.');
 	if (!response.ok)
-		throw new Error(
-			answer?.error?.message || answer?.error || `Claude couldn't answer (${response.status}).`
-		);
-	return answer;
+		throw new Error(errorReason(answer) || `Claude couldn't answer (${response.status}).`);
+	return parseAnswer(answer);
 }
 
-const text = (answer) =>
-	(answer?.content || [])
-		.filter((block) => block.type === 'text')
-		.map((block) => block.text)
+const text = (answer: ClaudeAnswer): string =>
+	answer.content
+		.map((block) => (block.type === 'text' ? block.text : ''))
 		.join('')
 		.trim();
 
-const tool = (answer) => {
-	const toolUse = (answer?.content || []).find((block) => block.type === 'tool_use');
-	if (!toolUse) throw new Error("Claude's answer couldn't be read.");
-	return toolUse.input || {};
+const tool = (answer: ClaudeAnswer): Record<string, unknown> => {
+	for (const block of answer.content) if (block.type === 'tool_use') return block.input;
+	throw new Error("Claude's answer couldn't be read.");
 };
 
-const escapeHtml = (raw) => String(raw).replace(/[&<>"]/g, (char) => `&#${char.charCodeAt(0)};`);
+const escapeHtml = (raw: unknown): string =>
+	String(raw).replace(/[&<>"]/g, (char) => `&#${char.charCodeAt(0)};`);
 
 /** Light Markdown (bold, bullets, headings) to safe HTML, for showing Claude's text. */
-function md(markdown) {
+function md(markdown: string): string {
 	let html = '';
 	let inList = false;
 	for (const line of String(markdown).split('\n')) {

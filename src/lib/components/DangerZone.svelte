@@ -3,7 +3,7 @@
   "Uninstall". Each button is pressed 3 times, then the app itself asks once more in a pop-up (Windows / Linux /
   Android's own), and only a Yes there does it.
 -->
-<script>
+<script lang="ts">
 	import { onDestroy } from 'svelte';
 	import { isFrench } from '#lib/state/index.js';
 	import { DangerCard, dangerTexts, findDangerBridge } from '#lib/components/danger/index.js';

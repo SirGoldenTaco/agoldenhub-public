@@ -29,7 +29,9 @@ import { startMenuShortcut } from './system.js';
 /** aGoldenHub updated itself: it closes in a moment so the new copy can take over */
 function quitSoon() {
 	state.quitting = true;
-	setTimeout(() => app.quit(), 400);
+	setTimeout(() => {
+		app.quit();
+	}, 400);
 }
 /** what the page shows after an install: a sentence */
 interface InstallResult {
@@ -85,8 +87,12 @@ async function installCore(key: string, all: boolean): Promise<InstallResult> {
 			const h = createHash('sha256');
 			fs.createReadStream(tmp)
 				.on('data', (d: string | Buffer) => h.update(d))
-				.on('end', () => r(h.digest('hex')))
-				.on('error', () => r(''));
+				.on('end', () => {
+					r(h.digest('hex'));
+				})
+				.on('error', () => {
+					r('');
+				});
 		});
 		if (got !== L.sha) {
 			try {

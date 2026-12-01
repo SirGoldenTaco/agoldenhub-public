@@ -1,6 +1,13 @@
-<script>
-	/** @type {{ variant?: "plain" | "gold" | "danger" | "stop" | "mini", class?: any, children: import("svelte").Snippet, [key: string]: any }} */
-	let { variant = 'plain', class: extraClass, children, ...rest } = $props();
+<script lang="ts">
+	import type { Snippet } from 'svelte';
+	import type { HTMLButtonAttributes } from 'svelte/elements';
+
+	interface Props extends HTMLButtonAttributes {
+		variant?: 'plain' | 'gold' | 'danger' | 'stop' | 'mini';
+		children: Snippet;
+	}
+
+	let { variant = 'plain', class: extraClass, children, ...rest }: Props = $props();
 </script>
 
 <button type="button" class={[variant !== 'plain' && variant, extraClass]} {...rest}>

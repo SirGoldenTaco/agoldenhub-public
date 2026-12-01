@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
 	import { claudeKey } from './key.svelte.js';
 
 	const INTRO =

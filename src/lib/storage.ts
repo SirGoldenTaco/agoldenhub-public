@@ -1,8 +1,7 @@
 // What this device remembers (localStorage). Storage can be missing or full, so nothing here ever throws:
 // a failed read gives the fallback, a failed write is ignored.
 
-/** @param {string} key @param {string | null} [fallback] */
-export function read(key, fallback = null) {
+export function read(key: string, fallback: string | null = null): string | null {
 	try {
 		return localStorage.getItem(key) ?? fallback;
 	} catch {
@@ -10,22 +9,20 @@ export function read(key, fallback = null) {
 	}
 }
 
-/** @param {string} key @param {string | number} value */
-export function write(key, value) {
+export function write(key: string, value: string | number): void {
 	try {
 		localStorage.setItem(key, String(value));
 	} catch {}
 }
 
-/** @param {string} key */
-export function remove(key) {
+export function remove(key: string): void {
 	try {
 		localStorage.removeItem(key);
 	} catch {}
 }
 
-/** @param {string} key @returns {any} the stored value, or null when there is none or it can't be read */
-export function readJson(key) {
+/** the stored value, or null when there is none or it can't be read; what it holds is up to the caller to check */
+export function readJson(key: string): unknown {
 	try {
 		return JSON.parse(read(key) || 'null');
 	} catch {
@@ -33,8 +30,7 @@ export function readJson(key) {
 	}
 }
 
-/** @param {string} key @param {unknown} value */
-export function writeJson(key, value) {
+export function writeJson(key: string, value: unknown): void {
 	try {
 		write(key, JSON.stringify(value));
 	} catch {}

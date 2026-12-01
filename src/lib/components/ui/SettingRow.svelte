@@ -1,9 +1,18 @@
-<script>
+<script lang="ts">
+	import type { Snippet } from 'svelte';
+
 	/** a Settings row: name (with an explanation under it) on the left, its control on the right.
 	 * line: the app's own rows in Settings (bold name, a rule under each), in the same look (.sw, .t) as the rows
-	 * the desktop app adds under them
-	 * @type {{ title: string, hint?: string, id?: string, line?: boolean, children?: import("svelte").Snippet }} */
-	let { title, hint, id, line = false, children } = $props();
+	 * the desktop app adds under them */
+	interface Props {
+		title: string;
+		hint?: string;
+		id?: string;
+		line?: boolean;
+		children?: Snippet;
+	}
+
+	let { title, hint, id, line = false, children }: Props = $props();
 </script>
 
 {#if line}

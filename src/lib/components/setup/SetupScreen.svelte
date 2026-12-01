@@ -1,16 +1,15 @@
 <!-- the start setup's full screen (shown by Hub.svelte while walkthrough.svelte.js says it is open): the welcome, one
      group of settings per step, then "All set" -->
-<script>
+<script lang="ts">
 	import { Card } from '#lib/components/ui/index.js';
 	import { texts } from './texts.js';
-	import { veil } from './walkthrough.svelte.js';
+	import { veil, type Walkthrough } from './walkthrough.svelte.js';
 
-	/** @type {{ walkthrough: typeof import("./walkthrough.svelte.js").walkthrough }} */
-	let { walkthrough } = $props();
+	let { walkthrough }: { walkthrough: Walkthrough } = $props();
 
 	const appName = document.title;
 
-	function onkeydown(event) {
+	function onkeydown(event: KeyboardEvent) {
 		if (event.key !== 'Escape') return;
 		event.preventDefault();
 		walkthrough.back();
@@ -26,11 +25,11 @@
 	}
 
 	// each new screen starts at the top, with Next ready to be pressed
-	function scrollToTop(body) {
+	function scrollToTop(body: HTMLElement) {
 		walkthrough.index;
 		body.scrollTop = 0;
 	}
-	function focusNext(button) {
+	function focusNext(button: HTMLElement) {
 		walkthrough.index;
 		button.focus({ preventScroll: true });
 	}

@@ -1,9 +1,9 @@
-<script>
+<script lang="ts">
 	import { ClaudeKeyField } from '#lib/claude/index.js';
 	import { Card } from '#lib/components/ui/index.js';
 
-	/** @type {{ heading?: boolean }} the start setup shows its own title instead */
-	let { heading = true } = $props();
+	/** `heading`: false when the start setup shows its own title instead */
+	let { heading = true }: { heading?: boolean } = $props();
 </script>
 
 <Card id="aiSet" heading={heading ? 'Claude' : undefined}>

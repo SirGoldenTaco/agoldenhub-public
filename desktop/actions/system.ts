@@ -55,12 +55,12 @@ function startMenuShortcut(a: App, target: string): void {
 /** "Start when I sign in" follows the setting */
 function applyStartup() {
 	if (LNX) {
-		lnx.autostart(app.getName(), selfExe, !!D.startup, ['--hidden']);
+		lnx.autostart(app.getName(), selfExe, D.startup, ['--hidden']);
 		return;
 	}
 	try {
 		app.setLoginItemSettings({
-			openAtLogin: !!D.startup,
+			openAtLogin: D.startup,
 			path: selfExe || process.execPath,
 			args: ['--hidden']
 		});

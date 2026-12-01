@@ -36,7 +36,7 @@ function iconsFor(): Record<string, NativeImage> {
 }
 const pageDo = (js: string) => {
 	showWindow();
-	pageRun(js);
+	void pageRun(js);
 };
 function trayMenu() {
 	if (!state.tray) return;
@@ -61,13 +61,17 @@ function trayMenu() {
 	if (ups.length) {
 		T.push({
 			label: `Update all (${ups.length})`,
-			click: () => pageDo('updateAll()')
+			click: () => {
+				pageDo('updateAll()');
+			}
 		});
 		for (const x of ups)
 			T.push({
 				label: `    Update ${x.name}  ${x.version} → ${tidy(x.latest)}`,
 				icon: ic[x.key],
-				click: () => pageDo(`install(${JSON.stringify(x.key)})`)
+				click: () => {
+					pageDo(`install(${JSON.stringify(x.key)})`);
+				}
 			});
 	} else if (apps.length) T.push({ label: 'Everything is up to date', enabled: false });
 	if (mine.length) {
@@ -121,8 +125,8 @@ async function trayCheck() {
 				: `All your aGolden apps on this ${THIS_MACHINE} are on the newest version.`,
 			icon: ICON
 		}).show();
-		refreshPage();
-	} catch (e) {}
+		void refreshPage();
+	} catch {}
 	checkingTray = false;
 	trayMenu();
 }

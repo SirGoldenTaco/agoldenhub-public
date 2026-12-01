@@ -14,8 +14,7 @@ const ENGLISH = {
 	uninstallAndroid: 'Uninstall',
 	uninstallAndroidWhy:
 		'Android asks you to confirm, then removes the app and what it keeps. Files you saved (Documents or the folder you picked) stay.',
-	/** @param {number} count */
-	pressMore: (count) => `Press ${count} more time${count === 1 ? '' : 's'}`,
+	pressMore: (count: number) => `Press ${count} more time${count === 1 ? '' : 's'}`,
 	failed: "That didn't work: "
 };
 
@@ -36,12 +35,11 @@ const FRENCH = {
 	uninstallAndroid: 'Désinstaller',
 	uninstallAndroidWhy:
 		"Android demande de confirmer, puis supprime l'app et ce qu'elle garde. Vos fichiers enregistrés (Documents ou le dossier choisi) restent.",
-	/** @param {number} count */
-	pressMore: (count) => (count === 1 ? 'Appuyez encore 1 fois' : `Appuyez encore ${count} fois`),
+	pressMore: (count: number) =>
+		count === 1 ? 'Appuyez encore 1 fois' : `Appuyez encore ${count} fois`,
 	failed: "Ça n'a pas marché : "
 };
 
-/** @typedef {typeof ENGLISH} DangerTexts */
+export type DangerTexts = typeof ENGLISH;
 
-/** @param {boolean} french */
-export const dangerTexts = (french) => (french ? FRENCH : ENGLISH);
+export const dangerTexts = (french: boolean): DangerTexts => (french ? FRENCH : ENGLISH);

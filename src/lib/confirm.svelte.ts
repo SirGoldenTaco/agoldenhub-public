@@ -2,26 +2,26 @@
 import { Timer } from './timer.js';
 
 export class PressToConfirm {
-	#needed;
-	#windowMs;
+	#needed: number;
+	#windowMs: number;
 	#timer = new Timer();
 	/** presses still missing */
 	left = $state(0);
 
-	/** @param {number} needed presses in all @param {number} windowMs how long a press waits for the next */
-	constructor(needed, windowMs) {
+	/** `needed` presses in all; `windowMs`: how long a press waits for the next */
+	constructor(needed: number, windowMs: number) {
 		this.#needed = needed;
 		this.#windowMs = windowMs;
 		this.left = needed;
 	}
 
 	/** at least one press is in, and the rest are awaited */
-	get isArmed() {
+	get isArmed(): boolean {
 		return this.left < this.#needed;
 	}
 
-	/** @returns {boolean} true on the last press (and it starts over) */
-	press() {
+	/** true on the last press (and it starts over) */
+	press(): boolean {
 		this.left--;
 		if (this.left > 0) {
 			this.#timer.start(() => this.disarm(), this.#windowMs);
@@ -31,7 +31,7 @@ export class PressToConfirm {
 		return true;
 	}
 
-	disarm() {
+	disarm(): void {
 		this.#timer.stop();
 		this.left = this.#needed;
 	}

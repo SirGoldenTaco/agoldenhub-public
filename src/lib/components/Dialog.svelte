@@ -1,9 +1,9 @@
-<script>
+<script lang="ts">
 	import { overlays } from '#lib/state/index.js';
 	import { Button, Modal } from '#lib/components/ui/index.js';
 
 	// Cancel has the focus: Enter alone never turns anything on. After the pop-up has noted what had the focus before.
-	function focusFirst(button) {
+	function focusFirst(button: HTMLElement) {
 		queueMicrotask(() => button.focus());
 	}
 </script>

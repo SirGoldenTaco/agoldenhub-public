@@ -116,8 +116,8 @@ export function run(
 	options: ExecFileOptions = {}
 ): Promise<RunResult> {
 	return new Promise((resolve) =>
-		execFile(file, args, { windowsHide: true, timeout: 15000, ...options }, (err, stdout) =>
-			resolve({ ok: !err, out: String(stdout) })
-		)
+		execFile(file, args, { windowsHide: true, timeout: 15000, ...options }, (err, stdout) => {
+			resolve({ ok: !err, out: String(stdout) });
+		})
 	);
 }

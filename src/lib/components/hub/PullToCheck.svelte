@@ -1,23 +1,25 @@
-<script>
+<script lang="ts">
 	// pull down at the top to check (phone)
 	import { checkAll } from './updating.js';
 
-	let offset = $state(null); // how far the pill is pulled down, in px; null: never pulled
+	let offset = $state<number | null>(null); // how far the pill is pulled down, in px; null: never pulled
 	let words = $state('Pull to check for updates');
 
-	let startY = null,
+	let startY: number | null = null,
 		pulled = 0,
 		checking = false;
 
-	function ontouchstart(event) {
+	function ontouchstart(event: TouchEvent) {
+		const touch = event.touches[0];
 		startY =
-			!checking && scrollY <= 0 && event.touches.length === 1 ? event.touches[0].clientY : null;
+			!checking && scrollY <= 0 && event.touches.length === 1 && touch ? touch.clientY : null;
 		pulled = 0;
 	}
 
-	function ontouchmove(event) {
-		if (startY === null) return;
-		pulled = event.touches[0].clientY - startY;
+	function ontouchmove(event: TouchEvent) {
+		const touch = event.touches[0];
+		if (startY === null || !touch) return;
+		pulled = touch.clientY - startY;
 		if (pulled <= 0 || scrollY > 0) {
 			offset = 0;
 			return;
@@ -38,7 +40,7 @@
 		offset = 60;
 		try {
 			await checkAll();
-		} catch (e) {}
+		} catch {}
 		setTimeout(() => {
 			offset = 0;
 			checking = false;

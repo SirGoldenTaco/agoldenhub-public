@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
 	import { Button } from '#lib/components/ui/index.js';
 	import { hub } from '#lib/state/index.js';
 	import {
@@ -14,9 +14,10 @@
 	import { adminApplies, appIconUrl, appStatus, isDesktop, versionLine } from './model.js';
 	import Spinner from './Spinner.svelte';
 	import { install } from './updating.js';
+	import type { AppEntry } from '#lib/types.js';
+	import type { WhatsNew } from '#lib/state/hub.svelte.js';
 
-	/** @type {{ app: any }} */
-	let { app } = $props();
+	let { app }: { app: AppEntry } = $props();
 
 	const platform = $derived(hub.info.platform);
 	const desktop = $derived(isDesktop(platform));
@@ -44,16 +45,17 @@
 			: undefined
 	);
 
-	const held = (action) => hub.held[`${app.key}:${action}`];
+	const held = (action: string) => hub.held[`${app.key}:${action}`];
 
 	// Tiles: a click anywhere but on a control opens the tile. Inside the pop-up nothing closes it but ✕, Esc or outside.
-	function openTile(event) {
-		if (!tiles || event.target.closest('button,a,input,label')) return;
+	function openTile(event: MouseEvent) {
+		if (!tiles || (event.target instanceof Element && event.target.closest('button,a,input,label')))
+			return;
 		if (!open) hub.showTile(app.key);
 	}
 </script>
 
-{#snippet newsBox()}
+{#snippet newsBox(news: WhatsNew)}
 	<div class="wn">
 		{#if news.kind === 'nokey'}
 			Add your Claude API key under <b>Settings → Claude</b> to use this.
@@ -127,7 +129,7 @@
 			</span>
 		</label>
 	{/if}
-	{#if news && !news.atEnd}{@render newsBox()}{/if}
+	{#if news && !news.atEnd}{@render newsBox(news)}{/if}
 	{#if app.path}<p class="small muted path">{app.path}</p>{/if}
 	<div class="acts">
 		{#if app.here}
@@ -154,7 +156,7 @@
 				<Button
 					data-a="open"
 					data-k={app.key}
-					class={starting && 'starting'}
+					class={{ starting }}
 					disabled={starting}
 					aria-busy={starting ? 'true' : undefined}
 					title={starting ? `Starting ${app.name}…` : undefined}
@@ -231,7 +233,7 @@
 	{#if progress}<div class="bar">
 			<i style:width={`${Math.max(3, +progress.pct || 0)}%`}></i>
 		</div>{/if}
-	{#if news?.atEnd}{@render newsBox()}{/if}
+	{#if news?.atEnd}{@render newsBox(news)}{/if}
 </div>
 
 <style>

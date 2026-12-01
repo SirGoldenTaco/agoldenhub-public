@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 /** tells the page how far an install is (window.hubProgress, see src/lib/components/hub/start.ts) */
 function progress(key: string, pct: number, text: string): void {
-	pageRun(
+	void pageRun(
 		`window.hubProgress&&window.hubProgress(${JSON.stringify(key)},${pct},${JSON.stringify(text)})`
 	);
 }
@@ -13,7 +13,9 @@ async function download(key: string, url: string, dest: string): Promise<void> {
 	let idle: ReturnType<typeof setTimeout> | undefined;
 	const alive = () => {
 		clearTimeout(idle);
-		idle = setTimeout(() => stop.abort(), 30000);
+		idle = setTimeout(() => {
+			stop.abort();
+		}, 30000);
 	};
 	let out: fs.WriteStream | null = null;
 	try {
@@ -41,7 +43,12 @@ async function download(key: string, url: string, dest: string): Promise<void> {
 			last = -1;
 		for await (const chunk of res.body) {
 			alive();
-			if (!file.write(chunk)) await new Promise<void>((r) => file.once('drain', () => r()));
+			if (!file.write(chunk))
+				await new Promise<void>((r) =>
+					file.once('drain', () => {
+						r();
+					})
+				);
 			done += chunk.length;
 			const pct = total ? Math.floor((done * 100) / total) : 0;
 			if (pct !== last) {
@@ -50,7 +57,11 @@ async function download(key: string, url: string, dest: string): Promise<void> {
 			}
 		}
 		clearTimeout(idle);
-		await new Promise<void>((r, j) => file.end((e?: Error | null) => (e ? j(e) : r())));
+		await new Promise<void>((r, j) =>
+			file.end((e?: Error | null) => {
+				e ? j(e) : r();
+			})
+		);
 	} catch (e) {
 		if (out) out.destroy();
 		if (stop.signal.aborted)

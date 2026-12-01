@@ -1,7 +1,8 @@
-<script>
+<script lang="ts">
 	import { tabs } from '#lib/state/index.js';
+	import type { Tab } from '#lib/state/tabs.svelte.js';
 
-	const TABS = [
+	const TABS: { id: Tab; label: string }[] = [
 		{ id: 'apps', label: 'Apps' },
 		{ id: 'set', label: 'Settings' }
 	];
