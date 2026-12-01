@@ -1,6 +1,9 @@
 // aGoldenHub for Windows: every aGolden app in one window, the version installed on this PC, the newest version
 // on GitHub, one-click install / update, and a Windows notification when something has an update.
 // The screen is web/index.html (shared with the Android app); this file is the Windows side of it.
+// this app's own portable/AppImage settings: kept (checked) in self.js, removed from the environment so nothing it
+// starts (apps it opens, tools, games) takes this app's file for its own
+require("./self").clean();
 const { app, BrowserWindow, WebContentsView, session, ipcMain, shell, Notification, Tray, Menu, dialog, nativeImage, safeStorage } = require("electron");
 require("electron").app.on("session-created", (s) => { try { s.setSpellCheckerEnabled(false); s.setSpellCheckerLanguages([]); } catch (e) {} });   // no spelling dictionary downloaded from Google when the app opens
 
@@ -41,7 +44,7 @@ app.setAppUserModelId("ca.sirgoldentaco.agoldenhub.public");
 
 let win = null, tray = null, quitting = false;
 const startHidden = process.argv.includes("--hidden");
-const selfExe = (LNX ? process.env.APPIMAGE : process.env.PORTABLE_EXECUTABLE_FILE) || "";
+const selfExe = (LNX ? require("./self").appimage() : require("./self").portable()) || "";
 
 /* ------------------------------------------------------------------ saved settings */
 const dataFile = () => path.join(app.getPath("userData"), "hub.json");

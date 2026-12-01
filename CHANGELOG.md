@@ -2,6 +2,10 @@
 
 Newest first. Each release on GitHub also lists the files changed since the one before.
 
+## 1.7
+
+- **Fixed:** apps opened from aGoldenHub no longer receive aGoldenHub's own file location. Before, an app opened this way could take aGoldenHub's file for its own: its Danger zone showed aGoldenHub's file, and its Uninstall or self-update could have acted on that file instead of its own. Every app now checks which file is really its own.
+
 ## 1.6
 
 - **New in the list:** [aGoldenEditor](https://github.com/SirGoldenTaco/agoldeneditor-public), [aGoldenConverter](https://github.com/SirGoldenTaco/agoldenconverter-public), [aGoldenGIF](https://github.com/SirGoldenTaco/agoldengif-public), [aGoldenCapture](https://github.com/SirGoldenTaco/agoldencapture-public) and [aGoldenStorage](https://github.com/SirGoldenTaco/agoldenstorage-public) (Windows and Linux).

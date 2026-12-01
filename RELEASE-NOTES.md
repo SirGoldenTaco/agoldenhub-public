@@ -1,14 +1,5 @@
 ## What changed
 
-- **New in the list:** [aGoldenEditor](https://github.com/SirGoldenTaco/agoldeneditor-public), [aGoldenConverter](https://github.com/SirGoldenTaco/agoldenconverter-public), [aGoldenGIF](https://github.com/SirGoldenTaco/agoldengif-public), [aGoldenCapture](https://github.com/SirGoldenTaco/agoldencapture-public) and [aGoldenStorage](https://github.com/SirGoldenTaco/agoldenstorage-public) (Windows and Linux).
-- **New: update log** (Settings): what happened during an update or **Update all** can be read afterwards, even after aGoldenHub restarted itself. It keeps the last 500 lines; **Clear the log** empties it.
-- **Update all** updates aGoldenHub itself last, after every other app.
-- **New: Start setup.** The first time you open the app, and once after this update, a short setup goes through every setting, one screen at a time. Nothing changes unless you change it; **Skip the start setup** leaves everything as it is. Settings → Start setup → **Run the start setup again** shows it again.
-- **New, off: Ask before quitting.** The X (when it doesn't close to the tray) and **Quit** ask first.
-- **New: Settings → Danger zone** (folded until you open it): **Reset the app**, **Uninstall** and **Uninstall and delete its settings**. Each button must be pressed 3 times, then the app asks once more and shows what will be deleted. Uninstall removes the app's own file, its own folder in `%LOCALAPPDATA%\Programs` if it was installed there (in an unzipped copy: only the files on the app's own list, written when it was built, that are still exactly as they were: same name, size and SHA-256), its Start menu shortcuts and starting with Windows. Folders go only if nothing else is left in them. What only works once the app has closed is done by one plain, visible command window; no script file, nothing hidden. Files you saved with the app always stay. On Android, Uninstall opens Android's own uninstall screen (the app asks for permission to show it, nothing more).
-- **Fixed:** the X now does only what **Close to the system tray** says (off: the X quits), even with **Tell me about updates** on.
-- **No PowerShell anymore.** Windows questions (which apps are installed, closing an app) go to a small helper program built from its source in the same GitHub build.
-- **Settings no longer redraws its Updates card all the time** (it used a little processor; nothing visible changed).
-- **Fixed:** the top bar is readable in the Light theme.
+- **Fixed:** apps opened from aGoldenHub no longer receive aGoldenHub's own file location. Before, an app opened this way could take aGoldenHub's file for its own: its Danger zone showed aGoldenHub's file, and its Uninstall or self-update could have acted on that file instead of its own. Every app now checks which file is really its own.
 
 No new internet connections.
