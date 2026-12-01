@@ -26,7 +26,8 @@ jobs:
           node-version: "22"
       - name: Build the page
         run: |
-          npm install --no-audit --no-fund
+          # asserting our package-lock is generated and working.
+          npm clean-install --no-audit --no-fund
           npm run build:ui
 
       - uses: actions/setup-java@v4
