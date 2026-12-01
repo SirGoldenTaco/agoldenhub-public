@@ -1,7 +1,7 @@
 /* Build time only (electron-builder "afterPack"): writes resources\app-files.json, the exact list of the
  * files a Windows build ships with (relative path, size in bytes, SHA-256) and its folders. Danger zone → Uninstall in an
  * unzipped copy deletes exactly those (same name, same size, same SHA-256), never anything matched by a pattern.
- * package.json: "build": { …, "afterPack": "./ag-afterpack.js" }. Not used by the app when it runs. */
+ * package.json: "build": { …, "afterPack": "./desktop/ag-afterpack.cjs" }. Not used by the app when it runs. */
 'use strict';
 const fs = require('fs'),
 	path = require('path'),

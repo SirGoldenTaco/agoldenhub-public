@@ -38,6 +38,7 @@
 			"!desktop/ag-afterpack.cjs",
 			"static/icon.png",
 			"ui-build/index.html",
+			"ui-build/*.json",
 			"src/lib/assets/apps/*.png"
 		],
 		"directories": {

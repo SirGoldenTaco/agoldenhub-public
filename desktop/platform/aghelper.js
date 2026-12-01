@@ -121,9 +121,6 @@ function stop() {
 		} catch {}
 	}
 }
-try {
-	app.on('will-quit', stop);
-} catch {}
 export { ask, start, stop };
 export const ready = () => S.ready;
 export const available = () => process.platform === 'win32' && S.fails <= 5;

@@ -1,5 +1,6 @@
-// The public aGolden apps (catalog.json) and what each can do only as administrator (admin-can.json).
-// The Android app has the same list in Hub.java: keep them in step.
+// The public aGolden apps (static/catalog.json) and what each can do only as administrator (static/admin-can.json).
+// Both are Vite assets: the build copies static/ into ui-build/, the folder both shells load the page from, so they can
+// be read from there (the Android app still has its own copy of the list in Hub.java: keep them in step).
 //   win: the release file for Windows, and the folder it lives in under C:\Users\<you>\aGolden
 //        (zip: the release gives the app's whole folder zipped; it's unpacked into that folder, settings untouched)
 //   linux: the release file for Linux (kept in ~/Applications) and its settings folder (~/.config; aGoldenTimer: ~/.local/share)
@@ -7,10 +8,10 @@
 // from it: its card has no switch, only "Nothing gained from admin!".
 import fs from 'node:fs';
 import path from 'node:path';
+import { UI_BUILD } from './paths.js';
 import { LNX } from './util.js';
 
-const readJson = (name) =>
-	JSON.parse(fs.readFileSync(path.join(import.meta.dirname, name), 'utf8'));
+const readJson = (name) => JSON.parse(fs.readFileSync(path.join(UI_BUILD, name), 'utf8'));
 
 export const APPS = readJson('catalog.json');
 const ADMIN_CAN = readJson('admin-can.json');
