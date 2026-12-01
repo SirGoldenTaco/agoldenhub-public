@@ -1,19 +1,22 @@
 // The tray icon's right-click menu: check for updates, update (one app or all), and the apps installed here.
-import { THIS_MACHINE } from '../core/util.js';
-import { pageRun, refreshPage } from '../core/page.js';
+import {
+	APPS,
+	events,
+	lastUsed,
+	needsUpdate,
+	noteOpened,
+	pageRun,
+	refreshPage,
+	status,
+	tidy,
+	ulog
+} from '../core/index.js';
+import { ICON, LNX, state, THIS_MACHINE } from '../base/index.js';
 import { trayIcon } from './tray-icon.js';
-import { Menu, Notification, Tray, app, nativeImage, shell } from 'electron';
-import * as lnx from '../platform/lnx.js';
-import { APPS } from '../core/catalog.js';
-import { iconPng } from '../actions/system.js';
+import { app, Menu, nativeImage, Notification, shell, Tray } from 'electron';
+import { lnx } from '../platform/index.js';
+import { iconPng } from '../actions/index.js';
 import { showWindow } from './window.js';
-import { state } from '../core/state.js';
-import { lastUsed, noteOpened } from '../core/usage.js';
-import { cmp, tidy } from '../core/versions.js';
-import { LNX } from '../core/util.js';
-import { ulog } from '../core/log.js';
-import { status } from '../core/status.js';
-import { ICON } from '../core/paths.js';
 import { okToQuit } from './tray.js';
 let trayIcons = null;
 function iconsFor() {
@@ -116,8 +119,6 @@ async function trayCheck() {
 	checkingTray = false;
 	trayMenu();
 }
-const needsUpdate = (x) =>
-	x.here && x.installed && !x.selfUpdates && x.latest && x.version && cmp(x.latest, x.version) > 0;
 
 /** The tray icon, with its menu (right-click) and the quiet re-check when the mouse comes over it. */
 export function createTray() {
@@ -125,6 +126,7 @@ export function createTray() {
 		state.tray = new Tray(trayIcon());
 		state.tray.setToolTip('aGoldenHub');
 		trayMenu();
+		events.on('apps', trayMenu);
 		state.tray.on('click', showWindow);
 		// Windows opens the menu on right-click by itself (it's set with setContextMenu, so there's no right-click event to
 		// catch): the mouse coming over the icon re-checks quietly instead, at most once a minute, so the menu is current
@@ -139,4 +141,4 @@ export function createTray() {
 	} catch {}
 }
 
-export { needsUpdate, trayMenu };
+export { trayMenu };

@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { BrowserWindow, dialog } from 'electron';
-import { fill as tt } from '../core/util.js';
+import { fill as tt } from '../base/index.js';
 import { file as ownFile } from './self.js';
 
 function pidFile(app) {

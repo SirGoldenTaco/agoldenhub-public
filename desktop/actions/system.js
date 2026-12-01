@@ -1,12 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { app, shell } from 'electron';
-import * as lnx from '../platform/lnx.js';
-import { APP_ICONS } from '../core/paths.js';
-import { LNX } from '../core/util.js';
-import { APPS } from '../core/catalog.js';
-import { defaultPath, findExe, selfExe } from '../core/locations.js';
-import { D } from '../core/settings.js';
+import { lnx } from '../platform/index.js';
+import { APPS, D, defaultPath, findExe, selfExe } from '../core/index.js';
+import { APP_ICONS, LNX } from '../base/index.js';
 function iconPng(key) {
 	try {
 		return fs.readFileSync(path.join(APP_ICONS, key + '.png'));
@@ -51,4 +48,19 @@ function startMenuShortcut(a, target) {
 	} catch {}
 }
 
-export { applyMenu, iconPng, startMenuShortcut };
+/** "Start when I sign in" follows the setting */
+function applyStartup() {
+	if (LNX) {
+		lnx.autostart(app.getName(), selfExe, !!D.startup, ['--hidden']);
+		return;
+	}
+	try {
+		app.setLoginItemSettings({
+			openAtLogin: !!D.startup,
+			path: selfExe || process.execPath,
+			args: ['--hidden']
+		});
+	} catch {}
+}
+
+export { applyMenu, applyStartup, iconPng, startMenuShortcut };

@@ -1,4 +1,4 @@
-import { state } from './state.js';
+import { state } from '../base/index.js';
 
 /** Runs a line of JavaScript in the page, if the window is there; never throws. */
 export function pageRun(js) {

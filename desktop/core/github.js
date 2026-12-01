@@ -1,8 +1,6 @@
 import { net } from 'electron';
 /** whose releases are asked (github.com/<OWNER>/<repo>) */
-import { sleep } from './util.js';
-import { state } from './state.js';
-import { OSN } from './util.js';
+import { OSN, sleep, state } from '../base/index.js';
 import { APPS } from './catalog.js';
 import { D } from './settings.js';
 import { assetOf } from './locations.js';

@@ -1,15 +1,13 @@
-import { findApp } from './catalog.js';
-import { bucket } from './settings.js';
-import * as AH from '../platform/aghelper.js';
+import { events } from './events.js';
+import { APPS, findApp } from './catalog.js';
+import { bucket, D } from './settings.js';
+import { aghelper as AH } from '../platform/index.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { app } from 'electron';
-import { D } from './settings.js';
-import { APPS } from './catalog.js';
 import { save } from '../core/settings.js';
-import { trayMenu } from '../shell/tray-menu.js';
 import { findExe } from './locations.js';
-import { state } from './state.js';
+import { state } from '../base/index.js';
 import { helperAsk, helperStart } from './procs.js';
 const usedCache = {};
 // NOTE_USE: whether aGoldenHub keeps (saves) which apps you open and use. Off: apps opened from here this session are
@@ -51,7 +49,7 @@ function noteOpened(key) {
 		useOf(key).opens++;
 		save();
 	}
-	setImmediate(trayMenu);
+	setImmediate(() => events.emit('apps'));
 }
 const useOf = (key) => {
 	const use = bucket('use');
@@ -114,7 +112,7 @@ function trackUse() {
 		const front = bucket('lastFront');
 		if (front[key] < Date.now() - 60000 || !front[key]) {
 			front[key] = Date.now();
-			setImmediate(trayMenu);
+			setImmediate(() => events.emit('apps'));
 		}
 		if (++fgDirty >= 10) {
 			fgDirty = 0;

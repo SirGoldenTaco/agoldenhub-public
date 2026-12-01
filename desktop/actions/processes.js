@@ -1,8 +1,6 @@
-import { run, sleep } from '../core/util.js';
-import * as lnx from '../platform/lnx.js';
-import { LNX } from '../core/util.js';
-import { exeBase, procNames } from '../core/procs.js';
-import { APPS } from '../core/catalog.js';
+import { isRunning } from '../core/index.js';
+import { LNX, run, sleep } from '../base/index.js';
+import { lnx } from '../platform/index.js';
 /** Force-closes every copy of an app (and what it started). Resolves to true when one was running. */
 async function closeApp(exeName) {
 	if (LNX) {
@@ -29,14 +27,5 @@ async function closeGently(exeName) {
 	if (await isRunning(exeName)) await closeApp(exeName);
 	return LNX ? wasRunning : asked;
 }
-async function isRunning(exeName) {
-	return (await procNames(true)).has(exeBase(exeName));
-}
-async function runningKeys() {
-	const names = await procNames();
-	return APPS.filter((a) => a.win && a.key !== 'hub' && names.has(exeBase(a.win.exe))).map(
-		(a) => a.key
-	);
-}
 
-export { askClose, closeApp, closeGently, isRunning, runningKeys };
+export { askClose, closeApp, closeGently };

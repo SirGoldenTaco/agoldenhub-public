@@ -1,7 +1,6 @@
-import { pageRun } from '../core/page.js';
+import { gh, pageRun } from '../core/index.js';
 import fs from 'node:fs';
 import path from 'node:path';
-import { gh } from '../core/github.js';
 function progress(key, pct, text) {
 	pageRun(
 		`window.hubProgress&&window.hubProgress(${JSON.stringify(key)},${pct},${JSON.stringify(text)})`

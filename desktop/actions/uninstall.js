@@ -1,17 +1,11 @@
-import { findApp } from '../core/catalog.js';
-import { THIS_MACHINE, isDirSync } from '../core/util.js';
-import { confirmBox } from '../core/confirm.js';
-import { run } from '../core/util.js';
+import { confirmBox, D, findApp, findExe, save } from '../core/index.js';
+import { isDirSync, LNX, run, state, THIS_MACHINE } from '../base/index.js';
 import path from 'node:path';
 import fs from 'node:fs';
 import { app } from 'electron';
-import * as lnx from '../platform/lnx.js';
-import { findExe } from '../core/locations.js';
-import { LNX } from '../core/util.js';
-import { state } from '../core/state.js';
+import { lnx } from '../platform/index.js';
 import { progress } from './download.js';
 import { closeApp, closeGently } from './processes.js';
-import { D, save } from '../core/settings.js';
 /** the settings folders an app keeps (deleted too when asked) */
 function dataFolders(a) {
 	if (!LNX) return [path.join(app.getPath('appData'), a.win.data || a.name)];

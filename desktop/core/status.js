@@ -1,16 +1,14 @@
+import { fileVersions, runningKeys } from './procs.js';
+import { events } from './events.js';
 import { refreshPage } from './page.js';
 import { app } from 'electron';
 import { DEFAULT_ROOT, fileSig, findExeAsync, installRoot, scan } from './locations.js';
 import { D } from './settings.js';
 import { CHECK_EVERY, fetchLatest, latestBusy } from './github.js';
-import { APPS, adminCan } from './catalog.js';
-import { state } from './state.js';
-import { runningKeys } from '../actions/processes.js';
+import { adminCan, APPS } from './catalog.js';
+import { LNX, state } from '../base/index.js';
 import { exeKeys, lastUsed, useScore } from './usage.js';
-import { fileVersions } from './procs.js';
-import { LNX } from '../core/util.js';
 import { tidy } from './versions.js';
-import { trayMenu } from '../shell/tray-menu.js';
 let statusBusy = null,
 	statusFreshBusy = null,
 	staleAskedAt = 0;
@@ -113,11 +111,7 @@ async function statusNow(fresh) {
 		};
 	});
 	state.lastApps = apps;
-	setImmediate(() => {
-		try {
-			trayMenu();
-		} catch {}
-	});
+	setImmediate(() => events.emit('apps'));
 	return {
 		platform: LNX ? 'linux' : 'windows',
 		menu: !!D.menu,

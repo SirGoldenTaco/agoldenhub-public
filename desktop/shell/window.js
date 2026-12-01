@@ -1,8 +1,7 @@
 // The window: made once, brought forward on demand, and told when to hide instead of quit.
-import { refreshPage } from '../core/page.js';
+import { refreshPage } from '../core/index.js';
+import { ICON, PRELOAD, state, UI_INDEX } from '../base/index.js';
 import { BrowserWindow, shell } from 'electron';
-import { state } from '../core/state.js';
-import { ICON, PRELOAD, UI_INDEX } from '../core/paths.js';
 import { attach as trayAttach, close as trayWantsClose, okToQuit } from './tray.js';
 function agShow(w) {
 	const max = w.isMaximized();

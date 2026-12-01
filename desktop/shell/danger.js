@@ -13,10 +13,10 @@ import os from 'node:os';
 import path from 'node:path';
 import cp from 'node:child_process';
 import crypto from 'node:crypto';
-import { app, dialog, BrowserWindow, shell } from 'electron';
+import { app, BrowserWindow, dialog, shell } from 'electron';
 
-import { LNX, fill as t } from '../core/util.js';
-import * as self from '../platform/self.js'; // this app's own file, checked (never one inherited from the app that opened it)
+import { fill as t, LNX } from '../base/index.js';
+import { self } from '../platform/index.js'; // this app's own file, checked (never one inherited from the app that opened it)
 const exe = () =>
 	LNX ? self.appimage() : self.portable() || (app.isPackaged ? process.execPath : '');
 const dataDirs = () =>

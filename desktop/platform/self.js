@@ -9,7 +9,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { app } from 'electron';
-import { isFileSync as isFile } from '../core/util.js';
+import { isFileSync as isFile } from '../base/index.js';
 const KEYS = [
 	'PORTABLE_EXECUTABLE_FILE',
 	'PORTABLE_EXECUTABLE_DIR',

@@ -1,9 +1,8 @@
 // Starting the app: everything with a side effect (listeners, the single-instance claim, the first window) is here,
 // and runs when main.js calls start(). Importing any other file does nothing by itself.
-import { state } from '../core/state.js';
-import { UPDATE_CONFIG } from '../core/paths.js';
-import { claim } from '../platform/single.js';
-import { registerCalls } from '../actions/calls.js';
+import { state, UPDATE_CONFIG } from '../base/index.js';
+import { claim } from '../platform/index.js';
+import { registerCalls } from '../actions/index.js';
 import { showWindow } from './window.js';
 import { onReady } from './ready.js';
 import { quit } from './quit.js';

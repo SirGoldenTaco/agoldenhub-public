@@ -1,10 +1,9 @@
+import { APPS } from './catalog.js';
 import { bucket } from './settings.js';
-import { run } from './util.js';
+import { LNX, run } from '../base/index.js';
 import fs from 'node:fs';
-import * as lnx from '../platform/lnx.js';
-import { LNX } from '../core/util.js';
+import { aghelper as AH, lnx } from '../platform/index.js';
 import { save } from '../core/settings.js';
-import * as AH from '../platform/aghelper.js';
 const helperStart = () => AH.start();
 const helperAsk = (cmd, ms) => AH.ask(cmd, ms);
 let procsAt = 0,
@@ -97,4 +96,25 @@ async function psVersions(paths) {
 	return res;
 }
 
-export { NOT_ELECTRON, exeBase, fileVersions, helperAsk, helperStart, procNames };
+/** is a program with this exe name open right now? */
+async function isRunning(exeName) {
+	return (await procNames(true)).has(exeBase(exeName));
+}
+/** the keys of the apps that are open right now */
+async function runningKeys() {
+	const names = await procNames();
+	return APPS.filter((a) => a.win && a.key !== 'hub' && names.has(exeBase(a.win.exe))).map(
+		(a) => a.key
+	);
+}
+
+export {
+	NOT_ELECTRON,
+	exeBase,
+	fileVersions,
+	helperAsk,
+	helperStart,
+	isRunning,
+	procNames,
+	runningKeys
+};

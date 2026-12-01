@@ -8,8 +8,7 @@
 // from it: its card has no switch, only "Nothing gained from admin!".
 import fs from 'node:fs';
 import path from 'node:path';
-import { UI_BUILD } from './paths.js';
-import { LNX } from './util.js';
+import { LNX, UI_BUILD } from '../base/index.js';
 
 const readJson = (name) => JSON.parse(fs.readFileSync(path.join(UI_BUILD, name), 'utf8'));
 

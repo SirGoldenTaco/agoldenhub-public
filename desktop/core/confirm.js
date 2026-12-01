@@ -1,5 +1,5 @@
 import { dialog } from 'electron';
-import { state } from './state.js';
+import { state } from '../base/index.js';
 
 /**
  * A warning pop-up over the window with the safe answer (the second button) preselected.

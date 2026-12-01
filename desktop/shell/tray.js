@@ -9,8 +9,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { trayIcon } from './tray-icon.js';
-import { app, Tray, Menu, ipcMain, dialog, screen, shell } from 'electron';
-import * as self from '../platform/self.js';
+import { app, dialog, ipcMain, Menu, screen, shell, Tray } from 'electron';
+import { self } from '../platform/index.js';
 import { wire as wireDanger } from './danger.js';
 
 let ask = false,

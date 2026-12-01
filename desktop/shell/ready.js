@@ -1,14 +1,17 @@
-import { forgetUsage } from '../core/usage.js';
-import { ulog } from '../core/log.js';
+import { applyMenu, applyStartup } from '../actions/index.js';
+import { backgroundCheck } from './notify.js';
+import {
+	CHECK_EVERY,
+	D,
+	forgetUsage,
+	helperStart,
+	loadData,
+	trackUse,
+	ulog
+} from '../core/index.js';
+import { LNX } from '../base/index.js';
 import { createWindow, startHidden } from './window.js';
-import { helperStart } from '../core/procs.js';
-import { D, loadData } from '../core/settings.js';
-import { trackUse } from '../core/usage.js';
-import { LNX } from '../core/util.js';
-import { applyMenu } from '../actions/system.js';
-import { applyStartup, backgroundCheck } from '../actions/watch.js';
 import { createTray } from './tray-menu.js';
-import { CHECK_EVERY } from '../core/github.js';
 import { app } from 'electron';
 
 /** Once Electron is ready: the first window, the tray icon and the regular checks. */

@@ -1,23 +1,29 @@
-import { findApp } from '../core/catalog.js';
-import { run, sleep } from '../core/util.js';
+import {
+	D,
+	defaultPath,
+	exeOf,
+	fileSig,
+	findApp,
+	findExe,
+	installRoot,
+	isRunning,
+	save,
+	selfExe,
+	tidy,
+	ulog,
+	ulogFile
+} from '../core/index.js';
+import { LNX, OSN, run, sleep, state } from '../base/index.js';
 import path from 'node:path';
 import os from 'node:os';
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { app } from 'electron';
-import * as lnx from '../platform/lnx.js';
-import { D } from '../core/settings.js';
-import { ulog, ulogFile } from '../core/log.js';
-import { OSN } from '../core/util.js';
-import { defaultPath, exeOf, fileSig, findExe, installRoot, selfExe } from '../core/locations.js';
-import { askClose, closeApp, isRunning } from './processes.js';
-import { LNX } from '../core/util.js';
+import { lnx } from '../platform/index.js';
+import { askClose, closeApp } from './processes.js';
 import { download, progress } from './download.js';
-import { state } from '../core/state.js';
-import { save } from '../core/settings.js';
 import { startMenuShortcut } from './system.js';
-import { tidy } from '../core/versions.js';
 async function install(key, all) {
 	const t0 = Date.now(),
 		L = D.latest[key] || {};

@@ -1,40 +1,43 @@
-import { findApp } from '../core/catalog.js';
-import { THIS_MACHINE, isDirSync } from '../core/util.js';
-import { bucket } from '../core/settings.js';
-import { confirmBox } from '../core/confirm.js';
-import { sleep } from '../core/util.js';
-import { forgetUsage, stopTracking } from '../core/usage.js';
+import {
+	adminCan,
+	bucket,
+	C_ROOT,
+	confirmBox,
+	D,
+	DEFAULT_ROOT,
+	exeBase,
+	exeOf,
+	findApp,
+	findExe,
+	findExeAsync,
+	forgetUsage,
+	gh,
+	helperAsk,
+	installRoot,
+	isRunning,
+	lockDown,
+	NOT_ELECTRON,
+	noteOpened,
+	OWNER,
+	runningKeys,
+	save,
+	status,
+	stopTracking,
+	trackUse,
+	ulog,
+	ulogFile
+} from '../core/index.js';
+import { isDirSync, LNX, OSN, sleep, state, THIS_MACHINE } from '../base/index.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import os from 'node:os';
-import { app, dialog, ipcMain, shell, net } from 'electron';
-import * as lnx from '../platform/lnx.js';
-import { status } from '../core/status.js';
+import { app, dialog, ipcMain, net, shell } from 'electron';
+import { lnx } from '../platform/index.js';
 import { install } from './install.js';
-import { ulog, ulogFile } from '../core/log.js';
 import { uninstall } from './uninstall.js';
-import { noteOpened, trackUse } from '../core/usage.js';
-import { adminCan } from '../core/catalog.js';
-import {
-	C_ROOT,
-	DEFAULT_ROOT,
-	exeOf,
-	findExe,
-	findExeAsync,
-	installRoot,
-	lockDown
-} from '../core/locations.js';
-import { LNX } from '../core/util.js';
-import { askClose, closeApp, isRunning, runningKeys } from './processes.js';
-import { NOT_ELECTRON, exeBase, helperAsk } from '../core/procs.js';
-import { D } from '../core/settings.js';
-import { state } from '../core/state.js';
-import { save } from '../core/settings.js';
-import { applyMenu, iconPng } from './system.js';
-import { applyStartup } from './watch.js';
-import { OWNER, gh } from '../core/github.js';
-import { OSN } from '../core/util.js';
+import { askClose, closeApp } from './processes.js';
+import { applyMenu, applyStartup, iconPng } from './system.js';
 const calls = {
 	status: (a) => status(a && a.fresh),
 	install: (a) => install(a.key, !!a.all),

@@ -1,9 +1,8 @@
-import { stop as stopHelper } from '../platform/aghelper.js';
+import { stop as stopHelper } from '../platform/index.js';
 
 /** app 'before-quit': stop the watchers and keep what use tracking noted since the last save. */
-import { ulog } from '../core/log.js';
-import { state } from '../core/state.js';
-import { saveUsage, stopTracking } from '../core/usage.js';
+import { saveUsage, stopTracking, ulog } from '../core/index.js';
+import { state } from '../base/index.js';
 export function quit() {
 	ulog('aGoldenHub quits');
 	state.quitting = true;

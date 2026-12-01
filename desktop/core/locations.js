@@ -1,17 +1,14 @@
 // Where each app is installed on this computer, and where new ones go.
-import { isFile, isFileSync } from './util.js';
+import { isFile, isFileSync, LNX, state } from '../base/index.js';
 import path from 'node:path';
 import os from 'node:os';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import { app } from 'electron';
-import * as lnx from '../platform/lnx.js';
-import { LNX } from '../core/util.js';
+import { file as ownFile, lnx } from '../platform/index.js';
 import { ulog } from './log.js';
 import { D } from './settings.js';
-import { state } from './state.js';
 import { APPS } from './catalog.js';
-import { file as ownFile } from '../platform/self.js';
 const assetOf = (a) => (!a.win ? '' : !LNX && a.win.zip ? a.win.zip : a.win.exe);
 const exeOf = (a) => {
 	const p = findExe(a);

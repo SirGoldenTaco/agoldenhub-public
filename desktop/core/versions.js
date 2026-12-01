@@ -17,5 +17,8 @@ const tidy = (v) => {
 	while (p.length > 2 && p[p.length - 1] === '0') p.pop();
 	return p.join('.');
 };
+/** an app entry from status() that has a newer version to install */
+const needsUpdate = (x) =>
+	x.here && x.installed && !x.selfUpdates && x.latest && x.version && cmp(x.latest, x.version) > 0;
 
-export { cmp, tidy };
+export { cmp, needsUpdate, tidy };
