@@ -1,4 +1,5 @@
 // What the buttons of the Apps tab do, and keeping the list up to date.
+import { tick } from "svelte";
 import { AGC } from "#lib/claude/agc.js";
 import { hub } from "#lib/state/hub.svelte.js";
 import { overlays, toast } from "#lib/state/hub-overlays.svelte.js";
@@ -240,13 +241,19 @@ export const whatsNew = (key) =>
   });
 
 /** a card's "Run as administrator" switch was flipped: turning it on shows what it means and needs "Turn it on". The
-switch shows what was asked meanwhile, and goes back to what is really set when that didn't happen. */
+switch shows what is being asked meanwhile, and goes back to what is really set when that didn't happen. */
 export async function setAdmin(key, wanted) {
   const app = hub.find(key);
   if (!app) return;
   hub.adminSwitch[key] = wanted;
   try {
-    if (wanted && !(await overlays.askAdmin(app))) return;
+    if (wanted) {
+      // off while the question is up: it only turns on after "Turn it on"
+      await tick();
+      hub.adminSwitch[key] = false;
+      if (!(await overlays.askAdmin(app))) return;
+      hub.adminSwitch[key] = true;
+    }
     const answer = await call("settings", { admin: { key, on: wanted } });
     const now = hub.find(key);
     if (now) now.admin = !!answer.admin;
