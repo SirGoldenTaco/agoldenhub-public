@@ -1,0 +1,183 @@
+/* aGolden UI standard: the same settings rows, section headings, inner-screen Back and Display card in every
+   aGolden app. Same block in every app. Its theme variables stay in src/app.html (they must apply at first paint). */
+.sec {
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gold, #e3b341);
+  margin: 16px 2px 6px;
+}
+.card > .sec:first-child {
+  margin-top: 0;
+}
+h2 {
+  color: var(--gold, #e3b341);
+}
+.ag-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  flex-wrap: wrap;
+}
+.ag-row .ag-t {
+  flex: 1;
+  min-width: 180px;
+  font-size: 15px;
+}
+.ag-row .ag-t small {
+  display: block;
+  color: var(--dim, #9aa1ad);
+  font-size: 12.5px;
+  margin-top: 2px;
+}
+/* on/off rows written as <label class="toggle"><input type=checkbox> text <span class="dim">detail</span></label> look like the rows above: text on the left, switch on the right */
+label.toggle {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto !important;
+  align-items: center !important;
+  column-gap: 12px !important;
+  gap: 0 12px !important;
+  margin: 0 !important;
+  padding: 10px 0 !important;
+  border-bottom: 1px solid var(--line, #2c3038);
+  font-size: 15px;
+  color: var(--text, #eceef2);
+  cursor: pointer;
+}
+label.toggle:last-child {
+  border-bottom: 0;
+}
+label.toggle > input[type="checkbox"] {
+  grid-column: 2 !important;
+  grid-row: 1 / span 4 !important;
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  width: 46px !important;
+  height: 26px !important;
+  border-radius: 999px;
+  background: #2c3038;
+  position: relative;
+  margin: 0 !important;
+  cursor: pointer;
+  transition: background 0.15s;
+  flex: 0 0 auto;
+  accent-color: auto;
+}
+label.toggle > input[type="checkbox"]::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #9aa1ad;
+  transition:
+    transform 0.15s,
+    background 0.15s;
+}
+label.toggle > input[type="checkbox"]:checked {
+  background: rgba(227, 179, 65, 0.35);
+}
+label.toggle > input[type="checkbox"]:checked::after {
+  transform: translateX(20px) !important;
+  background: var(--gold, #e3b341);
+}
+label.toggle > input[type="checkbox"]:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+label.toggle > .dim,
+label.toggle > small {
+  grid-column: 1;
+  display: block;
+  font-size: 12.5px;
+  color: var(--dim, #9aa1ad);
+  margin-top: 2px;
+}
+/* an inner screen: "← Back" on the left, its name beside it */
+.subhead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 12px;
+  min-width: 0;
+}
+.subhead > b,
+.subhead > .t {
+  flex: 1;
+  min-width: 0;
+  font-size: 17px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* the Display card in Settings */
+#textsize-slot .agts {
+  margin: 0 !important;
+  padding: 6px 10px;
+}
+#textsize-slot .agts > span:first-child {
+  display: none;
+}
+#textsize-slot .agts {
+  background: transparent !important;
+  border-color: var(--line, #2c3038) !important;
+}
+#textsize-slot .agts .v {
+  color: var(--text, var(--fg, #eceef2)) !important;
+}
+html[data-agtheme="light"]:not(.ag-own)
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
+    [type="color"]
+  ):not([type="file"]),
+html[data-agtheme="light"]:not(.ag-own) select,
+html[data-agtheme="light"]:not(.ag-own) textarea {
+  background-color: #fff !important;
+  color: #1b1f25 !important;
+  border-color: #c9ced6 !important;
+}
+html[data-agtheme="light"] label.toggle > input[type="checkbox"] {
+  background: #c9ced6;
+}
+html[data-agtheme="light"] label.toggle > input[type="checkbox"]::after {
+  background: #fff;
+  box-shadow: 0 1px 2px #0003;
+}
+html[data-agtheme="light"] label.toggle > input[type="checkbox"]:checked {
+  background: rgba(140, 100, 0, 0.35);
+}
+html[data-agtheme="light"] ::-webkit-scrollbar-thumb {
+  background: #c3c8cf;
+}
+.agth {
+  display: inline-flex;
+  border: 1px solid var(--line, #2c3038);
+  border-radius: 8px;
+  overflow: hidden;
+  flex: 0 0 auto;
+}
+.agth > button {
+  background: transparent !important;
+  color: var(--text, var(--fg, #eceef2)) !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  margin: 0 !important;
+  padding: 7px 13px !important;
+  font: inherit;
+  font-size: 14px !important;
+  font-weight: 600;
+  cursor: pointer;
+  min-width: 0;
+  width: auto !important;
+  box-shadow: none !important;
+}
+.agth > button + button {
+  border-left: 1px solid var(--line, #2c3038) !important;
+}
+.agth > button.on {
+  background: var(--gold, var(--accent, #e3b341)) !important;
+  color: var(--gold-ink, var(--ink, var(--on-accent, #1b1503))) !important;
+}

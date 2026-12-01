@@ -85,5 +85,8 @@
       }
     ]
   },
-  "desktopName": "aGoldenHub.desktop"
+  "desktopName": "aGoldenHub.desktop",
+  "imports": {
+    "#lib/*": "./src/lib/*"
+  }
 }
