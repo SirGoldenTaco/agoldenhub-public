@@ -1,27 +1,25 @@
 <!-- Settings → Start setup, after the Display card; it also opens the start setup by itself the first time -->
 <script>
-  import { firstRun, texts, walkthrough } from "#lib/components/setup/index.js";
-  import { Button, Card, SectionHeading } from "#lib/components/ui/index.js";
+	import { firstRun, texts, walkthrough } from '#lib/components/setup/index.js';
+	import { Button, Card, SectionHeading } from '#lib/components/ui/index.js';
 
-  firstRun();
+	firstRun();
 </script>
 
 <!-- put away while the setup is up: it is not one of its screens -->
 <Card id="ag-setup-card" hidden={walkthrough.isOpen}>
-  <SectionHeading>{texts.title}</SectionHeading>
-  <div class="why">{texts.runAgainWhy}</div>
-  <!-- inline: the small size has to win over the shared button's own -->
-  <Button
-    class="small"
-    style="margin: 0; font-size: 13.5px"
-    onclick={() => walkthrough.start()}>{texts.runAgain}</Button
-  >
+	<SectionHeading>{texts.title}</SectionHeading>
+	<div class="why">{texts.runAgainWhy}</div>
+	<!-- inline: the small size has to win over the shared button's own -->
+	<Button class="small" style="margin: 0; font-size: 13.5px" onclick={() => walkthrough.start()}>
+		{texts.runAgain}
+	</Button>
 </Card>
 
 <style>
-  .why {
-    font-size: 13px;
-    opacity: 0.75;
-    margin: 0 0 8px;
-  }
+	.why {
+		font-size: 13px;
+		opacity: 0.75;
+		margin: 0 0 8px;
+	}
 </style>
