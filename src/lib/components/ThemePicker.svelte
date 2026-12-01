@@ -1,7 +1,6 @@
 <script>
-  import { theme } from "#lib/state/theme.svelte.js";
-  import SegmentedControl from "./ui/SegmentedControl.svelte";
-  import SettingRow from "./ui/SettingRow.svelte";
+  import { theme } from "#lib/state/index.js";
+  import { SegmentedControl, SettingRow } from "#lib/components/ui/index.js";
 
   const THEME_OPTIONS = [
     { value: "dark", label: "Dark" },

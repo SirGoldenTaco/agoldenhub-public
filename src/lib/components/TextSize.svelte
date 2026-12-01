@@ -1,5 +1,5 @@
 <script>
-  import { textSize } from "#lib/state/textsize.svelte.js";
+  import { textSize } from "#lib/state/index.js";
 </script>
 
 <div id="textsize-slot">

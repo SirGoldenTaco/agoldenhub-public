@@ -1,7 +1,6 @@
 // What the buttons of the Apps tab do, and keeping the list up to date.
-import { AGC } from "#lib/claude/agc.js";
-import { hub } from "#lib/state/hub.svelte.js";
-import { overlays, toast } from "#lib/state/hub-overlays.svelte.js";
+import { AGC } from "#lib/claude/index.js";
+import { hub, overlays, toast } from "#lib/state/index.js";
 import { call } from "./bridge.js";
 import { isDesktop, tidyVersion } from "./model.js";
 

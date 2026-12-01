@@ -1,7 +1,7 @@
 <!-- the start setup's full screen (mounted on <body> by walkthrough.svelte.js): the welcome, one group of settings per
      step, then "All set" -->
 <script>
-  import Card from "../ui/Card.svelte";
+  import { Card } from "#lib/components/ui/index.js";
   import { texts } from "./texts.js";
 
   /** @type {{ walkthrough: typeof import("./walkthrough.svelte.js").walkthrough }} */

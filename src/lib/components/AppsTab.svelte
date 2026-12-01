@@ -1,10 +1,7 @@
 <script>
-  import { hub } from "#lib/state/hub.svelte.js";
-  import SegmentedControl from "./ui/SegmentedControl.svelte";
-  import AppList from "./hub/AppList.svelte";
-  import Launcher from "./hub/Launcher.svelte";
-  import { VIEWS } from "./hub/model.js";
-  import UpdateAllBar from "./hub/UpdateAllBar.svelte";
+  import { hub } from "#lib/state/index.js";
+  import { SegmentedControl } from "#lib/components/ui/index.js";
+  import { AppList, Launcher, UpdateAllBar, VIEWS } from "#lib/components/hub/index.js";
 
   let typing;
   function oninput() {

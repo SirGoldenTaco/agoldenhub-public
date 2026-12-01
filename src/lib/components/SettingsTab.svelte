@@ -1,5 +1,5 @@
 <script>
-  import { tabs } from "#lib/state/tabs.svelte.js";
+  import { tabs } from "#lib/state/index.js";
   import ClaudeCard from "./ClaudeCard.svelte";
   import DisplayCard from "./DisplayCard.svelte";
   import SettingsCard from "./SettingsCard.svelte";

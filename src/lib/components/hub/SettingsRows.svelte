@@ -1,7 +1,7 @@
 <script>
   // The app rows at the top of the Settings card. Their switches are handled in actions.js (onPageChange), by id.
-  import Switch from "#lib/components/ui/Switch.svelte";
-  import { hub } from "#lib/state/hub.svelte.js";
+  import { Switch } from "#lib/components/ui/index.js";
+  import { hub } from "#lib/state/index.js";
   import { setInstallDir } from "./actions.js";
   import MiniButton from "./MiniButton.svelte";
   import { isDesktop } from "./model.js";

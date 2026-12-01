@@ -1,6 +1,5 @@
 // Starting the main screen.
-import { hub } from "#lib/state/hub.svelte.js";
-import { checkScreen, toast } from "#lib/state/hub-overlays.svelte.js";
+import { checkScreen, hub, toast } from "#lib/state/index.js";
 import { inView, load, pollRunning } from "./actions.js";
 
 /** window.hubProgress: how far an install or uninstall is */

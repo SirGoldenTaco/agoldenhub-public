@@ -2,9 +2,8 @@
      on the right. -->
 <script>
   import ICON from "#lib/assets/brand/name-bar.png";
-  import { hub } from "#lib/state/hub.svelte.js";
-  import { checkButton } from "#lib/state/hub-overlays.svelte.js";
-  import { checkFromButton } from "./hub/updating.js";
+  import { checkButton, hub } from "#lib/state/index.js";
+  import { checkFromButton } from "#lib/components/hub/index.js";
 
   const userAgent = navigator.userAgent;
   const platform = /Android/i.test(userAgent)

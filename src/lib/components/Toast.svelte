@@ -1,5 +1,5 @@
 <script>
-  import { toastState } from "#lib/state/hub-overlays.svelte.js";
+  import { toastState } from "#lib/state/index.js";
 </script>
 
 <div

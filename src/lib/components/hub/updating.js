@@ -1,12 +1,12 @@
 // Installing, "Update all", checking for updates, and the log of what they did.
-import { updates } from "#lib/state/app.svelte.js";
-import { hub } from "#lib/state/hub.svelte.js";
 import {
   checkButton,
   checkScreen,
+  hub,
   overlays,
   toast,
-} from "#lib/state/hub-overlays.svelte.js";
+  updates,
+} from "#lib/state/index.js";
 import { hold, load } from "./actions.js";
 import { call } from "./bridge.js";
 

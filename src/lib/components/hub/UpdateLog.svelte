@@ -1,5 +1,5 @@
 <script>
-  import { overlays } from "#lib/state/hub-overlays.svelte.js";
+  import { overlays } from "#lib/state/index.js";
   import MiniButton from "./MiniButton.svelte";
   import { clearOpenUpdateLog } from "./updating.js";
 

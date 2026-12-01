@@ -1,6 +1,6 @@
 <script>
-  import { checkScreen } from "#lib/state/hub-overlays.svelte.js";
-  import Button from "./ui/Button.svelte";
+  import { checkScreen } from "#lib/state/index.js";
+  import { Button } from "#lib/components/ui/index.js";
 
   const focus = (button) => button.focus();
 </script>

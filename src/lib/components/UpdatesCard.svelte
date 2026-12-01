@@ -1,7 +1,9 @@
 <!-- Settings → Updates, the last thing in Settings: the "Install right away" switch, "Check for updates" and
      "Force update" -->
 <script module>
-  import { isFrench } from "#lib/state/app.svelte.js";
+  import { hub, isFrench, updates } from "#lib/state/index.js";
+  import { checkFromButton } from "#lib/components/hub/index.js";
+  import { Button, Card, SectionHeading } from "#lib/components/ui/index.js";
 
   /** the card's heading, which is also the name of its screen in the start setup */
   export const heading = isFrench ? "Mises à jour" : "Updates";
@@ -9,13 +11,7 @@
 
 <script>
   import { onDestroy, tick } from "svelte";
-  import { updates } from "#lib/state/app.svelte.js";
-  import { hub } from "#lib/state/hub.svelte.js";
-  import { checkFromButton } from "./hub/updating.js";
   import SwitchRow from "./updates/SwitchRow.svelte";
-  import Button from "./ui/Button.svelte";
-  import Card from "./ui/Card.svelte";
-  import SectionHeading from "./ui/SectionHeading.svelte";
 
   /** @type {{ heading?: boolean }} the start setup shows its own title instead */
   let { heading: showHeading = true } = $props();

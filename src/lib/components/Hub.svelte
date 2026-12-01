@@ -1,15 +1,11 @@
 <script>
   import { onMount } from "svelte";
   import { installHostApi } from "#lib/host.js";
-  import { hub } from "#lib/state/hub.svelte.js";
-  import { tabs } from "#lib/state/tabs.svelte.js";
+  import { hub, tabs } from "#lib/state/index.js";
+  import { PullToCheck, UpdateLog, inView, onPageChange, pollRunning, prepareHub, runHub } from "#lib/components/hub/index.js";
   import AppsTab from "./AppsTab.svelte";
   import CheckProgress from "./CheckProgress.svelte";
   import Dialog from "./Dialog.svelte";
-  import { inView, onPageChange, pollRunning } from "./hub/actions.js";
-  import PullToCheck from "./hub/PullToCheck.svelte";
-  import { prepareHub, runHub } from "./hub/start.js";
-  import UpdateLog from "./hub/UpdateLog.svelte";
   import NameBar from "./NameBar.svelte";
   import SettingsTab from "./SettingsTab.svelte";
   import Tabs from "./Tabs.svelte";

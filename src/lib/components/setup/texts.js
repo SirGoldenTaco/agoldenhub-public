@@ -1,4 +1,4 @@
-import { isFrench } from "#lib/state/app.svelte.js";
+import { isFrench } from "#lib/state/index.js";
 
 /** the words of the start setup and of its Settings card */
 export const texts = isFrench

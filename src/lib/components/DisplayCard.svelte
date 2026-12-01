@@ -1,12 +1,9 @@
 <script>
-  import { hub } from "#lib/state/hub.svelte.js";
-  import { VIEWS } from "./hub/model.js";
+  import { hub } from "#lib/state/index.js";
+  import { VIEWS } from "#lib/components/hub/index.js";
+  import { Card, SectionHeading, SegmentedControl, SettingRow } from "#lib/components/ui/index.js";
   import TextSize from "./TextSize.svelte";
   import ThemePicker from "./ThemePicker.svelte";
-  import Card from "./ui/Card.svelte";
-  import SectionHeading from "./ui/SectionHeading.svelte";
-  import SegmentedControl from "./ui/SegmentedControl.svelte";
-  import SettingRow from "./ui/SettingRow.svelte";
 
   /** @type {{ heading?: boolean }} the start setup shows its own title instead */
   let { heading = true } = $props();

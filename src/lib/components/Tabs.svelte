@@ -1,5 +1,5 @@
 <script>
-  import { tabs } from "#lib/state/tabs.svelte.js";
+  import { tabs } from "#lib/state/index.js";
 
   const TABS = [
     { id: "apps", label: "Apps" },

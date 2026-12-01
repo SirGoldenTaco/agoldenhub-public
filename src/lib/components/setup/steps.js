@@ -1,6 +1,6 @@
 // The screens of the start setup between the welcome and "All set": each shows one of the Settings cards, live (the same
 // component as in Settings, so what it sets is what Settings shows), in the order Settings shows them, Updates last.
-import { hub } from "#lib/state/hub.svelte.js";
+import { hub } from "#lib/state/index.js";
 import ClaudeCard from "../ClaudeCard.svelte";
 import DisplayCard from "../DisplayCard.svelte";
 import GeneralSettings from "../GeneralSettings.svelte";

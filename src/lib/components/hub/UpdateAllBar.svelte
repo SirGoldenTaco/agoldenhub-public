@@ -1,6 +1,6 @@
 <script>
-  import Button from "#lib/components/ui/Button.svelte";
-  import { hub } from "#lib/state/hub.svelte.js";
+  import { Button } from "#lib/components/ui/index.js";
+  import { hub } from "#lib/state/index.js";
   import { updateAllFromBar } from "./updating.js";
 
   const count = $derived(hub.updatable.length);

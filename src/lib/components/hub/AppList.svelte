@@ -1,5 +1,5 @@
 <script>
-  import { hub } from "#lib/state/hub.svelte.js";
+  import { hub } from "#lib/state/index.js";
   import AppCard from "./AppCard.svelte";
 
   const tileOpen = $derived(hub.view === "tiles" && !!hub.openTile);

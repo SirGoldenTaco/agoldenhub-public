@@ -1,5 +1,5 @@
 <script>
-  import { textSize } from "#lib/state/textsize.svelte.js";
+  import { textSize } from "#lib/state/index.js";
 </script>
 
 <!-- "Text size 110%" for a moment after each change, on every tab (shown once, in Hub.svelte) -->

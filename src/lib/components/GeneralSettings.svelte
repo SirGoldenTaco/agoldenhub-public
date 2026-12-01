@@ -1,5 +1,5 @@
 <script>
-  import SettingsRows from "./hub/SettingsRows.svelte";
+  import { SettingsRows } from "#lib/components/hub/index.js";
   import TrayHost from "./TrayHost.svelte";
 </script>
 

@@ -1,11 +1,13 @@
 // What the desktop app (desktop/main.js, tray.js) and the Android app (MainActivity.java) call by name, in one place.
 // Nothing else in the page needs a window.* name.
-import { load } from "#lib/components/hub/actions.js";
-import { onCallDone } from "#lib/components/hub/bridge.js";
-import { onProgress } from "#lib/components/hub/start.js";
-import { install, updateAll } from "#lib/components/hub/updating.js";
-import { tabs } from "#lib/state/tabs.svelte.js";
-import { textSize } from "#lib/state/textsize.svelte.js";
+import {
+  install,
+  load,
+  onCallDone,
+  onProgress,
+  updateAll,
+} from "#lib/components/hub/index.js";
+import { tabs, textSize } from "#lib/state/index.js";
 
 const backHandlers = [];
 

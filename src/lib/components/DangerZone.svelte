@@ -5,10 +5,8 @@
 -->
 <script>
   import { onDestroy } from "svelte";
-  import { isFrench } from "#lib/state/app.svelte.js";
-  import { findDangerBridge } from "./danger/bridge.js";
-  import { DangerCard } from "./danger/danger.svelte.js";
-  import { dangerTexts } from "./danger/texts.js";
+  import { isFrench } from "#lib/state/index.js";
+  import { DangerCard, dangerTexts, findDangerBridge } from "#lib/components/danger/index.js";
 
   const texts = dangerTexts(isFrench);
   // Both apps put their bridge there before the page's scripts run, so this is decided once. The card must stay the
