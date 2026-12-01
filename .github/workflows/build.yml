@@ -69,7 +69,7 @@ jobs:
           node -e "require('fs').writeFileSync('desktop/update-config.json', JSON.stringify({token: process.env.UPDATE_TOKEN || ''}))"
           npm pkg set version="1.${{ github.run_number }}.0"
           npm install --no-audit --no-fund
-          if [ -f desktop/helper/AgHelper.cs ]; then node desktop/helper/build.js; fi      # the helper program, built here from its source with the C# compiler that comes with Windows
+          if [ -f desktop/helper/AgHelper.cs ]; then node desktop/helper/build.cjs; fi      # the helper program, built here from its source with the C# compiler that comes with Windows
           npm run dist
           cp dist/aGoldenHub.exe aGoldenHub.exe
 

@@ -5,15 +5,18 @@
  * Ask before quitting: the X (when it doesn't close to the tray) and Quit (from the tray icon) ask "Quit <app>?" first.
  * The choice is kept in tray.json beside the app's other data. The hub makes its own tray icon (main.js) and passes
  * it in, so one is only made here as a last resort, when the window is about to be hidden with no icon to bring it back. */
-const { app, Tray, Menu, nativeImage, ipcMain, dialog, screen, shell } = require('electron');
-const fs = require('fs'),
-	path = require('path');
+import { ICON } from '../core/paths.js';
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFile } from 'node:child_process';
+import { app, Tray, Menu, nativeImage, ipcMain, dialog, screen, shell } from 'electron';
+import * as self from '../platform/self.js';
+import { wire as wireDanger } from './danger.js';
 
 let ask = false,
 	asked = false,
 	on = false,
 	closeOn = false,
-	quitting = false,
 	own = null,
 	win = null,
 	appTray = () => null,
@@ -28,7 +31,7 @@ function load() {
 	closeOn = !!j.close;
 	ask = !!j.ask;
 }
-function save() {
+function saveOptions() {
 	try {
 		fs.mkdirSync(path.dirname(file()), { recursive: true });
 		fs.writeFileSync(file(), JSON.stringify({ min: on, close: closeOn, ask }));
@@ -71,11 +74,7 @@ function sync(lastResort) {
 	}
 	if (want && !theirs && !own && lastResort) {
 		try {
-			own = new Tray(
-				nativeImage
-					.createFromPath(path.join(__dirname, '..', 'static', 'icon.png'))
-					.resize({ width: 16, height: 16 })
-			);
+			own = new Tray(nativeImage.createFromPath(ICON).resize({ width: 16, height: 16 }));
 			own.setToolTip(name);
 			own.on('click', show);
 			own.setContextMenu(
@@ -86,7 +85,6 @@ function sync(lastResort) {
 						label: 'Quit',
 						click: () => {
 							if (!okToQuit()) return;
-							quitting = true;
 							try {
 								own.destroy();
 							} catch {}
@@ -105,7 +103,7 @@ function sync(lastResort) {
 /* Other files add their own requests on this same channel (so the preload doesn't change):
  * extend("danger", async (value, sender) => answer) answers window.trayOpt({ __x: "danger", v: value }). */
 const EXT = {};
-exports.extend = (key, fn) => {
+export const extend = (key, fn) => {
 	EXT[key] = fn;
 };
 // the folder this copy of the app is installed in (its .exe / AppImage), for "This app's folder"; none while it isn't built
@@ -113,8 +111,8 @@ function appDir() {
 	try {
 		if (!app.isPackaged || (process.platform !== 'win32' && process.platform !== 'linux'))
 			return '';
-		const self = require('./self'),
-			f = (process.platform === 'linux' ? self.appimage() : self.portable()) || process.execPath;
+		const f =
+			(process.platform === 'linux' ? self.appimage() : self.portable()) || process.execPath;
 		return f ? path.dirname(f) : '';
 	} catch {
 		return '';
@@ -206,7 +204,6 @@ function placement(w, fileName) {
    entry Windows still made for this program is set to "shown" (HKCU\Control Panel\NotifyIconSettings, IsPromoted). */
 function keepIconShown() {
 	if (process.platform !== 'win32') return;
-	const { execFile } = require('child_process');
 	const tail = (
 		path.basename(path.dirname(process.execPath)) +
 		'\\' +
@@ -250,7 +247,7 @@ function keepIconShown() {
 }
 
 /* attach(window, { name, tray: () => the hub's own tray icon or null }). The X is the caller's (close() and okToQuit()). */
-exports.attach = function (w, o) {
+export function attach(w, o) {
 	o = o || {};
 	placement(w);
 	win = w;
@@ -259,7 +256,7 @@ exports.attach = function (w, o) {
 	if (!wired) {
 		wired = true;
 		load();
-		require('./danger').wire(exports); // Settings → Danger zone
+		wireDanger({ extend, appName }); // Settings → Danger zone
 		[8000, 60000].forEach((ms) =>
 			setTimeout(() => {
 				try {
@@ -274,14 +271,13 @@ exports.attach = function (w, o) {
 				if (typeof v.min === 'boolean') on = v.min;
 				if (typeof v.close === 'boolean') closeOn = v.close;
 				if (typeof v.ask === 'boolean') ask = v.ask;
-				save();
+				saveOptions();
 				sync();
 			}
 			return { min: on, close: closeOn, ask };
 		});
 		app.on('before-quit', () => {
 			asked = true;
-			quitting = true;
 			if (own) {
 				try {
 					own.destroy();
@@ -306,10 +302,10 @@ exports.attach = function (w, o) {
 	w.on('session-end', () => {
 		asked = true;
 	}); // Windows is shutting down or signing out: never ask
-};
-exports.appName = () => name || app.getName();
-exports.okToQuit = okToQuit; // the X and the hub's tray menu: ask before they quit (true: go on)
-exports.close = () => {
+}
+export const appName = () => name || app.getName();
+export { okToQuit }; // the X and the hub's tray menu: ask before they quit (true: go on)
+export const close = () => {
 	if (closeOn) sync(true);
 	return closeOn && !!(appTray() || own);
 };

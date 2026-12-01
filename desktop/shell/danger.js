@@ -8,15 +8,15 @@
  * An unzipped copy (a folder with the .exe and its files side by side): only the files on its own list
  * (resources\app-files.json, written at build time by ag-afterpack.js) that still have the same name, size and SHA-256 are deleted,
  * then its folders and the folder itself only if nothing else is left in them. Never a pattern. Files you saved with the app (Documents\<app> or the folder you picked) are never deleted here. */
-'use strict';
-const { app, dialog, BrowserWindow } = require('electron');
-const fs = require('fs'),
-	path = require('path'),
-	cp = require('child_process'),
-	crypto = require('crypto');
-const LNX = process.platform === 'linux';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import cp from 'node:child_process';
+import crypto from 'node:crypto';
+import { app, dialog, BrowserWindow, shell } from 'electron';
 
-const self = require('./self'); // this app's own file, checked (never one inherited from the app that opened it)
+import { LNX, fill as t } from '../core/util.js';
+import * as self from '../platform/self.js'; // this app's own file, checked (never one inherited from the app that opened it)
 const exe = () =>
 	LNX ? self.appimage() : self.portable() || (app.isPackaged ? process.execPath : '');
 const dataDirs = () =>
@@ -29,7 +29,6 @@ const dataDirs = () =>
 	});
 const sh = (s) => "'" + String(s).replace(/'/g, "'\\''") + "'"; // a shell string
 
-const t = (s, ...v) => s.replace(/\{(\d)\}/g, (m, n) => v[n - 1]); // "{1}" is filled with the first value
 function texts(name) {
 	const W = !LNX,
 		data = dataDirs().join('\n'),
@@ -215,7 +214,7 @@ function zText(z) {
 // (Windows), or its app menu / autostart entries and the AppImage itself (Linux: a running file can be deleted).
 function cleanupNow(file) {
 	if (LNX) {
-		const home = require('os').homedir();
+		const home = os.homedir();
 		for (const d of [
 			path.join(home, '.local/share/applications'),
 			path.join(home, '.config/autostart')
@@ -236,7 +235,6 @@ function cleanupNow(file) {
 		} catch {}
 		return;
 	}
-	const { shell } = require('electron');
 	for (const d of [
 		path.join(app.getPath('appData'), 'Microsoft', 'Windows', 'Start Menu', 'Programs'),
 		app.getPath('desktop')
@@ -310,7 +308,7 @@ function afterQuit(title, delFile, dirs, restart, done, z, soft) {
 async function handle(v) {
 	let name = app.getName();
 	try {
-		name = require('./tray').appName() || name;
+		name = trayApi.appName() || name;
 	} catch {}
 	if (v === 'info')
 		return {
@@ -371,8 +369,10 @@ async function handle(v) {
 }
 
 let wired = false;
-exports.wire = (tray) => {
+let trayApi = { appName: () => '' }; // what tray.js hands over in wire() (tray.js imports this file, so it can't be imported here)
+export const wire = (tray) => {
 	if (wired) return;
 	wired = true;
+	trayApi = tray;
 	tray.extend('danger', (v) => handle(v));
 };

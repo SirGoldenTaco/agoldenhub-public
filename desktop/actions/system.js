@@ -1,0 +1,54 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { app, shell } from 'electron';
+import * as lnx from '../platform/lnx.js';
+import { APP_ICONS } from '../core/paths.js';
+import { LNX } from '../core/util.js';
+import { APPS } from '../core/catalog.js';
+import { defaultPath, findExe, selfExe } from '../core/locations.js';
+import { D } from '../core/settings.js';
+function iconPng(key) {
+	try {
+		return fs.readFileSync(path.join(APP_ICONS, key + '.png'));
+	} catch {
+		return null;
+	}
+}
+function applyMenu() {
+	if (!LNX) return;
+	for (const a of APPS) {
+		if (!a.win || a.key === 'hub') continue;
+		const p = findExe(a) || defaultPath(a);
+		if (D.menu && findExe(a)) lnx.menuAdd(a, p, iconPng(a.key));
+		else lnx.menuRemove(p);
+	}
+	const hub = APPS.find((a) => a.key === 'hub');
+	if (hub && selfExe) {
+		if (D.menu) lnx.menuAdd(hub, selfExe, iconPng('hub'));
+		else lnx.menuRemove(selfExe);
+	}
+}
+function startMenuShortcut(a, target) {
+	if (LNX) {
+		if (D.menu) lnx.menuAdd(a, target, iconPng(a.key));
+		return;
+	}
+	try {
+		const dir = path.join(
+			app.getPath('appData'),
+			'Microsoft',
+			'Windows',
+			'Start Menu',
+			'Programs',
+			'aGolden'
+		);
+		fs.mkdirSync(dir, { recursive: true });
+		shell.writeShortcutLink(
+			path.join(dir, a.name.replace(/[<>:"/\\|?*]/g, '') + '.lnk'),
+			'create',
+			{ target, cwd: path.dirname(target), description: a.name }
+		);
+	} catch {}
+}
+
+export { applyMenu, iconPng, startMenuShortcut };

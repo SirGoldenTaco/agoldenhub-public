@@ -1,0 +1,100 @@
+import { run } from './util.js';
+import fs from 'node:fs';
+import * as lnx from '../platform/lnx.js';
+import { LNX } from '../core/util.js';
+import { D } from './settings.js';
+import { save } from '../core/settings.js';
+import * as AH from '../platform/aghelper.js';
+const helperStart = () => AH.start();
+const helperAsk = (cmd, ms) => AH.ask(cmd, ms);
+let procsAt = 0,
+	procsBusy = null,
+	procsLast = null;
+function procNames(fresh) {
+	if (!fresh && procsLast && Date.now() - procsAt < 1500) return Promise.resolve(procsLast);
+	if (LNX) {
+		procsLast = lnx.names();
+		procsAt = Date.now();
+		return Promise.resolve(procsLast);
+	} // read straight from /proc (a few ms)
+	if (procsBusy) return procsBusy;
+	procsBusy = (async () => {
+		let set = null;
+		const ans = await helperAsk('ps', 3000);
+		if (ans)
+			set = new Set(
+				ans
+					.split('|')
+					.map((n) => n.toLowerCase())
+					.filter(Boolean)
+			);
+		if (!set || !set.size) {
+			const { ok, out } = await run('tasklist.exe', ['/FO', 'CSV', '/NH'], {
+				maxBuffer: 8 * 1024 * 1024
+			});
+			set = ok
+				? new Set(
+						out
+							.split(/\r?\n/)
+							.map((l) => (l.match(/^"([^"]+)"/) || [])[1])
+							.filter(Boolean)
+							.map((n) => n.toLowerCase().replace(/\.exe$/, ''))
+					)
+				: null;
+		}
+		if (set) {
+			procsLast = set;
+			procsAt = Date.now();
+		}
+		procsBusy = null;
+		return set || new Set();
+	})();
+	return procsBusy;
+}
+// what an app can do only as administrator
+const NOT_ELECTRON = new Set(['flipfuse']);
+// these don't answer a second launch by showing themselves
+const exeBase = (exeName) =>
+	String(exeName || '')
+		.toLowerCase()
+		.replace(/\.(exe|appimage)$/, '');
+async function fileVersions(paths) {
+	D.verCache = D.verCache || {};
+	const out = {},
+		todo = [],
+		sig = {};
+	await Promise.all(
+		paths.map(async (p) => {
+			try {
+				const st = await fs.promises.stat(p);
+				sig[p] = st.size + ':' + Math.round(st.mtimeMs);
+			} catch {
+				return;
+			}
+			const c = D.verCache[p];
+			if (c && c.sig === sig[p] && c.v) out[p] = c.v;
+			else todo.push(p);
+		})
+	);
+	if (todo.length) {
+		const got = await psVersions(todo);
+		for (const p of todo)
+			if (got[p]) {
+				out[p] = got[p];
+				D.verCache[p] = { sig: sig[p], v: got[p] };
+			}
+		save();
+	}
+	return out;
+}
+async function psVersions(paths) {
+	if (!paths.length || LNX) return {}; // an AppImage has no version stamped in it: the one aGoldenHub installed is used
+	const res = {};
+	for (const p of paths) {
+		const v = /[\r\n|]/.test(p) ? null : await helperAsk('ver|' + p, 4000);
+		if (v && /^\d+\.\d+\.\d+$/.test(v.trim())) res[p] = v.trim();
+	}
+	return res;
+}
+
+export { NOT_ELECTRON, exeBase, fileVersions, helperAsk, helperStart, procNames };

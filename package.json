@@ -5,6 +5,7 @@
 	"description": "aGoldenHub: all your aGolden apps in one place, with their versions and updates",
 	"author": "SirGoldenTaco",
 	"license": "MIT",
+	"type": "module",
 	"main": "./desktop/main.js",
 	"scripts": {
 		"dev:ui": "vite dev",
@@ -27,21 +28,14 @@
 		"vite": "^8.4.0"
 	},
 	"build": {
-		"afterPack": "./desktop/ag-afterpack.js",
+		"afterPack": "./desktop/ag-afterpack.cjs",
 		"appId": "ca.sirgoldentaco.agoldenhub.public",
 		"productName": "aGoldenHub",
 		"files": [
-			"desktop/self.js",
-			"desktop/single.js",
-			"desktop/main.js",
-			"desktop/preload.js",
-			"desktop/tray.js",
-			"desktop/aghelper.js",
-			"desktop/danger.js",
-			"desktop/catalog.js",
-			"desktop/admincan.js",
-			"desktop/lnx.js",
-			"desktop/update-config.json",
+			"desktop/**/*",
+			"!desktop/helper/**",
+			"!desktop/native/**",
+			"!desktop/ag-afterpack.cjs",
 			"static/icon.png",
 			"ui-build/index.html",
 			"src/lib/assets/apps/*.png"

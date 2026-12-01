@@ -1,11 +1,13 @@
 /* One copy at a time (same file in every Windows app that uses it).
  * The first copy takes Electron's lock and notes its process id. A second copy doesn't start: it shows a message
  * saying the app is already open, with a choice to force-close the other copy and open this one instead.
- * Use at the very top of main.js:   if (!require("./single").claim(app, "aGoldenHub")) return; */
-const tt = (s, ...v) => s.replace(/\{(\d)\}/g, (m, n) => v[n - 1]); // "{1}" is filled with the first value
-const fs = require('fs'),
-	path = require('path'),
-	{ execFileSync } = require('child_process');
+ * Use first in start():   if (!claim(app, "aGoldenHub")) return; */
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { BrowserWindow, dialog } from 'electron';
+import { fill as tt } from '../core/util.js';
+import { file as ownFile } from './self.js';
 
 function pidFile(app) {
 	return path.join(app.getPath('userData'), 'running.json');
@@ -43,7 +45,7 @@ function nameOf(pid) {
 	}
 }
 
-exports.claim = function (app, name) {
+export function claim(app, name) {
 	if (app.requestSingleInstanceLock()) {
 		const write = () => {
 			try {
@@ -76,7 +78,6 @@ exports.claim = function (app, name) {
 	}
 	app.on('window-all-closed', () => {}); // closing the hidden owner window must not quit before the choice is carried out
 	app.whenReady().then(async () => {
-		const { dialog, BrowserWindow } = require('electron');
 		let other = null;
 		try {
 			other = JSON.parse(fs.readFileSync(pidFile(app), 'utf8'));
@@ -149,7 +150,7 @@ exports.claim = function (app, name) {
 					} catch (e) {}
 					// start again from the file you opened (a portable .exe runs from a temporary copy)
 					app.relaunch({
-						execPath: require('./self').file() || process.execPath,
+						execPath: ownFile() || process.execPath,
 						args: process.argv.slice(1)
 					});
 				}
@@ -169,4 +170,4 @@ exports.claim = function (app, name) {
 		app.exit(0);
 	});
 	return false;
-};
+}

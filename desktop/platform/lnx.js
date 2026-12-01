@@ -6,16 +6,16 @@
 //   start when signing in: ~/.config/autostart/<file name>.desktop (only when "Start when I sign in" is on)
 // Each entry is named after the app's own file name, so different editions of the
 // same app on one computer never touch each other's entries.
-const fs = require('fs'),
-	os = require('os'),
-	path = require('path');
-const { spawn } = require('child_process');
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawn } from 'node:child_process';
 
 const HOME = os.homedir();
 const XDG_DATA = process.env.XDG_DATA_HOME || path.join(HOME, '.local', 'share');
 const XDG_CONFIG = process.env.XDG_CONFIG_HOME || path.join(HOME, '.config');
-exports.APPS_DIR = path.join(HOME, 'Applications');
-exports.DATA_HOME = XDG_DATA;
+export const APPS_DIR = path.join(HOME, 'Applications');
+export const DATA_HOME = XDG_DATA;
 const MENU_DIR = path.join(XDG_DATA, 'applications'),
 	ICON_DIR = path.join(XDG_DATA, 'icons'),
 	AUTO_DIR = path.join(XDG_CONFIG, 'autostart');
@@ -63,7 +63,7 @@ function procs(withEnv) {
 	return out;
 }
 /** Names (lower case, without ".AppImage") of every program running under your account. */
-exports.names = () => {
+export const names = () => {
 	const s = new Set();
 	for (const p of procs(true)) {
 		if (p.exe) s.add(base(p.exe));
@@ -78,7 +78,7 @@ const pidsOf = (file) => {
 		.map((p) => p.pid);
 };
 /** Closes an app: the normal way (SIGTERM, like clicking its X), or right away (force: SIGKILL). True when one was running. */
-exports.end = (file, force) => {
+export const end = (file, force) => {
 	const pids = pidsOf(file);
 	let hit = false;
 	for (const pid of pids) {
@@ -93,7 +93,7 @@ exports.end = (file, force) => {
    libfuse2 the Electron apps' AppImages need: then the app is unpacked to a temporary folder and run from there instead
    (APPIMAGE_EXTRACT_AND_RUN, a standard AppImage switch: a few seconds slower to open, otherwise the same). */
 let fuseOk = null;
-exports.fuse = () => {
+export const fuse = () => {
 	if (fuseOk !== null) return fuseOk;
 	const lib = [
 		'/usr/lib/x86_64-linux-gnu/libfuse.so.2',
@@ -105,13 +105,13 @@ exports.fuse = () => {
 	return (fuseOk = lib && fs.existsSync('/dev/fuse'));
 };
 /** Starts an AppImage by itself (not through xdg-open, which may open the file in a text editor instead). */
-exports.launch = (file, args) => {
+export const launch = (file, args) => {
 	try {
 		fs.chmodSync(file, 0o755);
 	} catch {}
 	const env = Object.assign({}, process.env);
 	for (const k of ['APPIMAGE', 'APPDIR', 'ARGV0', 'OWD']) delete env[k]; // aGoldenHub's own (when it is an AppImage itself)
-	if (!exports.fuse()) env.APPIMAGE_EXTRACT_AND_RUN = '1';
+	if (!fuse()) env.APPIMAGE_EXTRACT_AND_RUN = '1';
 	const p = spawn(file, args || [], {
 		cwd: path.dirname(file),
 		env,
@@ -122,7 +122,7 @@ exports.launch = (file, args) => {
 	p.unref();
 };
 /** Puts a new AppImage in place: written beside it first, then swapped in (a running AppImage can't be written over). */
-exports.place = (tmp, target) => {
+export const place = (tmp, target) => {
 	fs.mkdirSync(path.dirname(target), { recursive: true });
 	const t = target + '.new';
 	fs.copyFileSync(tmp, t);
@@ -130,10 +130,10 @@ exports.place = (tmp, target) => {
 	fs.renameSync(t, target);
 };
 /** aGoldenHub updating itself: the new file is swapped in, and started again 2 seconds after this copy has quit. */
-exports.restartInto = (self) => {
+export const restartInto = (self) => {
 	const env = Object.assign({}, process.env);
 	for (const k of ['APPIMAGE', 'APPDIR', 'ARGV0', 'OWD']) delete env[k];
-	if (!exports.fuse()) env.APPIMAGE_EXTRACT_AND_RUN = '1';
+	if (!fuse()) env.APPIMAGE_EXTRACT_AND_RUN = '1';
 	const p = spawn('sh', ['-c', 'sleep 2; nohup "$0" >/dev/null 2>&1 &', self], {
 		env,
 		detached: true,
@@ -154,7 +154,7 @@ const idOf = (file) =>
 const menuFile = (id) => path.join(MENU_DIR, id + '.desktop');
 const iconFile = (id) => path.join(ICON_DIR, id + '.png');
 /** a: the app (name, desc); file: its AppImage; png: its icon. The entry's name is the file's name without .AppImage. */
-exports.menuAdd = (a, file, png) => {
+export const menuAdd = (a, file, png) => {
 	const id = idOf(file);
 	try {
 		fs.mkdirSync(MENU_DIR, { recursive: true });
@@ -187,7 +187,7 @@ exports.menuAdd = (a, file, png) => {
 	}
 };
 /** Removes the entry made for this file (only if aGoldenHub made it: it carries the X-aGoldenHub line). */
-exports.menuRemove = (file) => {
+export const menuRemove = (file) => {
 	const id = idOf(file),
 		f = menuFile(id);
 	try {
@@ -203,7 +203,7 @@ exports.menuRemove = (file) => {
 };
 
 /* ---- starting when you sign in (~/.config/autostart) */
-exports.autostart = (name, file, on, args) => {
+export const autostart = (name, file, on, args) => {
 	if (!file) return;
 	const f = path.join(AUTO_DIR, idOf(file) + '.desktop');
 	try {
@@ -227,7 +227,7 @@ exports.autostart = (name, file, on, args) => {
 	} catch {}
 };
 /** Removes every "start when I sign in" entry that starts this file (an app may have made its own). */
-exports.autostartRemoveFor = (file) => {
+export const autostartRemoveFor = (file) => {
 	let n = 0;
 	try {
 		for (const f of fs.readdirSync(AUTO_DIR)) {

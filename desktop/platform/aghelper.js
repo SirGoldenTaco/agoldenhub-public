@@ -1,11 +1,11 @@
 /* aGolden kit: talks to the app's helper program (helper/AgHelper.cs, built into native\aghelper.exe by the app's own
  * GitHub build). Windows only. It's started once, when first needed, and asked one-line questions; it has no window
  * and runs nothing else. If it's missing or stops answering, ask() gives null and the app does without.
- *   const H = require("./aghelper");   await H.ask("fg")  ->  "brave"   (or null) */
-'use strict';
-const path = require('path'),
-	fs = require('fs'),
-	{ spawn } = require('child_process');
+ *   import * as H from './aghelper.js';   await H.ask('fg')  ->  'brave'   (or null) */
+import path from 'node:path';
+import fs from 'node:fs';
+import { spawn } from 'node:child_process';
+import { app } from 'electron';
 const S = {
 	proc: null,
 	ready: false,
@@ -17,9 +17,8 @@ const S = {
 };
 
 function exePath() {
-	const { app } = require('electron');
 	const packed = path.join(process.resourcesPath || '', 'native', 'aghelper.exe'),
-		dev = path.join(__dirname, 'native', 'aghelper.exe');
+		dev = path.join(import.meta.dirname, '..', 'native', 'aghelper.exe');
 	return app.isPackaged && fs.existsSync(packed) ? packed : fs.existsSync(dev) ? dev : '';
 }
 function start() {
@@ -123,12 +122,8 @@ function stop() {
 	}
 }
 try {
-	require('electron').app.on('will-quit', stop);
+	app.on('will-quit', stop);
 } catch {}
-module.exports = {
-	ask,
-	start,
-	stop,
-	ready: () => S.ready,
-	available: () => process.platform === 'win32' && S.fails <= 5
-};
+export { ask, start, stop };
+export const ready = () => S.ready;
+export const available = () => process.platform === 'win32' && S.fails <= 5;
