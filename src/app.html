@@ -43,29 +43,23 @@
           sans-serif;
         overflow-x: hidden;
       }
-    </style>
-    <script>
-      /* AMOLED: on a phone the dark background becomes pure black (those pixels switch off) */ if (
-        /Android/i.test(navigator.userAgent)
-      )
-        document.documentElement.classList.add("amoled");
-    </script>
-    <style>
-      html.amoled {
+      /* The themes (Settings → Display → Theme). Dark is :root above; Light and AMOLED (pure black, for phone screens:
+         those pixels switch off) change the same variables. */
+      html[data-agtheme="dark"] {
+        color-scheme: dark;
+      }
+      html[data-agtheme="amoled"] {
+        color-scheme: dark;
         --bg: #000;
         --card: #0c0d10;
         --card2: #15171b;
+        --line: #24282f;
+        --surface: #0c0d10;
+        --panel: #0c0d10;
+        --panel2: #15171b;
+        --well: #000;
       }
-      html.amoled,
-      html.amoled body {
-        background-color: #000;
-      }
-    </style>
-    <!-- aGolden themes (Dark, Light, AMOLED): the same variables in every aGolden app; the rest of the aGolden UI
-     standard is in src/lib/styles/ag-std.css -->
-    <style id="ag-std-theme">
-      /* Themes: Settings → Display → Theme (Dark, Light, AMOLED). The same variables in every aGolden app. */
-      html[data-agtheme="light"]:not(.ag-own) {
+      html[data-agtheme="light"] {
         color-scheme: light;
         --bg: #f3f4f6;
         --card: #ffffff;
@@ -88,20 +82,6 @@
         --panel2: #eceef2;
         --well: #f7f8fa;
       }
-      html[data-agtheme="dark"]:not(.ag-own),
-      html[data-agtheme="amoled"]:not(.ag-own) {
-        color-scheme: dark;
-      }
-      html[data-agtheme="amoled"]:not(.ag-own) {
-        --bg: #000;
-        --card: #0c0d10;
-        --card2: #15171b;
-        --line: #24282f;
-        --surface: #0c0d10;
-        --panel: #0c0d10;
-        --panel2: #15171b;
-        --well: #000;
-      }
       html[data-agtheme],
       html[data-agtheme] body {
         background-color: var(--bg);
@@ -110,199 +90,54 @@
         color: var(--text, var(--fg));
       }
     </style>
-    <script id="ag-std-js">
-      /* Back, the same in every aGolden app (the phone's Back button, the Esc key): close the inner screen that's open,
-       * otherwise go to the first tab, otherwise leave the app (the phone does that when this answers false). */
+    <script id="ag-theme-early">
+      /* The saved theme goes on before the first paint, so nobody sees the wrong one. The picker is
+         src/lib/components/ThemePicker.svelte. Without a saved choice: Light if the system is light, else Dark. */
       (function () {
-        function seen(e) {
-          return !!(e && e.offsetParent !== null && !e.disabled);
-        }
-        function backBtn() {
-          var b = document.querySelectorAll("[data-back]");
-          for (var i = b.length - 1; i >= 0; i--) if (seen(b[i])) return b[i];
-          return null;
-        }
-        window.agBack = function () {
-          var own = [window.__agBack, window.__agcBack, window.__agmBack];
-          for (var i = 0; i < own.length; i++)
-            if (typeof own[i] === "function") {
-              try {
-                if (own[i]()) return true;
-              } catch (e) {}
-            }
-          var b = backBtn();
-          if (b) {
-            b.click();
-            return true;
-          }
-          var tabs = [].filter.call(
-            document.querySelectorAll(
-              "#tabs>button, #agTabs>button, .tabs>button, nav.tabs>button, #tabs>[data-tab]",
-            ),
-            seen,
-          );
-          if (tabs.length > 1) {
-            var on = tabs.filter(function (t) {
-              return (
-                t.classList.contains("on") ||
-                t.classList.contains("active") ||
-                t.getAttribute("aria-selected") === "true"
-              );
-            })[0];
-            if (on && on !== tabs[0]) {
-              tabs[0].click();
-              return true;
-            }
-          }
-          return false;
-        };
-        document.addEventListener("keydown", function (e) {
-          if (e.key !== "Escape" || e.defaultPrevented) return;
-          var t = e.target;
-          if (
-            t &&
-            (t.tagName === "INPUT" ||
-              t.tagName === "TEXTAREA" ||
-              t.isContentEditable) &&
-            t.value
-          )
-            return;
-          var b = backBtn();
-          if (b) {
-            e.preventDefault();
-            b.click();
-          }
-        });
-      })();
-      /* Theme: Dark, Light or AMOLED (pure black, for phone screens). Phones start on AMOLED, PCs on Dark. */
-      (function () {
-        var KEY = "agolden-theme",
-          NAMES = { dark: "Dark", light: "Light", amoled: "AMOLED" };
-        var phone = /Android/i.test(navigator.userAgent);
-        function get() {
-          var t = "";
+        var STORAGE_KEY = "agolden-theme",
+          THEMES = { dark: true, light: true, amoled: true };
+        function savedTheme() {
+          var saved = "";
           try {
-            t = localStorage.getItem(KEY) || "";
+            saved = localStorage.getItem(STORAGE_KEY) || "";
           } catch (e) {}
-          return NAMES[t]
-            ? t
-            : window.matchMedia &&
-                matchMedia("(prefers-color-scheme: light)").matches
-              ? "light"
-              : "dark";
+          if (THEMES[saved]) return saved;
+          return window.matchMedia &&
+            matchMedia("(prefers-color-scheme: light)").matches
+            ? "light"
+            : "dark";
         }
-        function apply(t) {
-          var h = document.documentElement;
-          h.setAttribute("data-agtheme", t);
-          h.classList.toggle("amoled", t === "amoled");
-          if (h.classList.contains("ag-own"))
-            h.setAttribute("data-theme", t === "light" ? "light" : "dark");
-          var m = document.querySelector('meta[name="theme-color"]');
-          if (m)
-            m.setAttribute(
-              "content",
-              t === "light"
-                ? "#f3f4f6"
-                : t === "amoled"
-                  ? "#000000"
-                  : "#14161a",
-            );
-          var b = document.querySelectorAll(".agth>button");
-          for (var i = 0; i < b.length; i++)
-            b[i].classList.toggle("on", b[i].getAttribute("data-t") === t);
-          bars(t);
+        function applyTheme(theme) {
+          var root = document.documentElement;
+          root.setAttribute("data-agtheme", theme);
+          root.classList.toggle("amoled", theme === "amoled");
+          window.dispatchEvent(new Event("agthemechange"));
+          paintPhoneBars(theme);
         }
         /* on Android the phone's status and navigation bars take the page's background, with dark or light icons to match */
-        function bars(t) {
+        function paintPhoneBars(theme) {
           if (!window.agAndroid || !agAndroid.theme) return;
-          var go = function () {
+          var send = function () {
             try {
               agAndroid.theme(
-                t + "|" + getComputedStyle(document.body).backgroundColor,
+                theme + "|" + getComputedStyle(document.body).backgroundColor,
               );
             } catch (e) {}
           };
-          if (document.body) setTimeout(go, 0);
-          else document.addEventListener("DOMContentLoaded", go);
+          if (document.body) setTimeout(send, 0);
+          else document.addEventListener("DOMContentLoaded", send);
         }
         window.agTheme = {
-          get: get,
-          set: function (t) {
-            if (!NAMES[t]) return;
+          get: savedTheme,
+          set: function (theme) {
+            if (!THEMES[theme]) return;
             try {
-              localStorage.setItem(KEY, t);
+              localStorage.setItem(STORAGE_KEY, theme);
             } catch (e) {}
-            apply(t);
+            applyTheme(theme);
           },
         };
-        apply(get());
-        function picker() {
-          var g = document.createElement("div");
-          g.className = "agth";
-          g.setAttribute("role", "group");
-          g.setAttribute("aria-label", "Theme");
-          ["dark", "light", "amoled"].forEach(function (t) {
-            var b = document.createElement("button");
-            b.type = "button";
-            b.textContent = NAMES[t];
-            b.setAttribute("data-t", t);
-            if (t === get()) b.className = "on";
-            b.onclick = function () {
-              agTheme.set(t);
-            };
-            g.appendChild(b);
-          });
-          return g;
-        }
-        /* the Theme row goes right under the Text size row of the Settings page (built now or later by the app) */
-        function mount() {
-          if (document.getElementById("ag-theme")) return;
-          var own = document.getElementById("theme-slot");
-          if (own) {
-            var w = picker();
-            w.id = "ag-theme";
-            own.appendChild(w);
-            return;
-          }
-          var slot = document.getElementById("textsize-slot");
-          if (!slot || !slot.parentNode) return;
-          var row = slot.parentNode;
-          if (
-            !row.classList.contains("ag-row") &&
-            !row.classList.contains("setrow")
-          )
-            return;
-          var r = document.createElement(row.tagName);
-          r.className = row.className;
-          r.id = "ag-theme";
-          if (row.classList.contains("ag-row")) {
-            var t = document.createElement("div");
-            t.className = "ag-t";
-            t.innerHTML =
-              "Theme<small>AMOLED is pure black: on a phone screen those pixels switch off.</small>";
-            r.appendChild(t);
-          } else {
-            var s = document.createElement("span");
-            s.textContent = /^fr/i.test(document.documentElement.lang || "")
-              ? "Thème"
-              : "Theme";
-            r.appendChild(s);
-          }
-          r.appendChild(picker());
-          row.parentNode.insertBefore(r, row.nextSibling);
-        }
-        function watch() {
-          mount();
-          try {
-            new MutationObserver(mount).observe(document.body, {
-              childList: true,
-              subtree: true,
-            });
-          } catch (e) {}
-        }
-        if (document.readyState === "loading")
-          document.addEventListener("DOMContentLoaded", watch);
-        else watch();
+        applyTheme(savedTheme());
       })();
     </script>
     <!-- aGolden start setup, first paint: the app's screen stays hidden until the start setup is up (only the first time
