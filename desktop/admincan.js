@@ -3,17 +3,17 @@
  * switch, only "Nothing gained from admin!". */
 "use strict";
 module.exports = {
-  "agoldencapture": [
+  agoldencapture: [
     "Scrolling capture on windows of programs that run as administrator (Windows blocks the scrolling it sends them otherwise)",
-    "Sorting captures by program: a program that runs as administrator gets its full name (otherwise its file name)"
+    "Sorting captures by program: a program that runs as administrator gets its full name (otherwise its file name)",
   ],
-  "agoldenstorage": [
+  agoldenstorage: [
     "Fast drive reading: a whole NTFS drive's file table is read directly (a whole drive in seconds), for Space and Find",
     "Cleaning Windows' temporary files, Windows Update downloads, the Delivery Optimization cache, the full memory dump (MEMORY.DMP), NVIDIA driver installer leftovers and Windows' old setup logs",
-    "Reading the folders only administrators can open, so Space counts them too"
+    "Reading the folders only administrators can open, so Space counts them too",
   ],
-  "agoldendiagnose": [
+  agoldendiagnose: [
     "Turning crash dumps on or off for a game without Windows asking each time",
-    "The check's drive health (wear, temperature, errors) and the network card fixes without Windows asking each time"
-  ]
+    "The check's drive health (wear, temperature, errors) and the network card fixes without Windows asking each time",
+  ],
 };
