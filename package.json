@@ -20,10 +20,11 @@
     "@sveltejs/vite-plugin-svelte": "^7.3.2",
     "electron": "^45.5.0",
     "electron-builder": "^26.18.1",
+    "prettier": "^3.10.1",
+    "prettier-plugin-svelte": "^4.2.0",
     "svelte": "^5.59.2",
     "svelte-check": "^4.7.9",
-    "vite": "^8.4.0",
-    "prettier": "^3.10.1"
+    "vite": "^8.4.0"
   },
   "build": {
     "afterPack": "./desktop/ag-afterpack.js",
