@@ -2,7 +2,7 @@ name: Build apps
 on:
   push:
     branches: [main]
-    paths-ignore: ["**.md", ".github/workflows/cleanup.yml"]
+    paths-ignore: ['**.md', '.github/workflows/cleanup.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -23,7 +23,7 @@ jobs:
       # the page (SvelteKit, src/ -> ui-build/index.html) comes first: the APK and the .exe both ship it
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: '22'
       - name: Build the page
         run: |
           # asserting our package-lock is generated and working.
@@ -33,10 +33,10 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: "8.9"
+          gradle-version: '8.9'
       - name: Signing key (the public editions' own)
         env:
           KS_B64: ${{ secrets.PUBLIC_KEYSTORE_B64 }}
@@ -58,13 +58,13 @@ jobs:
       - name: Build aGoldenHub.apk
         working-directory: android
         env:
-          UPDATE_TOKEN: ""
+          UPDATE_TOKEN: ''
         run: gradle :app:assembleRelease --no-daemon
       - run: cp android/app/build/outputs/apk/release/app-release.apk aGoldenHub.apk
 
       - name: Build aGoldenHub.exe
         env:
-          UPDATE_TOKEN: ""
+          UPDATE_TOKEN: ''
         run: |
           node -e "require('fs').writeFileSync('desktop/update-config.json', JSON.stringify({token: process.env.UPDATE_TOKEN || ''}))"
           npm pkg set version="1.${{ github.run_number }}.0"
@@ -161,10 +161,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: '22'
       - name: Build aGoldenHub.AppImage
         env:
-          UPDATE_TOKEN: ""
+          UPDATE_TOKEN: ''
         run: |
           node -e "require('fs').writeFileSync('desktop/update-config.json', JSON.stringify({token: process.env.UPDATE_TOKEN || ''}))"
           npm pkg set version="1.${{ github.run_number }}.0"

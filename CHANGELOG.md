@@ -10,7 +10,7 @@ Newest first. Each release on GitHub also lists the files changed since the one 
 - **New: feedback when opening an app.** Its tile or button pulses gold and says **Starting…** until it's running, then **aGoldenX is open**; if it doesn't start within 15 seconds, or you press No in Windows' prompt, it says so.
 - **Tiles at the top:** running apps first, then the most recently used, then the rest. With usage sorting off, "recently used" only comes from what this computer already shows (each app's own window-position file date, only read) and the apps opened since aGoldenHub started (kept in memory, not saved).
 - **Changed: where new apps go (Windows):** `C:\Users\<you>\aGolden\<app>`, with each app's files in `<app>\Files`, so each account on a shared PC has its own. **Settings → Install new apps in** picks another folder. Apps already installed elsewhere stay and are updated there. **Open folder** and **Files** buttons on installed apps. Uninstalling never deletes an app's **Files** folder.
-- **First start:** a line says *Press Check for updates to see what you can install*; nothing is asked from GitHub by itself.
+- **First start:** a line says _Press Check for updates to see what you can install_; nothing is asked from GitHub by itself.
 
 No new internet connections.
 
@@ -43,7 +43,7 @@ No new internet connections.
 
 ## 1.3 (taken down: closed with an error on Windows; replaced by 1.4)
 
-- **New: Linux (64-bit).** Download `aGoldenHub.AppImage` from the release, make it runnable and open it; nothing to install, no administrator rights. Built by GitHub on its own Linux machine, with its SHA-256, a build attestation and a VirusTotal scan on the release page, like the Windows and Android files. On Linux it installs the apps into `~/Applications`; *Add apps to the app menu* and *Start when I sign in* are optional (off).
+- **New: Linux (64-bit).** Download `aGoldenHub.AppImage` from the release, make it runnable and open it; nothing to install, no administrator rights. Built by GitHub on its own Linux machine, with its SHA-256, a build attestation and a VirusTotal scan on the release page, like the Windows and Android files. On Linux it installs the apps into `~/Applications`; _Add apps to the app menu_ and _Start when I sign in_ are optional (off).
 - **Every download is checked:** before an app is installed or updated, its SHA-256 must match the one GitHub lists for that release; if it doesn't, nothing is installed.
 - **[aGoldenDiagnose](https://github.com/SirGoldenTaco/agoldendiagnose-app) on Windows now installs from its zip** (`aGoldenDiagnose-windows.zip`, the app and its helper side by side) into `%LOCALAPPDATA%\Programs\aGoldenDiagnose`; its settings and reports aren't touched. On Linux it installs its `.AppImage`.
 - **New, off: Install right away when I press Check for updates** (Settings → Updates). On: a new version found by a check you start installs at once. Off (the default): the app only says what it found and waits for you to press Update. Update all / Later stays the default.
