@@ -4,7 +4,7 @@
   import AppsTab from "./AppsTab.svelte";
   import CheckProgress from "./CheckProgress.svelte";
   import Dialog from "./Dialog.svelte";
-  import { inView, onPageChange, pollRunning } from "./hub/actions.js";
+  import { inView, onHostChange, pollRunning } from "./hub/actions.js";
   import PullToCheck from "./hub/PullToCheck.svelte";
   import SettingsRows from "./hub/SettingsRows.svelte";
   import { prepareHub, runHub } from "./hub/start.js";
@@ -32,7 +32,7 @@
 
 <svelte:window onfocus={() => pollRunning()} />
 <svelte:document
-  onchange={onPageChange}
+  onchange={onHostChange}
   onvisibilitychange={() => inView() && pollRunning()}
 />
 

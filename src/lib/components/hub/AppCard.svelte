@@ -7,6 +7,7 @@
     openApp,
     openFolder,
     openGitHub,
+    setAdmin,
     uninstall,
     whatsNew,
   } from "./actions.js";
@@ -128,17 +129,20 @@
       Nothing gained from admin!
     </p>{/if}
   {#if adminOffered && adminGains}
-    {#key hub.adminRevision[app.key]}
-      <label
-        class="adm"
-        title="Open it as administrator from aGoldenHub (Windows asks each time)"
-      >
-        <span>Run as administrator</span><span class="tg sm">
-          <input type="checkbox" data-admin={app.key} checked={!!app.admin} /><i
-          ></i>
-        </span>
-      </label>
-    {/key}
+    <label
+      class="adm"
+      title="Open it as administrator from aGoldenHub (Windows asks each time)"
+    >
+      <span>Run as administrator</span><span class="tg sm">
+        <input
+          type="checkbox"
+          bind:checked={
+            () => hub.adminSwitch[app.key] ?? !!app.admin,
+            (on) => setAdmin(app.key, on)
+          }
+        /><i></i>
+      </span>
+    </label>
   {/if}
   {#if news && !news.atEnd}{@render newsBox()}{/if}
   {#if app.path}<p class="small muted path">{app.path}</p>{/if}
@@ -150,7 +154,7 @@
           data-a="stop"
           data-k={app.key}
           title="Close it the normal way"
-          disabled={held("stop")?.disabled}
+          disabled={!!held("stop")}
           onclick={() => closeApp(app.key, "stop")}
         >
           {held("stop")?.label || "Stop"}
@@ -158,7 +162,7 @@
           data-a="forceClose"
           data-k={app.key}
           title="End it right away, if it's stuck or won't close"
-          disabled={held("forceClose")?.disabled}
+          disabled={!!held("forceClose")}
           onclick={() => closeApp(app.key, "forceClose")}
         >
           {held("forceClose")?.label || "Force close"}
@@ -236,7 +240,7 @@
           variant="danger"
           data-a="uninstall"
           data-k={app.key}
-          disabled={busy || held("uninstall")?.disabled}
+          disabled={busy || !!held("uninstall")}
           onclick={() => uninstall(app.key)}
         >
           Uninstall

@@ -1,8 +1,8 @@
 <script>
-  // The app rows at the top of the Settings card. Their switches are handled in actions.js (onPageChange), by id.
+  // The app rows at the top of the Settings card.
   import Switch from "#lib/components/ui/Switch.svelte";
   import { hub } from "#lib/state/hub.svelte.js";
-  import { setInstallDir } from "./actions.js";
+  import { changeSetting, setInstallDir } from "./actions.js";
   import MiniButton from "./MiniButton.svelte";
   import { isDesktop } from "./model.js";
   import SettingLine from "./SettingLine.svelte";
@@ -23,19 +23,25 @@
   };
 </script>
 
-{#snippet toggle(id, title, hint, on)}
-  <SettingLine {title} {hint}><Switch {id} checked={!!on} /></SettingLine>
+{#snippet toggle(id, title, hint, setting)}
+  <SettingLine {title} {hint}>
+    <Switch
+      {id}
+      bind:checked={
+        () => !!info[setting], (on) => changeSetting(setting, on)
+      }
+    />
+  </SettingLine>
 {/snippet}
 
 {#if hub.drawn}
-  {#key hub.settingsRevision}
     {@render toggle(
       "s_notify",
       "Tell me about updates",
       platform === "windows" || platform === "linux"
         ? NOTIFY_HINT[platform]
         : NOTIFY_HINT.other,
-      info.notify,
+      "notify",
     )}
     {#if isDesktop(platform)}
       <SettingLine title="Update log" hint={UPDATE_LOG_HINT}>
@@ -43,7 +49,8 @@
           <MiniButton onclick={showUpdateLog}>
             Show the update log
           </MiniButton><MiniButton
-            onclick={(event) => clearUpdateLog(event.currentTarget)}
+            disabled={!!hub.held.clearLog}
+            onclick={clearUpdateLog}
           >
             Clear the log
           </MiniButton>
@@ -55,14 +62,14 @@
         "s_root",
         "Install without asking (root)",
         "Installs and updates go through with no Android prompt, including first installs. Needs root (APatch).",
-        info.root,
+        "root",
       )}
       {#if info.root}
         {@render toggle(
           "s_auto",
           "Update my apps automatically",
           "A few times a day, new versions are installed quietly in the background. You get one notification saying what was updated.",
-          info.auto,
+          "auto",
         )}
       {/if}
     {/if}
@@ -93,19 +100,19 @@
         "s_short",
         "Add a Start-menu shortcut when installing an app",
         "On: each app you install also gets a Start-menu shortcut. Off: no shortcut is made; open your apps from here with Open. Uninstalling still removes a shortcut if there is one.",
-        info.shortcut,
+        "shortcut",
       )}
       {@render toggle(
         "s_use",
         "Sort my apps by how much I use them",
         "Notes which app is in front while aGoldenHub runs and which apps you open from here, on this PC only, to put the ones you use first. Off: nothing is noted (what was noted is forgotten); the tiles at the top still put running apps first, then the ones opened from here since aGoldenHub started.",
-        info.useTrack,
+        "useTrack",
       )}
       {@render toggle(
         "s_startup",
         "Start with Windows",
         "Starts hidden in the tray so it can watch for updates.",
-        info.startup,
+        "startup",
       )}
     {/if}
     {#if platform === "linux"}
@@ -113,16 +120,15 @@
         "s_startup",
         "Start when I sign in",
         "Starts hidden in the tray so it can watch for updates (an entry in ~/.config/autostart).",
-        info.startup,
+        "startup",
       )}
       {@render toggle(
         "s_menu",
         "Add apps to the app menu",
         "Apps installed from here get an entry in your desktop's app menu (a small file in ~/.local/share/applications, with its icon). Off: open them from here or from their file in ~/Applications.",
-        info.menu,
+        "menu",
       )}
     {/if}
-  {/key}
 {/if}
 
 <style>
