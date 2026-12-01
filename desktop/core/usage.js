@@ -1,4 +1,4 @@
-import { events } from './events.js';
+import { notifyApps } from './events.js';
 import { APPS, findApp } from './catalog.js';
 import { bucket, D } from './settings.js';
 import { aghelper as AH } from '../platform/index.js';
@@ -49,7 +49,7 @@ function noteOpened(key) {
 		useOf(key).opens++;
 		save();
 	}
-	setImmediate(() => events.emit(`apps`));
+	notifyApps();
 }
 const useOf = (key) => {
 	const use = bucket(`use`);
@@ -95,7 +95,7 @@ function trackUse() {
 	state.fgProc = setInterval(async () => {
 		const ans = await helperAsk(`fg`, 3000);
 		if (ans === null) {
-			if (!AH.available()) clearInterval(state.fgProc);
+			if (!AH.available()) stopTracking();
 			return;
 		}
 		const name = ans.trim().toLowerCase();
@@ -112,7 +112,7 @@ function trackUse() {
 		const front = bucket(`lastFront`);
 		if (front[key] < Date.now() - 60000 || !front[key]) {
 			front[key] = Date.now();
-			setImmediate(() => events.emit(`apps`));
+			notifyApps();
 		}
 		if (++fgDirty >= 10) {
 			fgDirty = 0;

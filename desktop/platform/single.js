@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { BrowserWindow, dialog } from 'electron';
-import { fill as tt } from '../base/index.js';
+import { fill as tt, START_HIDDEN } from '../base/index.js';
 import { file as ownFile } from './self.js';
 
 function pidFile(app) {
@@ -72,7 +72,7 @@ export function claim(app, name) {
 	}
 	// a second copy: the rest of main.js doesn't run. Ask what to do, then leave.
 	// started by Windows at sign-in (--hidden) while a copy already runs: nothing to ask, just leave quietly
-	if (process.argv.includes(`--hidden`)) {
+	if (START_HIDDEN) {
 		app.exit(0);
 		return false;
 	}

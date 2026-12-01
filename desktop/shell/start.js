@@ -2,7 +2,7 @@
 // and runs when main.js calls start(). Importing any other file does nothing by itself.
 import fs from 'node:fs';
 import { app, Notification } from 'electron';
-import { ICON, LNX, state, UPDATE_CONFIG } from '../base/index.js';
+import { ICON, LNX, START_HIDDEN, state, UPDATE_CONFIG } from '../base/index.js';
 import { claim, stop as stopHelper } from '../platform/index.js';
 import { registerCalls, applyMenu, applyStartup } from '../actions/index.js';
 import {
@@ -22,7 +22,7 @@ import {
 	trackUse,
 	ulog
 } from '../core/index.js';
-import { createWindow, showWindow, startHidden } from './window.js';
+import { createWindow, showWindow } from './window.js';
 import { createTray } from './tray-menu.js';
 
 // no spelling dictionary downloaded from Google when the app opens
@@ -83,7 +83,7 @@ async function backgroundCheck() {
 
 /** Once Electron is ready: the first window, the tray icon and the regular checks. */
 async function onReady() {
-	ulog(`aGoldenHub ` + app.getVersion() + ` starts` + (startHidden ? ` (hidden)` : ``));
+	ulog(`aGoldenHub ` + app.getVersion() + ` starts` + (START_HIDDEN ? ` (hidden)` : ``));
 	helperStart(); // warm by the time the window asks what's running
 	// only when "Sort my apps by how much I use them" is on; off: what an earlier version noted is forgotten
 	setTimeout(() => {

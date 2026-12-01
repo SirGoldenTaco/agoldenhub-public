@@ -5,6 +5,7 @@ import {
 	fileSig,
 	findApp,
 	findExe,
+	folderKey,
 	installRoot,
 	isRunning,
 	save,
@@ -24,6 +25,11 @@ import { lnx } from '../platform/index.js';
 import { askClose, closeApp } from './processes.js';
 import { download, progress } from './download.js';
 import { startMenuShortcut } from './system.js';
+/** aGoldenHub updated itself: it closes in a moment so the new copy can take over */
+function quitSoon() {
+	state.quitting = true;
+	setTimeout(() => app.quit(), 400);
+}
 async function install(key, all) {
 	const t0 = Date.now(),
 		L = D.latest[key] || {};
@@ -112,8 +118,7 @@ async function installCore(key, all) {
 				} catch {}
 			}
 			lnx.restartInto(selfExe);
-			state.quitting = true;
-			setTimeout(() => app.quit(), 400);
+			quitSoon();
 			return {
 				note: `aGoldenHub restarts with the new version in a few seconds.`
 			};
@@ -145,8 +150,7 @@ async function installCore(key, all) {
 			stdio: `ignore`,
 			windowsHide: true
 		}).unref();
-		state.quitting = true;
-		setTimeout(() => app.quit(), 400);
+		quitSoon();
 		return {
 			note: `aGoldenHub restarts with the new version in a few seconds.`
 		};
@@ -158,7 +162,7 @@ async function installCore(key, all) {
 		zipped &&
 		found &&
 		!fs.existsSync(path.join(path.dirname(found), `resources`)) &&
-		path.basename(path.dirname(found)).toLowerCase() !== a.win.folder.toLowerCase()
+		path.basename(path.dirname(found)).toLowerCase() !== folderKey(a)
 			? ``
 			: found;
 	const target = existing || defaultPath(a);

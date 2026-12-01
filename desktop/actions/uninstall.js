@@ -1,11 +1,12 @@
-import { confirmBox, D, findApp, findExe, save } from '../core/index.js';
+import { confirmBox, D, findApp, findExe, folderKey, save } from '../core/index.js';
 import { isDirSync, LNX, run, state, THIS_MACHINE } from '../base/index.js';
 import path from 'node:path';
 import fs from 'node:fs';
 import { app } from 'electron';
-import { lnx } from '../platform/index.js';
+import { lnx, parseRegQuery } from '../platform/index.js';
 import { progress } from './download.js';
 import { closeApp, closeGently } from './processes.js';
+import { shortcutPath } from './system.js';
 /** the settings folders an app keeps (deleted too when asked) */
 function dataFolders(a) {
 	if (!LNX) return [path.join(app.getPath(`appData`), a.win.data || a.name)];
@@ -34,26 +35,14 @@ async function removeWindows(a, exe) {
 		const RUN_KEY = `HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run`;
 		const { out } = await run(`reg.exe`, [`query`, RUN_KEY]);
 		const want = exeName.toLowerCase();
-		const names = [];
-		for (const line of out.split(/\r?\n/)) {
-			const m = /^\s{4}(.+?)\s{4}REG_\w+\s{4}(.*)$/.exec(line);
-			if (m && m[2].toLowerCase().includes(want)) names.push(m[1]);
-		}
+		const names = parseRegQuery(out)
+			.filter((r) => r.data.toLowerCase().includes(want))
+			.map((r) => r.name);
 		await Promise.all(names.map((n) => run(`reg.exe`, [`delete`, RUN_KEY, `/v`, n, `/f`])));
 	}
 	// the Start menu shortcut
 	try {
-		fs.unlinkSync(
-			path.join(
-				app.getPath(`appData`),
-				`Microsoft`,
-				`Windows`,
-				`Start Menu`,
-				`Programs`,
-				`aGolden`,
-				a.name.replace(/[<>:"/\\|?*]/g, ``) + `.lnk`
-			)
-		);
+		fs.unlinkSync(shortcutPath(a));
 	} catch {}
 	// the exe (Windows can take a moment to let go of a closed one)
 	let gone = false;
@@ -78,7 +67,7 @@ async function removeWindows(a, exe) {
 	// its own folder (only the app's usual folder, never Desktop / Downloads where you may have put it yourself), but
 	// never its Files folder: what you saved with the app stays (<install folder>\<app>\Files), and so does the folder then
 	const dir = path.dirname(exe);
-	if (path.basename(dir).toLowerCase() === a.win.folder.toLowerCase()) {
+	if (path.basename(dir).toLowerCase() === folderKey(a)) {
 		let list = [];
 		try {
 			list = fs.readdirSync(dir);

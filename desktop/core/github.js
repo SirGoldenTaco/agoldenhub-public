@@ -5,7 +5,7 @@ import { APPS } from './catalog.js';
 import { D } from './settings.js';
 import { assetOf } from './locations.js';
 import { save } from '../core/settings.js';
-export const OWNER = `SirGoldenTaco`;
+const OWNER = `SirGoldenTaco`;
 /** how old GitHub's answers may get before a background check asks again */
 export const CHECK_EVERY = 3 * 3600 * 1000;
 const gh = (accept) => ({
@@ -14,6 +14,12 @@ const gh = (accept) => ({
 	'User-Agent': `aGoldenHub-` + OSN,
 	'X-GitHub-Api-Version': `2022-11-28`
 });
+/** GET api.github.com/repos/<OWNER>/<path> as JSON (15 s limit); `extra` adds request headers */
+export const ghFetch = (repoPath, extra) =>
+	net.fetch(`https://api.github.com/repos/${OWNER}/${repoPath}`, {
+		headers: { ...gh(`application/vnd.github+json`), ...extra },
+		signal: AbortSignal.timeout(15000)
+	});
 let latestBusy = null;
 function fetchLatest() {
 	return (
@@ -31,20 +37,17 @@ async function fetchLatestNow() {
 				// "If-None-Match": when nothing changed GitHub answers 304 with no body (faster, and doesn't use up the hourly limit)
 				const prev = D.latest[a.key] || {};
 				const ask = () =>
-					net.fetch(`https://api.github.com/repos/${OWNER}/${a.repo}/releases/latest`, {
-						headers: Object.assign(
-							gh(`application/vnd.github+json`),
-							prev.etag &&
-								prev.version &&
-								prev.url &&
-								a.win &&
-								prev.asset === assetOf(a) &&
-								prev.sha !== undefined
-								? { 'If-None-Match': prev.etag }
-								: {}
-						),
-						signal: AbortSignal.timeout(15000)
-					});
+					ghFetch(
+						`${a.repo}/releases/latest`,
+						prev.etag &&
+							prev.version &&
+							prev.url &&
+							a.win &&
+							prev.asset === assetOf(a) &&
+							prev.sha !== undefined
+							? { 'If-None-Match': prev.etag }
+							: {}
+					);
 				let res;
 				try {
 					res = await ask();

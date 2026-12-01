@@ -11,14 +11,13 @@ import {
 	findExe,
 	findExeAsync,
 	forgetUsage,
-	gh,
+	ghFetch,
 	helperAsk,
 	installRoot,
 	isRunning,
 	lockDown,
 	NOT_ELECTRON,
 	noteOpened,
-	OWNER,
 	runningKeys,
 	save,
 	status,
@@ -43,12 +42,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import os from 'node:os';
-import { app, dialog, ipcMain, net, shell } from 'electron';
+import { app, dialog, ipcMain, shell } from 'electron';
 import { lnx } from '../platform/index.js';
 import { install } from './install.js';
 import { uninstall } from './uninstall.js';
 import { askClose, closeApp } from './processes.js';
 import { applyMenu, applyStartup, iconPng } from './system.js';
+/** is the program at this path running (false when that can't be told) */
+const isOpen = (p) => isRunning(path.basename(p)).catch(() => false);
 const calls = {
 	status: (a) => status(a && a.fresh),
 	install: (a) => install(a.key, !!a.all),
@@ -79,7 +80,7 @@ const calls = {
 		// already open: bring its window to the front instead of starting a second copy (which would only ask what to do)
 		if (LNX) {
 			// already open: Electron apps show their window when a second copy knocks ("--hidden" makes it leave quietly)
-			if (await isRunning(path.basename(p)).catch(() => false)) {
+			if (await isOpen(p)) {
 				if (NOT_ELECTRON.has(x.key))
 					return {
 						note: x.name + ` is already open (look for it in the tray).`
@@ -90,7 +91,7 @@ const calls = {
 			lnx.launch(p);
 			return {};
 		}
-		if (await isRunning(path.basename(p)).catch(() => false)) {
+		if (await isOpen(p)) {
 			// "1": its window is in front now. "2": it has a window but Windows wouldn't hand it the front. "0": no window (it sits in the tray).
 			const front = () => helperAsk(`front|` + exeBase(path.basename(p)), 3000).catch(() => null);
 			const first = await front();
@@ -255,13 +256,7 @@ calls.changes = async (a) => {
 	const repo = String(a.repo || ``).replace(/[^\w.-]/g, ``),
 		from = String(a.from || ``).replace(/[^\w.]/g, ``),
 		to = String(a.to || ``).replace(/[^\w.]/g, ``);
-	const r = await net.fetch(
-		`https://api.github.com/repos/${OWNER}/${repo}/compare/v${from}...v${to}`,
-		{
-			headers: gh(`application/vnd.github+json`),
-			signal: AbortSignal.timeout(15000)
-		}
-	);
+	const r = await ghFetch(`${repo}/compare/v${from}...v${to}`);
 	if (!r.ok) throw new Error(`GitHub answered ` + r.status);
 	const j = await r.json();
 	return {

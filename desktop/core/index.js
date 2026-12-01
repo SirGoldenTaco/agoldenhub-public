@@ -1,10 +1,10 @@
 // The way in to this folder from outside it. The logic with no windows: settings, versions, where apps are, GitHub, status. Imports base/ and platform/.
 // Files inside the folder import each other directly; other folders import from here.
 
-export { APPS, adminCan, findApp } from './catalog.js';
+export { APPS, adminCan, findApp, folderKey, installable } from './catalog.js';
 export { confirmBox } from './confirm.js';
 export { events } from './events.js';
-export { CHECK_EVERY, OWNER, fetchLatest, gh } from './github.js';
+export { CHECK_EVERY, fetchLatest, gh, ghFetch } from './github.js';
 export {
 	C_ROOT,
 	DEFAULT_ROOT,

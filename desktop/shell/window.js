@@ -1,6 +1,14 @@
 // The window: made once, brought forward on demand, and told when to hide instead of quit.
 import { refreshPage } from '../core/index.js';
-import { ICON, isInternalNavigation, isWebUrl, PRELOAD, state, UI_INDEX } from '../base/index.js';
+import {
+	ICON,
+	isInternalNavigation,
+	isWebUrl,
+	PRELOAD,
+	START_HIDDEN,
+	state,
+	UI_INDEX
+} from '../base/index.js';
 import { BrowserWindow, shell } from 'electron';
 import { attach as trayAttach, close as trayWantsClose, okToQuit } from './tray.js';
 function agShow(w) {
@@ -23,7 +31,7 @@ function createWindow() {
 		title: `aGoldenHub`,
 		autoHideMenuBar: true,
 		backgroundColor: `#121417`,
-		show: !startHidden || !!state.win,
+		show: !START_HIDDEN || !!state.win,
 		icon: ICON,
 		webPreferences: {
 			preload: PRELOAD,
@@ -59,8 +67,5 @@ function createWindow() {
 		refreshPage();
 	});
 }
-
-/** started with --hidden (Windows startup): the window stays closed until the tray icon is used */
-export const startHidden = process.argv.includes(`--hidden`);
 
 export { createWindow, showWindow };

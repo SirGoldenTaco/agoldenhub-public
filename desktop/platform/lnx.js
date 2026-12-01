@@ -105,13 +105,19 @@ export const fuse = () => {
 	return (fuseOk = lib && fs.existsSync(`/dev/fuse`));
 };
 /** Starts an AppImage by itself (not through xdg-open, which may open the file in a text editor instead). */
+/** the environment for an AppImage this app starts: without aGoldenHub's own AppImage variables, and run unpacked where there is no FUSE */
+const childEnv = () => {
+	const env = Object.assign({}, process.env);
+	for (const k of [`APPIMAGE`, `APPDIR`, `ARGV0`, `OWD`]) delete env[k];
+	if (!fuse()) env.APPIMAGE_EXTRACT_AND_RUN = `1`;
+	return env;
+};
+
 export const launch = (file, args) => {
 	try {
 		fs.chmodSync(file, 0o755);
 	} catch {}
-	const env = Object.assign({}, process.env);
-	for (const k of [`APPIMAGE`, `APPDIR`, `ARGV0`, `OWD`]) delete env[k]; // aGoldenHub's own (when it is an AppImage itself)
-	if (!fuse()) env.APPIMAGE_EXTRACT_AND_RUN = `1`;
+	const env = childEnv();
 	const p = spawn(file, args || [], {
 		cwd: path.dirname(file),
 		env,
@@ -131,9 +137,7 @@ export const place = (tmp, target) => {
 };
 /** aGoldenHub updating itself: the new file is swapped in, and started again 2 seconds after this copy has quit. */
 export const restartInto = (self) => {
-	const env = Object.assign({}, process.env);
-	for (const k of [`APPIMAGE`, `APPDIR`, `ARGV0`, `OWD`]) delete env[k];
-	if (!fuse()) env.APPIMAGE_EXTRACT_AND_RUN = `1`;
+	const env = childEnv();
 	const p = spawn(`sh`, [`-c`, `sleep 2; nohup "$0" >/dev/null 2>&1 &`, self], {
 		env,
 		detached: true,

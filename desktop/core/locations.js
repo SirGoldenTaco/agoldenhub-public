@@ -8,7 +8,7 @@ import { app } from 'electron';
 import { file as ownFile, lnx } from '../platform/index.js';
 import { ulog } from './log.js';
 import { D } from './settings.js';
-import { APPS } from './catalog.js';
+import { installable } from './catalog.js';
 const assetOf = (a) => (!a.win ? `` : !LNX && a.win.zip ? a.win.zip : a.win.exe);
 const exeOf = (a) => {
 	const p = findExe(a);
@@ -80,9 +80,7 @@ async function scanFolders() {
 	if (scan.map && Date.now() - scan.at < 5 * 60000) return scan.map;
 	if (scan.busy) return scan.busy;
 	scan.busy = (async () => {
-		const want = new Set(
-				APPS.filter((a) => a.win).flatMap((a) => [a.win.exe].map((x) => x.toLowerCase()))
-			),
+		const want = new Set(installable().map((a) => a.win.exe.toLowerCase())),
 			map = {};
 		const look = async (dir, deeper) => {
 			let list;

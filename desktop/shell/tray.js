@@ -11,7 +11,7 @@ import { execFile } from 'node:child_process';
 import { trayIcon } from './tray-icon.js';
 import { app, dialog, ipcMain, Menu, screen, shell, Tray } from 'electron';
 import { isTrustedSender, UI_URL } from '../base/index.js';
-import { self } from '../platform/index.js';
+import { parseRegQuery, self } from '../platform/index.js';
 import { wire as wireDanger } from './danger.js';
 
 let ask = false,
@@ -217,32 +217,21 @@ function keepIconShown() {
 		{ windowsHide: true, maxBuffer: 8 * 1024 * 1024 },
 		(err, out) => {
 			if (err || !out) return;
-			let key = null,
-				exe = ``,
-				promoted = null;
-			const done = () => {
-				if (key && exe.toLowerCase().endsWith(tail) && promoted !== 1)
+			const entries = new Map(); // each tray icon Windows remembers: its program and whether it is shown
+			for (const { key, name, data } of parseRegQuery(out)) {
+				const e = entries.get(key) || {};
+				entries.set(key, e);
+				if (name === `ExecutablePath`) e.exe = data.trim();
+				if (name === `IsPromoted`) e.promoted = parseInt(data, 16);
+			}
+			for (const [key, { exe = ``, promoted }] of entries)
+				if (exe.toLowerCase().endsWith(tail) && promoted !== 1)
 					execFile(
 						`reg.exe`,
 						[`add`, key, `/v`, `IsPromoted`, `/t`, `REG_DWORD`, `/d`, `1`, `/f`],
 						{ windowsHide: true },
 						() => {}
 					);
-			};
-			for (const line of String(out).split(/\r?\n/)) {
-				if (/^HKEY_/i.test(line)) {
-					done();
-					key = line.trim();
-					exe = ``;
-					promoted = null;
-					continue;
-				}
-				const m = /^\s+(\S+)\s+REG_\w+\s+(.*)$/.exec(line);
-				if (!m) continue;
-				if (m[1] === `ExecutablePath`) exe = m[2].trim();
-				if (m[1] === `IsPromoted`) promoted = parseInt(m[2], 16);
-			}
-			done();
 		}
 	);
 }

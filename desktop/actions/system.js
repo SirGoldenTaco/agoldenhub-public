@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { app, shell } from 'electron';
 import { lnx } from '../platform/index.js';
-import { APPS, D, defaultPath, findExe, selfExe } from '../core/index.js';
+import { APPS, D, defaultPath, findApp, findExe, selfExe } from '../core/index.js';
 import { APP_ICONS, LNX } from '../base/index.js';
 function iconPng(key) {
 	try {
@@ -19,32 +19,36 @@ function applyMenu() {
 		if (D.menu && findExe(a)) lnx.menuAdd(a, p, iconPng(a.key));
 		else lnx.menuRemove(p);
 	}
-	const hub = APPS.find((a) => a.key === `hub`);
+	const hub = findApp(`hub`);
 	if (hub && selfExe) {
 		if (D.menu) lnx.menuAdd(hub, selfExe, iconPng(`hub`));
 		else lnx.menuRemove(selfExe);
 	}
 }
+/** Windows: where the app's Start menu shortcut is (and goes) */
+export const shortcutPath = (a) =>
+	path.join(
+		app.getPath(`appData`),
+		`Microsoft`,
+		`Windows`,
+		`Start Menu`,
+		`Programs`,
+		`aGolden`,
+		a.name.replace(/[<>:"/\\|?*]/g, ``) + `.lnk`
+	);
 function startMenuShortcut(a, target) {
 	if (LNX) {
 		if (D.menu) lnx.menuAdd(a, target, iconPng(a.key));
 		return;
 	}
 	try {
-		const dir = path.join(
-			app.getPath(`appData`),
-			`Microsoft`,
-			`Windows`,
-			`Start Menu`,
-			`Programs`,
-			`aGolden`
-		);
-		fs.mkdirSync(dir, { recursive: true });
-		shell.writeShortcutLink(
-			path.join(dir, a.name.replace(/[<>:"/\\|?*]/g, ``) + `.lnk`),
-			`create`,
-			{ target, cwd: path.dirname(target), description: a.name }
-		);
+		const link = shortcutPath(a);
+		fs.mkdirSync(path.dirname(link), { recursive: true });
+		shell.writeShortcutLink(link, `create`, {
+			target,
+			cwd: path.dirname(target),
+			description: a.name
+		});
 	} catch {}
 }
 

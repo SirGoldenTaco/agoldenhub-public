@@ -46,6 +46,9 @@ export const state = {
 
 // Small things more than one file needed.
 
+/** started with --hidden (Windows startup): the window stays closed until the tray icon is used */
+export const START_HIDDEN = process.argv.includes(`--hidden`);
+
 /** Linux (the AppImage side); everything else here is Windows */
 export const LNX = process.platform === `linux`;
 export const OSN = LNX ? `Linux` : `Windows`;

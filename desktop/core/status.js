@@ -1,11 +1,11 @@
 import { fileVersions, runningKeys } from './procs.js';
-import { events } from './events.js';
+import { notifyApps } from './events.js';
 import { refreshPage } from './page.js';
 import { app } from 'electron';
 import { DEFAULT_ROOT, fileSig, findExeAsync, installRoot, scan } from './locations.js';
 import { D } from './settings.js';
 import { CHECK_EVERY, fetchLatest, latestBusy } from './github.js';
-import { adminCan, APPS } from './catalog.js';
+import { adminCan, APPS, installable } from './catalog.js';
 import { LNX, state } from '../base/index.js';
 import { exeKeys, lastUsed, useScore } from './usage.js';
 import { tidy } from './versions.js';
@@ -49,7 +49,7 @@ async function statusNow(fresh) {
 	const running = runningKeys();
 	const found = {};
 	await Promise.all(
-		APPS.filter((a) => a.win).map(async (a) => {
+		installable().map(async (a) => {
 			found[a.key] = await findExeAsync(a);
 		})
 	);
@@ -111,7 +111,7 @@ async function statusNow(fresh) {
 		};
 	});
 	state.lastApps = apps;
-	setImmediate(() => events.emit(`apps`));
+	notifyApps();
 	return {
 		platform: LNX ? `linux` : `windows`,
 		menu: !!D.menu,
