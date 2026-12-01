@@ -19,7 +19,7 @@ function markSetupDone() {
 	} catch {}
 }
 
-/** The first open keeps the app's screen hidden until the setup is up (class used by src/app.html). */
+/** The first open keeps the app's screen hidden until the setup is up (class used by src/lib/styles/base.css). */
 export function veil(on) {
 	document.documentElement.classList.toggle('agsu-wait', on);
 }

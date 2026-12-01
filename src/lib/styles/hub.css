@@ -1,5 +1,5 @@
-/* The few page-wide rules left. Everything else is scoped in its component; the first-paint part (colours, html/body)
-   stays in src/app.html. Each block names who still needs it. */
+/* The few page-wide rules left. Everything else is scoped in its component; the first-paint part (colours, html/body,
+   themes) is in base.css. Each block names who still needs it. */
 
 /* the hidden attribute wins over any display rule: desktop/tray.js rows, the start setup, the cards */
 [hidden] {

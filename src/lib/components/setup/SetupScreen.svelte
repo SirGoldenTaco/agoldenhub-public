@@ -99,7 +99,7 @@
 
 <style>
 	#ag-setup-o {
-		/* the first-open veil (src/app.html) hides everything else in the page */
+		/* the first-open veil (src/lib/styles/base.css) hides everything else in the page */
 		visibility: visible;
 		position: fixed;
 		inset: 0;
