@@ -23,4 +23,3 @@ export { NOT_ELECTRON, exeBase, helperAsk, helperStart, isRunning, runningKeys }
 export { D, bucket, loadData, save } from './settings.js';
 export { status } from './status.js';
 export { forgetUsage, lastUsed, noteOpened, saveUsage, stopTracking, trackUse } from './usage.js';
-export { tidy } from './versions.js';

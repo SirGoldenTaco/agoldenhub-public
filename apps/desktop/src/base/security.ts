@@ -1,5 +1,6 @@
 // The trust boundary between the page and the machine. Nothing here touches Electron or the disk, so it is testable
-// alone (test/security.test.ts). Everything the page sends is untrusted input until it passed through here.
+// alone (tests/security.test.ts). Everything the page sends is untrusted input until it passed through here.
+import { isRecord } from '@agoldenhub/shared';
 
 /** Only http(s) goes to the user's browser; no file:, javascript:, custom protocol handlers, or malformed URLs. */
 function isWebUrl(url: unknown): boolean {
@@ -45,9 +46,6 @@ const argStr = (args: CallArgs, name: string): string => {
 /** a boolean argument: true only for `true` */
 const argBool = (args: CallArgs, name: string): boolean => args[name] === true;
 
-const isRecord = (v: unknown): v is Record<string, unknown> =>
-	typeof v === 'object' && v !== null && !Array.isArray(v);
-
 /**
  * A call table the page can reach: only its own entries (never `constructor`, `__proto__`, …), arguments are always a
  * plain object, and every failure becomes `{ error }` instead of a thrown error that leaks a stack.
@@ -65,5 +63,5 @@ function createRouter(table: CallTable): (name: unknown, args: unknown) => Promi
 	};
 }
 
-export { isWebUrl, isInternalNavigation, isTrustedSender, createRouter, argStr, argBool, isRecord };
+export { isWebUrl, isInternalNavigation, isTrustedSender, createRouter, argStr, argBool };
 export type { CallArgs, CallTable };

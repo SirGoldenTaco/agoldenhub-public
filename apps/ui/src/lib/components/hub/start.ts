@@ -1,8 +1,7 @@
 // Starting the main screen.
 import { checkScreen, hub, toast } from '#lib/state/index.js';
-import { isRecord } from '#lib/guards.js';
+import { isRecord, parseHubInfo } from '@agoldenhub/shared';
 import { readJson, remove } from '#lib/storage.js';
-import { parseHubInfo } from '#lib/types.js';
 import { inView, load, pollRunning } from './actions.js';
 
 /** window.hubProgress: how far an install or uninstall is */
@@ -20,10 +19,11 @@ export function prepareHub(): void {
 
 /** Once the page is on screen. @returns {() => void} stops what is still pending, and the regular checks */
 export function runHub(): () => void {
-	void load(false).then(() => {
+	void (async () => {
+		await load(false);
 		const info = hub.info;
-		if (info.notify && (!info.checkedAt || Date.now() - info.checkedAt > 600000)) return load(true);
-	});
+		if (info.notify && (!info.checkedAt || Date.now() - info.checkedAt > 600000)) await load(true);
+	})();
 	// after "Update all" restarted aGoldenHub: what it did, once (also in Settings → Show the update log)
 	let lastAllNote: ReturnType<typeof setTimeout> | undefined;
 	const last = readJson('hub.lastAll');

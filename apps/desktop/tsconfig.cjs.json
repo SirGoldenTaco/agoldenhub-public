@@ -1,15 +1,9 @@
 {
+	"extends": "@agoldenhub/tsconfig/node.json",
 	"compilerOptions": {
-		"target": "ES2023",
-		"lib": ["ES2023"],
-		"module": "nodenext",
-		"moduleResolution": "nodenext",
-		"types": ["node"],
-		"strict": true,
 		"allowJs": true,
 		"checkJs": true,
-		"noEmit": true,
-		"skipLibCheck": true
+		"noEmit": true
 	},
 	"include": ["preload.cjs", "ag-afterpack.cjs", "helper/build.cjs", "scripts/*.mjs"]
 }

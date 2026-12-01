@@ -1,0 +1,79 @@
+/* The colour tokens every component here uses, and the three themes (Dark, Light, AMOLED) that change them.
+   Import once, first, in the app's root layout. A theme is chosen with <html data-agtheme="dark|light|amoled">;
+   without one, Dark (:root). */
+:root {
+	--bg: #121417;
+	--card: #1b1f25;
+	--card2: #232831;
+	--line: #2d333d;
+	--text: #eceef2;
+	--muted: #98a1ae;
+	--gold: #e3b341;
+	--ink: #1b1503;
+	--ok: #56d364;
+	--bad: #ff7b72;
+	--warn: #f0b849;
+}
+* {
+	box-sizing: border-box;
+	-webkit-tap-highlight-color: transparent;
+}
+html,
+body {
+	margin: 0;
+	background: var(--bg);
+	color: var(--text);
+	font:
+		16px/1.45 system-ui,
+		-apple-system,
+		'Segoe UI',
+		Roboto,
+		sans-serif;
+	overflow-x: hidden;
+}
+/* The themes. Dark is :root above; Light and AMOLED (pure black, for phone screens:
+         those pixels switch off) change the same variables. */
+html[data-agtheme='dark'] {
+	color-scheme: dark;
+}
+html[data-agtheme='amoled'] {
+	color-scheme: dark;
+	--bg: #000;
+	--card: #0c0d10;
+	--card2: #15171b;
+	--line: #24282f;
+	--surface: #0c0d10;
+	--panel: #0c0d10;
+	--panel2: #15171b;
+	--well: #000;
+}
+html[data-agtheme='light'] {
+	color-scheme: light;
+	--bg: #f3f4f6;
+	--card: #ffffff;
+	--card2: #eceef2;
+	--line: #d3d8df;
+	--text: #1b1f25;
+	--fg: #1b1f25;
+	--dim: #5b6370;
+	--muted: #5b6370;
+	--gold: #8c6400;
+	--gold2: #a87a0e;
+	--gold-ink: #ffffff;
+	--ink: #ffffff;
+	--bad: #c22b2b;
+	--good: #1a7f37;
+	--ok: #1a7f37;
+	--warn: #8a5a00;
+	--surface: #ffffff;
+	--panel: #ffffff;
+	--panel2: #eceef2;
+	--well: #f7f8fa;
+}
+html[data-agtheme],
+html[data-agtheme] body {
+	background-color: var(--bg);
+}
+html[data-agtheme='light'] body {
+	color: var(--text, var(--fg));
+}

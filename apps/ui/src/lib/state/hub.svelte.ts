@@ -1,7 +1,12 @@
 // The list of apps and everything the Apps tab (and the app rows of Settings) shows about it.
 import { read, write } from '#lib/storage.js';
-import { emptyHubInfo } from '#lib/types.js';
-import type { AppEntry, HubInfo, InstallProgress } from '#lib/types.js';
+import {
+	type AppEntry,
+	emptyHubInfo,
+	type HubInfo,
+	type InstallProgress,
+	tidyVersion
+} from '@agoldenhub/shared';
 import type { MdBlock } from '#lib/claude/agc.js';
 import {
 	VIEWS,
@@ -9,8 +14,7 @@ import {
 	ago,
 	appStatus,
 	launcherOrder,
-	listOrder,
-	tidyVersion
+	listOrder
 } from '#lib/components/hub/model.js';
 
 const VIEW_KEY = 'hub.view';

@@ -1,6 +1,7 @@
-// The rules every workspace shares. An app's eslint.config.js spreads `base(import.meta.dirname, …)` and adds its own
-// parts (Svelte for apps/ui, Node globals for apps/desktop).
+// The rules every workspace shares. A workspace's eslint.config.js spreads `base(import.meta.dirname, …)`, plus
+// `svelte()` when it has .svelte files, and adds its own parts (browser or Node globals).
 import js from '@eslint/js';
+import sveltePlugin from 'eslint-plugin-svelte';
 import globals from 'globals';
 import ts from 'typescript-eslint';
 
@@ -8,7 +9,8 @@ export { globals, ts };
 
 /**
  * @param {string} tsconfigRootDir the app's own folder (import.meta.dirname of its eslint.config.js)
- * @param {string[]} [allowDefaultProject] files outside every tsconfig that still get type-aware linting
+ * @param {string[]} [allowDefaultProject] more files outside every tsconfig that still get type-aware linting
+ *   (root `*.config.ts` files always do)
  * @returns {import('typescript-eslint').ConfigArray}
  */
 export function base(tsconfigRootDir, allowDefaultProject = []) {
@@ -18,7 +20,10 @@ export function base(tsconfigRootDir, allowDefaultProject = []) {
 		...ts.configs.strictTypeChecked,
 		{
 			languageOptions: {
-				parserOptions: { projectService: { allowDefaultProject }, tsconfigRootDir }
+				parserOptions: {
+					projectService: { allowDefaultProject: ['*.config.ts', ...allowDefaultProject] },
+					tsconfigRootDir
+				}
 			},
 			rules: {
 				// plain strings use '…'; a backtick string is only for ${…}; joining with + becomes a template
@@ -48,4 +53,15 @@ export function base(tsconfigRootDir, allowDefaultProject = []) {
 			languageOptions: { globals: globals.node }
 		}
 	);
+}
+
+/** Svelte 5 components and runes modules (.svelte, .svelte.ts), type-aware through typescript-eslint */
+export function svelte() {
+	return ts.config(...sveltePlugin.configs['flat/recommended'], {
+		files: ['**/*.svelte', '**/*.svelte.ts'],
+		languageOptions: {
+			globals: globals.browser,
+			parserOptions: { parser: ts.parser, extraFileExtensions: ['.svelte'] }
+		}
+	});
 }

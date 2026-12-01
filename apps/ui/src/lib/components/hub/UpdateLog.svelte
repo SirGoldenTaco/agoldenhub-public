@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button } from '#lib/components/ui/index.js';
+	import { Button } from '@agoldenhub/svelte-components';
 	import { overlays } from '#lib/state/index.js';
 	import { clearOpenUpdateLog } from './updating.js';
 

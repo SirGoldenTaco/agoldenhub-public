@@ -7,7 +7,6 @@ import {
 	pageRun,
 	refreshPage,
 	status,
-	tidy,
 	ulog
 } from '../core/index.js';
 import { ICON, LNX, state, THIS_MACHINE } from '../base/index.js';
@@ -18,6 +17,7 @@ import { lnx } from '../platform/index.js';
 import { iconPng } from '../actions/index.js';
 import { showWindow } from './window.js';
 import { okToQuit } from './tray.js';
+import { tidyVersion } from '@agoldenhub/shared';
 let trayIcons: Record<string, NativeImage> | null = null;
 function iconsFor(): Record<string, NativeImage> {
 	if (trayIcons) return trayIcons;
@@ -68,8 +68,8 @@ function trayMenu() {
 		});
 		for (const x of ups)
 			T.push({
-				label: `    Update ${x.name}  ${x.version} → ${tidy(x.latest)}`,
-				icon: ic[x.key],
+				label: `    Update ${x.name}  ${x.version} → ${tidyVersion(x.latest)}`,
+				...(ic[x.key] && { icon: ic[x.key] }),
 				click: () => {
 					pageDo(`install(${JSON.stringify(x.key)})`);
 				}
@@ -80,7 +80,7 @@ function trayMenu() {
 		for (const x of mine)
 			T.push({
 				label: x.name,
-				icon: ic[x.key],
+				...(ic[x.key] && { icon: ic[x.key] }),
 				click: () => {
 					noteOpened(x.key);
 					if (LNX) lnx.launch(x.path);
@@ -121,7 +121,7 @@ async function trayCheck() {
 				: 'Everything is up to date',
 			body: n.length
 				? `${n
-						.map((x) => `${x.name} ${tidy(x.latest)}`)
+						.map((x) => `${x.name} ${tidyVersion(x.latest)}`)
 						.join(', ')}. Right-click the aGoldenHub icon to update.`
 				: `All your aGolden apps on this ${THIS_MACHINE} are on the newest version.`,
 			icon: ICON

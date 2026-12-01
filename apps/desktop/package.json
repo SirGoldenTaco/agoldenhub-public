@@ -15,11 +15,12 @@
 		"dist:linux": "electron-builder --linux",
 		"helper": "node helper/build.cjs",
 		"test": "vitest run",
-		"typecheck": "tsc -p tsconfig.json --noEmit && tsc -p test && tsc -p tsconfig.cjs.json",
+		"typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tests && tsc -p tsconfig.cjs.json",
 		"lint": "eslint ."
 	},
 	"devDependencies": {
 		"@agoldenhub/eslint-config": "*",
+		"@agoldenhub/tsconfig": "*",
 		"@agoldenhub/ui": "*",
 		"@types/node": "^26.6.11",
 		"electron": "45.5.0",
@@ -39,7 +40,9 @@
 			"page/index.html",
 			"page/*.json",
 			"page/icon.png",
-			"page/apps/*.png"
+			"page/apps/*.png",
+			"!node_modules/@agoldenhub/*/{src,.turbo,tsconfig.json,eslint.config.js,tests,docs,README.md}",
+			"!node_modules/@agoldenhub/*/**/*.{map,d.ts}"
 		],
 		"directories": {
 			"output": "dist"
@@ -84,5 +87,8 @@
 			}
 		]
 	},
-	"desktopName": "aGoldenHub.desktop"
+	"desktopName": "aGoldenHub.desktop",
+	"dependencies": {
+		"@agoldenhub/shared": "*"
+	}
 }

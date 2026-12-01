@@ -11,7 +11,6 @@ import {
 	isRunning,
 	save,
 	selfExe,
-	tidy,
 	ulog,
 	ulogFile
 } from '../core/index.js';
@@ -26,6 +25,7 @@ import { lnx } from '../platform/index.js';
 import { askClose, closeApp } from './processes.js';
 import { download, progress } from './download.js';
 import { startMenuShortcut } from './system.js';
+import { tidyVersion } from '@agoldenhub/shared';
 /** aGoldenHub updated itself: it closes in a moment so the new copy can take over */
 function quitSoon() {
 	state.quitting = true;
@@ -270,7 +270,7 @@ async function installCore(key: string): Promise<InstallResult> {
 	if ((!existing && D.shortcut) || LNX) startMenuShortcut(a, target); // Windows: only when "Add a Start-menu shortcut when installing an app" is on (Linux: only when "Add apps to the app menu" is on, checked inside)
 	return {
 		note: existing
-			? `${a.name} is updated to ${tidy(L.version)}.${
+			? `${a.name} is updated to ${tidyVersion(L.version)}.${
 					wasRunning ? ' It was open, so it was closed and reopened.' : ''
 				}`
 			: LNX

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Card } from '#lib/components/ui/index.js';
+	import { Card } from '@agoldenhub/svelte-components';
 	import { tabs } from '#lib/state/index.js';
 	import ClaudeCard from './ClaudeCard.svelte';
 	import DangerZone from './DangerZone.svelte';

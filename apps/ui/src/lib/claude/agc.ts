@@ -5,7 +5,7 @@
  *   AGC.text(answer) / AGC.tool(answer)   the answer's text / its tool input
  *   AGC.md(markdown)        the answer's light Markdown as safe HTML
  * The key is held by key.svelte.js; its field (Settings → Claude) is ClaudeKeyField.svelte. */
-import { isRecord } from '#lib/guards.js';
+import { isRecord } from '@agoldenhub/shared';
 import { claudeKey } from './key.svelte.js';
 
 /** a Messages API request, as it is sent */
@@ -99,7 +99,7 @@ function parts(line: string): MdPart[] {
 	let from = 0;
 	for (const match of line.matchAll(/\*\*(.+?)\*\*/g)) {
 		if (match.index > from) result.push({ bold: false, text: line.slice(from, match.index) });
-		result.push({ bold: true, text: match[1] });
+		result.push({ bold: true, text: match[1] ?? '' });
 		from = match.index + match[0].length;
 	}
 	if (from < line.length) result.push({ bold: false, text: line.slice(from) });

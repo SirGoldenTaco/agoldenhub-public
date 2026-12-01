@@ -1,5 +1,5 @@
 <script module lang="ts">
-	import { asString, isRecord } from '#lib/guards.js';
+	import { asString, isRecord } from '@agoldenhub/shared';
 
 	// What the desktop app (apps/desktop/src/shell/tray.ts) keeps in tray.json, shared by every copy of these rows on the page.
 	const tray = $state({ min: false, close: false, ask: false });
@@ -37,7 +37,7 @@
 <script lang="ts">
 	import { load } from '#lib/components/hub/index.js';
 	import { onMount } from 'svelte';
-	import { Button, SettingRow, Switch } from './ui/index.js';
+	import { Button, SettingRow, Switch } from '@agoldenhub/svelte-components';
 
 	onMount(read);
 

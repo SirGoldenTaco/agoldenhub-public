@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { hub, textSize, theme } from '#lib/state/index.js';
 	import { VIEWS, type View } from '#lib/components/hub/index.js';
-	import { Card, SegmentedControl, SettingRow } from '#lib/components/ui/index.js';
+	import { Card, SegmentedControl, SettingRow } from '@agoldenhub/svelte-components';
 
 	/** `heading`: false when the start setup shows its own title instead */
 	let { heading = true }: { heading?: boolean } = $props();

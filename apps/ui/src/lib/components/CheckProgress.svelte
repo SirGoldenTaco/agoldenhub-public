@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { checkScreen } from '#lib/state/index.js';
-	import { Button } from '#lib/components/ui/index.js';
+	import { Button } from '@agoldenhub/svelte-components';
 
 	const focus = (button: HTMLElement) => {
 		button.focus();

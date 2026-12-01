@@ -20,7 +20,7 @@ export function onBack(handler: () => boolean): () => void {
 /** false: nothing is left to go back from (the phone then leaves the app) */
 function goBack(): boolean {
 	for (let index = backHandlers.length - 1; index >= 0; index--)
-		if (backHandlers[index]()) return true;
+		if (backHandlers[index]?.()) return true;
 	return false;
 }
 

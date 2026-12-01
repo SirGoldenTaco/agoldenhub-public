@@ -1,14 +1,20 @@
 // What the buttons of the Apps tab do, and keeping the list up to date.
 import { tick } from 'svelte';
 import { AGC } from '#lib/claude/index.js';
-import { asString, asStrings, errorMessage } from '#lib/guards.js';
+import {
+	asString,
+	asStrings,
+	type BooleanSetting,
+	errorMessage,
+	parseHubInfo,
+	sleep,
+	tidyVersion
+} from '@agoldenhub/shared';
 import { hub, overlays, toast } from '#lib/state/index.js';
 import type { WhatsNewContent } from '#lib/state/hub.svelte.js';
 import { writeJson } from '#lib/storage.js';
-import { sleep } from '#lib/timer.js';
-import { type BooleanSetting, parseHubInfo } from '#lib/types.js';
 import { call, callRecord } from './bridge.js';
-import { isDesktop, tidyVersion } from './model.js';
+import { isDesktop } from './model.js';
 
 export async function load(fresh?: boolean): Promise<void> {
 	try {
@@ -149,7 +155,7 @@ export const setInstallDir = (choice: 'pick' | 'default'): Promise<void> =>
 
 /** greys a button out (with other words on it, if given) until the returned function is called */
 export function hold(id: string, label?: string): () => void {
-	hub.held[id] = { label };
+	hub.held[id] = label === undefined ? {} : { label };
 	return () => {
 		delete hub.held[id];
 	};

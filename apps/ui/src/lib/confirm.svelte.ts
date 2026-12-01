@@ -1,5 +1,5 @@
 // "Press again to be sure": a button that only acts on its Nth press, each one within `windowMs` of the last.
-import { Timer } from './timer.js';
+import { Timer } from '@agoldenhub/shared';
 
 export class PressToConfirm {
 	#needed: number;

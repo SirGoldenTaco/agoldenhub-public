@@ -3,11 +3,12 @@
 	"tasks": {
 		"build": {
 			"dependsOn": ["^build"],
-			"outputs": ["build/**", "out/**", "page/**"]
+			"outputs": ["build/**", "out/**", "page/**", "dist/**"]
 		},
 		"dev": {
 			"cache": false,
-			"persistent": true
+			"persistent": true,
+			"dependsOn": ["^build"]
 		},
 		"dist": {
 			"dependsOn": ["build"],
@@ -25,13 +26,16 @@
 			"passThroughEnv": ["JAVA_HOME", "ANDROID_*", "GRADLE_*", "KS_*"]
 		},
 		"test": {
-			"outputs": []
+			"outputs": [],
+			"dependsOn": ["^build"]
 		},
 		"typecheck": {
-			"outputs": []
+			"outputs": [],
+			"dependsOn": ["^build"]
 		},
 		"lint": {
-			"outputs": []
+			"outputs": [],
+			"dependsOn": ["^build"]
 		}
 	}
 }

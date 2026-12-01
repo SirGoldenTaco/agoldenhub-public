@@ -1,10 +1,14 @@
 // Installing, "Update all", checking for updates, and the log of what they did.
 import { checkButton, checkScreen, hub, overlays, toast, updates } from '#lib/state/index.js';
 import type { AppsLine } from '#lib/state/hub-overlays.svelte.js';
-import { asString, errorMessage } from '#lib/guards.js';
+import {
+	type AppEntry,
+	asString,
+	errorMessage,
+	type InstallResult,
+	sleep
+} from '@agoldenhub/shared';
 import { writeJson } from '#lib/storage.js';
-import type { AppEntry, InstallResult } from '#lib/types.js';
-import { sleep } from '#lib/timer.js';
 import { hold, load } from './actions.js';
 import { call, callRecord } from './bridge.js';
 
@@ -46,8 +50,7 @@ export async function updateAll(): Promise<void> {
 	try {
 		for (let pass = 0; pass < 2; pass++) {
 			const list = pass === 0 ? others : failed.splice(0).map((failure) => failure.app);
-			for (let i = 0; i < list.length; i++) {
-				const app = list[i];
+			for (const [i, app] of list.entries()) {
 				toast(
 					`${
 						(pass ? 'Trying again: ' : 'Updating ') +
@@ -148,7 +151,7 @@ export async function checkAll(): Promise<void> {
 				go = await checkScreen.offerUpdate();
 			}
 			if (go) {
-				checkScreen.title = `Updating ${count > 1 ? `${count} apps` : found[0].name}…`;
+				checkScreen.title = `Updating ${count > 1 ? `${count} apps` : (found[0]?.name ?? 'the app')}…`;
 				await updateAll();
 				const left = hub.updatable.length;
 				checkScreen.barShown = false;

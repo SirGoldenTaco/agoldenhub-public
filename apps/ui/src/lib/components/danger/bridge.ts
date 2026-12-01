@@ -1,4 +1,4 @@
-import { isRecord } from '#lib/guards.js';
+import { isRecord } from '@agoldenhub/shared';
 
 export type DangerAction = 'reset' | 'uninstall' | 'uninstallAll';
 export interface DangerInfo {

@@ -1,11 +1,4 @@
 {
-	"extends": "$app/tsconfig",
-	"compilerOptions": {
-		"strict": true,
-		"noImplicitOverride": true,
-		"noFallthroughCasesInSwitch": true,
-		"verbatimModuleSyntax": true,
-		"skipLibCheck": true
-	},
-	"include": ["src"]
+	"extends": ["$app/tsconfig", "@agoldenhub/tsconfig/base.json"],
+	"include": ["src", "tests"]
 }

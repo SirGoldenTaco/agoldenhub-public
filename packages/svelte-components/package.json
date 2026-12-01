@@ -1,0 +1,40 @@
+{
+	"name": "@agoldenhub/svelte-components",
+	"private": true,
+	"description": "Reusable Svelte 5 UI components (buttons, cards, modal, switches, settings rows) and the aGolden themes",
+	"type": "module",
+	"sideEffects": [
+		"**/*.css"
+	],
+	"svelte": "./src/index.ts",
+	"exports": {
+		".": {
+			"types": "./src/index.ts",
+			"svelte": "./src/index.ts",
+			"default": "./src/index.ts"
+		},
+		"./theme.css": "./src/theme.css"
+	},
+	"scripts": {
+		"typecheck": "svelte-check --tsconfig ./tsconfig.json",
+		"lint": "eslint .",
+		"test": "vitest run"
+	},
+	"peerDependencies": {
+		"svelte": "^5.59.2"
+	},
+	"devDependencies": {
+		"@agoldenhub/eslint-config": "*",
+		"@agoldenhub/tsconfig": "*",
+		"@sveltejs/vite-plugin-svelte": "^7.3.2",
+		"@testing-library/jest-dom": "^8.0.0",
+		"@testing-library/svelte": "^5.4.2",
+		"@testing-library/user-event": "^14.6.13",
+		"eslint": "^10.16.0",
+		"jsdom": "^31.0.1",
+		"svelte": "^5.59.2",
+		"svelte-check": "^4.7.9",
+		"typescript": "^6.0.3",
+		"vitest": "^5.1.2"
+	}
+}

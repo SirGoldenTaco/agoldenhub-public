@@ -2,6 +2,7 @@
 	import type { Snippet } from 'svelte';
 	// first paint (theme, start-setup wait), then the few page-wide styles that code outside the components needs
 	import '#lib/boot.js';
+	import '@agoldenhub/svelte-components/theme.css';
 	import '#lib/styles/base.css';
 	import '#lib/styles/hub.css';
 

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { hub } from '#lib/state/index.js';
-	import { Button, SegmentedControl } from '#lib/components/ui/index.js';
+	import { Button, SegmentedControl } from '@agoldenhub/svelte-components';
 	import { AppList, Launcher, VIEWS, type View } from '#lib/components/hub/index.js';
 	import { updateAllFromBar } from '#lib/components/hub/updating.js';
 

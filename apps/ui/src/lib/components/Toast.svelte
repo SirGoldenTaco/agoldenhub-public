@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { textSize, toastState } from '#lib/state/index.js';
-	import { Button } from '#lib/components/ui/index.js';
+	import { Button } from '@agoldenhub/svelte-components';
 </script>
 
 <div id="toast" class={{ show: toastState.shown, closable: toastState.closable }}>

@@ -1,6 +1,5 @@
 // What shows over the page: the toast, the "Checking for updates" screen, the administrator question, the update log.
-import { Timer } from '#lib/timer.js';
-import type { AppEntry } from '#lib/types.js';
+import { type AppEntry, Timer } from '@agoldenhub/shared';
 
 /** the "Apps: ..." line of the check screen: an optional bold start, then the rest */
 export interface AppsLine {

@@ -24,12 +24,12 @@ import {
 	saveUsage,
 	status,
 	stopTracking,
-	tidy,
 	trackUse,
 	ulog
 } from '../core/index.js';
 import { createWindow, showWindow } from './window.js';
 import { createTray } from './tray-menu.js';
+import { tidyVersion } from '@agoldenhub/shared';
 
 // no spelling dictionary downloaded from Google when the app opens
 function noSpellcheck() {
@@ -81,7 +81,7 @@ async function backgroundCheck() {
 			fresh.length === 1
 				? `${fresh[0]?.name ?? ''} has an update`
 				: `${fresh.length} apps have updates`,
-		body: `${fresh.map((x) => `${x.name} ${tidy(x.latest)}`).join(', ')}. Click to open aGoldenHub.`,
+		body: `${fresh.map((x) => `${x.name} ${tidyVersion(x.latest)}`).join(', ')}. Click to open aGoldenHub.`,
 		icon: ICON
 	});
 	n.on('click', showWindow);

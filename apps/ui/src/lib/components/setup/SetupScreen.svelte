@@ -1,7 +1,7 @@
 <!-- the start setup's full screen (shown by Hub.svelte while walkthrough.svelte.js says it is open): the welcome, one
      group of settings per step, then "All set" -->
 <script lang="ts">
-	import { Card } from '#lib/components/ui/index.js';
+	import { Card } from '@agoldenhub/svelte-components';
 	import { texts } from './texts.js';
 	import { veil, type Walkthrough } from './walkthrough.svelte.js';
 
@@ -103,7 +103,7 @@
 
 <style>
 	#ag-setup-o {
-		/* the first-open veil (src/lib/styles/base.css) hides everything else in the page */
+		/* the first-open veil (lib/styles/base.css) hides everything else in the page */
 		visibility: visible;
 		position: fixed;
 		inset: 0;

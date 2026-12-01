@@ -1,6 +1,6 @@
-// What the host (the desktop app's apps/desktop/src/core/status.ts, or the Android app's Hub.java) sends back for "status", and
+// What the host (apps/desktop/src/core/status.ts, or the Android app's Hub.java) sends back for "status", and
 // how the page reads it: the answer is `unknown` when it arrives, and parseHubInfo turns it into these.
-import { asNumber, asString, asStrings, isRecord } from '#lib/guards.js';
+import { asNumber, asString, asStrings, isRecord } from './guards.js';
 
 export type Platform = 'windows' | 'linux' | 'android';
 
@@ -157,3 +157,8 @@ export function parseHubInfo(raw: unknown): HubInfo | null {
 		apps
 	};
 }
+
+/** what the desktop app's status() answers: HubInfo without the Android-only switches */
+export type DesktopStatus = Omit<HubInfo, 'platform' | 'root' | 'auto'> & {
+	platform: 'windows' | 'linux';
+};

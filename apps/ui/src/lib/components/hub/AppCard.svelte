@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button } from '#lib/components/ui/index.js';
+	import { Button } from '@agoldenhub/svelte-components';
 	import { hub } from '#lib/state/index.js';
 	import {
 		closeApp,
@@ -12,9 +12,9 @@
 		whatsNew
 	} from './actions.js';
 	import { adminApplies, appIconUrl, appStatus, isDesktop, versionLine } from './model.js';
-	import Spinner from './Spinner.svelte';
+	import { Spinner } from '@agoldenhub/svelte-components';
 	import { install } from './updating.js';
-	import type { AppEntry } from '#lib/types.js';
+	import type { AppEntry } from '@agoldenhub/shared';
 	import type { WhatsNew } from '#lib/state/hub.svelte.js';
 	import type { MdPart } from '#lib/claude/agc.js';
 

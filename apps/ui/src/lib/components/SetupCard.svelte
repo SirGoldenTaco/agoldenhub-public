@@ -1,7 +1,7 @@
 <!-- Settings → Start setup, after the Display card; it also opens the start setup by itself the first time -->
 <script lang="ts">
 	import { firstRun, texts, walkthrough } from '#lib/components/setup/index.js';
-	import { Button, Card } from '#lib/components/ui/index.js';
+	import { Button, Card } from '@agoldenhub/svelte-components';
 
 	firstRun();
 </script>

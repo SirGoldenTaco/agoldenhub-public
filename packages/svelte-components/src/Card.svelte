@@ -4,7 +4,7 @@
 
 	interface Props extends HTMLAttributes<HTMLDivElement> {
 		highlighted?: boolean;
-		heading?: string;
+		heading?: string | undefined;
 		children?: Snippet;
 	}
 

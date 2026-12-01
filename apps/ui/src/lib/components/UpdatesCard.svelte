@@ -3,7 +3,7 @@
 <script lang="ts">
 	import { hub, isFrench, updates } from '#lib/state/index.js';
 	import { checkFromButton } from '#lib/components/hub/index.js';
-	import { Button, Card, SettingRow, Switch } from '#lib/components/ui/index.js';
+	import { Button, Card, SettingRow, Switch } from '@agoldenhub/svelte-components';
 	import { updatesHeading } from './updatesHeading.js';
 	import { onDestroy, tick } from 'svelte';
 	import { PressToConfirm } from '#lib/confirm.svelte.js';

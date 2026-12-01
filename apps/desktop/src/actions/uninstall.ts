@@ -116,7 +116,7 @@ async function uninstall(key: string): Promise<UninstallResult> {
 		title: `Uninstall ${a.name}`,
 		message: `Uninstall ${a.name} from this ${THIS_MACHINE}?`,
 		detail: question(a, exe),
-		checkboxLabel: dataDirs.some(isDirSync) ? 'Also delete its settings and saved data' : undefined,
+		...(dataDirs.some(isDirSync) && { checkboxLabel: 'Also delete its settings and saved data' }),
 		checkboxChecked: false,
 		buttons: ['Uninstall', 'Cancel']
 	});

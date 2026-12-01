@@ -7,12 +7,12 @@ import { pathToFileURL } from 'node:url';
 import type { RunResult, SharedState } from './types.js';
 
 export type * from './types.js';
+export { errorMessage, isRecord, sleep } from '@agoldenhub/shared';
 export {
 	argBool,
 	argStr,
 	createRouter,
 	isInternalNavigation,
-	isRecord,
 	isTrustedSender,
 	isWebUrl
 } from './security.js';
@@ -72,12 +72,6 @@ export const THIS_MACHINE = LNX ? 'computer' : 'PC';
 /** "{1}" is filled with the first value, "{2}" with the second… */
 export const fill = (text: string, ...values: string[]): string =>
 	text.replace(/\{(\d)\}/g, (_m, n: string) => values[Number(n) - 1] ?? '');
-
-export const sleep = (ms: number): Promise<void> =>
-	new Promise((resolve) => setTimeout(resolve, ms));
-
-/** the text of a caught error (`catch (e)` gives `unknown`) */
-export const errorMessage = (e: unknown): string => (e instanceof Error ? e.message : String(e));
 
 /** the `code` of a caught system error ('ENOENT', 'EBUSY'…), '' when it has none */
 export const errorCode = (e: unknown): string =>

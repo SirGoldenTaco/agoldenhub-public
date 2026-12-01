@@ -1,6 +1,6 @@
 // Text size: the zoom of the whole page (Ctrl + / Ctrl - / Ctrl 0, Ctrl + mouse wheel, and the A− A+ row).
 import { on } from 'svelte/events';
-import { Timer } from '#lib/timer.js';
+import { Timer } from '@agoldenhub/shared';
 import { read, write } from '#lib/storage.js';
 
 const STORAGE_KEY = 'agolden-textsize';
@@ -88,12 +88,14 @@ class TextSize {
 
 	/** one step up (+1) or down (-1) from the step closest to the current size */
 	#step(direction: number): void {
-		let nearest = 0;
-		for (let index = 0; index < STEPS.length; index++)
-			if (Math.abs(STEPS[index] - this.zoom) < Math.abs(STEPS[nearest] - this.zoom))
-				nearest = index;
-		const next = Math.max(0, Math.min(STEPS.length - 1, nearest + direction));
-		this.#change(STEPS[next]);
+		let nearest = 0,
+			nearestGap = Infinity;
+		for (const [index, step] of STEPS.entries()) {
+			const gap = Math.abs(step - this.zoom);
+			if (gap < nearestGap) [nearest, nearestGap] = [index, gap];
+		}
+		const next = STEPS[Math.max(0, Math.min(STEPS.length - 1, nearest + direction))];
+		if (next !== undefined) this.#change(next);
 	}
 
 	/** a change the user asked for: applied, then announced by the toast */

@@ -18,7 +18,7 @@ function markSetupDone(): void {
 	write(DONE_KEY, '1');
 }
 
-/** The first open keeps the app's screen hidden until the setup is up (class used by src/lib/styles/base.css). */
+/** The first open keeps the app's screen hidden until the setup is up (class used by lib/styles/base.css). */
 export function veil(on: boolean): void {
 	document.documentElement.classList.toggle('agsu-wait', on);
 }

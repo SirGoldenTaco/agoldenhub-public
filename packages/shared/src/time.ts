@@ -5,7 +5,7 @@ export const sleep = (ms: number): Promise<void> =>
 
 /** One pending timeout that starting again replaces. */
 export class Timer {
-	#id: ReturnType<typeof setTimeout> | undefined;
+	#id: unknown;
 
 	start(callback: () => void, ms: number): void {
 		this.stop();

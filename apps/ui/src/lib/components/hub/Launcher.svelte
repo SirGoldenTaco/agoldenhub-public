@@ -2,8 +2,8 @@
 	import { hub } from '#lib/state/index.js';
 	import { openApp } from './actions.js';
 	import { appIconUrl } from './model.js';
-	import Spinner from './Spinner.svelte';
-	import type { AppEntry } from '#lib/types.js';
+	import { Spinner } from '@agoldenhub/svelte-components';
+	import type { AppEntry } from '@agoldenhub/shared';
 </script>
 
 {#snippet icon(app: AppEntry)}

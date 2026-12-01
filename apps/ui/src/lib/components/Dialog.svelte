@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { overlays } from '#lib/state/index.js';
-	import { Button, Modal } from '#lib/components/ui/index.js';
+	import { Button, Modal } from '@agoldenhub/svelte-components';
 
 	// Cancel has the focus: Enter alone never turns anything on. After the pop-up has noted what had the focus before.
 	function focusFirst(button: HTMLElement) {

@@ -1,5 +1,5 @@
 // What can be worked out from the list of apps alone: statuses, order, and the words shown about versions.
-import type { AppEntry, Platform } from '#lib/types.js';
+import { type AppEntry, type Platform, tidyVersion } from '@agoldenhub/shared';
 
 // each app's own icon (small copies, so the list looks the same on Windows and Android), inlined into the page
 const appIcons = import.meta.glob<string>('#lib/assets/apps/*.png', {
@@ -29,13 +29,6 @@ export function ago(time: number, now = Date.now()): string {
 	if (seconds < 3600) return `${Math.floor(seconds / 60)} min ago`;
 	if (seconds < 86400) return `${Math.floor(seconds / 3600)} h ago`;
 	return new Date(time).toLocaleDateString();
-}
-
-/** "v1.2.0" -> "1.2" */
-export function tidyVersion(version: string | null | undefined): string {
-	const parts = (version || '').replace(/^v/, '').split('.');
-	while (parts.length > 2 && parts[parts.length - 1] === '0') parts.pop();
-	return parts.join('.');
 }
 
 // the computer this runs on: Windows or Linux (both are the desktop app; `platform` says which)

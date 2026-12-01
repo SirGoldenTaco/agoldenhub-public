@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { ClaudeKeyField } from '#lib/claude/index.js';
-	import { Card } from '#lib/components/ui/index.js';
+	import { Card } from '@agoldenhub/svelte-components';
 
 	/** `heading`: false when the start setup shows its own title instead */
 	let { heading = true }: { heading?: boolean } = $props();
