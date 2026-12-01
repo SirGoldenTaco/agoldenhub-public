@@ -1,7 +1,6 @@
 import path from 'node:path';
-import fs from 'node:fs';
 import { app } from 'electron';
-import { isRecord, readJson } from '../base/index.js';
+import { isRecord, readJson, serial, writeFileAtomic } from '../base/index.js';
 import type { Settings, SettingsBucket } from '../base/index.js';
 const dataFile = (): string => path.join(app.getPath('userData'), 'hub.json');
 const D: Settings = {
@@ -20,29 +19,21 @@ function bucket<N extends SettingsBucket>(name: N): NonNullable<Settings[N]> {
 	// the {} is the empty record of whichever part `name` is: its keys are only ever added by the caller
 	return (D[name] ||= {} as NonNullable<Settings[N]>);
 }
-function loadData(): void {
+async function loadData(): Promise<void> {
 	try {
-		const saved = readJson(dataFile());
+		const saved = await readJson(dataFile());
 		if (isRecord(saved)) Object.assign(D, saved);
 	} catch {}
 }
-function save(): void {
-	try {
-		fs.mkdirSync(path.dirname(dataFile()), { recursive: true });
-		// written beside the file, then renamed over it: a kill in the middle can't leave a half-written settings file
-		const tmp = `${dataFile()}.tmp`;
-		fs.writeFileSync(tmp, JSON.stringify(D));
-		try {
-			fs.renameSync(tmp, dataFile());
-		} catch {
-			// Windows can refuse the rename while something (an antivirus scan) holds the file: write it directly then
-			fs.writeFileSync(dataFile(), JSON.stringify(D));
-			fs.rmSync(tmp, { force: true });
-		}
-	} catch {}
-}
+/**
+ * Writes D to hub.json. Saves never overlap: one asked for while another is being written waits for it, and several
+ * asked for meanwhile become one write of the newest settings. Resolves once that write is done; never rejects.
+ */
+const save = serial(() => writeFileAtomic(dataFile(), JSON.stringify(D)));
+/** resolves once the saves asked for so far are written (the quit waits for it) */
+const saved = (): Promise<void> => save.idle();
 
 export { D, loadData };
-export { save };
+export { save, saved };
 
 export { bucket };

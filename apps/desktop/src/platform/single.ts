@@ -2,11 +2,20 @@
  * The first copy takes Electron's lock and notes its process id. A second copy doesn't start: it shows a message
  * saying the app is already open, with a choice to force-close the other copy and open this one instead.
  * Use first in start():   if (!claim(app, "aGoldenHub")) return; */
-import fs from 'node:fs';
+import fs from 'node:fs/promises';
+import fsSync from 'node:fs';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
 import { BrowserWindow, dialog, type App } from 'electron';
-import { fill as tt, isRecord, readJson, START_HIDDEN } from '../base/index.js';
+import {
+	fill as tt,
+	isRecord,
+	readJson,
+	readJsonSync,
+	run,
+	serial,
+	START_HIDDEN,
+	writeFileAtomic
+} from '../base/index.js';
 import { file as ownFile } from './self.js';
 
 function pidFile(app: App): string {
@@ -20,62 +29,53 @@ function alive(pid: number): boolean {
 		return e instanceof Error && 'code' in e && e.code === 'EPERM';
 	}
 }
-function nameOf(pid: number): string {
+async function nameOf(pid: number): Promise<string> {
 	// the program a process id belongs to, so a reused id never kills something else
 	if (process.platform === 'linux') {
 		try {
-			return fs.readFileSync(`/proc/${pid}/comm`, 'utf8').trim().toLowerCase();
+			return (await fs.readFile(`/proc/${pid}/comm`, 'utf8')).trim().toLowerCase();
 		} catch {
 			return '';
 		}
 	}
-	try {
-		const out = execFileSync('tasklist.exe', ['/FI', `PID eq ${pid}`, '/FO', 'CSV', '/NH'], {
-			windowsHide: true,
-			encoding: 'utf8',
-			timeout: 8000
-		});
-		const m = /^"([^"]+)"/.exec(out.trim());
-		return m?.[1]?.toLowerCase() ?? '';
-	} catch {
-		return '';
-	}
+	const { ok, out } = await run('tasklist.exe', ['/FI', `PID eq ${pid}`, '/FO', 'CSV', '/NH'], {
+		timeout: 8000
+	});
+	const m = ok ? /^"([^"]+)"/.exec(out.trim()) : null;
+	return m?.[1]?.toLowerCase() ?? '';
 }
 
-/** The copy that is running, as the first one wrote it: { pid, exe } (either may be missing in an old file). */
-function readOther(app: App): { pid?: number; exe?: string } | null {
-	try {
-		const j = readJson(pidFile(app));
-		if (!isRecord(j)) return null;
-		return {
-			...(typeof j['pid'] === 'number' ? { pid: j['pid'] } : {}),
-			...(typeof j['exe'] === 'string' ? { exe: j['exe'] } : {})
-		};
-	} catch {
-		return null;
-	}
+type Other = { pid?: number; exe?: string } | null;
+/** the pid file's content, narrowed: { pid, exe } (either may be missing in an old file) */
+function asOther(j: unknown): Other {
+	if (!isRecord(j)) return null;
+	return {
+		...(typeof j['pid'] === 'number' ? { pid: j['pid'] } : {}),
+		...(typeof j['exe'] === 'string' ? { exe: j['exe'] } : {})
+	};
 }
+/** The copy that is running, as the first one wrote it. */
+const readOther = (app: App): Promise<Other> => readJson(pidFile(app)).then(asOther, () => null);
 
 export function claim(app: App, name: string): boolean {
 	if (app.requestSingleInstanceLock()) {
-		const write = () => {
-			try {
-				fs.mkdirSync(path.dirname(pidFile(app)), { recursive: true });
-				fs.writeFileSync(
-					pidFile(app),
-					JSON.stringify({
-						pid: process.pid,
-						exe: path.basename(process.execPath).toLowerCase(),
-						at: Date.now()
-					})
-				);
-			} catch {}
-		};
-		write();
+		// written now and again once ready (userData can move when the app sets its name); never two writes at once
+		const write = serial(() =>
+			writeFileAtomic(
+				pidFile(app),
+				JSON.stringify({
+					pid: process.pid,
+					exe: path.basename(process.execPath).toLowerCase(),
+					at: Date.now()
+				})
+			)
+		);
+		void write();
 		void app.whenReady().then(write);
 		app.on('will-quit', () => {
+			// synchronous on purpose: the process ends right after 'will-quit', so an async delete might never happen
 			try {
-				if (readOther(app)?.pid === process.pid) fs.unlinkSync(pidFile(app));
+				if (asOther(readJsonSync(pidFile(app)))?.pid === process.pid) fsSync.unlinkSync(pidFile(app));
 			} catch {}
 		});
 		return true;
@@ -88,7 +88,7 @@ export function claim(app: App, name: string): boolean {
 	}
 	app.on('window-all-closed', () => {}); // closing the hidden owner window must not quit before the choice is carried out
 	void app.whenReady().then(async () => {
-		const other = readOther(app);
+		const other = await readOther(app);
 		const owner = new BrowserWindow({
 			show: false,
 			alwaysOnTop: true,
@@ -113,13 +113,15 @@ export function claim(app: App, name: string): boolean {
 		} catch {}
 		if (r.response === 1) {
 			const pid = other?.pid;
+			// the name is only asked for when the pid file has one to compare with
+			const its = pid && pid !== process.pid && other.exe && alive(pid) ? await nameOf(pid) : '';
 			if (
 				pid &&
 				pid !== process.pid &&
 				alive(pid) &&
 				(!other.exe ||
-					nameOf(pid) === other.exe ||
-					(process.platform === 'linux' && other.exe.slice(0, 15) === nameOf(pid)))
+					its === other.exe ||
+					(process.platform === 'linux' && other.exe.slice(0, 15) === its))
 			) {
 				let killed = true;
 				if (process.platform === 'linux') {
@@ -129,14 +131,7 @@ export function claim(app: App, name: string): boolean {
 						killed = false;
 					}
 				} else {
-					try {
-						execFileSync('taskkill.exe', ['/PID', String(pid), '/T', '/F'], {
-							windowsHide: true,
-							timeout: 15000
-						});
-					} catch {
-						killed = false;
-					}
+					killed = (await run('taskkill.exe', ['/PID', String(pid), '/T', '/F'])).ok;
 				}
 				for (let i = 0; i < 50 && alive(pid); i++)
 					await new Promise<void>((res) => setTimeout(res, 100));
@@ -153,12 +148,10 @@ export function claim(app: App, name: string): boolean {
 						buttons: [tt('OK')]
 					});
 				} else {
-					try {
-						fs.unlinkSync(pidFile(app));
-					} catch {}
+					await fs.unlink(pidFile(app)).catch(() => {});
 					// start again from the file you opened (a portable .exe runs from a temporary copy)
 					app.relaunch({
-						execPath: ownFile() || process.execPath,
+						execPath: (await ownFile()) || process.execPath,
 						args: process.argv.slice(1)
 					});
 				}

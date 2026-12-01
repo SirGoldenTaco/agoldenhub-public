@@ -8,7 +8,7 @@
  * The other shared files (shell/danger.ts, platform/single.ts, shell/tray.ts) use it. */
 import path from 'node:path';
 import { app } from 'electron';
-import { isFileSync as isFile, isRecord, readJson } from '../base/index.js';
+import { isFile, isRecord, readJson } from '../base/index.js';
 const KEYS = [
 	'PORTABLE_EXECUTABLE_FILE',
 	'PORTABLE_EXECUTABLE_DIR',
@@ -20,7 +20,7 @@ const KEYS = [
 ];
 const saved: Record<string, string> = {};
 for (const k of KEYS) saved[k] = process.env[k] ?? ''; // read once, when this file is first loaded
-function ownNames() {
+async function ownNames(): Promise<string[]> {
 	const n = [
 		path
 			.basename(process.execPath)
@@ -28,7 +28,7 @@ function ownNames() {
 			.toLowerCase()
 	];
 	try {
-		const p = readJson(path.join(app.getAppPath(), 'package.json'));
+		const p = await readJson(path.join(app.getAppPath(), 'package.json'));
 		if (isRecord(p)) {
 			if (typeof p['name'] === 'string') n.push(p['name'].toLowerCase());
 			if (typeof p['productName'] === 'string') n.push(p['productName'].toLowerCase());
@@ -37,15 +37,15 @@ function ownNames() {
 	return n;
 }
 // Windows: the portable launcher names the program it unpacked (PORTABLE_EXECUTABLE_APP_FILENAME); another app's doesn't match ours
-export const portable = () => {
+export const portable = async (): Promise<string> => {
 	if (process.platform !== 'win32') return '';
 	const f = saved['PORTABLE_EXECUTABLE_FILE'],
 		n = (saved['PORTABLE_EXECUTABLE_APP_FILENAME'] ?? '').toLowerCase();
-	if (!f || !n || !ownNames().includes(n) || !isFile(f)) return '';
+	if (!f || !n || !(await ownNames()).includes(n) || !(await isFile(f))) return '';
 	return f;
 };
 // Linux: the AppImage's own files are mounted at APPDIR; this program has to run from inside it
-export const appimage = () => {
+export const appimage = async (): Promise<string> => {
 	if (process.platform !== 'linux') return '';
 	const f = saved['APPIMAGE'],
 		d = saved['APPDIR'];
@@ -53,12 +53,12 @@ export const appimage = () => {
 		!f ||
 		!d ||
 		!path.resolve(process.execPath).startsWith(path.resolve(d) + path.sep) ||
-		!isFile(f)
+		!(await isFile(f))
 	)
 		return '';
 	return f;
 };
-export const file = () => portable() || appimage();
+export const file = async (): Promise<string> => (await portable()) || (await appimage());
 export const clean = () => {
 	for (const k of KEYS) delete process.env[k];
 };

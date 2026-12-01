@@ -1,6 +1,7 @@
 // The way in to this folder from outside it. Small shared pieces every other folder builds on: the state, the paths,
 // helpers. Imports nothing from this app.
-import fs from 'node:fs';
+import fs from 'node:fs/promises';
+import fsSync from 'node:fs';
 import path from 'node:path';
 import { execFile, type ExecFileOptions } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
@@ -77,32 +78,83 @@ export const fill = (text: string, ...values: string[]): string =>
 export const errorCode = (e: unknown): string =>
 	typeof e === 'object' && e !== null && 'code' in e && typeof e.code === 'string' ? e.code : '';
 
-/** a JSON file's content, as `unknown`: narrow it before use (it throws when the file is missing or isn't JSON) */
-export const readJson = (file: string): unknown => JSON.parse(fs.readFileSync(file, 'utf8'));
+/** a JSON file's content, as `unknown`: narrow it before use (it rejects when the file is missing or isn't JSON) */
+export const readJson = async (file: string): Promise<unknown> =>
+	JSON.parse(await fs.readFile(file, 'utf8'));
 
-export const isFileSync = (p: string | null | undefined): boolean => {
-	try {
-		return !!p && fs.statSync(p).isFile();
-	} catch {
-		return false;
-	}
-};
+/** the same, for the few places that must finish before they return (see where it is used) */
+export const readJsonSync = (file: string): unknown => JSON.parse(fsSync.readFileSync(file, 'utf8'));
 
-export const isDirSync = (p: string | null | undefined): boolean => {
-	try {
-		return !!p && fs.statSync(p).isDirectory();
-	} catch {
-		return false;
-	}
-};
-
+/** is there a file (not a folder) at this path? false for '', null and anything that can't be read */
 export const isFile = async (p: string | null | undefined): Promise<boolean> => {
 	try {
-		return !!p && (await fs.promises.stat(p)).isFile();
+		return !!p && (await fs.stat(p)).isFile();
 	} catch {
 		return false;
 	}
 };
+
+/** is there a folder at this path? */
+export const isDir = async (p: string | null | undefined): Promise<boolean> => {
+	try {
+		return !!p && (await fs.stat(p)).isDirectory();
+	} catch {
+		return false;
+	}
+};
+
+/** is there anything (a file or a folder) at this path? */
+export const exists = async (p: string): Promise<boolean> => {
+	try {
+		await fs.access(p);
+		return true;
+	} catch {
+		return false;
+	}
+};
+
+/**
+ * Writes a file whole or not at all: beside it first, then renamed over it, so a kill in the middle can't leave half a
+ * file. Makes its folder when it's missing.
+ */
+export async function writeFileAtomic(file: string, data: string): Promise<void> {
+	await fs.mkdir(path.dirname(file), { recursive: true });
+	const tmp = `${file}.tmp`;
+	await fs.writeFile(tmp, data);
+	try {
+		await fs.rename(tmp, file);
+	} catch {
+		// Windows can refuse the rename while something (an antivirus scan) holds the file: write it directly then
+		await fs.writeFile(file, data);
+		await fs.rm(tmp, { force: true });
+	}
+}
+
+/** what serial() gives: call it to queue the job; idle() resolves once nothing is queued or running */
+export type Serial = (() => Promise<void>) & { idle: () => Promise<void> };
+
+/**
+ * Runs `job` one at a time, for writes to one file that must never overlap (two saves of hub.json at once could leave
+ * the older one last). A call while a job runs queues one more; calls while that one still waits share it, since it
+ * reads the newest state when it starts. The promise never rejects: the job's own failure is dropped.
+ */
+export function serial(job: () => Promise<void>): Serial {
+	let tail: Promise<void> = Promise.resolve();
+	let waiting: Promise<void> | null = null;
+	const run = (): Promise<void> => {
+		if (waiting) return waiting;
+		const next = tail
+			.then(() => {
+				waiting = null;
+				return job();
+			})
+			.catch(() => {});
+		waiting = next;
+		tail = next;
+		return next;
+	};
+	return Object.assign(run, { idle: () => tail });
+}
 
 /** Runs a program without a window. Never rejects: `ok` is false when it failed or ran out of time (15 s unless told). */
 export function run(
