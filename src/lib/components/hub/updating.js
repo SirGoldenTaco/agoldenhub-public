@@ -1,5 +1,6 @@
 // Installing, "Update all", checking for updates, and the log of what they did.
 import { checkButton, checkScreen, hub, overlays, toast, updates } from '#lib/state/index.js';
+import { writeJson } from '#lib/storage.js';
 import { hold, load } from './actions.js';
 import { call } from './bridge.js';
 
@@ -70,11 +71,7 @@ export async function updateAll() {
 		try {
 			await call('updateLog', { note: summary });
 		} catch (e) {}
-		if (ownApp) {
-			try {
-				localStorage.setItem('hub.lastAll', JSON.stringify({ at: Date.now(), text: summary }));
-			} catch (e) {}
-		}
+		if (ownApp) writeJson('hub.lastAll', { at: Date.now(), text: summary });
 		toast(summary, ownApp ? 8000 : 15000);
 		if (ownApp) {
 			await new Promise((resolve) => setTimeout(resolve, 2500));

@@ -1,21 +1,14 @@
 // Text size: the zoom of the whole page (Ctrl + / Ctrl - / Ctrl 0, Ctrl + mouse wheel, and the A− A+ row).
 import { on } from 'svelte/events';
+import { read, write } from '#lib/storage.js';
 
 const STORAGE_KEY = 'agolden-textsize';
 const STEPS = [0.75, 0.85, 0.9, 1, 1.1, 1.25, 1.4, 1.6, 1.8];
 const TOAST_MS = 1200;
 const WHEEL_PAUSE_MS = 90;
 
-function readZoom() {
-	try {
-		return parseFloat(localStorage.getItem(STORAGE_KEY)) || 1;
-	} catch {
-		return 1;
-	}
-}
-
 class TextSize {
-	zoom = $state(readZoom());
+	zoom = $state(parseFloat(read(STORAGE_KEY)) || 1);
 	/** null until the first change (there is no toast yet), then whether the toast is showing */
 	toastVisible = $state(null);
 	#toastTimer = 0;
@@ -29,9 +22,7 @@ class TextSize {
 		document.documentElement.style.zoom = this.zoom;
 		// for CSS that wants a size on screen, not in zoomed pixels: calc(10px / var(--text-zoom, 1))
 		document.documentElement.style.setProperty('--text-zoom', this.zoom);
-		try {
-			localStorage.setItem(STORAGE_KEY, this.zoom);
-		} catch {}
+		write(STORAGE_KEY, this.zoom);
 	}
 
 	bigger() {

@@ -1,4 +1,5 @@
 // The start setup while it is on screen: which step shows, and what opening and closing it does to the rest of the page.
+import { write } from '#lib/storage.js';
 import { onBack } from '#lib/host.js';
 import { settingsSteps } from './steps.js';
 
@@ -14,9 +15,7 @@ export function isSetupDone() {
 }
 
 function markSetupDone() {
-	try {
-		localStorage.setItem(DONE_KEY, '1');
-	} catch {}
+	write(DONE_KEY, '1');
 }
 
 /** The first open keeps the app's screen hidden until the setup is up (class used by src/app.html). */

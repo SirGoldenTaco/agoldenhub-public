@@ -1,4 +1,5 @@
 // The list of apps and everything the Apps tab (and the app rows of Settings) shows about it.
+import { read, write } from '#lib/storage.js';
 import {
 	VIEWS,
 	ago,
@@ -10,12 +11,8 @@ import {
 
 const VIEW_KEY = 'hub.view';
 function readView() {
-	try {
-		const saved = localStorage.getItem(VIEW_KEY);
-		return VIEWS.some((view) => view.value === saved) ? saved : 'cards';
-	} catch (e) {
-		return 'cards';
-	}
+	const saved = read(VIEW_KEY);
+	return VIEWS.some((view) => view.value === saved) ? saved : 'cards';
 }
 
 class HubStore {
@@ -98,9 +95,7 @@ class HubStore {
 	setView(view) {
 		this.view = view;
 		this.openTile = '';
-		try {
-			localStorage.setItem(VIEW_KEY, view);
-		} catch (e) {}
+		write(VIEW_KEY, view);
 	}
 
 	showTile(key) {

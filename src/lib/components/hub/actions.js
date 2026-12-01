@@ -2,6 +2,7 @@
 import { tick } from 'svelte';
 import { AGC } from '#lib/claude/index.js';
 import { hub, overlays, toast } from '#lib/state/index.js';
+import { writeJson } from '#lib/storage.js';
 import { call } from './bridge.js';
 import { isDesktop, tidyVersion } from './model.js';
 
@@ -10,9 +11,7 @@ export async function load(fresh) {
 		const info = await call('status', { fresh: !!fresh });
 		hub.receive(info);
 		hub.error = null;
-		try {
-			localStorage.setItem('hub.last', JSON.stringify(info));
-		} catch (e) {}
+		writeJson('hub.last', info);
 	} catch (e) {
 		hub.error = e.message;
 	}

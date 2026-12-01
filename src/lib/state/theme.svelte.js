@@ -1,5 +1,7 @@
 // The theme (Dark, Light, AMOLED). The first-paint script in src/app.html puts the saved one on <html> (data-agtheme)
 // before anything shows; from then on this keeps it, saves it and tells the phone's bars.
+import { write } from '#lib/storage.js';
+
 const STORAGE_KEY = 'agolden-theme';
 const THEMES = ['dark', 'light', 'amoled'];
 const inBrowser = typeof document !== 'undefined';
@@ -25,9 +27,7 @@ class Theme {
 	/** @param {string} name */
 	set(name) {
 		if (!THEMES.includes(name)) return;
-		try {
-			localStorage.setItem(STORAGE_KEY, name);
-		} catch {}
+		write(STORAGE_KEY, name);
 		this.current = name;
 		document.documentElement.setAttribute('data-agtheme', name);
 		paintPhoneBars(name);
