@@ -10,8 +10,8 @@
     "dev:ui": "vite dev",
     "build:ui": "vite build",
     "start": "npm run build:ui && electron ./desktop/main.js",
-    "dist": "npm run build:ui && electron-builder --win portable --x64 --publish never",
-    "dist:linux": "npm run build:ui && electron-builder --linux AppImage --x64 --publish never"
+    "dist": "vite build --mode win",
+    "dist:linux": "vite build --mode linux"
   },
   "devDependencies": {
     "@sveltejs/adapter-static": "^4.0.1",

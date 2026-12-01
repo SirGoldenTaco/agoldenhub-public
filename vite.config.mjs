@@ -1,15 +1,18 @@
 // SvelteKit builds the page that both apps load from disk: Electron (desktop/main.js, loadFile) and the Android
 // WebView (file:///android_asset/index.html). So: no server, hash routing, and everything inlined into one index.html.
-import adapter from "@sveltejs/adapter-static";
 import { sveltekit } from "@sveltejs/kit/vite";
 import { defineConfig } from "vite";
+import adapter from "./adapter-electron.mjs";
 
-export default defineConfig({
+// "vite build --mode win" / "--mode linux" also packages the desktop app; any other mode builds only the page.
+export default defineConfig(({ mode }) => ({
   plugins: [
     sveltekit({
-      adapter: adapter({ pages: "ui-build", assets: "ui-build" }),
+      adapter: adapter({
+        target: mode === "win" || mode === "linux" ? mode : undefined,
+      }),
       router: { type: "hash" },
       output: { bundleStrategy: "inline" },
     }),
   ],
-});
+}));
