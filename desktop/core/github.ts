@@ -27,21 +27,25 @@ interface GhAsset {
 	name: string;
 	url: string;
 	size: number;
-	digest?: unknown;
+	digest?: string;
 }
 interface GhRelease {
-	tag_name?: unknown;
+	tag_name: string;
 	assets: GhAsset[];
 }
 const isAsset = (v: unknown): v is GhAsset =>
 	isRecord(v) &&
 	typeof v.name === 'string' &&
 	typeof v.url === 'string' &&
-	typeof v.size === 'number';
+	typeof v.size === 'number' &&
+	(v.digest === undefined || typeof v.digest === 'string');
 // GitHub's answer is not ours: an answer that isn't an object is refused, assets of another shape are skipped
 const asRelease = (v: unknown): GhRelease => {
 	if (!isRecord(v)) throw new Error('GitHub gave an answer that is not a release.');
-	return { tag_name: v.tag_name, assets: Array.isArray(v.assets) ? v.assets.filter(isAsset) : [] };
+	return {
+		tag_name: typeof v.tag_name === 'string' ? v.tag_name : '',
+		assets: Array.isArray(v.assets) ? v.assets.filter(isAsset) : []
+	};
 };
 const errName = (e: unknown): string =>
 	typeof e === 'object' && e !== null && 'name' in e && typeof e.name === 'string' ? e.name : '';
@@ -100,15 +104,10 @@ async function fetchLatestNow(): Promise<void> {
 				// asset: which file name this answer was for. The answer GitHub said was unchanged ("304") was reused even after the
 				// apps' Windows file names changed, so it kept "no Windows file" for the new names: it's only reused for the same name now.
 				D.latest[a.key] = {
-					version: String(rel.tag_name || '').replace(/^v/, ''),
+					version: rel.tag_name.replace(/^v/, ''),
 					url: asset ? asset.url : '',
 					size: asset ? asset.size : 0,
-					sha:
-						asset && asset.digest
-							? String(asset.digest)
-									.replace(/^sha256:/, '')
-									.toLowerCase()
-							: '',
+					sha: asset && asset.digest ? asset.digest.replace(/^sha256:/, '').toLowerCase() : '',
 					at: Date.now(),
 					etag: res.headers.get('etag') || '',
 					asset: assetOf(a)
@@ -124,7 +123,8 @@ async function fetchLatestNow(): Promise<void> {
 				});
 				return;
 			}
-			delete D.latest[a.key].error;
+			const entry = D.latest[a.key];
+			if (entry) delete entry.error;
 		})
 	);
 	D.checkedAt = Date.now();

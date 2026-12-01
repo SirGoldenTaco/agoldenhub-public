@@ -55,8 +55,8 @@ function noteOpened(key: string): void {
 const useOf = (key: string): UseDay => {
 	const use = bucket('use');
 	const day = new Date().toISOString().slice(0, 10),
-		u = (use[key] ||= {});
-	return (u[day] = u[day] || { min: 0, opens: 0 });
+		u = use[key] ?? (use[key] = {});
+	return u[day] ?? (u[day] = { min: 0, opens: 0 });
 };
 function useScore(key: string): number {
 	const u = (D.use || {})[key];
@@ -93,7 +93,7 @@ function exeKeys(found?: Record<string, string>): Record<string, string> {
 function trackUse(): void {
 	if (process.platform !== 'win32' || state.fgProc) return;
 	helperStart();
-	state.fgProc = setInterval(async () => {
+	const tick = async (): Promise<void> => {
 		const ans = await helperAsk('fg', 3000);
 		if (ans === null) {
 			if (!AH.available()) stopTracking();
@@ -111,7 +111,8 @@ function trackUse(): void {
 		fgSince[key] = Date.now();
 		fgLast = key;
 		const front = bucket('lastFront');
-		if (front[key] < Date.now() - 60000 || !front[key]) {
+		const lastFront = front[key];
+		if (!lastFront || lastFront < Date.now() - 60000) {
 			front[key] = Date.now();
 			notifyApps();
 		}
@@ -119,6 +120,9 @@ function trackUse(): void {
 			fgDirty = 0;
 			save();
 		}
+	};
+	state.fgProc = setInterval(() => {
+		void tick();
 	}, 30000);
 }
 

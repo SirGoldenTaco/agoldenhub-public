@@ -36,7 +36,7 @@ function nameOf(pid: number): string {
 			timeout: 8000
 		});
 		const m = /^"([^"]+)"/.exec(out.trim());
-		return m ? m[1].toLowerCase() : '';
+		return m?.[1]?.toLowerCase() ?? '';
 	} catch {
 		return '';
 	}
@@ -117,7 +117,7 @@ export function claim(app: App, name: string): boolean {
 				pid &&
 				pid !== process.pid &&
 				alive(pid) &&
-				(!other?.exe ||
+				(!other.exe ||
 					nameOf(pid) === other.exe ||
 					(process.platform === 'linux' && other.exe.slice(0, 15) === nameOf(pid)))
 			) {

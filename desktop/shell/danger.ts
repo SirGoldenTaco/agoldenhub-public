@@ -28,7 +28,7 @@ const dataDirs = (): string[] =>
 			return false;
 		}
 	});
-const sh = (s: string) => `'${String(s).replace(/'/g, "'\\''")}'`; // a shell string
+const sh = (s: string) => `'${s.replace(/'/g, "'\\''")}'`; // a shell string
 
 function texts(name: string) {
 	const W = !LNX,
@@ -131,7 +131,11 @@ function unzipped(file: string): Unzipped | null {
 	try {
 		m = readJson(path.join(dir, LIST));
 	} catch {}
-	if (!isRecord(m) || !Array.isArray(m.files) || String(m.exe || '').toLowerCase() !== me) {
+	if (
+		!isRecord(m) ||
+		!Array.isArray(m.files) ||
+		(typeof m.exe === 'string' ? m.exe : '').toLowerCase() !== me
+	) {
 		// no list of its own (or not this .exe's): only the .exe goes, as before; the rest of the folder stays
 		let asar = false;
 		try {
@@ -144,11 +148,12 @@ function unzipped(file: string): Unzipped | null {
 	const entries: unknown[] = m.files;
 	for (const e of entries) {
 		if (!Array.isArray(e)) continue;
-		const [rel, size, sha]: unknown[] = e;
+		const row: unknown[] = e;
+		const [rel, size, sha] = row;
 		if (!safeRel(rel) || !Number.isFinite(size)) continue;
 		if (rel.toLowerCase() === me) continue; // the .exe itself: deleted by its own path
 		const f = path.join(dir, rel);
-		let st = null;
+		let st: fs.Stats;
 		try {
 			st = fs.statSync(f);
 		} catch {
@@ -331,7 +336,7 @@ async function handle(v: unknown) {
 			note: t("This copy wasn't started from an installed file, so there's nothing to uninstall.")
 		};
 	const w = BrowserWindow.getFocusedWindow() || BrowserWindow.getAllWindows()[0];
-	const r = await dialog.showMessageBox(w, {
+	const ask: Electron.MessageBoxOptions = {
 		type: 'warning',
 		title: T.q,
 		message: T.q,
@@ -340,7 +345,8 @@ async function handle(v: unknown) {
 		defaultId: 1,
 		cancelId: 1,
 		noLink: true
-	});
+	};
+	const r = await (w ? dialog.showMessageBox(w, ask) : dialog.showMessageBox(ask));
 	if (r.response !== 0) return { ok: false, cancelled: true };
 	const file = exe();
 	if (v === 'reset') {

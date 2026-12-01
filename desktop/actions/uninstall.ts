@@ -100,7 +100,7 @@ async function removeLinux(exe: string): Promise<void> {
 		fs.unlinkSync(exe);
 	} catch (e) {
 		if (errorCode(e) !== 'ENOENT')
-			throw new Error(`Couldn't delete ${exe} (${errorCode(e) || errorMessage(e)}).`);
+			throw new Error(`Couldn't delete ${exe} (${errorCode(e) || errorMessage(e)}).`, { cause: e });
 	}
 }
 

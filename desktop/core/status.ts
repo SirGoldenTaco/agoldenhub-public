@@ -63,15 +63,12 @@ async function statusNow(fresh: boolean): Promise<Status> {
 	const run = new Set(runList);
 	const apps = APPS.map((a): AppStatus => {
 		const L: Latest = D.latest[a.key] || {};
-		const p = a.win ? found[a.key] : '';
+		const p = a.win ? (found[a.key] ?? '') : '';
 		let version = '';
 		if (p) {
 			version = a.key === 'hub' ? app.getVersion() : vers[p] || '';
 			if (!version || /^0(\.0)*$/.test(version))
-				version =
-					D.installedVer[a.key] && D.installedVer[a.key].path === p
-						? D.installedVer[a.key].version
-						: '';
+				version = D.installedVer[a.key]?.path === p ? (D.installedVer[a.key]?.version ?? '') : '';
 			// Linux: an AppImage has no version inside it. The one aGoldenHub put there counts while the file is unchanged; an app
 			// that updated itself since then is the newest when it's exactly the size of the newest release's file, else "unknown".
 			if (LNX && a.key !== 'hub') {
@@ -80,7 +77,7 @@ async function statusNow(fresh: boolean): Promise<Status> {
 				version =
 					iv && iv.path === p && iv.sig === sg
 						? iv.version
-						: L.size && sg && +sg.split(':')[0] === L.size
+						: L.size && sg && Number(sg.split(':')[0]) === L.size
 							? (L.version ?? '')
 							: '';
 			}

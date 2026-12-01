@@ -1,7 +1,7 @@
 import type { AppStatus } from '../base/index.js';
 
 const nums = (v: string | null | undefined): number[] =>
-	String(v || '')
+	(v ?? '')
 		.replace(/^v/, '')
 		.split('.')
 		.map((n) => parseInt(n, 10) || 0);
@@ -13,9 +13,7 @@ function cmp(a: string, b: string): number {
 	return 0;
 }
 const tidy = (v: string | null | undefined): string => {
-	const p = String(v || '')
-		.trim()
-		.split('.');
+	const p = (v ?? '').trim().split('.');
 	while (p.length > 2 && p[p.length - 1] === '0') p.pop();
 	return p.join('.');
 };

@@ -6,7 +6,6 @@
  *   - clean(): call before anything else (boot.js): keeps this app's own values here, and removes them from the
  *     environment, so nothing this app starts (Open, shell.openPath, spawn…) can inherit them
  * The other shared files (danger.js, single.js, tray.js) use it. */
-import fs from 'node:fs';
 import path from 'node:path';
 import { app } from 'electron';
 import { isFileSync as isFile, isRecord, readJson } from '../base/index.js';

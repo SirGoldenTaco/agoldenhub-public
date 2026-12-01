@@ -30,7 +30,7 @@ interface Proc {
 
 const base = (p: string | null | undefined): string =>
 	path
-		.basename(String(p || '').replace(/ \(deleted\)$/, ''))
+		.basename((p ?? '').replace(/ \(deleted\)$/, ''))
 		.toLowerCase()
 		.replace(/\.(appimage|exe)$/i, '');
 /* Your own running programs. An AppImage shows up twice: the small program that opens it (its file is the AppImage
@@ -38,7 +38,7 @@ const base = (p: string | null | undefined): string =>
 function procs(withEnv: boolean): Proc[] {
 	const out: Proc[] = [],
 		me = process.getuid ? process.getuid() : -1;
-	let list: string[] = [];
+	let list: string[];
 	try {
 		list = fs.readdirSync('/proc');
 	} catch {
@@ -158,7 +158,7 @@ const esc = (s: unknown): string => String(s).replace(/[\r\n]/g, ' ');
 const q = (p: unknown): string => `"${String(p).replace(/(["`$\\])/g, '\\$1')}"`;
 const idOf = (file: string): string =>
 	path
-		.basename(String(file))
+		.basename(file)
 		.replace(/\.appimage$/i, '')
 		.replace(/[^\w.-]/g, '');
 const menuFile = (id: string): string => path.join(MENU_DIR, `${id}.desktop`);
@@ -228,7 +228,7 @@ export const autostart = (name: string, file: string, on: boolean, args: string[
 				'[Desktop Entry]',
 				'Type=Application',
 				`Name=${esc(name)}`,
-				`Exec=${[q(file)].concat(args || []).join(' ')}`,
+				`Exec=${[q(file)].concat(args).join(' ')}`,
 				'Terminal=false',
 				'X-GNOME-Autostart-enabled=true',
 				''

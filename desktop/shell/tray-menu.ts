@@ -47,7 +47,7 @@ function trayMenu() {
 	const ups = apps.filter(needsUpdate),
 		mine = apps
 			.filter((x) => x.key in used)
-			.sort((a, b) => used[b.key] - used[a.key])
+			.sort((a, b) => (used[b.key] ?? 0) - (used[a.key] ?? 0))
 			.slice(0, 4); // the 4 most recently used
 	const T: MenuItemConstructorOptions[] = [
 		{ label: 'Open aGoldenHub', click: showWindow },
@@ -56,7 +56,9 @@ function trayMenu() {
 	T.push({
 		label: checkingTray ? 'Checking for updates…' : 'Check for updates',
 		enabled: !checkingTray,
-		click: trayCheck
+		click: () => {
+			void trayCheck();
+		}
 	});
 	if (ups.length) {
 		T.push({
@@ -115,7 +117,7 @@ async function trayCheck() {
 		new Notification({
 			title: n.length
 				? n.length === 1
-					? `${n[0].name} has an update`
+					? `${n[0]?.name ?? ''} has an update`
 					: `${n.length} apps have updates`
 				: 'Everything is up to date',
 			body: n.length

@@ -141,7 +141,7 @@ let wired = false;
    if it was). If that monitor isn't connected any more, the window opens where it normally would. Kept in window.json. */
 const placed = new WeakSet();
 function placement(w: BrowserWindow, fileName?: string) {
-	if (!w || placed.has(w)) return;
+	if (placed.has(w)) return;
 	placed.add(w);
 	const file = path.join(app.getPath('userData'), fileName || 'window.json');
 	let saved: unknown = null;
@@ -275,7 +275,7 @@ export function attach(w: BrowserWindow, o: AttachOptions = {}) {
 		ipcMain.handle('tray-opt', (_e, v: unknown) => {
 			if (!isTrustedSender(_e, UI_URL)) return null;
 			if (isRecord(v) && v.__x) {
-				const key = String(v.__x);
+				const key = typeof v.__x === 'string' ? v.__x : '';
 				const fn = EXT[key];
 				return Object.hasOwn(EXT, key) && fn ? fn(v.v, _e.sender) : null;
 			}

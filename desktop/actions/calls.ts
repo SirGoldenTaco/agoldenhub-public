@@ -31,7 +31,6 @@ import {
 	argBool,
 	argStr,
 	createRouter,
-	type CallArgs,
 	type CallTable,
 	type HereApp,
 	isDirSync,

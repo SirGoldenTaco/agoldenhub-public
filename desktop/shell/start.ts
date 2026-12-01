@@ -1,8 +1,15 @@
 // Starting the app: everything with a side effect (listeners, the single-instance claim, the first window) is here,
 // and runs when main.js calls start(). Importing any other file does nothing by itself.
-import fs from 'node:fs';
 import { app, Notification } from 'electron';
-import { ICON, LNX, START_HIDDEN, state, UPDATE_CONFIG } from '../base/index.js';
+import {
+	ICON,
+	isRecord,
+	LNX,
+	readJson,
+	START_HIDDEN,
+	state,
+	UPDATE_CONFIG
+} from '../base/index.js';
 import { claim, stop as stopHelper } from '../platform/index.js';
 import { registerCalls, applyMenu, applyStartup } from '../actions/index.js';
 import {
@@ -56,7 +63,8 @@ function textSizeKeys() {
 
 function loadToken() {
 	try {
-		state.token = JSON.parse(fs.readFileSync(UPDATE_CONFIG, 'utf8')).token || '';
+		const j = readJson(UPDATE_CONFIG);
+		state.token = isRecord(j) && typeof j.token === 'string' ? j.token : '';
 	} catch {}
 }
 
@@ -71,7 +79,9 @@ async function backgroundCheck() {
 	save();
 	const n = new Notification({
 		title:
-			fresh.length === 1 ? `${fresh[0].name} has an update` : `${fresh.length} apps have updates`,
+			fresh.length === 1
+				? `${fresh[0]?.name ?? ''} has an update`
+				: `${fresh.length} apps have updates`,
 		body: `${fresh.map((x) => `${x.name} ${tidy(x.latest)}`).join(', ')}. Click to open aGoldenHub.`,
 		icon: ICON
 	});
@@ -81,7 +91,7 @@ async function backgroundCheck() {
 }
 
 /** Once Electron is ready: the first window, the tray icon and the regular checks. */
-async function onReady() {
+function onReady(): void {
 	ulog(`aGoldenHub ${app.getVersion()} starts${START_HIDDEN ? ' (hidden)' : ''}`);
 	helperStart(); // warm by the time the window asks what's running
 	// only when "Sort my apps by how much I use them" is on; off: what an earlier version noted is forgotten
@@ -96,8 +106,11 @@ async function onReady() {
 	} // entries follow the AppImage if it was moved
 	createWindow();
 	createTray();
-	setTimeout(backgroundCheck, 8000);
-	setInterval(backgroundCheck, CHECK_EVERY);
+	const check = (): void => {
+		void backgroundCheck();
+	};
+	setTimeout(check, 8000);
+	setInterval(check, CHECK_EVERY);
 }
 
 /** app 'before-quit': stop the watchers and keep what use tracking noted since the last save. */

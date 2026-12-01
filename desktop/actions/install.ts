@@ -42,7 +42,7 @@ async function install(key: string, all: boolean): Promise<InstallResult> {
 		L = D.latest[key] || {};
 	ulog(`${key}: ${all ? 'update all' : 'update'} to ${L.version || '?'} starts`);
 	try {
-		const r = await installCore(key, all);
+		const r = await installCore(key);
 		ulog(`${key}: done in ${Math.round((Date.now() - t0) / 1000)} s · ${r.note}`);
 		return r;
 	} catch (e) {
@@ -50,7 +50,7 @@ async function install(key: string, all: boolean): Promise<InstallResult> {
 		throw e;
 	}
 }
-async function installCore(key: string, all: boolean): Promise<InstallResult> {
+async function installCore(key: string): Promise<InstallResult> {
 	const a = findApp(key);
 	if (!isHere(a)) throw new Error(`There's no ${OSN} version of that app.`);
 	// aGoldenTimer saves its timers with their end times, so it's closed and reopened like the others: they carry on.

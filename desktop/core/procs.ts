@@ -56,9 +56,7 @@ function procNames(fresh?: boolean): Promise<Set<string>> {
 const NOT_ELECTRON = new Set(['flipfuse']);
 // these don't answer a second launch by showing themselves
 const exeBase = (exeName: string | null | undefined): string =>
-	String(exeName || '')
-		.toLowerCase()
-		.replace(/\.(exe|appimage)$/, '');
+	(exeName ?? '').toLowerCase().replace(/\.(exe|appimage)$/, '');
 async function fileVersions(paths: string[]): Promise<Record<string, string>> {
 	const verCache = bucket('verCache');
 	const out: Record<string, string> = {},
@@ -82,7 +80,7 @@ async function fileVersions(paths: string[]): Promise<Record<string, string>> {
 		for (const p of todo)
 			if (got[p]) {
 				out[p] = got[p];
-				verCache[p] = { sig: sig[p], v: got[p] };
+				verCache[p] = { sig: sig[p] ?? '', v: got[p] };
 			}
 		save();
 	}

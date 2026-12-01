@@ -41,7 +41,12 @@ async function download(key: string, url: string, dest: string): Promise<void> {
 		out = file;
 		let done = 0,
 			last = -1;
-		for await (const chunk of res.body) {
+		const reader = res.body.getReader();
+		for (;;) {
+			const next = await reader.read();
+			if (next.done) break;
+			const chunk: unknown = next.value;
+			if (!(chunk instanceof Uint8Array)) throw new Error('The download failed (unexpected data).');
 			alive();
 			if (!file.write(chunk))
 				await new Promise<void>((r) =>
@@ -59,14 +64,16 @@ async function download(key: string, url: string, dest: string): Promise<void> {
 		clearTimeout(idle);
 		await new Promise<void>((r, j) =>
 			file.end((e?: Error | null) => {
-				e ? j(e) : r();
+				if (e) j(e);
+				else r();
 			})
 		);
 	} catch (e) {
 		if (out) out.destroy();
 		if (stop.signal.aborted)
 			throw new Error(
-				'The download stopped (no answer for 30 seconds). Check the connection and try again.'
+				'The download stopped (no answer for 30 seconds). Check the connection and try again.',
+				{ cause: e }
 			);
 		throw e;
 	} finally {
