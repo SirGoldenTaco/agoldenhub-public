@@ -41,7 +41,7 @@
       "desktop/update-config.json",
       "static/icon.png",
       "ui-build/index.html",
-      "ui-build/apps/*.png"
+      "src/lib/assets/apps/*.png"
     ],
     "directories": {
       "output": "dist"

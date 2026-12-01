@@ -1,16 +1,16 @@
-import hub from "../../../static/apps/hub.png";
-import flipfuse from "../../../static/apps/flipfuse.png";
-import agoldenspecs from "../../../static/apps/agoldenspecs.png";
-import agoldennoise from "../../../static/apps/agoldennoise.png";
-import agoldenmeme from "../../../static/apps/agoldenmeme.png";
-import agoldenfinder from "../../../static/apps/agoldenfinder.png";
-import agoldenreaction from "../../../static/apps/agoldenreaction.png";
-import agoldeneditor from "../../../static/apps/agoldeneditor.png";
-import agoldenconverter from "../../../static/apps/agoldenconverter.png";
-import agoldengif from "../../../static/apps/agoldengif.png";
-import agoldencapture from "../../../static/apps/agoldencapture.png";
-import agoldenstorage from "../../../static/apps/agoldenstorage.png";
-import agoldendiagnose from "../../../static/apps/agoldendiagnose.png";
+import hub from "#lib/assets/apps/hub.png";
+import flipfuse from "#lib/assets/apps/flipfuse.png";
+import agoldenspecs from "#lib/assets/apps/agoldenspecs.png";
+import agoldennoise from "#lib/assets/apps/agoldennoise.png";
+import agoldenmeme from "#lib/assets/apps/agoldenmeme.png";
+import agoldenfinder from "#lib/assets/apps/agoldenfinder.png";
+import agoldenreaction from "#lib/assets/apps/agoldenreaction.png";
+import agoldeneditor from "#lib/assets/apps/agoldeneditor.png";
+import agoldenconverter from "#lib/assets/apps/agoldenconverter.png";
+import agoldengif from "#lib/assets/apps/agoldengif.png";
+import agoldencapture from "#lib/assets/apps/agoldencapture.png";
+import agoldenstorage from "#lib/assets/apps/agoldenstorage.png";
+import agoldendiagnose from "#lib/assets/apps/agoldendiagnose.png";
 
 // each app's own icon (small copies, so the list looks the same on Windows and Android)
 export const ICONS = {

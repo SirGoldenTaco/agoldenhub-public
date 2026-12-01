@@ -986,11 +986,11 @@ async function download(key, url, dest) {
     clearTimeout(idle);
   }
 }
-/* Linux: the app-menu entry, only while "Add apps to the app menu" is on (off at first). Its icon is static/apps/<key>.png, the one this page shows. */
+/* Linux: the app-menu entry, only while "Add apps to the app menu" is on (off at first). Its icon is src/lib/assets/apps/<key>.png, the one this page shows. */
 function iconPng(key) {
   try {
     return fs.readFileSync(
-      path.join(__dirname, "..", "ui-build", "apps", key + ".png"),
+      path.join(__dirname, "..", "src", "lib", "assets", "apps", key + ".png"),
     );
   } catch {
     return null;
