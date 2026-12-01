@@ -154,7 +154,7 @@ export async function checkAll() {
     if (count) {
       // "Install right away when I press Check for updates" (Settings → Updates) on: they're installed here and now, and the
       // screen stays until the last one is done. Off: shown, and nothing is downloaded until you press Update all.
-      go = updates.shouldInstallNow();
+      go = updates.installNow;
       if (!go) {
         checkScreen.title =
           count > 1 ? count + " updates found" : "1 update found";

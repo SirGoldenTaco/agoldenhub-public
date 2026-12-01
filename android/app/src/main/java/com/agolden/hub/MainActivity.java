@@ -357,7 +357,7 @@ public class MainActivity extends Activity {
         // Back, the same in every aGolden app: close the inner screen that's open, otherwise go to the first tab,
         // otherwise leave the app (it keeps running in the background, like Home)
         if (web == null) { super.onBackPressed(); return; }
-        web.evaluateJavascript("(function(){try{return !!((window.goBack&&window.goBack())||(window.agBack&&window.agBack()));}catch(e){return false;}})()", v -> {
+        web.evaluateJavascript("(function(){try{return !!(window.agBack&&window.agBack());}catch(e){return false;}})()", v -> {
             if (!"true".equals(v)) { try { moveTaskToBack(true); } catch (Exception e) { finish(); } }
         });
     }

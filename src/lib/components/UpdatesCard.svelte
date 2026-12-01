@@ -48,7 +48,6 @@
   /** Force update was tapped once and waits a few seconds for the second tap */
   let armed = $state(false);
   let disarmTimer;
-  let installing = false;
 
   /** presses the main screen's "Check for updates" button, which runs the check and shows the answer itself. While
    * that button says something else (checking, or the result for a moment afterwards) there is no check to start. */
@@ -75,17 +74,6 @@
     return text.failed + "this copy can't install updates.";
   }
 
-  /** what other features call to install what a check found */
-  async function install() {
-    if (installing) return "";
-    installing = true;
-    try {
-      return await forceUpdate();
-    } finally {
-      installing = false;
-    }
-  }
-
   async function onforce() {
     clearTimeout(disarmTimer);
     if (!armed) {
@@ -101,7 +89,6 @@
   }
 
   onMount(() => {
-    updates.provide({ install });
     const stopWatching = watchAppVersion((shown) => (version = shown));
     return () => {
       stopWatching();
@@ -128,7 +115,7 @@
   </div>
   <div class="actions">
     <Button
-      class="ghost small"
+      class="small"
       id="ag-upd-c"
       disabled={checking}
       onclick={check}
@@ -136,7 +123,7 @@
       {text.check}
     </Button>
     <Button
-      class="ghost small"
+      class="small"
       id="ag-upd-f"
       disabled={forcing}
       onclick={onforce}

@@ -1,5 +1,4 @@
-// What the features of the page share with each other. While some of them are still plain scripts (src/lib/legacy)
-// the values live on window.*; components go through here, so only this file changes when the last script is gone.
+// What the features of the page share with each other.
 const inBrowser = typeof window !== "undefined";
 
 export const isFrench =
@@ -24,40 +23,8 @@ class Updates {
       localStorage.setItem(INSTALL_NOW_KEY, on ? "1" : "0");
     } catch {}
   }
-
-  /** The Updates feature publishes how to read the switch and how to install; others call them. */
-  provide({ install }) {
-    window.agUpdNow = readInstallNow;
-    window.agUpdInstall = install;
-  }
-
-  shouldInstallNow() {
-    return !!window.agUpdNow?.();
-  }
-
-  install() {
-    return window.agUpdInstall?.();
-  }
-
-  /** an app with its own "Update all" (this one) installs everything itself, itself last */
-  get hasOwnUpdateAll() {
-    return !!window.agOwnUpdateAll;
-  }
-  set hasOwnUpdateAll(value) {
-    window.agOwnUpdateAll = value;
-  }
 }
 export const updates = new Updates();
-
-/** is the start setup showing the Settings cards on its own screens? */
-export const startSetup = {
-  get isOpen() {
-    return !!window.agSetupOpen;
-  },
-  set isOpen(value) {
-    window.agSetupOpen = value;
-  },
-};
 
 /** calls `listener` with the version shown in the name bar ("v1.2"), now and each time it changes */
 export function watchAppVersion(listener) {

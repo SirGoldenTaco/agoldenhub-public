@@ -83,6 +83,10 @@
     padding: 9px 12px;
     font: inherit;
   }
+  /* the border the light theme gave every text field */
+  :global(html[data-agtheme="light"]) #appQ {
+    border-color: #c9ced6;
+  }
   #appQ:focus {
     outline: none;
     border-color: var(--gold);

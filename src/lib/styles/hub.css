@@ -23,14 +23,13 @@ body.set
   ) {
   display: none !important;
 }
-/* the hidden attribute wins over any display rule: desktop/tray.js rows, legacy/setup.js, updcard.js, danger.js */
+/* the hidden attribute wins over any display rule: desktop/tray.js rows, the start setup, the cards */
 [hidden] {
   display: none !important;
 }
 
 /* ---- base elements ---- */
-/* cards: SettingsCard.svelte, ClaudeCard.svelte, legacy/setup.js (#ag-setup-card, #ag-lang-card), legacy/updcard.js
-   (#ag-upd) */
+/* cards: SettingsCard.svelte (#settings), UpdateAllBar.svelte (#allbar) */
 .card {
   background: var(--card);
   border: 1px solid var(--line);
@@ -40,8 +39,7 @@ body.set
   min-width: 0;
   overflow-wrap: anywhere;
 }
-/* plain buttons: desktop/tray.js (button.ghost.small), legacy/setup.js, updcard.js, textsize.js, the Theme picker made
-   by src/app.html */
+/* plain buttons: the rest of the page's raw <button>s, and desktop/tray.js (button.ghost.small) */
 button {
   font: inherit;
   font-weight: 600;
@@ -56,7 +54,7 @@ button {
   text-decoration: none;
   display: inline-block;
 }
-/* legacy/updcard.js, desktop/tray.js (its folder buttons) */
+/* desktop/tray.js (its folder buttons) and the buttons above */
 button:disabled {
   opacity: 0.5;
 }
@@ -64,7 +62,7 @@ button:disabled {
 .muted {
   color: var(--muted);
 }
-/* the same, and the buttons of desktop/tray.js, legacy/setup.js and updcard.js (class "ghost small") */
+/* the same, and the buttons of desktop/tray.js and the Settings cards (class "small") */
 .small {
   font-size: 13.5px;
 }
