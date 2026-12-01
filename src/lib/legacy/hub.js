@@ -993,6 +993,7 @@ async function checkAll() {
   if (checking) return;
   checking = true;
   chkShow(true);
+  let go = false; // updating now? (was an undeclared global, which a module doesn't allow)
   try {
     await load(true);
     let bad = apps.filter(
@@ -1385,3 +1386,7 @@ async function showUpdateLog() {
   const pre = o.querySelector("pre");
   pre.scrollTop = pre.scrollHeight;
 }
+
+// called by name from outside this module: the tray menu (desktop/main.js pageDo) and the Update log buttons'
+// inline onclick
+Object.assign(window, { updateAll, install, showUpdateLog, clearUpdateLog });
