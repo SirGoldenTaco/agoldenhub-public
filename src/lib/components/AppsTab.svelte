@@ -3,18 +3,8 @@
   import { SegmentedControl } from "#lib/components/ui/index.js";
   import { AppList, Launcher, UpdateAllBar, VIEWS } from "#lib/components/hub/index.js";
 
-  let typing;
-  function oninput() {
-    clearTimeout(typing);
-    typing = setTimeout(() => hub.redraw(), 60);
-  }
-
   function onkeydown(event) {
-    if (event.key !== "Escape" || !event.currentTarget.value) return;
-    // emptied right away: the page's own Esc handler, further up, reads the box
-    event.currentTarget.value = "";
-    hub.search = "";
-    hub.redraw();
+    if (event.key === "Escape") hub.search = "";
   }
 </script>
 
@@ -28,7 +18,6 @@
     placeholder="Search apps"
     aria-label="Search apps"
     bind:value={hub.search}
-    {oninput}
     {onkeydown}
   />
   <SegmentedControl

@@ -13,7 +13,7 @@
       : "Web";
 
   // a phone has no button: it pulls down instead
-  const onPhone = $derived(hub.draws > 0 && hub.info.platform === "android");
+  const onPhone = $derived(hub.drawn && hub.info.platform === "android");
 </script>
 
 <div id="agname">

@@ -16,7 +16,7 @@
     <Button
       variant="gold"
       data-a="all"
-      disabled={hub.held.all?.disabled}
+      disabled={!!hub.held.all}
       onclick={updateAllFromBar}
     >
       Update all

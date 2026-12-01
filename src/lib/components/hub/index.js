@@ -5,7 +5,7 @@ export { default as PullToCheck } from "./PullToCheck.svelte";
 export { default as SettingsRows } from "./SettingsRows.svelte";
 export { default as UpdateAllBar } from "./UpdateAllBar.svelte";
 export { default as UpdateLog } from "./UpdateLog.svelte";
-export { inView, load, onPageChange, pollRunning } from "./actions.js";
+export { inView, load, onHostChange, pollRunning } from "./actions.js";
 export { onCallDone } from "./bridge.js";
 export { VIEWS } from "./model.js";
 export { onProgress, prepareHub, runHub } from "./start.js";

@@ -2,12 +2,14 @@
   import { onMount } from "svelte";
   import { installHostApi } from "#lib/host.js";
   import { hub, tabs } from "#lib/state/index.js";
-  import { PullToCheck, UpdateLog, inView, onPageChange, pollRunning, prepareHub, runHub } from "#lib/components/hub/index.js";
+  import { PullToCheck, UpdateLog, inView, onHostChange, pollRunning, prepareHub, runHub } from "#lib/components/hub/index.js";
+  import { walkthrough } from "#lib/components/setup/index.js";
   import AppsTab from "./AppsTab.svelte";
   import CheckProgress from "./CheckProgress.svelte";
   import Dialog from "./Dialog.svelte";
   import NameBar from "./NameBar.svelte";
   import SettingsTab from "./SettingsTab.svelte";
+  import SetupScreen from "./setup/SetupScreen.svelte";
   import Tabs from "./Tabs.svelte";
   import TextSizeToast from "./TextSizeToast.svelte";
   import Toast from "./Toast.svelte";
@@ -21,7 +23,7 @@
 
 <svelte:window onfocus={() => pollRunning()} />
 <svelte:document
-  onchange={onPageChange}
+  onchange={onHostChange}
   onvisibilitychange={() => inView() && pollRunning()}
 />
 
@@ -41,6 +43,9 @@
 <CheckProgress />
 <UpdateLog />
 <PullToCheck />
+{#if walkthrough.isOpen}
+  <SetupScreen {walkthrough} />
+{/if}
 
 <style>
   main {

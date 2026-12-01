@@ -2,7 +2,7 @@
   import { hub } from "#lib/state/index.js";
 
   // a space holds the line's height until the first answer; then it shows only what the name bar does not say
-  const words = $derived(hub.draws ? hub.versionLine : "\u00a0");
+  const words = $derived(hub.drawn ? hub.versionLine : "\u00a0");
 </script>
 
 <!-- the line above the title: on a phone how to check for updates -->

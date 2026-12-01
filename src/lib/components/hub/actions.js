@@ -1,4 +1,5 @@
 // What the buttons of the Apps tab do, and keeping the list up to date.
+import { tick } from "svelte";
 import { AGC } from "#lib/claude/index.js";
 import { hub, overlays, toast } from "#lib/state/index.js";
 import { call } from "./bridge.js";
@@ -9,7 +10,6 @@ export async function load(fresh) {
     const info = await call("status", { fresh: !!fresh });
     hub.receive(info);
     hub.error = null;
-    hub.redraw();
     try {
       localStorage.setItem("hub.last", JSON.stringify(info));
     } catch (e) {}
@@ -32,15 +32,10 @@ export async function pollRunning() {
   try {
     const answer = await call("running", {});
     const running = new Set(answer.keys || []);
-    let changed = false;
-    hub.apps.forEach((app) => {
+    for (const app of hub.apps) {
       const isRunning = running.has(app.key);
-      if (!!app.running !== isRunning) {
-        app.running = isRunning;
-        changed = true;
-      }
-    });
-    if (changed) hub.redraw();
+      if (!!app.running !== isRunning) app.running = isRunning;
+    }
   } catch (e) {
   } finally {
     polling = false;
@@ -72,14 +67,12 @@ export async function openApp(key) {
   if (!app || hub.starting[key]) return;
   const end = (message, ms) => {
     delete hub.starting[key];
-    hub.redraw();
     if (message) toast(message, ms || 6000, true);
   };
   const wasRunning = !!app.running;
   const before = app.last;
   app.last = Date.now(); // its tile goes right after the running ones at once
   hub.starting[key] = true;
-  hub.redraw();
   let answer;
   try {
     answer = await call("open", { key });
@@ -157,11 +150,11 @@ export const setInstallDir = (choice) =>
     await load();
   });
 
-/** greys a button out (with other words on it, if given) until it's done or the list is redrawn */
+/** greys a button out (with other words on it, if given) until the returned function is called */
 export function hold(id, label) {
-  hub.held[id] = { disabled: true, label };
+  hub.held[id] = { label };
   return () => {
-    if (hub.held[id]) hub.held[id].disabled = false;
+    delete hub.held[id];
   };
 }
 
@@ -186,10 +179,7 @@ export const closeApp = (key, action) =>
     const answer = await call(action, { key }).finally(release);
     if (answer && answer.note) toast(answer.note, 5000);
     const app = hub.find(key);
-    if (app && !(answer && answer.cancelled)) {
-      app.running = false;
-      hub.redraw();
-    } // Open is back right away; the check below puts Stop back if it's still running
+    if (app && !(answer && answer.cancelled)) app.running = false; // Open is back right away; the check below puts Stop back if it's still running
     await pollRunning();
   });
 
@@ -199,7 +189,7 @@ export const whatsNew = (key) =>
   guarded(async () => {
     const app = hub.find(key);
     if (!app) return;
-    // new on the card: added at its end; the next redraw puts it in its place above the buttons
+    // new on the card: added at its end; the next list from the app puts it in its place above the buttons
     const show = (content) => {
       const atEnd = hub.whatsNew[key] ? hub.whatsNew[key].atEnd : true;
       hub.whatsNew[key] = { ...content, atEnd };
@@ -249,78 +239,75 @@ export const whatsNew = (key) =>
     }
   });
 
-/** a card's "Run as administrator" switch was flipped: turning it on shows what it means and needs "Turn it on" */
-async function toggleAdmin(input) {
-  const key = input.dataset.admin;
-  hub.markAdminStale(key);
-  const wanted = input.checked;
-  if (wanted) {
-    input.checked = false;
-    const app = hub.find(key);
-    if (!app) return;
-    if (!(await overlays.askAdmin(app))) return;
-    input.checked = true;
-  }
+/** a card's "Run as administrator" switch was flipped: turning it on shows what it means and needs "Turn it on". The
+switch shows what is being asked meanwhile, and goes back to what is really set when that didn't happen. */
+export async function setAdmin(key, wanted) {
+  const app = hub.find(key);
+  if (!app) return;
+  hub.adminSwitch[key] = wanted;
   try {
+    if (wanted) {
+      // off while the question is up: it only turns on after "Turn it on"
+      await tick();
+      hub.adminSwitch[key] = false;
+      if (!(await overlays.askAdmin(app))) return;
+      hub.adminSwitch[key] = true;
+    }
     const answer = await call("settings", { admin: { key, on: wanted } });
-    input.checked = !!answer.admin;
-    const app = hub.find(key);
-    if (app) app.admin = !!answer.admin;
+    const now = hub.find(key);
+    if (now) now.admin = !!answer.admin;
     toast(
       answer.admin
         ? "It opens as administrator from here now (Windows asks each time)."
         : "It opens normally again.",
     );
   } catch (error) {
-    input.checked = !input.checked;
     toast(error.message);
+  } finally {
+    delete hub.adminSwitch[key];
   }
 }
 
-// the switches in Settings, by id: the setting each one changes, and what's said then
-const SETTING_SWITCHES = {
-  s_notify: {
-    setting: "notify",
+// what's said when a switch in Settings is turned on or off (the others say nothing)
+const SETTING_NOTES = {
+  notify: {
     on: "You'll get a notification when an app has an update.",
     off: "Update notifications are off.",
   },
-  s_startup: { setting: "startup" },
-  s_use: { setting: "useTrack" },
-  s_short: { setting: "shortcut" },
-  s_menu: {
-    setting: "menu",
+  menu: {
     on: "Your installed apps are in the app menu now.",
     off: "aGoldenHub's entries are out of the app menu.",
   },
-  s_root: {
-    setting: "root",
+  root: {
     on: "Root installs are on: no more Android prompts.",
     off: "Root installs are off.",
     ms: 5000,
   },
-  s_auto: {
-    setting: "auto",
+  auto: {
     on: "Your apps will update by themselves from now on.",
     off: "Automatic updates are off.",
     ms: 5000,
   },
 };
 
-/** every "change" in the page: the two kinds of switch above; after any other one too, the status is asked again */
-export async function onPageChange(event) {
-  const input = event.target;
-  if (input.dataset && input.dataset.admin) return toggleAdmin(input);
+/** a switch in Settings (notify, startup, useTrack, shortcut, menu, root, auto): shown at once, then saved by the app;
+ * one that didn't take goes back. Then the status is asked again. */
+export async function changeSetting(setting, on) {
+  const before = hub.info[setting];
+  hub.info = { ...hub.info, [setting]: on };
   try {
-    const entry = Object.hasOwn(SETTING_SWITCHES, input.id)
-      ? SETTING_SWITCHES[input.id]
-      : null;
-    if (entry) {
-      await call("settings", { [entry.setting]: input.checked });
-      if (entry.on) toast(input.checked ? entry.on : entry.off, entry.ms);
-    }
+    await call("settings", { [setting]: on });
+    const note = SETTING_NOTES[setting];
+    if (note) toast(on ? note.on : note.off, note.ms);
   } catch (err) {
+    hub.info = { ...hub.info, [setting]: before };
     toast(err.message);
   }
-  hub.markSettingsStale(); // a switch that didn't take goes back to what's really set
   load(false);
+}
+
+/** a change in the rows the desktop app adds to Settings (desktop/tray.js, in #settings-host): it saves them itself,
+ * and the status is asked again */
+export function onHostChange(event) {
+  if (event.target.closest?.("#settings-host")) load(false);
 }

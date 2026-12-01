@@ -1,12 +1,9 @@
 <!-- Settings → Start setup, after the Display card; it also opens the start setup by itself the first time -->
 <script>
-  import { onMount } from "svelte";
-  import { startFirstRun, texts, walkthrough } from "#lib/components/setup/index.js";
+  import { firstRun, texts, walkthrough } from "#lib/components/setup/index.js";
   import { Button, Card, SectionHeading } from "#lib/components/ui/index.js";
 
-  onMount(() => {
-    return startFirstRun(walkthrough);
-  });
+  firstRun();
 </script>
 
 <!-- put away while the setup is up: it is not one of its screens -->

@@ -14,7 +14,6 @@ import { call } from "./bridge.js";
 @returns {Promise<{ ok: boolean, skipped?: boolean, note: string }>} */
 export async function install(key, all) {
   hub.busy[key] = true;
-  hub.redraw();
   let result;
   try {
     const answer = await call("install", { key, all: !!all });
@@ -103,11 +102,13 @@ export async function updateAll() {
 
 /** the "Update all" button above the list */
 export async function updateAllFromBar() {
-  hold("all");
+  const release = hold("all");
   try {
     await updateAll();
   } catch (err) {
     toast(err.message, 6000);
+  } finally {
+    release();
   }
 }
 
@@ -205,15 +206,16 @@ export async function checkFromButton() {
 }
 
 /** the "Clear the log" button in Settings */
-export async function clearUpdateLog(button) {
-  button.disabled = true;
+export async function clearUpdateLog() {
+  const release = hold("clearLog");
   try {
     await call("updateLog", { clear: true });
     toast("The update log is cleared.");
   } catch (e) {
     toast(e.message);
+  } finally {
+    release();
   }
-  button.disabled = false;
 }
 
 export async function showUpdateLog() {

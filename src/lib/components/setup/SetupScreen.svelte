@@ -1,8 +1,9 @@
-<!-- the start setup's full screen (mounted on <body> by walkthrough.svelte.js): the welcome, one group of settings per
-     step, then "All set" -->
+<!-- the start setup's full screen (shown by Hub.svelte while walkthrough.svelte.js says it is open): the welcome, one
+     group of settings per step, then "All set" -->
 <script>
   import { Card } from "#lib/components/ui/index.js";
   import { texts } from "./texts.js";
+  import { veil } from "./walkthrough.svelte.js";
 
   /** @type {{ walkthrough: typeof import("./walkthrough.svelte.js").walkthrough }} */
   let { walkthrough } = $props();
@@ -15,17 +16,34 @@
     walkthrough.back();
   }
 
+  // while it is up: the first-open veil is lifted (it spares only this), and the page behind it doesn't scroll
+  function takeOverPage() {
+    veil(false);
+    document.documentElement.style.overflow = "hidden";
+    return () => {
+      document.documentElement.style.overflow = "";
+    };
+  }
+
   // each new screen starts at the top, with Next ready to be pressed
-  const scrollToTop = (_screen) => (body) => {
+  function scrollToTop(body) {
+    walkthrough.index;
     body.scrollTop = 0;
-  };
-  const focusOn = (_screen) => (button) => {
+  }
+  function focusNext(button) {
+    walkthrough.index;
     button.focus({ preventScroll: true });
-  };
+  }
 </script>
 
 <!-- svelte-ignore a11y_interactive_supports_focus (only catches Escape from what is focused inside) -->
-<div id="ag-setup-o" role="dialog" aria-label={texts.title} {onkeydown}>
+<div
+  id="ag-setup-o"
+  role="dialog"
+  aria-label={texts.title}
+  {onkeydown}
+  {@attach takeOverPage}
+>
   <div class="header">
     <b>{texts.title}</b><span class="count"
       >{texts.step}{walkthrough.index + 1}{texts.of}{walkthrough.count}</span
@@ -36,7 +54,7 @@
     </span>
   </div>
 
-  <div class="content" {@attach scrollToTop(walkthrough.index)}>
+  <div class="content" {@attach scrollToTop}>
     {#key walkthrough.index}
       {#if walkthrough.isFirst}
         <h2>{texts.welcome}{appName}</h2>
@@ -73,7 +91,7 @@
     ><button
       type="button"
       class="next"
-      {@attach focusOn(walkthrough.index)}
+      {@attach focusNext}
       onclick={() => walkthrough.next()}
       >{walkthrough.isFirst
         ? texts.start
@@ -86,6 +104,8 @@
 
 <style>
   #ag-setup-o {
+    /* the first-open veil (src/app.html) hides everything else in the page */
+    visibility: visible;
     position: fixed;
     inset: 0;
     z-index: 2147483000;

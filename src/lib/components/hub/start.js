@@ -14,12 +14,11 @@ export function prepareHub() {
     const cached = JSON.parse(localStorage.getItem("hub.last") || "null");
     if (cached && cached.apps && !hub.apps.length) {
       hub.receive(cached);
-      hub.redraw();
     }
   } catch (e) {}
 }
 
-/** Once the page is on screen. @returns {() => void} stops the regular check of which apps are open */
+/** Once the page is on screen. @returns {() => void} stops what is still pending, and the regular checks */
 export function runHub() {
   load(false).then(() => {
     const info = hub.info;
@@ -30,11 +29,12 @@ export function runHub() {
       return load(true);
   });
   // after "Update all" restarted aGoldenHub: what it did, once (also in Settings → Show the update log)
+  let lastAllNote;
   try {
     const last = JSON.parse(localStorage.getItem("hub.lastAll") || "null");
     localStorage.removeItem("hub.lastAll");
     if (last && Date.now() - last.at < 20 * 60000)
-      setTimeout(
+      lastAllNote = setTimeout(
         () =>
           toast(
             "Last Update all: " +
@@ -49,7 +49,11 @@ export function runHub() {
       );
   } catch (e) {}
   const timer = setInterval(() => {
+    hub.now = Date.now(); // "Last checked … ago" moves on
     if (inView()) pollRunning();
   }, 12000);
-  return () => clearInterval(timer);
+  return () => {
+    clearTimeout(lastAllNote);
+    clearInterval(timer);
+  };
 }
