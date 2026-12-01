@@ -1,21 +1,90 @@
-<!-- the Apps tab: everything here is drawn by src/lib/legacy/hub.js -->
-<div id="launch"></div>
-<div class="card" id="allbar" hidden></div>
-<p class="small bad" id="err" hidden></p>
+<script>
+  import { hub } from "#lib/state/hub.svelte.js";
+  import SegmentedControl from "./ui/SegmentedControl.svelte";
+  import AppList from "./hub/AppList.svelte";
+  import Launcher from "./hub/Launcher.svelte";
+  import { VIEWS } from "./hub/model.js";
+  import UpdateAllBar from "./hub/UpdateAllBar.svelte";
+
+  let typing;
+  function oninput() {
+    clearTimeout(typing);
+    typing = setTimeout(() => hub.redraw(), 60);
+  }
+
+  function onkeydown(event) {
+    if (event.key !== "Escape" || !event.currentTarget.value) return;
+    // emptied right away: the page's own Esc handler, further up, reads the box
+    event.currentTarget.value = "";
+    hub.search = "";
+    hub.redraw();
+  }
+</script>
+
+<Launcher />
+<UpdateAllBar />
+<p class="small bad" id="err" hidden={hub.error === null}>{hub.error}</p>
 <div id="appbar">
   <input
     type="search"
     id="appQ"
     placeholder="Search apps"
     aria-label="Search apps"
+    bind:value={hub.search}
+    {oninput}
+    {onkeydown}
   />
-  <div
-    class="vsw"
+  <SegmentedControl
     id="viewSw"
-    role="group"
-    aria-label="How the apps are shown"
-  ></div>
+    label="How the apps are shown"
+    options={hub.drawn ? VIEWS : []}
+    value={hub.view}
+    dataAttribute="data-view"
+    onselect={(view) => hub.setView(view)}
+  />
 </div>
-<p class="small muted" id="hint" hidden style="margin: 0 2px 10px"></p>
-<div id="apps"><p class="muted">Loading…</p></div>
-<div id="tileBack" hidden></div>
+<p class="small muted" id="hint" hidden={!hub.nothingAsked}>
+  {#if hub.nothingAsked}
+    {hub.info.platform === "android"
+      ? "Pull down to see what you can install."
+      : "Press Check for updates to see what you can install."}
+  {/if}
+</p>
+<AppList />
+
+<style>
+  .small {
+    font-size: 13.5px;
+  }
+  .muted {
+    color: var(--muted);
+  }
+  .bad {
+    color: var(--bad);
+  }
+  #hint {
+    margin: 0 2px 10px;
+  }
+  /* the apps list's bar: a search box and four ways to show it */
+  #appbar {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  #appQ {
+    flex: 1 1 200px;
+    min-width: 0;
+    background: var(--card);
+    color: inherit;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    padding: 9px 12px;
+    font: inherit;
+  }
+  #appQ:focus {
+    outline: none;
+    border-color: var(--gold);
+  }
+</style>

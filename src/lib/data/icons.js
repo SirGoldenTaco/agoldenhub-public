@@ -13,7 +13,6 @@ import agoldenstorage from "../../../static/apps/agoldenstorage.png";
 import agoldendiagnose from "../../../static/apps/agoldendiagnose.png";
 
 // each app's own icon (small copies, so the list looks the same on Windows and Android)
-export const EXTRA_ICONS = {};
 export const ICONS = {
   hub,
   flipfuse,
