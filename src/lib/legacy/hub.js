@@ -1,7 +1,7 @@
 // The Apps and Settings screens: the list of apps, their versions, installing and updating them.
 // Runs once the page's markup (src/lib/components) is on screen.
-import { AGC } from "./agc.js";
-import { EXTRA_ICONS, ICONS } from "./icons.js";
+import { AGC } from "#lib/claude/agc.js";
+import { EXTRA_ICONS, ICONS } from "#lib/data/icons.js";
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) =>
@@ -714,7 +714,7 @@ function draw() {
     (on ? " checked" : "") +
     "><i></i></label>";
   put(
-    $("#settings"),
+    $("#settings-rows"),
     '<div class="sw"><div class="t"><b>Tell me about updates</b><small>' +
       (I.platform === "windows"
         ? "aGoldenHub checks GitHub for new versions by itself every few hours and shows a Windows notification. It checks only while aGoldenHub is running: open, in the tray (if a tray switch is on), or started hidden by Start with Windows. Off: it only checks when you press Check for updates."
@@ -1253,7 +1253,7 @@ document.addEventListener("change", async (e) => {
   } catch (err) {
     toast(err.message);
   }
-  $("#settings").__h = null; // a switch that didn't take goes back to what's really set
+  $("#settings-rows").__h = null; // a switch that didn't take goes back to what's really set
   load(false);
 });
 /* pull down at the top to check (phone) */

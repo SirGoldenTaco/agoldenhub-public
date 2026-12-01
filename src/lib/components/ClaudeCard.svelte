@@ -1,5 +1,5 @@
 <script>
-  import { AGC } from "#lib/legacy/agc.js";
+  import { AGC } from "#lib/claude/agc.js";
 
   // AGC draws the Claude API key field into the box
   const mountKey = (box) => {

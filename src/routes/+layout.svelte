@@ -3,7 +3,6 @@
   // unscoped); the first-paint part (colours, themes) is in src/app.html
   import "#lib/styles/hub.css";
   import "#lib/styles/ag-std.css";
-  import "#lib/styles/textsize.css";
 
   let { children } = $props();
 </script>

@@ -2081,7 +2081,7 @@ function createWindow() {
     ownClose: true,
     name: "aGoldenHub",
     tray: () => tray,
-    ui: { row: "swb", spots: [["#settings", "append"]] },
+    ui: { row: "swb", spots: [["#settings-host", "append"]] },
   }); // the "Minimize to the system tray" switch
   // the X: only "Close to the system tray" decides (off: it quits, whatever else is on)
   win.on("close", (e) => {

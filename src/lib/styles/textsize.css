@@ -54,3 +54,18 @@
   opacity: 0;
   transition: opacity 0.2s;
 }
+/* the Display card in Settings */
+#textsize-slot .agts {
+  margin: 0 !important;
+  padding: 6px 10px;
+}
+#textsize-slot .agts > span:first-child {
+  display: none;
+}
+#textsize-slot .agts {
+  background: transparent !important;
+  border-color: var(--line, #2c3038) !important;
+}
+#textsize-slot .agts .v {
+  color: var(--text, var(--fg, #eceef2)) !important;
+}

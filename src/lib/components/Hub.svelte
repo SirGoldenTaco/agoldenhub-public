@@ -5,6 +5,7 @@
   import CheckProgress from "./CheckProgress.svelte";
   import Dialog from "./Dialog.svelte";
   import HubHeader from "./HubHeader.svelte";
+  import NameBar from "./NameBar.svelte";
   import SettingsTab from "./SettingsTab.svelte";
   import Tabs from "./Tabs.svelte";
   import Toast from "./Toast.svelte";
@@ -16,6 +17,7 @@
   });
 </script>
 
+<NameBar />
 <VersionBar />
 <main>
   <HubHeader />

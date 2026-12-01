@@ -204,6 +204,10 @@ button:disabled {
 .sw:last-child {
   border-bottom: 0;
 }
+/* more rows follow (the tray switches, the cards below), so the last of these keeps its line */
+#settings-rows > .sw:last-child {
+  border-bottom: 1px solid var(--line);
+}
 .sw .t small {
   display: block;
 }

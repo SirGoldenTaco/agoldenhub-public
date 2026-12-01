@@ -1,12 +1,14 @@
 <script>
   import ClaudeCard from "./ClaudeCard.svelte";
   import DisplayCard from "./DisplayCard.svelte";
+  import SettingsCard from "./SettingsCard.svelte";
+  import SetupCard from "./SetupCard.svelte";
 </script>
 
-<!-- the Settings tab: #settings is drawn by src/lib/legacy/hub.js; the start setup, Danger zone and Updates cards
-     add themselves to it -->
+<!-- the Settings tab, in the order the cards show -->
 <div data-ag-settings>
-  <div class="card" id="settings"></div>
+  <SettingsCard />
   <ClaudeCard />
   <DisplayCard />
+  <SetupCard />
 </div>
