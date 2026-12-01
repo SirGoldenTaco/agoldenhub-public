@@ -30,7 +30,7 @@ The first time you open it (and once after an update), a short **Start setup** g
 - **Sort my apps by how much I use them (optional, off):** the apps you use most come first, with quick-launch tiles at the top (see *What it touches*). Off: alphabetical.
 - **Root on Android (optional, off):** *Install without asking* installs without Android's prompt; *Update my apps automatically* keeps your apps up to date in the background. Apart from *Install right away* (for checks you start), it's the only way updates ever install by themselves.
 - **Start-menu shortcuts (optional, off, Windows):** *Add a Start-menu shortcut when installing an app*. Off: open your apps from the Hub with **Open**.
-- **Clean uninstall:** removes the app, its Start-menu shortcut (if there is one) and its "start with Windows" entry; *Also delete its settings and saved data* is a separate box that starts unticked. (It deletes the app's folder in `%APPDATA%`; files an app saved elsewhere, like [aGoldenDiagnose](https://github.com/SirGoldenTaco/agoldendiagnose-app)'s reports in Documents or your saved memes, stay.)
+- **Clean uninstall:** removes the app, its Start-menu shortcut (if there is one) and its "start with Windows" entry; *Also delete its settings and saved data* is a separate box that starts unticked. (It deletes the app's folder in `%APPDATA%`; files an app saved elsewhere, like [aGoldenDiagnose](https://github.com/SirGoldenTaco/agoldendiagnose-app)'s reports in Documents or your saved memes, stay.) ⚠️ That box can't be undone: it deletes what the app keeps there, for example [aGoldenMeme](https://github.com/SirGoldenTaco/agoldenmeme-public)'s drafts and My memes, [aGoldenTimer](https://github.com/SirGoldenTaco/agoldentimer-public)'s timers and alarms, or [aGoldenStorage](https://github.com/SirGoldenTaco/agoldenstorage-public)'s saved scans.
 - **Your look:** Light, Dark and AMOLED themes, text size; minimize / close to the system tray and *Start with Windows* (Linux: *Start when I sign in*), all off. On Linux the tray icon needs AppIndicator support (on GNOME, an extension).
 
 **Everything starts off.** Every switch in Settings is off the first time you open it, and the app doesn't go online until you press something. The theme follows your device's light / dark setting until you pick one.
@@ -129,6 +129,8 @@ That's the complete list of addresses in the code. There's no account, no ads, n
   ```
 
 ## Removing it
+
+> ⚠️ **Reset the app** and **Uninstall and delete its settings** can't be undone: they delete where it found your apps, its update log, its settings and your Claude key if you added one. Plain **Uninstall** keeps them, so you get them back if you install the app again.
 
 **From the app:** Settings → **Danger zone** (dark red, folded until you open it). Press a button 3 times, then the app asks once more and shows what will be deleted; nothing happens unless you say Yes. **Reset the app** deletes its settings and opens it again; **Uninstall** removes the app's own file (or, in an unzipped copy, only the files on its own list that are still exactly as built: same name, size and SHA-256), its Start menu shortcuts and starting with Windows; **Uninstall and delete its settings** does both. Folders go only if nothing else is left in them. One plain, visible command window does what only works once the app has closed. Files you saved with it always stay. On Android, Uninstall opens Android's own uninstall screen.
 
