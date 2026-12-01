@@ -18,6 +18,8 @@ async function download(key, url, dest) {
 	let out = null;
 	try {
 		alive();
+		// Not net.fetch: it sends the Authorization header on to the download host after the redirect, and it rejects
+		// redirect: 'manual'. The redirect is followed by hand below, without the token.
 		let res = await fetch(url, {
 			headers: gh('application/octet-stream'),
 			redirect: 'manual',

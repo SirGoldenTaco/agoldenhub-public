@@ -1,53 +1,38 @@
+import { findApp } from '../core/catalog.js';
+import { THIS_MACHINE, isDirSync } from '../core/util.js';
+import { confirmBox } from '../core/confirm.js';
 import { run } from '../core/util.js';
 import path from 'node:path';
 import fs from 'node:fs';
-import { app, dialog } from 'electron';
+import { app } from 'electron';
 import * as lnx from '../platform/lnx.js';
-import { APPS } from '../core/catalog.js';
 import { findExe } from '../core/locations.js';
 import { LNX } from '../core/util.js';
 import { state } from '../core/state.js';
 import { progress } from './download.js';
 import { closeApp, closeGently } from './processes.js';
-import { D } from '../core/settings.js';
-import { save } from '../core/settings.js';
-async function uninstall(key) {
-	const a = APPS.find((x) => x.key === key);
-	if (!a || !a.win || key === 'hub') throw new Error("That can't be uninstalled from here.");
-	const exe = findExe(a);
-	if (!exe) throw new Error(a.name + " isn't installed on this " + (LNX ? 'computer' : 'PC') + '.');
-	if (LNX) return uninstallLinux(a, exe);
-	const dataDirs = [path.join(app.getPath('appData'), a.win.data || a.name)];
-	const hasData = dataDirs.some((d) => {
-		try {
-			return fs.statSync(d).isDirectory();
-		} catch {
-			return false;
-		}
-	});
-	const extra = key === 'flipfuse' ? "\n\nA timer that's running stops." : '';
-	const r = await dialog.showMessageBox(state.win, {
-		type: 'warning',
-		title: 'Uninstall ' + a.name,
-		noLink: true,
-		defaultId: 1,
-		cancelId: 1,
-		message: 'Uninstall ' + a.name + ' from this PC?',
-		detail:
-			"It's closed if it's open, removed from the Start menu and from starting with Windows, and " +
-			exe +
-			' is deleted.' +
-			extra +
-			(fs.existsSync(path.join(path.dirname(exe), 'Files'))
-				? '\n\nWhat you saved with it stays, in ' + path.join(path.dirname(exe), 'Files') + '.'
-				: '') +
-			'\n\nYou can install it again from aGoldenHub any time.',
-		checkboxLabel: hasData ? 'Also delete its settings and saved data' : undefined,
-		checkboxChecked: false,
-		buttons: ['Uninstall', 'Cancel']
-	});
-	if (r.response !== 0) return { cancelled: true };
-	progress(key, 100, 'Uninstalling ' + a.name + '…');
+import { D, save } from '../core/settings.js';
+/** the settings folders an app keeps (deleted too when asked) */
+function dataFolders(a) {
+	if (!LNX) return [path.join(app.getPath('appData'), a.win.data || a.name)];
+	return [...new Set([a.win.data, a.win.folder].filter(Boolean))].map((d) =>
+		path.join(a.win.home === 'share' ? lnx.DATA_HOME : app.getPath('appData'), d)
+	);
+}
+
+/** what the uninstall question says apart from its title */
+function question(a, exe) {
+	const timer = a.key === 'flipfuse' ? "\n\nA timer that's running stops." : '';
+	const again = '\n\nYou can install it again from aGoldenHub any time.';
+	if (LNX)
+		return `It's closed if it's open, removed from the app menu and from starting when you sign in, and ${exe} is deleted.${timer}${again}`;
+	const files = path.join(path.dirname(exe), 'Files');
+	const kept = fs.existsSync(files) ? `\n\nWhat you saved with it stays, in ${files}.` : '';
+	return `It's closed if it's open, removed from the Start menu and from starting with Windows, and ${exe} is deleted.${timer}${kept}${again}`;
+}
+
+/** Windows: closes it, removes its startup entry, Start menu shortcut, exe and folder (never its Files folder) */
+async function removeWindows(a, exe) {
 	const exeName = path.basename(exe);
 	await closeApp(exeName);
 	// "start with Windows": Run entries that point at this exe
@@ -114,57 +99,10 @@ async function uninstall(key) {
 			fs.rmdirSync(dir);
 		} catch {}
 	}
-	if (r.checkboxChecked)
-		for (const d of dataDirs) {
-			try {
-				fs.rmSync(d, { recursive: true, force: true });
-			} catch {}
-		}
-	delete D.paths[key];
-	delete D.installedVer[key];
-	delete D.notified[key];
-	save();
-	state.exeMap = null;
-	return {
-		note:
-			a.name +
-			' is uninstalled' +
-			(r.checkboxChecked
-				? ', with its settings and data.'
-				: '. Its settings are kept in case you install it again.')
-	};
 }
-async function uninstallLinux(a, exe) {
-	const key = a.key;
-	const dataDirs = [...new Set([a.win.data, a.win.folder].filter(Boolean))].map((d) =>
-		path.join(a.win.home === 'share' ? lnx.DATA_HOME : app.getPath('appData'), d)
-	);
-	const hasData = dataDirs.some((d) => {
-		try {
-			return fs.statSync(d).isDirectory();
-		} catch {
-			return false;
-		}
-	});
-	const r = await dialog.showMessageBox(state.win, {
-		type: 'warning',
-		title: 'Uninstall ' + a.name,
-		noLink: true,
-		defaultId: 1,
-		cancelId: 1,
-		message: 'Uninstall ' + a.name + ' from this computer?',
-		detail:
-			"It's closed if it's open, removed from the app menu and from starting when you sign in, and " +
-			exe +
-			' is deleted.' +
-			(key === 'flipfuse' ? "\n\nA timer that's running stops." : '') +
-			'\n\nYou can install it again from aGoldenHub any time.',
-		checkboxLabel: hasData ? 'Also delete its settings and saved data' : undefined,
-		checkboxChecked: false,
-		buttons: ['Uninstall', 'Cancel']
-	});
-	if (r.response !== 0) return { cancelled: true };
-	progress(key, 100, 'Uninstalling ' + a.name + '…');
+
+/** Linux: asks it to close, removes its app-menu and autostart entries, then the AppImage */
+async function removeLinux(a, exe) {
 	await closeGently(path.basename(exe));
 	lnx.autostartRemoveFor(exe);
 	lnx.menuRemove(exe);
@@ -174,6 +112,25 @@ async function uninstallLinux(a, exe) {
 		if (e.code !== 'ENOENT')
 			throw new Error("Couldn't delete " + exe + ' (' + (e.code || e.message) + ').');
 	}
+}
+
+async function uninstall(key) {
+	const a = findApp(key);
+	if (!a || !a.win || key === 'hub') throw new Error("That can't be uninstalled from here.");
+	const exe = findExe(a);
+	if (!exe) throw new Error(`${a.name} isn't installed on this ${THIS_MACHINE}.`);
+	const dataDirs = dataFolders(a);
+	const r = await confirmBox({
+		title: `Uninstall ${a.name}`,
+		message: `Uninstall ${a.name} from this ${THIS_MACHINE}?`,
+		detail: question(a, exe),
+		checkboxLabel: dataDirs.some(isDirSync) ? 'Also delete its settings and saved data' : undefined,
+		checkboxChecked: false,
+		buttons: ['Uninstall', 'Cancel']
+	});
+	if (r.response !== 0) return { cancelled: true };
+	progress(key, 100, `Uninstalling ${a.name}…`);
+	await (LNX ? removeLinux(a, exe) : removeWindows(a, exe));
 	if (r.checkboxChecked)
 		for (const d of dataDirs) {
 			try {
@@ -186,12 +143,11 @@ async function uninstallLinux(a, exe) {
 	save();
 	state.exeMap = null;
 	return {
-		note:
-			a.name +
-			' is uninstalled' +
-			(r.checkboxChecked
+		note: `${a.name} is uninstalled${
+			r.checkboxChecked
 				? ', with its settings and data.'
-				: '. Its settings are kept in case you install it again.')
+				: '. Its settings are kept in case you install it again.'
+		}`
 	};
 }
 

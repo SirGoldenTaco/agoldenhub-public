@@ -1,17 +1,21 @@
+import { findApp } from '../core/catalog.js';
+import { THIS_MACHINE, isDirSync } from '../core/util.js';
+import { bucket } from '../core/settings.js';
+import { confirmBox } from '../core/confirm.js';
 import { sleep } from '../core/util.js';
 import { forgetUsage, stopTracking } from '../core/usage.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import os from 'node:os';
-import { app, dialog, ipcMain, shell } from 'electron';
+import { app, dialog, ipcMain, shell, net } from 'electron';
 import * as lnx from '../platform/lnx.js';
 import { status } from '../core/status.js';
 import { install } from './install.js';
 import { ulog, ulogFile } from '../core/log.js';
 import { uninstall } from './uninstall.js';
 import { noteOpened, trackUse } from '../core/usage.js';
-import { APPS, adminCan } from '../core/catalog.js';
+import { adminCan } from '../core/catalog.js';
 import {
 	C_ROOT,
 	DEFAULT_ROOT,
@@ -54,9 +58,9 @@ const calls = {
 	uninstall: (a) => uninstall(a.key),
 	open: async (a) => {
 		noteOpened(a.key);
-		const x = APPS.find((y) => y.key === a.key);
+		const x = findApp(a.key);
 		const p = x && x.win ? findExe(x) : '';
-		if (!p) throw new Error("It isn't installed on this " + (LNX ? 'computer' : 'PC') + '.');
+		if (!p) throw new Error("It isn't installed on this " + THIS_MACHINE + '.');
 		if (x.key === 'hub') return {};
 		// already open: bring its window to the front instead of starting a second copy (which would only ask what to do)
 		if (LNX) {
@@ -122,26 +126,19 @@ const calls = {
 	// an installed app's card: Open folder (where it's installed) and Files (where it saves its files: the folder chosen
 	// in its Settings, else beside it, else its default or an earlier default that has them)
 	folder: async (a) => {
-		const x = APPS.find((y) => y.key === a.key);
+		const x = findApp(a.key);
 		if (!x || !x.win) return {};
 		const exe = await findExeAsync(x);
 		if (!exe) throw new Error(x.name + " isn't installed here.");
 		let d = path.dirname(exe);
 		if (a.kind === 'files') {
-			const isDir = (q) => {
-				try {
-					return !!q && fs.statSync(q).isDirectory();
-				} catch {
-					return false;
-				}
-			};
 			let chosen = '';
 			for (const n of [x.win.data, x.win.folder, x.name].filter(Boolean)) {
 				try {
 					const j = JSON.parse(
 						fs.readFileSync(path.join(app.getPath('appData'), n, 'savedir.json'), 'utf8')
 					);
-					if (j && typeof j.dir === 'string' && isDir(j.dir)) {
+					if (j && typeof j.dir === 'string' && isDirSync(j.dir)) {
 						chosen = j.dir;
 						break;
 					}
@@ -155,7 +152,7 @@ const calls = {
 					path.join(os.homedir(), 'aGolden', own, 'Files'),
 					path.join(C_ROOT(), own, 'Files'),
 					path.join(app.getPath('documents'), 'aGolden', own, 'Files')
-				].find(isDir) ||
+				].find(isDirSync) ||
 				'';
 			if (!d) return { note: x.name + " hasn't saved any files yet." };
 		}
@@ -164,7 +161,7 @@ const calls = {
 		return {};
 	},
 	locate: async (a) => {
-		const x = APPS.find((y) => y.key === a.key);
+		const x = findApp(a.key);
 		const r = await dialog.showOpenDialog(state.win, {
 			title: `Where is ${x.win.exe}?`,
 			properties: ['openFile'],
@@ -201,13 +198,13 @@ const calls = {
 		// an app's "Run as administrator" switch (its card): the page shows what that means first (its own pop-up) and sends
 		// on only after "Turn it on"; an app that gains nothing from it has no switch
 		if (a.admin && !LNX) {
-			const x = APPS.find((y) => y.key === a.admin.key);
+			const x = findApp(a.admin.key);
 			if (!x || x.key === 'hub' || !x.win || x.win.service) return {};
-			D.admin = D.admin || {};
-			if (a.admin.on && adminCan(x.key).length) D.admin[x.key] = true;
-			else delete D.admin[x.key];
+			const admin = bucket('admin');
+			if (a.admin.on && adminCan(x.key).length) admin[x.key] = true;
+			else delete admin[x.key];
 			save();
-			return { admin: !!D.admin[x.key] };
+			return { admin: !!admin[x.key] };
 		}
 		// Settings → Install new apps in: a folder you pick, or "" for the default (C:\Users\<you>\aGolden). Apps already installed stay
 		// where they are and are updated there; only new installs go to the new place.
@@ -244,10 +241,13 @@ calls.changes = async (a) => {
 	const repo = String(a.repo || '').replace(/[^\w.-]/g, ''),
 		from = String(a.from || '').replace(/[^\w.]/g, ''),
 		to = String(a.to || '').replace(/[^\w.]/g, '');
-	const r = await fetch(`https://api.github.com/repos/${OWNER}/${repo}/compare/v${from}...v${to}`, {
-		headers: gh('application/vnd.github+json'),
-		signal: AbortSignal.timeout(15000)
-	});
+	const r = await net.fetch(
+		`https://api.github.com/repos/${OWNER}/${repo}/compare/v${from}...v${to}`,
+		{
+			headers: gh('application/vnd.github+json'),
+			signal: AbortSignal.timeout(15000)
+		}
+	);
 	if (!r.ok) throw new Error('GitHub answered ' + r.status);
 	const j = await r.json();
 	return {
@@ -264,52 +264,45 @@ calls.changes = async (a) => {
 };
 calls.running = async () => ({ keys: await runningKeys() });
 const forceNote = (x) =>
-	"It's ended right away, without saving anything it hasn't saved yet." +
-	(x.key === 'flipfuse' ? " A timer that's running on this PC stops." : '');
-calls.stop = async (a) => {
-	const x = APPS.find((y) => y.key === a.key);
-	if (!x || !x.win || x.key === 'hub') throw new Error("That can't be stopped from here.");
+	`It's ended right away, without saving anything it hasn't saved yet.${
+		x.key === 'flipfuse' ? " A timer that's running on this PC stops." : ''
+	}`;
+/** the app a Stop / Force close is asked for; throws when it can't be stopped from here */
+function stoppable(key, what) {
+	const x = findApp(key);
+	if (!x || !x.win || x.key === 'hub') throw new Error(`That can't be ${what} from here.`);
 	if (x.win.service)
-		throw new Error(x.name + ' runs as a Windows service: stop it from its own window.');
-	if (!(await isRunning(exeOf(x)))) return { note: x.name + " isn't running." };
+		throw new Error(`${x.name} runs as a Windows service: stop it from its own window.`);
+	return x;
+}
+calls.stop = async (a) => {
+	const x = stoppable(a.key, 'stopped');
+	if (!(await isRunning(exeOf(x)))) return { note: `${x.name} isn't running.` };
 	await askClose(exeOf(x));
 	for (let i = 0; i < 12; i++) {
 		await sleep(500);
-		if (!(await isRunning(exeOf(x)))) return { note: x.name + ' was stopped.' };
+		if (!(await isRunning(exeOf(x)))) return { note: `${x.name} was stopped.` };
 	}
-	const r = await dialog.showMessageBox(state.win, {
-		type: 'warning',
-		title: 'Stop ' + x.name,
-		noLink: true,
-		defaultId: 1,
-		cancelId: 1,
-		message: x.name + ' is still running. Force close it?',
-		detail:
-			"It didn't close by itself (it may have only gone to the tray, next to the clock: quit it from there to close it the normal way). " +
-			forceNote(x),
+	const r = await confirmBox({
+		title: `Stop ${x.name}`,
+		message: `${x.name} is still running. Force close it?`,
+		detail: `It didn't close by itself (it may have only gone to the tray, next to the clock: quit it from there to close it the normal way). ${forceNote(x)}`,
 		buttons: ['Force close', 'Leave it running']
 	});
-	if (r.response !== 0) return { cancelled: true, note: x.name + ' is still running.' };
+	if (r.response !== 0) return { cancelled: true, note: `${x.name} is still running.` };
 	await closeApp(exeOf(x));
 	return {
 		note: (await isRunning(exeOf(x)))
-			? OSN + " couldn't stop " + x.name + ' (it may need admin).'
-			: x.name + ' was force closed.'
+			? `${OSN} couldn't stop ${x.name} (it may need admin).`
+			: `${x.name} was force closed.`
 	};
 };
 calls.forceClose = async (a) => {
-	const x = APPS.find((y) => y.key === a.key);
-	if (!x || !x.win || x.key === 'hub') throw new Error("That can't be force closed from here.");
-	if (x.win.service)
-		throw new Error(x.name + ' runs as a Windows service: stop it from its own window.');
-	if (!(await isRunning(exeOf(x)))) return { note: x.name + " isn't running." };
-	const r = await dialog.showMessageBox(state.win, {
-		type: 'warning',
-		title: 'Force close ' + x.name,
-		noLink: true,
-		defaultId: 1,
-		cancelId: 1,
-		message: 'Force close ' + x.name + '?',
+	const x = stoppable(a.key, 'force closed');
+	if (!(await isRunning(exeOf(x)))) return { note: `${x.name} isn't running.` };
+	const r = await confirmBox({
+		title: `Force close ${x.name}`,
+		message: `Force close ${x.name}?`,
 		detail: forceNote(x),
 		buttons: ['Force close', 'Cancel']
 	});
@@ -317,8 +310,8 @@ calls.forceClose = async (a) => {
 	const ok = await closeApp(exeOf(x));
 	return {
 		note: ok
-			? x.name + ' was force closed.'
-			: OSN + " couldn't close " + x.name + ' (it may need admin).'
+			? `${x.name} was force closed.`
+			: `${OSN} couldn't close ${x.name} (it may need admin).`
 	};
 };
 

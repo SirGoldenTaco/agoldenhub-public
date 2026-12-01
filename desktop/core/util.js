@@ -5,6 +5,8 @@ import { execFile } from 'node:child_process';
 /** Linux (the AppImage side); everything else here is Windows */
 export const LNX = process.platform === 'linux';
 export const OSN = LNX ? 'Linux' : 'Windows';
+/** how messages call the machine the app runs on */
+export const THIS_MACHINE = LNX ? 'computer' : 'PC';
 
 /** "{1}" is filled with the first value, "{2}" with the second… */
 export const fill = (text, ...values) => text.replace(/\{(\d)\}/g, (_m, n) => values[n - 1]);
@@ -15,6 +17,14 @@ export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 export const isFileSync = (p) => {
 	try {
 		return !!p && fs.statSync(p).isFile();
+	} catch {
+		return false;
+	}
+};
+
+export const isDirSync = (p) => {
+	try {
+		return !!p && fs.statSync(p).isDirectory();
 	} catch {
 		return false;
 	}

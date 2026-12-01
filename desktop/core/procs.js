@@ -1,8 +1,8 @@
+import { bucket } from './settings.js';
 import { run } from './util.js';
 import fs from 'node:fs';
 import * as lnx from '../platform/lnx.js';
 import { LNX } from '../core/util.js';
-import { D } from './settings.js';
 import { save } from '../core/settings.js';
 import * as AH from '../platform/aghelper.js';
 const helperStart = () => AH.start();
@@ -59,7 +59,7 @@ const exeBase = (exeName) =>
 		.toLowerCase()
 		.replace(/\.(exe|appimage)$/, '');
 async function fileVersions(paths) {
-	D.verCache = D.verCache || {};
+	const verCache = bucket('verCache');
 	const out = {},
 		todo = [],
 		sig = {};
@@ -71,7 +71,7 @@ async function fileVersions(paths) {
 			} catch {
 				return;
 			}
-			const c = D.verCache[p];
+			const c = verCache[p];
 			if (c && c.sig === sig[p] && c.v) out[p] = c.v;
 			else todo.push(p);
 		})
@@ -81,7 +81,7 @@ async function fileVersions(paths) {
 		for (const p of todo)
 			if (got[p]) {
 				out[p] = got[p];
-				D.verCache[p] = { sig: sig[p], v: got[p] };
+				verCache[p] = { sig: sig[p], v: got[p] };
 			}
 		save();
 	}

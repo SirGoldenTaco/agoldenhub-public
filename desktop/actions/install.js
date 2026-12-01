@@ -1,3 +1,4 @@
+import { findApp } from '../core/catalog.js';
 import { run, sleep } from '../core/util.js';
 import path from 'node:path';
 import os from 'node:os';
@@ -8,7 +9,6 @@ import { app } from 'electron';
 import * as lnx from '../platform/lnx.js';
 import { D } from '../core/settings.js';
 import { ulog, ulogFile } from '../core/log.js';
-import { APPS } from '../core/catalog.js';
 import { OSN } from '../core/util.js';
 import { defaultPath, exeOf, fileSig, findExe, installRoot, selfExe } from '../core/locations.js';
 import { askClose, closeApp, isRunning } from './processes.js';
@@ -40,7 +40,7 @@ async function install(key, all) {
 	}
 }
 async function installCore(key, all) {
-	const a = APPS.find((x) => x.key === key);
+	const a = findApp(key);
 	if (!a || !a.win) throw new Error("There's no " + OSN + ' version of that app.');
 	// aGoldenTimer saves its timers with their end times, so it's closed and reopened like the others: they carry on.
 	// It's first asked to close the normal way, so it saves the very last change, then ended if it's still there.

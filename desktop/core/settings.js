@@ -13,6 +13,10 @@ const D = {
 	notified: {},
 	installedVer: {}
 };
+/** D[name], made as an empty object the first time (the optional parts of the saved settings) */
+function bucket(name) {
+	return (D[name] ||= {});
+}
 function loadData() {
 	try {
 		Object.assign(D, JSON.parse(fs.readFileSync(dataFile(), 'utf8')));
@@ -36,3 +40,5 @@ function save() {
 
 export { D, loadData };
 export { save };
+
+export { bucket };

@@ -1,3 +1,5 @@
+import { findApp } from './catalog.js';
+import { bucket } from './settings.js';
 import * as AH from '../platform/aghelper.js';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -31,7 +33,7 @@ function lastUsed(x) {
 }
 function lastUsedNow(x) {
 	let t = noted(x.key); // opened from here, or last the window in front (only what's noted)
-	const a = APPS.find((y) => y.key === x.key);
+	const a = findApp(x.key);
 	for (const n of a ? [a.name, a.win && a.win.folder] : []) {
 		if (!n) continue;
 		for (const f of ['window.json', 'tray.json']) {
@@ -45,17 +47,16 @@ function lastUsedNow(x) {
 function noteOpened(key) {
 	openedNow[key] = Date.now();
 	if (NOTE_USE()) {
-		D.lastOpened = D.lastOpened || {};
-		D.lastOpened[key] = Date.now();
+		bucket('lastOpened')[key] = Date.now();
 		useOf(key).opens++;
 		save();
 	}
 	setImmediate(trayMenu);
 }
 const useOf = (key) => {
-	D.use = D.use || {};
+	const use = bucket('use');
 	const day = new Date().toISOString().slice(0, 10),
-		u = (D.use[key] = D.use[key] || {});
+		u = (use[key] ||= {});
 	return (u[day] = u[day] || { min: 0, opens: 0 });
 };
 function useScore(key) {
@@ -110,9 +111,9 @@ function trackUse() {
 		if (fgLast !== key && Date.now() - (fgSince[key] || 0) > 10 * 60000) u.opens++;
 		fgSince[key] = Date.now();
 		fgLast = key;
-		D.lastFront = D.lastFront || {};
-		if (D.lastFront[key] < Date.now() - 60000 || !D.lastFront[key]) {
-			D.lastFront[key] = Date.now();
+		const front = bucket('lastFront');
+		if (front[key] < Date.now() - 60000 || !front[key]) {
+			front[key] = Date.now();
 			setImmediate(trayMenu);
 		}
 		if (++fgDirty >= 10) {

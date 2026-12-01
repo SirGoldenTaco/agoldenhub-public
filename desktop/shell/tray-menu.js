@@ -1,5 +1,7 @@
 // The tray icon's right-click menu: check for updates, update (one app or all), and the apps installed here.
+import { THIS_MACHINE } from '../core/util.js';
 import { pageRun, refreshPage } from '../core/page.js';
+import { trayIcon } from './tray-icon.js';
 import { Menu, Notification, Tray, app, nativeImage, shell } from 'electron';
 import * as lnx from '../platform/lnx.js';
 import { APPS } from '../core/catalog.js';
@@ -106,9 +108,7 @@ async function trayCheck() {
 			body: n.length
 				? n.map((x) => x.name + ' ' + tidy(x.latest)).join(', ') +
 					'. Right-click the aGoldenHub icon to update.'
-				: 'All your aGolden apps on this ' +
-					(LNX ? 'computer' : 'PC') +
-					' are on the newest version.',
+				: 'All your aGolden apps on this ' + THIS_MACHINE + ' are on the newest version.',
 			icon: ICON
 		}).show();
 		refreshPage();
@@ -122,7 +122,7 @@ const needsUpdate = (x) =>
 /** The tray icon, with its menu (right-click) and the quiet re-check when the mouse comes over it. */
 export function createTray() {
 	try {
-		state.tray = new Tray(nativeImage.createFromPath(ICON).resize({ width: 16, height: 16 }));
+		state.tray = new Tray(trayIcon());
 		state.tray.setToolTip('aGoldenHub');
 		trayMenu();
 		state.tray.on('click', showWindow);

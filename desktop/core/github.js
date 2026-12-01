@@ -1,3 +1,4 @@
+import { net } from 'electron';
 /** whose releases are asked (github.com/<OWNER>/<repo>) */
 import { sleep } from './util.js';
 import { state } from './state.js';
@@ -32,7 +33,7 @@ async function fetchLatestNow() {
 				// "If-None-Match": when nothing changed GitHub answers 304 with no body (faster, and doesn't use up the hourly limit)
 				const prev = D.latest[a.key] || {};
 				const ask = () =>
-					fetch(`https://api.github.com/repos/${OWNER}/${a.repo}/releases/latest`, {
+					net.fetch(`https://api.github.com/repos/${OWNER}/${a.repo}/releases/latest`, {
 						headers: Object.assign(
 							gh('application/vnd.github+json'),
 							prev.etag &&

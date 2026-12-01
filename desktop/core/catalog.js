@@ -30,3 +30,6 @@ for (const a of APPS) {
 
 /** what an app can do only as administrator (lines for the pop-up), [] for none */
 export const adminCan = (key) => (Array.isArray(ADMIN_CAN[key]) ? ADMIN_CAN[key] : []);
+
+/** the app with this key, or undefined */
+export const findApp = (key) => APPS.find((a) => a.key === key);

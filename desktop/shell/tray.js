@@ -5,11 +5,11 @@
  * Ask before quitting: the X (when it doesn't close to the tray) and Quit (from the tray icon) ask "Quit <app>?" first.
  * The choice is kept in tray.json beside the app's other data. The hub makes its own tray icon (main.js) and passes
  * it in, so one is only made here as a last resort, when the window is about to be hidden with no icon to bring it back. */
-import { ICON } from '../core/paths.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
-import { app, Tray, Menu, nativeImage, ipcMain, dialog, screen, shell } from 'electron';
+import { trayIcon } from './tray-icon.js';
+import { app, Tray, Menu, ipcMain, dialog, screen, shell } from 'electron';
 import * as self from '../platform/self.js';
 import { wire as wireDanger } from './danger.js';
 
@@ -74,7 +74,7 @@ function sync(lastResort) {
 	}
 	if (want && !theirs && !own && lastResort) {
 		try {
-			own = new Tray(nativeImage.createFromPath(ICON).resize({ width: 16, height: 16 }));
+			own = new Tray(trayIcon());
 			own.setToolTip(name);
 			own.on('click', show);
 			own.setContextMenu(
