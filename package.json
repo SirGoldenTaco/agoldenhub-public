@@ -13,6 +13,7 @@
 		"start": "npm run build:ui && electron ./desktop/main.js",
 		"dist": "vite build --mode win",
 		"dist:linux": "vite build --mode linux",
+		"test": "node --test test/*.test.js",
 		"format": "prettier --write ."
 	},
 	"devDependencies": {

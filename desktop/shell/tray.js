@@ -10,6 +10,7 @@ import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { trayIcon } from './tray-icon.js';
 import { app, dialog, ipcMain, Menu, screen, shell, Tray } from 'electron';
+import { isTrustedSender, UI_URL } from '../base/index.js';
 import { self } from '../platform/index.js';
 import { wire as wireDanger } from './danger.js';
 
@@ -265,8 +266,9 @@ export function attach(w, o) {
 			}, ms)
 		); // once its icon exists
 		ipcMain.handle(`tray-opt`, (_e, v) => {
+			if (!isTrustedSender(_e, UI_URL)) return null;
 			if (v && typeof v === `object` && v.__x)
-				return EXT[v.__x] ? EXT[v.__x](v.v, _e.sender) : null;
+				return Object.hasOwn(EXT, v.__x) ? EXT[v.__x](v.v, _e.sender) : null;
 			if (v && typeof v === `object`) {
 				if (typeof v.min === `boolean`) on = v.min;
 				if (typeof v.close === `boolean`) closeOn = v.close;

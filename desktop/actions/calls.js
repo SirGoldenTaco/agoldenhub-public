@@ -27,7 +27,18 @@ import {
 	ulog,
 	ulogFile
 } from '../core/index.js';
-import { isDirSync, LNX, OSN, sleep, state, THIS_MACHINE } from '../base/index.js';
+import {
+	createRouter,
+	isDirSync,
+	isTrustedSender,
+	isWebUrl,
+	LNX,
+	OSN,
+	sleep,
+	state,
+	THIS_MACHINE,
+	UI_URL
+} from '../base/index.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
@@ -123,7 +134,7 @@ const calls = {
 		return {};
 	},
 	link: async (a) => {
-		if (/^https?:\/\//.test(a.url)) shell.openExternal(a.url);
+		if (isWebUrl(a.url)) shell.openExternal(a.url);
 		return {};
 	},
 	// an installed app's card: Open folder (where it's installed) and Files (where it saves its files: the folder chosen
@@ -320,12 +331,9 @@ calls.forceClose = async (a) => {
 
 /** The page's calls (window.HUBW.call in desktop/preload.cjs) arrive on the "hub" channel. */
 export function registerCalls() {
-	ipcMain.handle(`hub`, async (_e, name, args) => {
-		try {
-			return calls[name] ? await calls[name](args || {}) : { error: `Not found` };
-		} catch (e) {
-			return { error: e.message || `Something went wrong.` };
-		}
-	});
+	const route = createRouter(calls);
+	ipcMain.handle(`hub`, (e, name, args) =>
+		isTrustedSender(e, UI_URL) ? route(name, args) : { error: `Not allowed` }
+	);
 }
 export { calls };

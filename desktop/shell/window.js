@@ -1,6 +1,6 @@
 // The window: made once, brought forward on demand, and told when to hide instead of quit.
 import { refreshPage } from '../core/index.js';
-import { ICON, PRELOAD, state, UI_INDEX } from '../base/index.js';
+import { ICON, isInternalNavigation, isWebUrl, PRELOAD, state, UI_INDEX } from '../base/index.js';
 import { BrowserWindow, shell } from 'electron';
 import { attach as trayAttach, close as trayWantsClose, okToQuit } from './tray.js';
 function agShow(w) {
@@ -33,12 +33,11 @@ function createWindow() {
 		}
 	});
 	state.win.webContents.setWindowOpenHandler(({ url }) => {
-		if (/^https?:\/\//.test(url)) shell.openExternal(url);
+		if (isWebUrl(url)) shell.openExternal(url);
 		return { action: `deny` };
 	});
 	state.win.webContents.on(`will-navigate`, (e, url) => {
-		if (String(url).split(`#`)[0] === String(state.win.webContents.getURL()).split(`#`)[0]) return; // the page reloading itself (a new language): allowed
-		if (!url.startsWith(`file://`)) e.preventDefault();
+		if (!isInternalNavigation(url, state.win.webContents.getURL())) e.preventDefault();
 	});
 	state.win.loadFile(UI_INDEX);
 	trayAttach(state.win, {

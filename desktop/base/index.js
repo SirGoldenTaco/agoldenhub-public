@@ -3,6 +3,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
+
+export { createRouter, isInternalNavigation, isTrustedSender, isWebUrl } from './security.js';
 
 // Where the files the app loads from itself live, relative to the app's root folder (the repo, or the asar when packaged).
 
@@ -14,6 +17,8 @@ export const APP_ICONS = path.join(ROOT, `src`, `lib`, `assets`, `apps`);
 /** the screen and what Vite copies next to it from static/ (shared with the Android app) */
 export const UI_BUILD = path.join(ROOT, `ui-build`);
 export const UI_INDEX = path.join(UI_BUILD, `index.html`);
+/** the same page as a URL: the only sender the page's IPC channels trust */
+export const UI_URL = pathToFileURL(UI_INDEX).href;
 export const PRELOAD = path.join(ROOT, `desktop`, `preload.cjs`);
 /** written by the GitHub build: { token } for the GitHub API */
 export const UPDATE_CONFIG = path.join(ROOT, `desktop`, `update-config.json`);
