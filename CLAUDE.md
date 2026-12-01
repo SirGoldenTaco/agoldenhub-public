@@ -1,0 +1,97 @@
+# aGoldenHub monorepo
+
+aGoldenHub lists every aGolden app with its installed and newest version, and installs, updates, opens and uninstalls them. One SvelteKit page ([apps/ui](apps/ui/README.md)) runs inside two hosts: an Electron app for Windows and Linux ([apps/desktop](apps/desktop/README.md)) and an Android WebView app ([apps/android](apps/android/README.md)). npm workspaces + Turborepo.
+
+## Documentation rule
+
+**When you change code, update the one doc that owns that topic in the same change.** Each topic is documented in exactly one file (the index below says which); every other file links to it instead of repeating it. When you add a topic, give it a home (the workspace's `README.md` or a file in its `docs/`) and add a line for it to this index. Never copy a topic's content into a second file; link to it.
+
+## Doc index
+
+Root
+
+- [README.md](README.md): the user-facing product readme (features, downloads, privacy). Not developer docs.
+- [CHANGELOG.md](CHANGELOG.md): user-facing history, newest first.
+- [RELEASE-NOTES.md](RELEASE-NOTES.md): the text at the top of the next GitHub release.
+- [docs/monorepo.md](docs/monorepo.md): workspace dependencies, turbo tasks, caching, env vars, adding a workspace.
+- [.github/SECURITY.md](.github/SECURITY.md): how to report a vulnerability.
+
+apps/ui (`@agoldenhub/ui`): the page
+
+- [apps/ui/README.md](apps/ui/README.md): what the page is, build settings, commands, folder layout, import conventions.
+- [apps/ui/docs/state.md](apps/ui/docs/state.md): the runes state modules, who writes them, `localStorage` keys.
+- [apps/ui/docs/host-bridge.md](apps/ui/docs/host-bridge.md): every name between page and host: `HUBW`, `trayOpt`, `HUBA`, `AGDanger`, `agAndroid`, the call table, the `window.*` functions hosts call.
+
+apps/desktop (`agoldenhub`): Windows and Linux
+
+- [apps/desktop/README.md](apps/desktop/README.md): what it is, commands, generated folders.
+- [apps/desktop/docs/architecture.md](apps/desktop/docs/architecture.md): folders, layer rules, start-up, IPC and security, data on disk, the Windows helper protocol.
+- [apps/desktop/docs/packaging.md](apps/desktop/docs/packaging.md): build → copy-page → electron-builder, asar contents, native helper build, versions, the CI release workflow.
+
+apps/android (`@agoldenhub/android`)
+
+- [apps/android/README.md](apps/android/README.md): what it is, build requirements, env vars, source files.
+- [apps/android/docs/architecture.md](apps/android/docs/architecture.md): loading the page from assets, the Java bridges, reading `catalog.json`, `status`, stored preferences.
+- [apps/android/docs/updates.md](apps/android/docs/updates.md): APK installs, root installs, background checks, auto-update, permissions.
+
+packages
+
+- [packages/shared/README.md](packages/shared/README.md): what `@agoldenhub/shared` exports, its runtime rules, commands.
+- [packages/shared/docs/contract.md](packages/shared/docs/contract.md): the `status` answer both hosts send (`HubInfo`, `AppEntry`, `updatable`) and how to change it.
+- [packages/shared/docs/catalog.md](packages/shared/docs/catalog.md): `catalog.json` and `admin-can.json`, who reads them, adding an app.
+- [packages/svelte-components/README.md](packages/svelte-components/README.md): using the component library, what belongs in it, commands.
+- [packages/svelte-components/docs/components.md](packages/svelte-components/docs/components.md): each component's props and snippets, the theme CSS variables.
+- [packages/tsconfig/README.md](packages/tsconfig/README.md): the TypeScript presets and which tsconfig extends which.
+- [packages/eslint-config/README.md](packages/eslint-config/README.md): the shared lint rules and how a workspace config uses them.
+
+## Using the monorepo
+
+Install once at the root with npm (the `packageManager` field pins its version): `npm install`. It installs every workspace and links them to each other.
+
+| Root command        | What                                                                                                |
+| ------------------- | --------------------------------------------------------------------------------------------------- |
+| `npm run build`     | build every workspace in dependency order (cached)                                                  |
+| `npm run dev`       | Vite dev server for the page (no host: host calls fail in a plain browser)                          |
+| `npm start`         | build the desktop app and its dependencies, then run it in Electron                                 |
+| `npm run dist`      | Windows portable `.exe` (`dist:linux`: AppImage) in `apps/desktop/dist/`                            |
+| `npm run apk`       | Android release APK (needs JDK 17, Gradle, Android SDK, signing env)                                |
+| `npm run test`      | Vitest in every workspace                                                                           |
+| `npm run typecheck` | every workspace, plus the root `*.mjs` files                                                        |
+| `npm run lint`      | ESLint in every workspace                                                                           |
+| `npm run format`    | Prettier over the repo (tabs, single quotes, width 100: [prettier.config.mjs](prettier.config.mjs)) |
+
+Narrow a task to some workspaces with turbo's `--filter` (by package name); turbo still runs the `^build` of their dependencies first:
+
+```sh
+npx turbo run test --filter=agoldenhub                 # desktop tests only
+npx turbo run typecheck --filter=@agoldenhub/ui        # builds shared first, then checks the page
+npx turbo run lint --filter='./packages/*'             # by folder
+npx turbo run build --filter=@agoldenhub/shared...     # shared and everything that depends on it
+```
+
+`npm run <script> -w <name>` runs one workspace's script directly, without turbo and without building its dependencies. Package names: `@agoldenhub/ui`, `agoldenhub` (desktop), `@agoldenhub/android`, `@agoldenhub/shared`, `@agoldenhub/svelte-components`.
+
+## Where new code goes
+
+| You are adding…                                                         | Put it in                                                                                                                                     |
+| ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Logic the page and the desktop both need, with no DOM, Node or Electron | `packages/shared/src/<file>.ts`, exported from its `index.ts` ([README](packages/shared/README.md))                                           |
+| A generic UI component (no app data, no host calls)                     | `packages/svelte-components/src/<Name>.svelte`, exported from its `index.ts` ([components.md](packages/svelte-components/docs/components.md)) |
+| A page feature, screen part or page state                               | `apps/ui/src/lib/components/<feature>/` or `apps/ui/src/lib/state/` ([state.md](apps/ui/docs/state.md))                                       |
+| Something the page asks the machine to do                               | a call: [host-bridge.md → Adding a call](apps/ui/docs/host-bridge.md#adding-a-call)                                                           |
+| Desktop main-process code                                               | the right layer of `apps/desktop/src/` ([architecture.md](apps/desktop/docs/architecture.md#layer-rules))                                     |
+| Android behaviour                                                       | Java in `apps/android/app/src/main/java/com/agolden/hub/` ([architecture.md](apps/android/docs/architecture.md))                              |
+| A field in the `status` answer                                          | [contract.md → Changing the contract](packages/shared/docs/contract.md#changing-the-contract)                                                 |
+| A new aGolden app in the list                                           | data, not code: [catalog.md → Adding an app](packages/shared/docs/catalog.md#adding-an-app)                                                   |
+| A new workspace                                                         | [monorepo.md → Adding a workspace](docs/monorepo.md#adding-a-workspace)                                                                       |
+
+## Conventions
+
+- **Tests** live in each workspace's `tests/` folder, mirroring the source path (`apps/desktop/src/core/status.ts` → `apps/desktop/tests/core/status.test.ts`), and run with Vitest: `npx turbo run test`. Pure logic is tested in Node; Svelte components in jsdom with Testing Library.
+- **TypeScript** is strict everywhere: every tsconfig extends a preset from [packages/tsconfig](packages/tsconfig/README.md) (`strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `verbatimModuleSyntax`…). Node-resolved workspaces write relative imports with `.js`. Don't loosen a preset to make an error go away.
+- **Lint**: each workspace has its own `eslint.config.js` built from [packages/eslint-config](packages/eslint-config/README.md); `npm run lint` must pass.
+- **Barrels**: a folder with an `index.ts` is imported through it from outside; files inside it import each other directly.
+- **Desktop layers**: `base → platform → core → actions → shell`; a folder imports only from layers below it, through their barrels; importing a file starts nothing. Full rules: [architecture.md](apps/desktop/docs/architecture.md#layer-rules).
+- **Untrusted values**: everything from the other side of the host bridge, from disk or from GitHub is `unknown` until narrowed with the guards in `@agoldenhub/shared` (or `argStr` / `argBool` in desktop call handlers).
+- **Hosts decide, the page shows**: version comparison, the app list and anything touching the machine belong to the hosts; the page renders the `status` answer.
+- Don't hand-edit generated folders: `apps/ui/build`, `apps/desktop/{out,page,dist,native}`, `packages/shared/dist`.

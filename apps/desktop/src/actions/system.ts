@@ -46,6 +46,7 @@ async function startMenuShortcut(a: App, target: string): Promise<void> {
 	try {
 		const link = shortcutPath(a);
 		await fs.mkdir(path.dirname(link), { recursive: true });
+		// Electron only has a synchronous way to write a shortcut; it is one small file
 		shell.writeShortcutLink(link, 'create', {
 			target,
 			cwd: path.dirname(target),

@@ -2,11 +2,11 @@
 
 What both hosts answer to the page's `status` call, and how the page reads it. The types and the parser are in [src/contract.ts](../src/contract.ts). How the call travels (desktop IPC, Android `HUBA`) is in [host-bridge.md](../../../apps/ui/docs/host-bridge.md).
 
-| Side    | Builds the answer                                                                                       |
-| ------- | ------------------------------------------------------------------------------------------------------- |
-| Desktop | [apps/desktop/src/core/status.ts](../../../apps/desktop/src/core/status.ts), typed as `DesktopStatus`   |
+| Side    | Builds the answer                                                                                        |
+| ------- | -------------------------------------------------------------------------------------------------------- |
+| Desktop | [apps/desktop/src/core/status.ts](../../../apps/desktop/src/core/status.ts), typed as `DesktopStatus`    |
 | Android | `Hub.status` in [Hub.java](../../../apps/android/app/src/main/java/com/agolden/hub/Hub.java), plain JSON |
-| Page    | `parseHubInfo` → `HubInfo`, stored by `hub.receive` ([state.md](../../../apps/ui/docs/state.md))        |
+| Page    | `parseHubInfo` → `HubInfo`, stored by `hub.receive` ([state.md](../../../apps/ui/docs/state.md))         |
 
 ## Parsing
 
@@ -16,38 +16,38 @@ The page saves the last parsed answer in `localStorage` (`hub.last`) and shows i
 
 ## `HubInfo`
 
-| Field                                    | Desktop                                        | Android                 |
-| ---------------------------------------- | ---------------------------------------------- | ----------------------- |
-| `platform`                               | `'windows'` / `'linux'`                        | `'android'`             |
-| `version`                                | `app.getVersion()`                             | `BuildConfig.VERSION_NAME` |
-| `hasToken`                               | a GitHub token came with the build             | same                    |
-| `checkedAt`                              | ms of the last GitHub check, `0` never         | same                    |
-| `notify`                                 | "Tell me about updates"                        | same                    |
-| `useTrack`, `shortcut`, `startup`        | Settings switches                              | not sent                |
-| `menu`                                   | Linux: "Add apps to the app menu"              | not sent                |
-| `installDir`, `installCustom`, `installDefault` | Windows install folder (`installDir` is `''` on Linux) | not sent       |
-| `root`, `auto`                           | not sent (`DesktopStatus` omits them)          | root installs, auto-update |
-| `apps`                                   | one `AppEntry` per `catalog.json` entry        | one per entry with `android` |
+| Field                                           | Desktop                                                | Android                      |
+| ----------------------------------------------- | ------------------------------------------------------ | ---------------------------- |
+| `platform`                                      | `'windows'` / `'linux'`                                | `'android'`                  |
+| `version`                                       | `app.getVersion()`                                     | `BuildConfig.VERSION_NAME`   |
+| `hasToken`                                      | a GitHub token came with the build                     | same                         |
+| `checkedAt`                                     | ms of the last GitHub check, `0` never                 | same                         |
+| `notify`                                        | "Tell me about updates"                                | same                         |
+| `useTrack`, `shortcut`, `startup`               | Settings switches                                      | not sent                     |
+| `menu`                                          | Linux: "Add apps to the app menu"                      | not sent                     |
+| `installDir`, `installCustom`, `installDefault` | Windows install folder (`installDir` is `''` on Linux) | not sent                     |
+| `root`, `auto`                                  | not sent (`DesktopStatus` omits them)                  | root installs, auto-update   |
+| `apps`                                          | one `AppEntry` per `catalog.json` entry                | one per entry with `android` |
 
 `BooleanSetting` names the switches the page sends back through the `settings` call (`notify`, `startup`, `useTrack`, `shortcut`, `menu`, `root`, `auto`).
 
 ## `AppEntry`
 
-| Field                        | Meaning                                                                       | Android             |
-| ---------------------------- | ----------------------------------------------------------------------------- | ------------------- |
-| `key`, `name`, `icon`, `desc`, `repo` | copied from [catalog.json](catalog.md)                               | sent                |
-| `platforms`                  | `'both'` (desktop and Android), `'windows'` (desktop only), `'android'`       | sent                |
-| `onlyOn`                     | `"Windows and Linux only"`-style label, `''` when not needed                  | not sent            |
-| `here`                       | this device has a version of it                                               | always `true`       |
-| `installed`, `path`, `version` | found on this device, where, which version (tidied: `1.2`)                  | no `path`           |
-| `latest`, `latestError`      | newest GitHub release, or why it couldn't be read; `''` for self-updating apps | sent               |
-| `selfUpdates`                | catalog `source: "self"`: the app updates itself, the hub never offers it     | always `false`      |
-| `updatable`                  | see below                                                                     | sent                |
-| `installUrl`, `installHint`  | from the catalog, for apps the hub can't install itself                       | `''`                |
-| `fixedPlace`, `service`      | can't be moved / stopped from here (Windows services, the hub itself)        | not sent            |
-| `use`, `last`                | usage score and last-opened time (ms) for sorting                            | `use` only          |
-| `running`                    | a process of it is running                                                    | sent (root only)    |
-| `admin`, `adminCan`          | "Run as administrator" is on; what it gains ([admin-can.json](catalog.md))    | not sent            |
+| Field                                 | Meaning                                                                        | Android          |
+| ------------------------------------- | ------------------------------------------------------------------------------ | ---------------- |
+| `key`, `name`, `icon`, `desc`, `repo` | copied from [catalog.json](catalog.md)                                         | sent             |
+| `platforms`                           | `'both'` (desktop and Android), `'windows'` (desktop only), `'android'`        | sent             |
+| `onlyOn`                              | `"Windows and Linux only"`-style label, `''` when not needed                   | not sent         |
+| `here`                                | this device has a version of it                                                | always `true`    |
+| `installed`, `path`, `version`        | found on this device, where, which version (tidied: `1.2`)                     | no `path`        |
+| `latest`, `latestError`               | newest GitHub release, or why it couldn't be read; `''` for self-updating apps | sent             |
+| `selfUpdates`                         | catalog `source: "self"`: the app updates itself, the hub never offers it      | always `false`   |
+| `updatable`                           | see below                                                                      | sent             |
+| `installUrl`, `installHint`           | from the catalog, for apps the hub can't install itself                        | `''`             |
+| `fixedPlace`, `service`               | can't be moved / stopped from here (Windows services, the hub itself)          | not sent         |
+| `use`, `last`                         | usage score and last-opened time (ms) for sorting                              | `use` only       |
+| `running`                             | a process of it is running                                                     | sent (root only) |
+| `admin`, `adminCan`                   | "Run as administrator" is on; what it gains ([admin-can.json](catalog.md))     | not sent         |
 
 ## `updatable`
 

@@ -11,11 +11,11 @@
 
 The names, arguments and answers are in [host-bridge.md](../../ui/docs/host-bridge.md); this is how Android implements them.
 
-| Interface    | Class                                                                  | Notes                                                                                                                                                       |
-| ------------ | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `HUBA`       | `MainActivity.Bridge`                                                  | `call(name, argsJson, id)` runs `handle(name, args)` on a 3-thread pool, then calls `window.hubDone(id, ok, json)`. An exception becomes `ok = false` with `{ error }`. Unknown names throw `Not found`. |
-| `AGDanger`   | [Danger.java](../app/src/main/java/com/agolden/hub/Danger.java)        | `info()` / `run(action)` answer synchronously in JSON. Only the app's own page may use it, and `run` asks again in Android's dialog. `uninstallAll` isn't offered. |
-| `agAndroid`  | anonymous class in `MainActivity`                                      | `theme("name\|colour")`: status and navigation bars take the page's background, with dark icons in Light                                                    |
+| Interface   | Class                                                           | Notes                                                                                                                                                                                                    |
+| ----------- | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `HUBA`      | `MainActivity.Bridge`                                           | `call(name, argsJson, id)` runs `handle(name, args)` on a 3-thread pool, then calls `window.hubDone(id, ok, json)`. An exception becomes `ok = false` with `{ error }`. Unknown names throw `Not found`. |
+| `AGDanger`  | [Danger.java](../app/src/main/java/com/agolden/hub/Danger.java) | `info()` / `run(action)` answer synchronously in JSON. Only the app's own page may use it, and `run` asks again in Android's dialog. `uninstallAll` isn't offered.                                       |
+| `agAndroid` | anonymous class in `MainActivity`                               | `theme("name\|colour")`: status and navigation bars take the page's background, with dark icons in Light                                                                                                 |
 
 The Activity calls the page's functions with `evaluateJavascript`: `hubRefresh()` on `onResume` (versions may have changed in another app), `hubProgress(...)` during installs, and `agBack()` on the Back key (when it answers `false`, the app goes to the background).
 

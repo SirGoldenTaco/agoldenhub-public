@@ -4,11 +4,11 @@ The lint rules every workspace shares ([index.js](index.js)). Each workspace has
 
 ## Exports
 
-| Export                                   | What                                                                                                                                                                                                       |
-| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Export                                        | What                                                                                                                                                                                                                                                                                                                 |
+| --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `base(tsconfigRootDir, allowDefaultProject?)` | `@eslint/js` recommended + `typescript-eslint` `strictTypeChecked` (type-aware through the project service). `*.cjs`, `*.mjs`, `*.js` files get Node globals and no type checking. `allowDefaultProject` lists extra files outside every tsconfig that should still be type-checked (root `*.config.ts` always are). |
-| `svelte()`                               | `eslint-plugin-svelte` recommended for `.svelte` and `.svelte.ts`, with browser globals and the TypeScript parser                                                                                         |
-| `globals`, `ts`                          | re-exports of `globals` and `typescript-eslint`, so workspaces don't depend on them directly                                                                                                             |
+| `svelte()`                                    | `eslint-plugin-svelte` recommended for `.svelte` and `.svelte.ts`, with browser globals and the TypeScript parser                                                                                                                                                                                                    |
+| `globals`, `ts`                               | re-exports of `globals` and `typescript-eslint`, so workspaces don't depend on them directly                                                                                                                                                                                                                         |
 
 ## House rules on top of the presets
 

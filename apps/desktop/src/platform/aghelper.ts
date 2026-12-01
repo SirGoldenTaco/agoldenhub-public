@@ -28,6 +28,8 @@ async function exePath(): Promise<string> {
 		dev = path.join(NATIVE_DIR, 'aghelper.exe');
 	return app.isPackaged && (await exists(packed)) ? packed : (await exists(dev)) ? dev : '';
 }
+/** running already, or the app is on its way out (a function, so it is read again after an await) */
+const busy = (): boolean => !!S.proc || S.quitting;
 // the helper's file doesn't move while the app runs: looked for once
 let found: Promise<string> | null = null;
 /** Starts the helper if it isn't running. Resolves once it is spawned (or can't be); never rejects. */
@@ -35,7 +37,7 @@ async function start(): Promise<void> {
 	if (process.platform !== 'win32' || S.proc || S.quitting || S.fails > 5) return;
 	const exe = await (found ||= exePath());
 	// looked again after the wait: another start() may have spawned it meanwhile, or the app began to quit
-	if (S.proc || S.quitting) return;
+	if (busy()) return;
 	if (!exe) {
 		S.fails = 99;
 		return;

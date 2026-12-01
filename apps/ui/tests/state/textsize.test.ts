@@ -154,6 +154,18 @@ describe('listen', () => {
 		stop();
 	});
 
+	// BUG (src/lib/state/textsize.svelte.ts:78): `deltaY < 0` bigger, else smaller, so Ctrl + a sideways scroll
+	// (deltaY 0, e.g. a touchpad swipe with Ctrl held) makes the text smaller
+	test.fails('Ctrl + a sideways scroll (deltaY 0) leaves the size alone', async () => {
+		vi.setSystemTime(2_000_000);
+		const textSize = await load();
+		const stop = textSize.listen();
+		await attached();
+		wheel({ deltaX: 50, deltaY: 0, ctrlKey: true });
+		stop();
+		expect(textSize.zoom).toBe(1);
+	});
+
 	test('the returned function stops listening', async () => {
 		const textSize = await load();
 		const stop = textSize.listen();

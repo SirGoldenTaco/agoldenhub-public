@@ -33,8 +33,8 @@ Generic UI with no knowledge of aGoldenHub's data or hosts: no imports from `app
 
 ## Commands
 
-| Command (from the repo root)                            | What                                                          |
-| ------------------------------------------------------- | ------------------------------------------------------------- |
-| `npm run typecheck -w @agoldenhub/svelte-components`    | `svelte-check`                                                |
-| `npm run lint -w @agoldenhub/svelte-components`         | ESLint (with the Svelte rules)                                |
-| `npm run test -w @agoldenhub/svelte-components`         | Vitest + Testing Library in jsdom; tests live in `tests/`     |
+| Command (from the repo root)                         | What                                                      |
+| ---------------------------------------------------- | --------------------------------------------------------- |
+| `npm run typecheck -w @agoldenhub/svelte-components` | `svelte-check`                                            |
+| `npm run lint -w @agoldenhub/svelte-components`      | ESLint (with the Svelte rules)                            |
+| `npm run test -w @agoldenhub/svelte-components`      | Vitest + Testing Library in jsdom; tests live in `tests/` |

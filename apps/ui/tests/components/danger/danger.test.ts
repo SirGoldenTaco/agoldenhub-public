@@ -99,6 +99,25 @@ describe('DangerCard', () => {
 		expect(card.opening?.buttons).toEqual([]);
 	});
 
+	// BUG (src/lib/components/danger/danger.svelte.ts:145): an info answer that couldn't be read (null: on Android any
+	// throw from AGDanger.info()) is kept as "can do nothing" for good, while a rejected one is asked again at the next
+	// opening (line 148). The Danger zone then stays empty until the app restarts.
+	test.fails('an unreadable info answer is asked again at the next opening', async () => {
+		const bridge = fakeBridge();
+		bridge.info.mockResolvedValueOnce(null);
+		const card = new DangerCard(bridge, texts);
+		card.toggle();
+		await vi.waitFor(() => {
+			expect(bridge.info).toHaveBeenCalledOnce();
+		});
+		await Promise.resolve();
+		card.toggle();
+		card.toggle();
+		await vi.waitFor(() => {
+			expect(card.opening?.buttons).toHaveLength(3);
+		});
+	});
+
 	test('each opening is new: a late answer to an earlier one changes nothing on screen', async () => {
 		const { card, bridge, buttons } = await opened();
 		let finish: (value: { ok: boolean; note: string }) => void = () => {};

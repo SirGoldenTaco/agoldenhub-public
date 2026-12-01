@@ -6,7 +6,6 @@
  * The choice is kept in tray.json beside the app's other data. The hub makes its own tray icon (tray-menu.ts) and passes
  * it in, so one is only made here as a last resort, when the window is about to be hidden with no icon to bring it back. */
 import fs from 'node:fs';
-
 import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { trayIcon } from './tray-icon.js';
@@ -60,6 +59,7 @@ function okToQuit() {
 		cancelId: 1,
 		noLink: true
 	};
+	// the synchronous pop-up on purpose: the window's 'close' handler must know the answer before it returns
 	const r = parent
 		? dialog.showMessageBoxSync(parent, options)
 		: dialog.showMessageBoxSync(options);
@@ -147,28 +147,41 @@ let wired = false;
 /* Where the window was: reopening the app puts it back on the same monitor, at the same place and size (and maximized
    if it was). If that monitor isn't connected any more, the window opens where it normally would. Kept in window.json. */
 const placed = new WeakSet();
-function placement(w: BrowserWindow, fileName?: string) {
+const placeFile = () => path.join(app.getPath('userData'), 'window.json');
+/** window.json as it was read or last written: read before the window opens (prepare()) */
+let savedPlace: unknown = null;
+let prepared: Promise<void> | null = null;
+/**
+ * Reads tray.json and window.json (once). start() waits for it before the window opens, so the window is put in its
+ * place before it is first drawn and the X and the tray switches answer from what was saved from the start.
+ */
+export function prepare(): Promise<void> {
+	return (prepared ||= Promise.all([load(), readJson(placeFile()).catch(() => null)]).then(
+		([, place]) => {
+			savedPlace = place;
+		}
+	));
+}
+function placement(w: BrowserWindow) {
 	if (placed.has(w)) return;
 	placed.add(w);
-	const file = path.join(app.getPath('userData'), fileName || 'window.json');
-	void readJson(file)
-		.catch(() => null)
-		.then((saved) => {
-			place(w, saved);
-		});
+	const file = placeFile();
+	place(w, savedPlace);
 	let t: ReturnType<typeof setTimeout> | undefined;
-	// the window's place as it is now, '' while it shouldn't be kept (gone, minimized, full screen)
-	const now = (): string => {
-		if (w.isDestroyed() || w.isMinimized() || w.isFullScreen()) return '';
+	// the window's place as it is now, null while it shouldn't be kept (gone, minimized, full screen)
+	const now = () => {
+		if (w.isDestroyed() || w.isMinimized() || w.isFullScreen()) return null;
 		const max = w.isMaximized(),
 			b = max ? w.getNormalBounds() : w.getBounds(),
 			d = screen.getDisplayMatching(max ? w.getBounds() : b);
-		return JSON.stringify({ b, max, display: String(d.id), db: d.bounds });
+		return { b, max, display: String(d.id), db: d.bounds };
 	};
 	let closed = false;
 	const write = serial(async () => {
-		const json = closed ? '' : now();
-		if (json) await fs.promises.writeFile(file, json);
+		const at = closed ? null : now();
+		if (!at) return;
+		savedPlace = at;
+		await fs.promises.writeFile(file, JSON.stringify(at));
 	});
 	const later = () => {
 		clearTimeout(t);
@@ -186,8 +199,10 @@ function placement(w: BrowserWindow, fileName?: string) {
 		// synchronous on purpose: closing the window can be the last thing before the app quits, and an async write
 		// still on its way then would be lost
 		try {
-			const json = now();
-			if (json) fs.writeFileSync(file, json);
+			const at = now();
+			if (!at) return;
+			savedPlace = at;
+			fs.writeFileSync(file, JSON.stringify(at));
 		} catch {}
 	});
 }
@@ -287,7 +302,7 @@ export function attach(w: BrowserWindow, o: AttachOptions = {}) {
 	appTray = o.tray || appTray;
 	if (!wired) {
 		wired = true;
-		load();
+		void prepare(); // start() has normally done it already; then this is the same finished read
 		wireDanger({ extend, appName }); // Settings → Danger zone
 		[8000, 60000].forEach((ms) =>
 			setTimeout(() => {
@@ -296,8 +311,9 @@ export function attach(w: BrowserWindow, o: AttachOptions = {}) {
 				} catch {}
 			}, ms)
 		); // once its icon exists
-		ipcMain.handle('tray-opt', (_e, v: unknown) => {
+		ipcMain.handle('tray-opt', async (_e, v: unknown) => {
 			if (!isTrustedSender(_e, UI_URL)) return null;
+			await prepare(); // the saved switches are in before anything is answered or changed
 			if (isRecord(v) && v.__x) {
 				const key = typeof v.__x === 'string' ? v.__x : '';
 				const fn = EXT[key];
@@ -307,7 +323,7 @@ export function attach(w: BrowserWindow, o: AttachOptions = {}) {
 				if (typeof v.min === 'boolean') on = v.min;
 				if (typeof v.close === 'boolean') closeOn = v.close;
 				if (typeof v.ask === 'boolean') ask = v.ask;
-				saveOptions();
+				void saveOptions();
 				sync();
 			}
 			return { min: on, close: closeOn, ask };

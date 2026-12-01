@@ -64,7 +64,7 @@ describe('receive', () => {
 		const hub = await load();
 		hub.whatsNew.a = { kind: 'reading', atEnd: true };
 		hub.receive(info({ apps: [app({ key: 'a' })] }));
-		expect(hub.whatsNew.a?.atEnd).toBe(false);
+		expect(hub.whatsNew).toMatchObject({ a: { atEnd: false } });
 	});
 });
 

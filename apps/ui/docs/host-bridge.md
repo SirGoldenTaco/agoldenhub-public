@@ -4,13 +4,13 @@ The page runs inside a host: the Electron app ([apps/desktop](../../desktop/READ
 
 ## Host → page objects (injected by the host)
 
-| Name             | Host    | Set up in                                                                                                              | Shape                                                                                               |
-| ---------------- | ------- | ---------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `window.HUBW`    | desktop | [preload.cjs](../../desktop/preload.cjs) (`contextBridge`)                                                             | `call(name, args) → Promise<answer>`, over IPC channel `hub`                                         |
-| `window.trayOpt` | desktop | [preload.cjs](../../desktop/preload.cjs)                                                                               | `(value?) → Promise<answer>`, over IPC channel `tray-opt`: window/tray options and extensions        |
-| `window.HUBA`    | Android | [MainActivity.java](../../android/app/src/main/java/com/agolden/hub/MainActivity.java) (`addJavascriptInterface`)       | `call(name, argsJson, id)`: returns nothing; the answer comes later through `window.hubDone`         |
-| `window.AGDanger`| Android | [Danger.java](../../android/app/src/main/java/com/agolden/hub/Danger.java)                                              | `info()` / `run(action)`: synchronous, return JSON strings                                          |
-| `window.agAndroid` | Android | [MainActivity.java](../../android/app/src/main/java/com/agolden/hub/MainActivity.java)                               | `theme("name\|css colour")`: the phone's bars take the page's background                             |
+| Name               | Host    | Set up in                                                                                                         | Shape                                                                                         |
+| ------------------ | ------- | ----------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `window.HUBW`      | desktop | [preload.cjs](../../desktop/preload.cjs) (`contextBridge`)                                                        | `call(name, args) → Promise<answer>`, over IPC channel `hub`                                  |
+| `window.trayOpt`   | desktop | [preload.cjs](../../desktop/preload.cjs)                                                                          | `(value?) → Promise<answer>`, over IPC channel `tray-opt`: window/tray options and extensions |
+| `window.HUBA`      | Android | [MainActivity.java](../../android/app/src/main/java/com/agolden/hub/MainActivity.java) (`addJavascriptInterface`) | `call(name, argsJson, id)`: returns nothing; the answer comes later through `window.hubDone`  |
+| `window.AGDanger`  | Android | [Danger.java](../../android/app/src/main/java/com/agolden/hub/Danger.java)                                        | `info()` / `run(action)`: synchronous, return JSON strings                                    |
+| `window.agAndroid` | Android | [MainActivity.java](../../android/app/src/main/java/com/agolden/hub/MainActivity.java)                            | `theme("name\|css colour")`: the phone's bars take the page's background                      |
 
 A plain browser has none of them; the page then shows "Open this inside the aGoldenHub app."
 
@@ -23,33 +23,33 @@ A plain browser has none of them; the page then shows "Open this inside the aGol
 
 Answers are `unknown`: check them with the guards from [@agoldenhub/shared](../../../packages/shared/README.md) before use.
 
-| Call         | Args                                                                                   | Answer                                         | Desktop | Android |
-| ------------ | -------------------------------------------------------------------------------------- | ---------------------------------------------- | :-----: | :-----: |
-| `status`     | `{ fresh }`: `true` waits for GitHub ("Check for updates")                             | `HubInfo` ([contract.md](../../../packages/shared/docs/contract.md)) | ✓ | ✓ |
-| `install`    | `{ key, all }`: `all` while running "Update all"                                       | `InstallResult`; progress via `hubProgress`    | ✓       | ✓       |
-| `uninstall`  | `{ key }`                                                                              | `{ note }` or `{ cancelled: true }`            | ✓       | ✓       |
-| `open`       | `{ key }`                                                                              | `{ note?, cancelled? }`                        | ✓       | ✓       |
-| `running`    | `{}`                                                                                   | `{ keys: string[] }`                           | ✓       | ✓ (root) |
-| `stop`       | `{ key }`: close the normal way                                                        | `{ note?, cancelled? }`                        | ✓       | ✓       |
-| `forceClose` | `{ key }`                                                                              | `{ note?, cancelled? }`                        | ✓       | ✓       |
-| `changes`    | `{ repo, from, to }`: versions                                                         | `{ commits: string[] }` (messages between the `v<from>` and `v<to>` tags, at most 80) | ✓       | ✓       |
-| `link`       | `{ url }`: opened in the system browser (http/https only on desktop)                    | `{}`                                           | ✓       | ✓       |
-| `settings`   | one of: `{ <BooleanSetting>: boolean }`, `{ installDir: 'pick' \| 'default' }`, `{ admin: { key, on } }` | `{}` (or `{ admin }`)       | ✓       | `notify`, `auto`, `root` only |
-| `folder`     | `{ key, kind: 'install' \| 'files' }`                                                   | `{ note? }`                                    | ✓       | —       |
-| `locate`     | `{ key }`: file picker for an app installed somewhere unusual                          | `{}`                                           | ✓       | —       |
-| `updateLog`  | `{}` read, `{ note }` append, `{ clear: true }` clear                                   | log text / `true` / `''`                       | ✓       | —       |
+| Call         | Args                                                                                                     | Answer                                                                                             | Desktop |            Android            |
+| ------------ | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | :-----: | :---------------------------: |
+| `status`     | `{ fresh }`: `true` waits for GitHub ("Check for updates")                                               | `HubInfo` ([contract.md](../../../packages/shared/docs/contract.md))                               |    ✓    |               ✓               |
+| `install`    | `{ key, all }`: `all` while running "Update all"                                                         | `InstallResult`; progress via `hubProgress`                                                        |    ✓    |               ✓               |
+| `uninstall`  | `{ key }`                                                                                                | `{ note }`, `{ cancelled: true }`, or Android without root `{ asked: true }` (its own screen asks) |    ✓    |               ✓               |
+| `open`       | `{ key }`                                                                                                | `{ note?, cancelled? }`                                                                            |    ✓    |               ✓               |
+| `running`    | `{}`                                                                                                     | `{ keys: string[] }`                                                                               |    ✓    |           ✓ (root)            |
+| `stop`       | `{ key }`: close the normal way                                                                          | `{ note?, cancelled? }`                                                                            |    ✓    |               ✓               |
+| `forceClose` | `{ key }`                                                                                                | `{ note?, cancelled? }`                                                                            |    ✓    |               ✓               |
+| `changes`    | `{ repo, from, to }`: versions                                                                           | `{ commits: string[] }` (messages between the `v<from>` and `v<to>` tags, at most 80)              |    ✓    |               ✓               |
+| `link`       | `{ url }`: opened in the system browser (http/https only on desktop)                                     | `{}`                                                                                               |    ✓    |               ✓               |
+| `settings`   | one of: `{ <BooleanSetting>: boolean }`, `{ installDir: 'pick' \| 'default' }`, `{ admin: { key, on } }` | `{}` (or `{ admin }`)                                                                              |    ✓    | `notify`, `auto`, `root` only |
+| `folder`     | `{ key, kind: 'install' \| 'files' }`                                                                    | `{ note? }`                                                                                        |    ✓    |               —               |
+| `locate`     | `{ key }`: file picker for an app installed somewhere unusual                                            | `{}`                                                                                               |    ✓    |               —               |
+| `updateLog`  | `{}` read, `{ note }` append, `{ clear: true }` clear                                                    | log text / `true` / `''`                                                                           |    ✓    |               —               |
 
 A call a host doesn't have rejects (desktop: `{ error: 'Not found' }`; Android: `Not found`). The page hides the desktop-only features on Android by checking `hub.info.platform`.
 
 ## `trayOpt` (desktop only)
 
-| Value                                  | Does                                                                          | Answer                         |
-| -------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------ |
-| none                                   | read the window options                                                       | `{ min, close, ask }`          |
-| `{ min?, close?, ask? }` (booleans)    | set "Minimize to tray", "Close to tray", "Ask before quitting" and save them   | `{ min, close, ask }`          |
-| `{ __x: 'appdir', v: 'get' \| 'open' }` | the folder this copy runs from (`'open'` also opens it)                       | `{ dir }`                      |
-| `{ __x: 'danger', v: 'info' }`         | what the Danger zone can do                                                   | `{ ok, can: { reset, uninstall, uninstallAll }, exe, data }` |
-| `{ __x: 'danger', v: 'reset' \| 'uninstall' \| 'uninstallAll' }` | asks in a native dialog, then does it and quits   | `{ ok, cancelled?, note? }`    |
+| Value                                                            | Does                                                                         | Answer                                                       |
+| ---------------------------------------------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| none                                                             | read the window options                                                      | `{ min, close, ask }`                                        |
+| `{ min?, close?, ask? }` (booleans)                              | set "Minimize to tray", "Close to tray", "Ask before quitting" and save them | `{ min, close, ask }`                                        |
+| `{ __x: 'appdir', v: 'get' \| 'open' }`                          | the folder this copy runs from (`'open'` also opens it)                      | `{ dir }`                                                    |
+| `{ __x: 'danger', v: 'info' }`                                   | what the Danger zone can do                                                  | `{ ok, can: { reset, uninstall, uninstallAll }, exe, data }` |
+| `{ __x: 'danger', v: 'reset' \| 'uninstall' \| 'uninstallAll' }` | asks in a native dialog, then does it and quits                              | `{ ok, cancelled?, note? }`                                  |
 
 Used by [TrayRows.svelte](../src/lib/components/TrayRows.svelte) and [danger/bridge.ts](../src/lib/components/danger/bridge.ts). On Android, `danger/bridge.ts` uses `AGDanger` instead (`info()` answers `{ android: true, can: { reset, uninstall, uninstallAll: false } }`). Both hosts ask once more in a native dialog: the page's 3 presses alone can't reset or uninstall.
 
@@ -57,14 +57,14 @@ Used by [TrayRows.svelte](../src/lib/components/TrayRows.svelte) and [danger/bri
 
 [src/lib/host.ts](../src/lib/host.ts) `installHostApi()` puts these on `window` before the first render. Nothing else in the page should add `window.*` names.
 
-| Function                                 | Called by                                                                                                  | Does                                                    |
-| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| `hubDone(id, ok, json)`                  | Android, answering `HUBA.call`                                                                             | settles the waiting call                                |
-| `hubProgress(key, pct, text)`            | desktop (download progress) and Android (download / install)                                               | fills `hub.progress[key]` and the check screen's bar   |
-| `hubRefresh()`                           | desktop (window focus, at most once a minute; after background checks) and Android (`onResume`)            | `load(false)`: asks for `status` again                  |
-| `updateAll()`, `install(key, all?)`      | desktop tray menu ("Update all", per-app update), after showing the window                                 | same as the buttons                                     |
-| `agTextSize.{bigger,smaller,reset,key}`  | desktop: Ctrl + / − / 0 are intercepted in the main process and forwarded here                             | page zoom ([state.md](state.md))                        |
-| `agBack()`                               | Android Back key                                                                                           | closes the newest open overlay, else goes to the Apps tab; `false` lets Android leave |
+| Function                                | Called by                                                                                       | Does                                                                                  |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `hubDone(id, ok, json)`                 | Android, answering `HUBA.call`                                                                  | settles the waiting call                                                              |
+| `hubProgress(key, pct, text)`           | desktop (download progress) and Android (download / install)                                    | fills `hub.progress[key]` and the check screen's bar                                  |
+| `hubRefresh()`                          | desktop (window focus, at most once a minute; after background checks) and Android (`onResume`) | `load(false)`: asks for `status` again                                                |
+| `updateAll()`, `install(key, all?)`     | desktop tray menu ("Update all", per-app update), after showing the window                      | same as the buttons                                                                   |
+| `agTextSize.{bigger,smaller,reset,key}` | desktop: Ctrl + / − / 0 are intercepted in the main process and forwarded here                  | page zoom ([state.md](state.md))                                                      |
+| `agBack()`                              | Android Back key                                                                                | closes the newest open overlay, else goes to the Apps tab; `false` lets Android leave |
 
 Features that want the Back key register with `onBack(handler)` from `host.ts`.
 

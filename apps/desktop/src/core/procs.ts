@@ -5,7 +5,7 @@ import fs from 'node:fs/promises';
 import { aghelper as AH, lnx } from '../platform/index.js';
 import { save } from '../core/settings.js';
 const helperStart = (): void => {
-	AH.start();
+	void AH.start(); // never rejects; ask() waits for it when it needs the answer
 };
 const helperAsk = (cmd: string, ms?: number): Promise<string | null> => AH.ask(cmd, ms);
 let procsAt = 0,
@@ -20,7 +20,8 @@ function procNames(fresh?: boolean): Promise<Set<string>> {
 }
 async function readProcNames(): Promise<Set<string>> {
 	let set: Set<string> | null = null;
-	if (LNX) set = await lnx.names(); // read straight from /proc (a few ms)
+	if (LNX)
+		set = await lnx.names(); // read straight from /proc (a few ms)
 	else {
 		const ans = await helperAsk('ps', 3000);
 		if (ans)

@@ -83,7 +83,8 @@ export const readJson = async (file: string): Promise<unknown> =>
 	JSON.parse(await fs.readFile(file, 'utf8'));
 
 /** the same, for the few places that must finish before they return (see where it is used) */
-export const readJsonSync = (file: string): unknown => JSON.parse(fsSync.readFileSync(file, 'utf8'));
+export const readJsonSync = (file: string): unknown =>
+	JSON.parse(fsSync.readFileSync(file, 'utf8'));
 
 /** is there a file (not a folder) at this path? false for '', null and anything that can't be read */
 export const isFile = async (p: string | null | undefined): Promise<boolean> => {

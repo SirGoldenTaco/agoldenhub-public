@@ -17,13 +17,13 @@ The electron-builder config is the `"build"` key of [package.json](../package.js
 
 `build.files` lists exactly what is packed:
 
-| Included                                          | Why                                                               |
-| ------------------------------------------------- | ----------------------------------------------------------------- |
-| `out/**/*.js`                                     | the compiled main process                                         |
-| `preload.cjs`                                     | the page bridge                                                   |
-| `update-config.json`                              | GitHub token (CI writes it; missing locally is fine)              |
-| `page/index.html`, `page/*.json`, `page/icon.png`, `page/apps/*.png` | the page, `catalog.json` / `admin-can.json`, icons |
-| `node_modules/@agoldenhub/shared/dist/*.js`       | the one runtime dependency (packed automatically as a production dependency) |
+| Included                                                             | Why                                                                          |
+| -------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `out/**/*.js`                                                        | the compiled main process                                                    |
+| `preload.cjs`                                                        | the page bridge                                                              |
+| `update-config.json`                                                 | GitHub token (CI writes it; missing locally is fine)                         |
+| `page/index.html`, `page/*.json`, `page/icon.png`, `page/apps/*.png` | the page, `catalog.json` / `admin-can.json`, icons                           |
+| `node_modules/@agoldenhub/shared/dist/*.js`                          | the one runtime dependency (packed automatically as a production dependency) |
 
 Excluded from workspace packages under `node_modules/@agoldenhub/*`: `src`, `.turbo`, `tsconfig.json`, `eslint.config.js`, `tests`, `docs`, `README.md`, and every `*.map` / `*.d.ts`. A new runtime dependency on another workspace package must build to plain JS and stay within these rules.
 
@@ -47,9 +47,9 @@ At run time the app uses `resources/native/aghelper.exe` when packaged, else `na
 
 `version` in [package.json](../package.json) is the local version. CI sets `1.<run number>.0` before packaging (`npm pkg set version=… -w agoldenhub`), and the release tag is `v1.<run number>`. The Android app takes its version from the same run number ([android build](../../android/README.md)).
 
-## CI: [.github/workflows/build.yml](../../../.github/workflows/build.yml)
+## CI
 
-Runs on push to `main` (changes to `*.md` only don't trigger it) and on manual dispatch.
+[.github/workflows/build.yml](../../../.github/workflows/build.yml) runs on push to `main` (changes to `*.md` only don't trigger it) and on manual dispatch.
 
 **Job `build`** (windows-latest):
 

@@ -4,17 +4,17 @@ The Electron main process in [src/](../src/), compiled to `out/`. The window sho
 
 ## Folders
 
-| Path                                     | What                                                                                                                                                       |
-| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [src/main.ts](../src/main.ts)            | entry: `clean()` removes this app's portable/AppImage variables from the environment (so programs it starts don't inherit them), then `start()`            |
-| [src/index.ts](../src/index.ts)          | the top barrel: exports `start` from `shell/`                                                                                                              |
-| [src/base/](../src/base/)                | shared `state`, paths (`UI_INDEX`, `UI_URL`, `PRELOAD`, `NATIVE_DIR`, `UPDATE_CONFIG`…), small helpers, types, and [security.ts](../src/base/security.ts) (the page trust boundary). Imports nothing from this app. |
-| [src/platform/](../src/platform/)        | one file per operating-system concern: `self` (this app's own .exe / AppImage), `single` (one copy at a time), `lnx` (the Linux way of doing Windows things), `aghelper` (the Windows helper process), `registry` (`reg query` parsing) |
-| [src/core/](../src/core/)                | logic with no windows: `settings` (`hub.json`), `catalog`, `locations` (where apps are and go), `procs` (running programs, file versions), `github`, `status`, `usage` (use tracking), `log`, `events`, `page` (run JS in the page), `confirm` |
-| [src/actions/](../src/actions/)          | what the page asks for: `calls` (the IPC call table), `download`, `install`, `uninstall`, `processes` (stop / force close), `system` (Start menu, startup, Linux app menu) |
-| [src/shell/](../src/shell/)              | Electron UI: `start` (start-up and quit), `window`, `tray` (window/tray options, `tray-opt` channel), `tray-menu`, `tray-icon`, `danger` (reset / uninstall the hub itself) |
-| [preload.cjs](../preload.cjs)            | the page's bridge (`window.HUBW`, `window.trayOpt`). CommonJS because sandboxed preloads can't be ES modules; type-checked from JSDoc.                     |
-| [helper/](../helper/), [scripts/](../scripts/), [ag-afterpack.cjs](../ag-afterpack.cjs) | build-time only: [packaging.md](packaging.md)                                                                 |
+| Path                                                                                    | What                                                                                                                                                                                                                                           |
+| --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [src/main.ts](../src/main.ts)                                                           | entry: `clean()` removes this app's portable/AppImage variables from the environment (so programs it starts don't inherit them), then `start()`                                                                                                |
+| [src/index.ts](../src/index.ts)                                                         | the top barrel: exports `start` from `shell/`                                                                                                                                                                                                  |
+| [src/base/](../src/base/)                                                               | shared `state`, paths (`UI_INDEX`, `UI_URL`, `PRELOAD`, `NATIVE_DIR`, `UPDATE_CONFIG`…), small helpers, types, and [security.ts](../src/base/security.ts) (the page trust boundary). Imports nothing from this app.                            |
+| [src/platform/](../src/platform/)                                                       | one file per operating-system concern: `self` (this app's own .exe / AppImage), `single` (one copy at a time), `lnx` (the Linux way of doing Windows things), `aghelper` (the Windows helper process), `registry` (`reg query` parsing)        |
+| [src/core/](../src/core/)                                                               | logic with no windows: `settings` (`hub.json`), `catalog`, `locations` (where apps are and go), `procs` (running programs, file versions), `github`, `status`, `usage` (use tracking), `log`, `events`, `page` (run JS in the page), `confirm` |
+| [src/actions/](../src/actions/)                                                         | what the page asks for: `calls` (the IPC call table), `download`, `install`, `uninstall`, `processes` (stop / force close), `system` (Start menu, startup, Linux app menu)                                                                     |
+| [src/shell/](../src/shell/)                                                             | Electron UI: `start` (start-up and quit), `window`, `tray` (window/tray options, `tray-opt` channel), `tray-menu`, `tray-icon`, `danger` (reset / uninstall the hub itself)                                                                    |
+| [preload.cjs](../preload.cjs)                                                           | the page's bridge (`window.HUBW`, `window.trayOpt`). CommonJS because sandboxed preloads can't be ES modules; type-checked from JSDoc.                                                                                                         |
+| [helper/](../helper/), [scripts/](../scripts/), [ag-afterpack.cjs](../ag-afterpack.cjs) | build-time only: [packaging.md](packaging.md)                                                                                                                                                                                                  |
 
 ## Layer rules
 
@@ -32,16 +32,16 @@ The folders are layers, bottom to top: **base → platform → core → actions 
 `start()` ([shell/start.ts](../src/shell/start.ts)), before Electron is ready:
 
 1. Turn off the spell-check dictionary download; route Ctrl + / − / 0 to the page's `agTextSize` instead of Electron's zoom.
-2. Read the GitHub token from `update-config.json` (written by CI, optional).
-3. `claim()` the single-instance lock ([platform/single.ts](../src/platform/single.ts)). A second copy offers to show or force-close the first, then exits.
-4. `registerCalls()`: the `hub` IPC channel. `second-instance` shows the window; `before-quit` stops use tracking and the helper and saves usage.
+2. `claim()` the single-instance lock ([platform/single.ts](../src/platform/single.ts)). A second copy offers to show or force-close the first, then exits.
+3. `registerCalls()`: the `hub` IPC channel. `second-instance` shows the window; `before-quit` stops use tracking and the helper, and holds the quit until pending settings and log writes are done.
 
 `onReady()`, once Electron is ready:
 
-1. Start the Windows helper early (it lists running programs); after 5 s, start use tracking or forget saved usage, depending on the setting.
-2. Load `hub.json`. On Linux, refresh the app-menu and autostart entries (they follow the AppImage if it moved).
-3. `createWindow()` and `createTray()`. Started with `--hidden` (Windows startup), the window stays hidden until the tray icon is used.
-4. A background check 8 s later, then every 3 h (`CHECK_EVERY`): with "Tell me about updates" on, ask GitHub and post one notification for apps with a newer release.
+1. Start the Windows helper early (it lists running programs).
+2. Read everything the window needs from disk, in parallel, before it opens: the catalog, `hub.json`, this app's own file, the GitHub token from `update-config.json` (written by CI, optional) and the tray options. If this fails (no readable catalog), an error box explains and the app exits.
+3. After 5 s, start use tracking or forget saved usage, depending on the setting. On Linux, refresh the app-menu and autostart entries (they follow the AppImage if it moved).
+4. `createWindow()` and `createTray()`. Started with `--hidden` (Windows startup), the window stays hidden until the tray icon is used.
+5. A background check 8 s later, then every 3 h (`CHECK_EVERY`): with "Tell me about updates" on, ask GitHub and post one notification for apps with a newer release.
 
 ## IPC and security
 
@@ -53,10 +53,10 @@ The page is untrusted input. Its window ([shell/window.ts](../src/shell/window.t
 - **Arguments**: handlers read arguments only with `argStr(args, name)` (non-strings become `''`) and `argBool(args, name)` (only `true` is true). Paths and URLs are re-checked before use (`isWebUrl` for `link`).
 - **Destructive actions** (uninstall an app, force close, reset or uninstall the hub) ask once more in a native dialog ([core/confirm.ts](../src/core/confirm.ts), [shell/danger.ts](../src/shell/danger.ts)), so nothing on the page can do them alone.
 
-| Channel    | Registered in                                       | Carries                                                                                                  |
-| ---------- | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `hub`      | [actions/calls.ts](../src/actions/calls.ts) `registerCalls()` | `HUBW.call(name, args)` → the `calls` table                                                  |
-| `tray-opt` | [shell/tray.ts](../src/shell/tray.ts)                | `trayOpt(value)`: window/tray options, or `{ __x, v }` to an extension registered with `extend(key, fn)` (`danger`, `appdir`) |
+| Channel    | Registered in                                                 | Carries                                                                                                                       |
+| ---------- | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `hub`      | [actions/calls.ts](../src/actions/calls.ts) `registerCalls()` | `HUBW.call(name, args)` → the `calls` table                                                                                   |
+| `tray-opt` | [shell/tray.ts](../src/shell/tray.ts)                         | `trayOpt(value)`: window/tray options, or `{ __x, v }` to an extension registered with `extend(key, fn)` (`danger`, `appdir`) |
 
 Main → page goes through `pageRun(js)` ([core/page.ts](../src/core/page.ts)), which runs one line in the page if the window exists and never throws (`hubRefresh`, `hubProgress`, the tray menu's `updateAll()` / `install(key)`).
 
@@ -64,15 +64,15 @@ Call names, arguments and answers: [host-bridge.md](../../ui/docs/host-bridge.md
 
 ## Data on disk
 
-| Where                                  | What                                                                                                                                                         |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `userData/hub.json`                    | `D`: switches, install folder, found app paths, GitHub answers (`latest`, with ETags), installed versions, notified versions, admin switches, usage. Written through a temp file and rename. |
-| `userData/tray.json`                   | `{ min, close, ask }`: the window/tray options                                                                                                                |
-| `userData/update-log.txt`              | install / update log (last 500 lines), shown in Settings                                                                                                    |
-| `update-config.json` (app root, in the asar when packaged) | `{ token }` for the GitHub API, written by CI                                                                                                               |
-| `page/catalog.json`, `page/admin-can.json` | the app list ([catalog.md](../../../packages/shared/docs/catalog.md))                                                                                    |
-| Windows: `~/aGolden/<folder>` or the chosen folder | where new apps are installed ([core/locations.ts](../src/core/locations.ts))                                                                    |
-| Linux: `~/Applications/*.AppImage`, `~/.local/share/applications`, `~/.config/autostart` | AppImages and their menu / autostart entries ([platform/lnx.ts](../src/platform/lnx.ts))                   |
+| Where                                                                                    | What                                                                                                                                                                                         |
+| ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `userData/hub.json`                                                                      | `D`: switches, install folder, found app paths, GitHub answers (`latest`, with ETags), installed versions, notified versions, admin switches, usage. Written through a temp file and rename. |
+| `userData/tray.json`                                                                     | `{ min, close, ask }`: the window/tray options                                                                                                                                               |
+| `userData/update-log.txt`                                                                | install / update log (last 500 lines), shown in Settings                                                                                                                                     |
+| `update-config.json` (app root, in the asar when packaged)                               | `{ token }` for the GitHub API, written by CI                                                                                                                                                |
+| `page/catalog.json`, `page/admin-can.json`                                               | the app list ([catalog.md](../../../packages/shared/docs/catalog.md))                                                                                                                        |
+| Windows: `~/aGolden/<folder>` or the chosen folder                                       | where new apps are installed ([core/locations.ts](../src/core/locations.ts))                                                                                                                 |
+| Linux: `~/Applications/*.AppImage`, `~/.local/share/applications`, `~/.config/autostart` | AppImages and their menu / autostart entries ([platform/lnx.ts](../src/platform/lnx.ts))                                                                                                     |
 
 ## Windows helper
 

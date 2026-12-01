@@ -124,7 +124,7 @@ describe('AGC.ask', () => {
 		const [url, init] = fetchMock.mock.calls[0] ?? [];
 		expect(url).toBe('https://api.anthropic.com/v1/messages');
 		expect(init?.method).toBe('POST');
-		expect(JSON.parse(String(init?.body))).toEqual({ model: 'm', max_tokens: 5 });
+		expect(init?.body).toBe(JSON.stringify({ model: 'm', max_tokens: 5 }));
 		expect(init?.headers).toMatchObject({
 			'x-api-key': 'sk-test',
 			'anthropic-version': '2023-06-01',

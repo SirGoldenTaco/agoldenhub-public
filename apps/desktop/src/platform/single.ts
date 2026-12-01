@@ -75,7 +75,8 @@ export function claim(app: App, name: string): boolean {
 		app.on('will-quit', () => {
 			// synchronous on purpose: the process ends right after 'will-quit', so an async delete might never happen
 			try {
-				if (asOther(readJsonSync(pidFile(app)))?.pid === process.pid) fsSync.unlinkSync(pidFile(app));
+				if (asOther(readJsonSync(pidFile(app)))?.pid === process.pid)
+					fsSync.unlinkSync(pidFile(app));
 			} catch {}
 		});
 		return true;

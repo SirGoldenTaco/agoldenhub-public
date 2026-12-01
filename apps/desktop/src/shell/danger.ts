@@ -157,7 +157,11 @@ async function unzipped(file: string): Promise<Unzipped | null> {
 		let same = st.isFile() && st.size === size;
 		if (same && typeof sha === 'string') {
 			try {
-				same = crypto.createHash('sha256').update(await fs.readFile(f)).digest('hex') === sha;
+				same =
+					crypto
+						.createHash('sha256')
+						.update(await fs.readFile(f))
+						.digest('hex') === sha;
 			} catch {
 				same = false;
 			}

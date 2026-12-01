@@ -1,7 +1,8 @@
 // Starting the app: everything with a side effect (listeners, the single-instance claim, the first window) is here,
 // and runs when main.ts calls start(). Importing any other file does nothing by itself.
-import { app, Notification } from 'electron';
+import { app, dialog, Notification } from 'electron';
 import {
+	errorMessage,
 	ICON,
 	isRecord,
 	LNX,
@@ -16,11 +17,15 @@ import {
 	CHECK_EVERY,
 	D,
 	fetchLatest,
+	findSelf,
 	forgetUsage,
 	helperStart,
+	loadCatalog,
 	loadData,
+	logged,
 	refreshPage,
 	save,
+	saved,
 	saveUsage,
 	status,
 	stopTracking,
@@ -29,6 +34,7 @@ import {
 } from '../core/index.js';
 import { createWindow, showWindow } from './window.js';
 import { createTray } from './tray-menu.js';
+import { prepare as prepareTray } from './tray.js';
 import { tidyVersion } from '@agoldenhub/shared';
 
 // no spelling dictionary downloaded from Google when the app opens
@@ -60,9 +66,9 @@ function textSizeKeys() {
 	});
 }
 
-function loadToken() {
+async function loadToken(): Promise<void> {
 	try {
-		const j = readJson(UPDATE_CONFIG);
+		const j = await readJson(UPDATE_CONFIG);
 		state.token = isRecord(j) && typeof j.token === 'string' ? j.token : '';
 	} catch {}
 }
@@ -75,7 +81,7 @@ async function backgroundCheck() {
 	const fresh = s.apps.filter((x) => x.updatable && D.notified[x.key] !== x.latest);
 	if (!fresh.length) return;
 	for (const x of fresh) D.notified[x.key] = x.latest;
-	save();
+	void save();
 	const n = new Notification({
 		title:
 			fresh.length === 1
@@ -90,19 +96,25 @@ async function backgroundCheck() {
 }
 
 /** Once Electron is ready: the first window, the tray icon and the regular checks. */
-function onReady(): void {
+async function onReady(): Promise<void> {
 	ulog(`aGoldenHub ${app.getVersion()} starts${START_HIDDEN ? ' (hidden)' : ''}`);
 	helperStart(); // warm by the time the window asks what's running
+	// what the window needs from the disk, all read at once before it opens: the page's first call gets the real answers
+	await Promise.all([loadCatalog(), loadData(), findSelf(), loadToken(), prepareTray()]);
 	// only when "Sort my apps by how much I use them" is on; off: what an earlier version noted is forgotten
 	setTimeout(() => {
 		if (D.useTrack) trackUse();
 		else forgetUsage();
 	}, 5000);
-	loadData();
 	if (LNX) {
-		applyMenu();
-		if (D.startup) applyStartup();
-	} // entries follow the AppImage if it was moved
+		// entries follow the AppImage if it was moved
+		void (async () => {
+			await applyMenu();
+			if (D.startup) await applyStartup();
+		})().catch((e: unknown) => {
+			ulog(`app menu: ${errorMessage(e)}`);
+		});
+	}
 	createWindow();
 	createTray();
 	const check = (): void => {
@@ -112,28 +124,40 @@ function onReady(): void {
 	setInterval(check, CHECK_EVERY);
 }
 
-/** app 'before-quit': stop the watchers and keep what use tracking noted since the last save. */
-function quit() {
-	ulog('aGoldenHub quits');
+/** app 'before-quit': stop the watchers and keep what use tracking noted since the last save. The first time, the quit
+ * is held back until the settings and log writes still on their way are done, then asked for again. */
+let flushed = false;
+function quit(e: Electron.Event) {
 	state.quitting = true;
+	if (flushed) return;
+	e.preventDefault();
+	ulog('aGoldenHub quits');
 	try {
 		stopTracking();
 		stopHelper();
 	} catch {}
-	saveUsage();
+	void Promise.all([saveUsage().then(saved), logged()]).finally(() => {
+		flushed = true;
+		app.quit();
+	});
+}
+
+/** The catalog couldn't be read: the app can't do anything, so it says why and ends. */
+function cannotStart(e: unknown): void {
+	dialog.showErrorBox('aGoldenHub', `aGoldenHub couldn't start: ${errorMessage(e)}`);
+	app.exit(1);
 }
 
 /** @returns {boolean} false: another copy is open (it was asked what to do) and this one ends */
 export function start() {
 	noSpellcheck();
 	textSizeKeys();
-	loadToken();
 	// one copy at a time: a second one offers to show or force-close the open one
 	if (!claim(app, 'aGoldenHub')) return false;
 	app.setAppUserModelId('ca.sirgoldentaco.agoldenhub.public');
 	registerCalls();
 	app.on('second-instance', showWindow);
-	void app.whenReady().then(onReady);
+	app.whenReady().then(onReady).catch(cannotStart);
 	app.on('window-all-closed', () => {
 		app.quit();
 	});

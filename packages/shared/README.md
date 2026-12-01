@@ -16,14 +16,14 @@ Consumers: [apps/ui](../../apps/ui/README.md) (bundled into the page) and [apps/
 
 ## What is in it
 
-| File                                       | Exports                                                                                                                | Topic doc                             |
-| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
-| [src/contract.ts](src/contract.ts)         | `HubInfo`, `AppEntry`, `DesktopStatus`, `Platform`, `BooleanSetting`, `InstallProgress`, `InstallResult`, `emptyHubInfo`, `parseHubInfo` | [docs/contract.md](docs/contract.md)  |
-| [src/catalog.ts](src/catalog.ts)           | `CatalogEntry`, `WinFile`, `LinuxFile`, `AndroidFile`                                                                  | [docs/catalog.md](docs/catalog.md)    |
-| [src/guards.ts](src/guards.ts)             | `isRecord`, `errorMessage`, `asString`, `asNumber`, `asStrings`                                                        |                                       |
-| [src/versions.ts](src/versions.ts)         | `compareVersions`, `tidyVersion` (`"v1.2.0"` → `"1.2"`), `needsUpdate`                                                 | [docs/contract.md](docs/contract.md)  |
-| [src/time.ts](src/time.ts)                 | `sleep`, `Timer` (one pending timeout that `start` replaces)                                                           |                                       |
-| [src/globals.d.ts](src/globals.d.ts)       | declares `setTimeout` / `clearTimeout` only                                                                            |                                       |
+| File                                 | Exports                                                                                                                                  | Topic doc                            |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| [src/contract.ts](src/contract.ts)   | `HubInfo`, `AppEntry`, `DesktopStatus`, `Platform`, `BooleanSetting`, `InstallProgress`, `InstallResult`, `emptyHubInfo`, `parseHubInfo` | [docs/contract.md](docs/contract.md) |
+| [src/catalog.ts](src/catalog.ts)     | `CatalogEntry`, `WinFile`, `LinuxFile`, `AndroidFile`                                                                                    | [docs/catalog.md](docs/catalog.md)   |
+| [src/guards.ts](src/guards.ts)       | `isRecord`, `errorMessage`, `asString`, `asNumber`, `asStrings`                                                                          |                                      |
+| [src/versions.ts](src/versions.ts)   | `compareVersions`, `tidyVersion` (`"v1.2.0"` → `"1.2"`), `needsUpdate`                                                                   | [docs/contract.md](docs/contract.md) |
+| [src/time.ts](src/time.ts)           | `sleep`, `Timer` (one pending timeout that `start` replaces)                                                                             |                                      |
+| [src/globals.d.ts](src/globals.d.ts) | declares `setTimeout` / `clearTimeout` only                                                                                              |                                      |
 
 ## Rules
 
@@ -33,9 +33,9 @@ Consumers: [apps/ui](../../apps/ui/README.md) (bundled into the page) and [apps/
 
 ## Commands
 
-| Command (from the repo root)                | What                                       |
-| ------------------------------------------- | ------------------------------------------ |
-| `npm run build -w @agoldenhub/shared`       | `tsc` → `dist/` with `.d.ts`               |
-| `npm run typecheck -w @agoldenhub/shared`   | `src/` and `tests/`                        |
-| `npm run lint -w @agoldenhub/shared`        | ESLint                                     |
-| `npm run test -w @agoldenhub/shared`        | Vitest in Node; tests live in `tests/`     |
+| Command (from the repo root)              | What                                   |
+| ----------------------------------------- | -------------------------------------- |
+| `npm run build -w @agoldenhub/shared`     | `tsc` → `dist/` with `.d.ts`           |
+| `npm run typecheck -w @agoldenhub/shared` | `src/` and `tests/`                    |
+| `npm run lint -w @agoldenhub/shared`      | ESLint                                 |
+| `npm run test -w @agoldenhub/shared`      | Vitest in Node; tests live in `tests/` |
