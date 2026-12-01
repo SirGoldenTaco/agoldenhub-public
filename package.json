@@ -1,102 +1,32 @@
 {
-	"name": "agoldenhub",
-	"productName": "aGoldenHub",
-	"version": "1.8.0",
-	"description": "aGoldenHub: all your aGolden apps in one place, with their versions and updates",
-	"author": "SirGoldenTaco",
-	"license": "MIT",
+	"name": "agoldenhub-monorepo",
+	"private": true,
 	"type": "module",
-	"main": "./desktop-build/main.js",
+	"packageManager": "npm@12.2.3",
+	"workspaces": [
+		"apps/*"
+	],
 	"scripts": {
-		"dev:ui": "vite dev",
-		"build:ui": "vite build",
-		"start": "npm run build:ui && npm run build:desktop && electron .",
-		"dist": "npm run build:desktop && vite build --mode win",
-		"dist:linux": "npm run build:desktop && vite build --mode linux",
-		"test": "vitest run",
-		"format": "prettier --write .",
-		"build:desktop": "tsc -p desktop",
-		"typecheck": "tsc -p desktop --noEmit && tsc -p test && tsc -p tsconfig.cjs.json && svelte-check --tsconfig ./tsconfig.json",
-		"lint": "eslint ."
+		"build": "turbo run build",
+		"dev": "turbo run dev --filter=@agoldenhub/ui",
+		"start": "turbo run build --filter=agoldenhub && npm run start -w agoldenhub",
+		"dist": "turbo run dist --filter=agoldenhub",
+		"dist:linux": "turbo run dist:linux --filter=agoldenhub",
+		"apk": "turbo run apk --filter=@agoldenhub/android",
+		"test": "turbo run test",
+		"typecheck": "turbo run typecheck && tsc -p tsconfig.json",
+		"lint": "eslint .",
+		"format": "prettier --write ."
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
-		"@sveltejs/adapter-static": "^4.0.1",
-		"@sveltejs/kit": "^3.4.1",
-		"@sveltejs/vite-plugin-svelte": "^7.3.2",
-		"@types/node": "^26.6.11",
-		"electron": "^45.5.0",
-		"electron-builder": "^26.18.1",
 		"eslint": "^10.16.0",
 		"eslint-plugin-svelte": "^3.24.1",
 		"globals": "^17.15.0",
 		"prettier": "^3.10.1",
 		"prettier-plugin-svelte": "^4.2.0",
-		"svelte": "^5.59.2",
-		"svelte-check": "^4.7.9",
+		"turbo": "^2.11.13",
 		"typescript": "^6.0.3",
-		"typescript-eslint": "^8.74.0",
-		"vite": "^8.4.0",
-		"vitest": "^5.1.2"
-	},
-	"build": {
-		"afterPack": "./desktop/ag-afterpack.cjs",
-		"appId": "ca.sirgoldentaco.agoldenhub.public",
-		"productName": "aGoldenHub",
-		"files": [
-			"desktop-build/**/*.js",
-			"desktop/preload.cjs",
-			"desktop/update-config.json",
-			"static/icon.png",
-			"ui-build/index.html",
-			"ui-build/*.json",
-			"src/lib/assets/apps/*.png"
-		],
-		"directories": {
-			"output": "dist"
-		},
-		"win": {
-			"target": [
-				{
-					"target": "portable",
-					"arch": [
-						"x64"
-					]
-				}
-			],
-			"icon": "static/icon.ico"
-		},
-		"portable": {
-			"artifactName": "aGoldenHub.exe",
-			"unpackDirName": "aGoldenHub"
-		},
-		"linux": {
-			"target": [
-				{
-					"target": "AppImage",
-					"arch": [
-						"x64"
-					]
-				}
-			],
-			"icon": "static/icon.png",
-			"category": "Utility",
-			"artifactName": "aGoldenHub.AppImage",
-			"syncDesktopName": true
-		},
-		"publish": null,
-		"extraResources": [
-			{
-				"from": "desktop/native",
-				"to": "native",
-				"filter": [
-					"aghelper.exe"
-				]
-			}
-		]
-	},
-	"desktopName": "aGoldenHub.desktop",
-	"imports": {
-		"#lib/*": "./src/lib/*"
+		"typescript-eslint": "^8.74.0"
 	}
 }

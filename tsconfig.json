@@ -1,11 +1,15 @@
 {
-	"extends": "$app/tsconfig",
 	"compilerOptions": {
+		"target": "ES2023",
+		"lib": ["ES2023"],
+		"module": "nodenext",
+		"moduleResolution": "nodenext",
+		"types": ["node"],
 		"strict": true,
-		"noImplicitOverride": true,
-		"noFallthroughCasesInSwitch": true,
-		"verbatimModuleSyntax": true,
+		"allowJs": true,
+		"checkJs": true,
+		"noEmit": true,
 		"skipLibCheck": true
 	},
-	"include": ["src"]
+	"include": ["*.mjs", "apps/ui/vite.config.mjs"]
 }

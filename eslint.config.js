@@ -5,7 +5,16 @@ import ts from 'typescript-eslint';
 
 export default ts.config(
 	{
-		ignores: ['ui-build/', 'dist/', 'android/', 'node_modules/', '.svelte-kit/', 'desktop-build/']
+		ignores: [
+			'**/node_modules/',
+			'**/.svelte-kit/',
+			'**/.turbo/',
+			'apps/android/',
+			'apps/ui/build/',
+			'apps/desktop/out/',
+			'apps/desktop/page/',
+			'apps/desktop/dist/'
+		]
 	},
 	js.configs.recommended,
 	...ts.configs.strictTypeChecked,
@@ -14,7 +23,14 @@ export default ts.config(
 		languageOptions: {
 			parserOptions: {
 				projectService: {
-					allowDefaultProject: ['*.mjs', '*.config.ts', 'desktop/*.cjs', 'desktop/helper/*.cjs']
+					allowDefaultProject: [
+						'*.mjs',
+						'apps/*/*.mjs',
+						'apps/*/*.config.ts',
+						'apps/desktop/*.cjs',
+						'apps/desktop/helper/*.cjs',
+						'apps/desktop/scripts/*.mjs'
+					]
 				},
 				extraFileExtensions: ['.svelte'],
 				tsconfigRootDir: import.meta.dirname
@@ -45,10 +61,10 @@ export default ts.config(
 		languageOptions: { parserOptions: { parser: ts.parser } }
 	},
 	{
-		files: ['desktop/**', '*.mjs', '*.config.*', 'test/**'],
+		files: ['apps/desktop/**', '**/*.mjs', '**/*.config.*'],
 		languageOptions: { globals: globals.node }
 	},
-	{ files: ['src/**'], languageOptions: { globals: globals.browser } },
+	{ files: ['apps/ui/src/**'], languageOptions: { globals: globals.browser } },
 	{
 		files: ['**/*.cjs', '**/*.mjs', '**/*.js'],
 		extends: [ts.configs.disableTypeChecked],

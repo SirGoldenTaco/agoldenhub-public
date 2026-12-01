@@ -1,0 +1,11 @@
+{
+	"name": "@agoldenhub/android",
+	"private": true,
+	"description": "The Android app: a WebView around the page from @agoldenhub/ui (app/build.gradle reads ../../ui/build as its assets)",
+	"scripts": {
+		"apk": "gradle :app:assembleRelease --no-daemon"
+	},
+	"devDependencies": {
+		"@agoldenhub/ui": "*"
+	}
+}

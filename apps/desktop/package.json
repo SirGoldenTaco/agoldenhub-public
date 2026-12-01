@@ -1,0 +1,85 @@
+{
+	"name": "agoldenhub",
+	"productName": "aGoldenHub",
+	"version": "1.8.0",
+	"description": "aGoldenHub: all your aGolden apps in one place, with their versions and updates",
+	"author": "SirGoldenTaco",
+	"license": "MIT",
+	"private": true,
+	"type": "module",
+	"main": "./out/main.js",
+	"scripts": {
+		"build": "tsc -p tsconfig.json && node scripts/copy-page.mjs",
+		"start": "electron .",
+		"dist": "electron-builder --win",
+		"dist:linux": "electron-builder --linux",
+		"helper": "node helper/build.cjs",
+		"test": "vitest run",
+		"typecheck": "tsc -p tsconfig.json --noEmit && tsc -p test && tsc -p tsconfig.cjs.json"
+	},
+	"devDependencies": {
+		"@agoldenhub/ui": "*",
+		"@types/node": "^26.6.11",
+		"electron": "45.5.0",
+		"electron-builder": "^26.18.1",
+		"typescript": "^6.0.3",
+		"vitest": "^5.1.2"
+	},
+	"build": {
+		"afterPack": "./ag-afterpack.cjs",
+		"appId": "ca.sirgoldentaco.agoldenhub.public",
+		"productName": "aGoldenHub",
+		"files": [
+			"out/**/*.js",
+			"preload.cjs",
+			"update-config.json",
+			"page/index.html",
+			"page/*.json",
+			"page/icon.png",
+			"page/apps/*.png"
+		],
+		"directories": {
+			"output": "dist"
+		},
+		"win": {
+			"target": [
+				{
+					"target": "portable",
+					"arch": [
+						"x64"
+					]
+				}
+			],
+			"icon": "page/icon.ico"
+		},
+		"portable": {
+			"artifactName": "aGoldenHub.exe",
+			"unpackDirName": "aGoldenHub"
+		},
+		"linux": {
+			"target": [
+				{
+					"target": "AppImage",
+					"arch": [
+						"x64"
+					]
+				}
+			],
+			"icon": "page/icon.png",
+			"category": "Utility",
+			"artifactName": "aGoldenHub.AppImage",
+			"syncDesktopName": true
+		},
+		"publish": null,
+		"extraResources": [
+			{
+				"from": "native",
+				"to": "native",
+				"filter": [
+					"aghelper.exe"
+				]
+			}
+		]
+	},
+	"desktopName": "aGoldenHub.desktop"
+}
