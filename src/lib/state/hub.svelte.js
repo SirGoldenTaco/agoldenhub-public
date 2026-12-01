@@ -52,7 +52,10 @@ class HubStore {
   /** the same, for the switches in Settings */
   settingsRevision = $state(0);
 
-  versionText = $state("");
+  /** "1.2", or "" while there is none (or it is not a number) */
+  version = $state("");
+  /** the line under the name bar: what else there is to say (a phone: how to check), or all of it when there is no version */
+  versionLine = $state("");
   checkedText = $state("");
 
   #staleAdmin = new Set();
@@ -98,10 +101,13 @@ class HubStore {
     this.checkedText = info.checkedAt
       ? "Last checked " + ago(info.checkedAt) + "."
       : "";
-    this.versionText =
-      "aGoldenHub " +
-      tidyVersion(info.version || "") +
-      (info.platform === "android" ? " · pull down to check for updates" : "");
+    const tidy = tidyVersion(info.version || "");
+    const isNumber = /^\d+(\.\d+)+$/.test(tidy);
+    const phoneNote = info.platform === "android" ? "pull down to check for updates" : "";
+    this.version = isNumber ? tidy.replace(/\.0$/, "") : "";
+    this.versionLine = isNumber
+      ? phoneNote.charAt(0).toUpperCase() + phoneNote.slice(1)
+      : "aGoldenHub " + tidy + (phoneNote ? " · " + phoneNote : "");
     this.draws++;
   }
 

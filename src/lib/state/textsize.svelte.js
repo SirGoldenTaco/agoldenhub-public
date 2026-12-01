@@ -24,6 +24,8 @@ class TextSize {
   /** Zooms the page and remembers the size. Done at once, not in an effect: other code measures the zoom. */
   apply() {
     document.documentElement.style.zoom = this.zoom;
+    // for CSS that wants a size on screen, not in zoomed pixels: calc(10px / var(--text-zoom, 1))
+    document.documentElement.style.setProperty("--text-zoom", this.zoom);
     try {
       localStorage.setItem(STORAGE_KEY, this.zoom);
     } catch {}

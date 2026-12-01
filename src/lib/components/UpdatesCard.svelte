@@ -1,8 +1,10 @@
 <!-- Settings → Updates, the last thing in Settings: the "Install right away" switch, "Check for updates" and
      "Force update" -->
 <script>
-  import { onMount, tick } from "svelte";
-  import { isFrench, updates, watchAppVersion } from "#lib/state/app.svelte.js";
+  import { onDestroy, tick } from "svelte";
+  import { isFrench, updates } from "#lib/state/app.svelte.js";
+  import { hub } from "#lib/state/hub.svelte.js";
+  import { checkFromButton } from "./hub/updating.js";
   import SwitchRow from "./updates/SwitchRow.svelte";
   import Button from "./ui/Button.svelte";
   import Card from "./ui/Card.svelte";
@@ -41,7 +43,6 @@
         failed: "That didn't work: ",
       };
 
-  let version = $state("");
   let message = $state("");
   let checking = $state(false);
   let forcing = $state(false);
@@ -49,23 +50,12 @@
   let armed = $state(false);
   let disarmTimer;
 
-  /** presses the main screen's "Check for updates" button, which runs the check and shows the answer itself. While
-   * that button says something else (checking, or the result for a moment afterwards) there is no check to start. */
-  function pressMainCheckButton() {
-    const button = document.getElementById("checkBtn");
-    const label = button?.textContent.replace(/\s+/g, " ").trim() ?? "";
-    if (!/^check for updates$/i.test(label)) return false;
-    button.click();
-    return true;
-  }
-
   async function check() {
     checking = true;
     message = text.busy;
     await tick();
-    message = pressMainCheckButton()
-      ? text.answerAtTop
-      : text.failed + "no update check in this copy.";
+    checkFromButton(); // the name bar's button says how it went
+    message = text.answerAtTop;
     checking = false;
   }
 
@@ -88,13 +78,7 @@
     forcing = false;
   }
 
-  onMount(() => {
-    const stopWatching = watchAppVersion((shown) => (version = shown));
-    return () => {
-      stopWatching();
-      clearTimeout(disarmTimer);
-    };
-  });
+  onDestroy(() => clearTimeout(disarmTimer));
 </script>
 
 <!-- the name bar and the start setup find this card by its ids and the "sec" / "ag-row" classes -->
@@ -109,7 +93,7 @@
   <div class="ag-row">
     <div class="ag-t">
       <span id="ag-upd-v">
-        {version && text.installedVersion + version}
+        {hub.version && text.installedVersion + "v" + hub.version}
       </span><small>{text.forceWhy}</small>
     </div>
   </div>

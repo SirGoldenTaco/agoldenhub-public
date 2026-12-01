@@ -25,20 +25,3 @@ class Updates {
   }
 }
 export const updates = new Updates();
-
-/** calls `listener` with the version shown in the name bar ("v1.2"), now and each time it changes */
-export function watchAppVersion(listener) {
-  let last = null;
-  const read = () => {
-    const version = document.querySelector("#agname .agv")?.textContent || "";
-    if (version !== last) listener((last = version));
-  };
-  const observer = new MutationObserver(read);
-  observer.observe(document.body, {
-    childList: true,
-    subtree: true,
-    characterData: true,
-  });
-  read();
-  return () => observer.disconnect();
-}

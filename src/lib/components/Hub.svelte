@@ -9,7 +9,6 @@
   import SettingsRows from "./hub/SettingsRows.svelte";
   import { prepareHub, runHub } from "./hub/start.js";
   import UpdateLog from "./hub/UpdateLog.svelte";
-  import HubHeader from "./HubHeader.svelte";
   import NameBar from "./NameBar.svelte";
   import SettingsTab from "./SettingsTab.svelte";
   import Tabs from "./Tabs.svelte";
@@ -40,7 +39,6 @@
 <NameBar />
 <VersionBar />
 <main>
-  <HubHeader />
   <Tabs />
   <AppsTab />
   <SettingsTab />

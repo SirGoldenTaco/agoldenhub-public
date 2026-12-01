@@ -89,7 +89,41 @@ class Overlays {
 }
 
 export const toastState = new Toast();
+/** The "Check for updates" button in the name bar: its words while it works, and the result that fades away. */
+class CheckButton {
+  label = $state("Check for updates");
+  busy = $state(false);
+  faded = $state(false);
+  #timers = [];
+
+  start() {
+    this.#timers.forEach(clearTimeout);
+    this.#timers = [];
+    this.busy = true;
+    this.faded = false;
+    this.label = "Checking for updates…";
+  }
+
+  /** shows how it went for a moment, then fades back to the usual words */
+  finish(result) {
+    this.busy = false;
+    this.label = result;
+    this.#timers.push(
+      setTimeout(() => {
+        this.faded = true;
+        this.#timers.push(
+          setTimeout(() => {
+            this.label = "Check for updates";
+            this.faded = false;
+          }, 300),
+        );
+      }, 2500),
+    );
+  }
+}
+
 export const checkScreen = new CheckScreen();
+export const checkButton = new CheckButton();
 export const overlays = new Overlays();
 
 export const toast = (message, ms, closable) =>

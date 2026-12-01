@@ -2,6 +2,7 @@
 import { updates } from "#lib/state/app.svelte.js";
 import { hub } from "#lib/state/hub.svelte.js";
 import {
+  checkButton,
   checkScreen,
   overlays,
   toast,
@@ -183,33 +184,23 @@ export async function checkAll() {
   }
 }
 
-/** "Check for updates". The words and the fading are written straight onto the button: the name bar moves it into its
-own row and writes on it too. */
-export async function checkFromButton(button) {
+/** "Check for updates" (the name bar's button, and the Updates card's): the button says how it went for a moment. */
+export async function checkFromButton() {
   if (checking) return;
-  button.disabled = true;
-  button.style.transition = "opacity .3s";
-  button.style.opacity = "1";
-  button.textContent = "Checking for updates…";
+  checkButton.start();
   try {
     await checkAll();
   } finally {
-    button.disabled = false;
     const title = checkScreen.title;
-    button.textContent = /up to date/i.test(title)
-      ? "✓ Up to date"
-      : /is updated/i.test(title)
-        ? "✓ Updated"
-        : /^Later/.test(title)
-          ? "Updates found (not downloaded)"
-          : "Couldn't check everything";
-    setTimeout(() => {
-      button.style.opacity = "0";
-      setTimeout(() => {
-        button.textContent = "Check for updates";
-        button.style.opacity = "1";
-      }, 300);
-    }, 2500);
+    checkButton.finish(
+      /up to date/i.test(title)
+        ? "✓ Up to date"
+        : /is updated/i.test(title)
+          ? "✓ Updated"
+          : /^Later/.test(title)
+            ? "Updates found (not downloaded)"
+            : "Couldn't check everything",
+    );
   }
 }
 

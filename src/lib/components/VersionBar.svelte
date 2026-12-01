@@ -1,15 +1,12 @@
 <script>
   import { hub } from "#lib/state/hub.svelte.js";
 
-  // Written again at every redraw, straight into the element: the name bar reads the version here, then takes this
-  // line's words over or hides it.
-  function writeVersion(line) {
-    if (hub.draws) line.textContent = hub.versionText;
-  }
+  // a space holds the line's height until the first answer; then it shows only what the name bar does not say
+  const words = $derived(hub.draws ? hub.versionLine : "\u00a0");
 </script>
 
-<!-- the app's version line above the title -->
-<div id="verbar" {@attach writeVersion}>&nbsp;</div>
+<!-- the line above the title: on a phone how to check for updates -->
+<div id="verbar" hidden={!words}>{words}</div>
 
 <style>
   #verbar {

@@ -2,7 +2,6 @@
   import { onMount } from "svelte";
   import { on } from "svelte/events";
   import { textSize } from "#lib/state/textsize.svelte.js";
-  import { clearOfBottomBars } from "./textsize/clearOfBottomBars.js";
 
   const WHEEL_PAUSE_MS = 90;
   let lastWheelStep = 0;
@@ -47,7 +46,7 @@
 <svelte:document onkeydowncapture={onKeydown} />
 
 <div id="textsize-slot">
-  <div class="agts" {@attach clearOfBottomBars}>
+  <div class="agts">
     <span>Text size</span>
     <button
       type="button"
@@ -83,8 +82,7 @@
     align-items: center;
     justify-content: center;
     gap: 10px;
-    /* !important also wins over the inline margin-bottom that clearOfBottomBars sets, as it always has here */
-    margin: 0 !important;
+    margin: 0;
     padding: 6px 10px;
     font:
       600 13px/1.2 system-ui,
