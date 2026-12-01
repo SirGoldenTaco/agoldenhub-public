@@ -106,7 +106,16 @@ function loadData() {
 function save() {
 	try {
 		fs.mkdirSync(path.dirname(dataFile()), { recursive: true });
-		fs.writeFileSync(dataFile(), JSON.stringify(D));
+		// written beside the file, then renamed over it: a kill in the middle can't leave a half-written settings file
+		const tmp = dataFile() + '.tmp';
+		fs.writeFileSync(tmp, JSON.stringify(D));
+		try {
+			fs.renameSync(tmp, dataFile());
+		} catch {
+			// Windows can refuse the rename while something (an antivirus scan) holds the file: write it directly then
+			fs.writeFileSync(dataFile(), JSON.stringify(D));
+			fs.rmSync(tmp, { force: true });
+		}
 	} catch {}
 }
 
