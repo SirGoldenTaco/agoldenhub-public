@@ -6,6 +6,6 @@ import { defineConfig } from 'vitest/config';
 // `npm run test`. See docs/monorepo.md.
 export default defineConfig({
 	test: {
-		projects: ['apps/*/vitest.config.ts', 'packages/*/vitest.config.ts']
+		projects: ['apps/*/*/vitest.config.ts', 'packages/*/vitest.config.ts']
 	}
 });
