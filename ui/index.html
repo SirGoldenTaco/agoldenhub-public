@@ -94,7 +94,7 @@ body:not(.bld) #builds{display:none}body.bld main>*:not(h1):not(#tabs):not(#buil
 #apps.v-tiles>.card{margin:0;padding:12px 8px;text-align:center;cursor:pointer}#apps.v-tiles>.card:hover{border-color:var(--gold)}
 #apps.v-tiles .top{display:flex;flex-direction:column;align-items:center;gap:6px}#apps.v-tiles .top>.ic{align-self:center}#apps.v-tiles .ic{width:56px;height:56px;border-radius:14px;font-size:30px}
 #apps.v-tiles .t b{font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;overflow-wrap:normal}      /* one line: a long name ends in … (its full name is the tile's tooltip) */
-#apps.v-tiles .admmark{font-size:11px;color:var(--gold);border:1px solid var(--gold);border-radius:20px;padding:1px 7px}#apps:not(.v-tiles) .admmark{display:none}#apps.v-tiles .pill{font-size:11.5px;padding:3px 8px}
+#apps.v-tiles .admmark{font-size:11px;color:var(--gold);border:1px solid var(--gold);border-radius:20px;padding:1px 7px}#apps:not(.v-tiles) .admmark{display:none}#apps.v-tiles .admmark.off{color:var(--dim);border-color:var(--line);opacity:.75}#apps.v-tiles .pill{font-size:11.5px;padding:3px 8px}
 #apps.v-tiles>.card:not(.open) .top>.t>small,#apps.v-tiles>.card:not(.open)>:not(.top):not(.bar){display:none}
 /* Tiles: clicking a tile opens it as a pop-up over the page (✕, Esc or a click outside closes it) */
 #apps.v-tiles>.card.open{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;width:min(560px,92vw);max-height:88vh;overflow:auto;cursor:default;padding:22px 20px 18px;box-shadow:0 20px 60px rgba(0,0,0,.6);border-color:var(--gold)}
@@ -492,7 +492,7 @@ function draw(){
       if(a.installed&&a.key!=="hub") acts+='<button class="danger" data-a="uninstall" data-k="'+a.key+'"'+(b?" disabled":"")+'>Uninstall</button>';
     }
     acts+='<button data-a="github" data-k="'+a.key+'">GitHub</button>';
-    return [a.key,'<div class="card'+(s.k==="upd"?" upd":"")+(VIEW==="tiles"&&TOPEN===a.key?" open":"")+'" data-card="'+a.key+'"'+(VIEW==="tiles"?' title="'+esc(a.name)+(TOPEN===a.key?'':': click to open it'+(I.platform==="windows"&&a.installed&&a.key!=="hub"&&!a.service&&(a.adminCan||[]).length?' (its buttons and Run as administrator)':' (its buttons)'))+'"':'')+'>'+(VIEW==="tiles"?'<button type="button" class="tclose" data-tclose title="Close (Esc)">✕</button>':'')+'<div class="top"><div class="ic">'+(ICONS[a.key]?'<img alt="" src="'+ICONS[a.key]+'">':a.icon)+'</div><div class="t"><b>'+esc(a.name)+'</b><small>'+esc(a.desc)+'</small></div><span class="pill '+s.cls+'">'+s.label+'</span>'+(a.admin&&a.installed?'<span class="admmark" title="Opens as administrator (Windows asks each time)">Admin</span>':'')+'</div>'+
+    return [a.key,'<div class="card'+(s.k==="upd"?" upd":"")+(VIEW==="tiles"&&TOPEN===a.key?" open":"")+'" data-card="'+a.key+'"'+(VIEW==="tiles"?' title="'+esc(a.name)+(TOPEN===a.key?'':': click to open it'+(I.platform==="windows"&&a.installed&&a.key!=="hub"&&!a.service&&(a.adminCan||[]).length?' (its buttons and Run as administrator)':' (its buttons)'))+'"':'')+'>'+(VIEW==="tiles"?'<button type="button" class="tclose" data-tclose title="Close (Esc)">✕</button>':'')+'<div class="top"><div class="ic">'+(ICONS[a.key]?'<img alt="" src="'+ICONS[a.key]+'">':a.icon)+'</div><div class="t"><b>'+esc(a.name)+'</b><small>'+esc(a.desc)+'</small></div><span class="pill '+s.cls+'">'+s.label+'</span>'+(a.admin&&a.installed?'<span class="admmark" title="Opens as administrator (Windows asks each time)">Admin</span>':a.installed&&a.key!=="hub"&&!a.service&&(a.adminCan||[]).length?'<span class="admmark off" title="Can open as administrator, but that is off for this app (turn it on in the app\'s options here)">Admin</span>':'')+'</div>'+
       '<p class="ver">'+ver+'</p>'+
       // Windows: "Run as administrator" (off at first); turning it on shows what it means and needs "Turn it on".
       // An app that gains nothing from it has no switch, only a small line saying so.
@@ -1826,6 +1826,8 @@ async function showUpdateLog(){
         } else if (p.parentNode === r && p.firstElementChild !== h) {
           box = document.createElement(p.tagName); box.className = p.className; box.classList.add("ag-secsplit");
           emptied.push(p); r.insertBefore(box, p.nextSibling); items.forEach(function (e) { box.appendChild(e); });
+          // a card the app keeps hidden (a phone-only card on the PC, say) keeps its split-off groups hidden with it
+          (function (from, to) { var sync = function () { to.hidden = from.hidden; }; sync(); try { new MutationObserver(sync).observe(from, { attributes: true, attributeFilter: ["hidden"] }); } catch (e) {} })(p, box);
         }
       });
       hideEmptied(r);
@@ -1857,5 +1859,15 @@ async function showUpdateLog(){
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
 })();
 </script>
+<style id="ag-wide">
+html body{max-width:none!important}
+body>main,body>.wrap,body>.app,body>#app,body>.page,body>.container,main>.wrap{max-width:none!important}
+@media (min-width:1100px){
+  .ag-secroot:not([data-ag-nosecpanel]){column-count:2;column-gap:18px}
+  .ag-secroot:not([data-ag-nosecpanel])>*{break-inside:avoid;-webkit-column-break-inside:avoid;page-break-inside:avoid}
+  .ag-secroot:not([data-ag-nosecpanel])>.ag-sectitle{column-span:all}
+}
+@media (min-width:1900px){.ag-secroot:not([data-ag-nosecpanel]){column-count:3}}
+</style>
 </body>
 </html>

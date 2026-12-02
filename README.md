@@ -16,6 +16,7 @@ Free and open source. The downloads are built from the code in this repository b
 <table>
 <tr><td align="center" valign="top"><a href="docs/screenshots/hub-apps-dark.png"><img src="docs/screenshots/hub-apps-dark.png" width="420" alt="Your apps"></a><br><b>Your apps</b></td><td align="center" valign="top"><a href="docs/screenshots/hub-apps-light.png"><img src="docs/screenshots/hub-apps-light.png" width="420" alt="Light theme"></a><br><b>Light theme</b></td></tr>
 <tr><td align="center" valign="top"><a href="docs/screenshots/hub-settings-dark.png"><img src="docs/screenshots/hub-settings-dark.png" width="420" alt="Settings"></a><br><b>Settings</b></td><td align="center" valign="top"><a href="docs/screenshots/hub-phone-amoled.png"><img src="docs/screenshots/hub-phone-amoled.png" width="220" alt="On Android (AMOLED)"></a><br><b>On Android (AMOLED)</b></td></tr>
+<tr><td align="center" valign="top"><a href="docs/screenshots/hub-tiles-dark.png"><img src="docs/screenshots/hub-tiles-dark.png" width="420" alt="Tiles view (gold and grey Admin marks)"></a><br><b>Tiles view (gold and grey Admin marks)</b></td></tr>
 </table>
 
 <sub>The screenshots are the app's own interface made from this code (the small *Web* / *Android* label next to its name is the preview mode they were taken in). The apps, versions and paths shown are made up (`C:\Users\You\…`).</sub>
@@ -42,7 +43,7 @@ The first time you open it (and once after an update), a short **Start setup** g
 - **Update notifications (optional):** off until you turn on *Tell me about updates*; checked a few times a day, on Windows from the tray.
 - **✨ What's new (optional):** with your own Claude API key: what changed in an update, in plain words.
 - **Sort my apps by how much I use them (optional, off):** notes which app is in front while aGoldenHub runs and which apps you open from here, on this PC only, to put the ones you use most first (see *What it touches*). **Off: nothing is noted**, and what was noted before is forgotten; the list stays alphabetical and the tiles at the top work as described above.
-- **Run as administrator (optional, Windows, off, per app):** only on the apps that gain something from it; the others say **Nothing gained from admin!** instead. Turning it on first opens aGoldenHub's own pop-up: **As administrator, <app> can also:** with that app's list, then what it means (full access to the PC, Windows asks every time). Only **Turn it on** turns it on (**Cancel**, **✕** and **Esc** leave it off). Then aGoldenHub opens that app through its own helper with Windows' *Run as administrator* prompt, every time; **No** leaves it closed. Only when opened from aGoldenHub. Uninstalling an app clears it, and a new install starts without it. Turn it on only for an app that really needs it.
+- **Run as administrator (optional, Windows, off, per app):** only on the apps that gain something from it; the others say **Nothing gained from admin!** instead. Turning it on first opens aGoldenHub's own pop-up: **As administrator, <app> can also:** with that app's list, then what it means (full access to the PC, Windows asks every time). Only **Turn it on** turns it on (**Cancel**, **✕** and **Esc** leave it off). Then aGoldenHub opens that app through its own helper with Windows' *Run as administrator* prompt, every time; **No** leaves it closed. Only when opened from aGoldenHub. Uninstalling an app clears it, and a new install starts without it. Turn it on only for an app that really needs it. In the tiles view, an app set to open as administrator shows a gold **Admin** mark; an installed app that could but isn't set to shows the same mark in grey.
 
   | App | As administrator it can also |
   |---|---|
@@ -147,6 +148,8 @@ in-app pop-up says so first, with what it does: while an update installs (**Upda
 **Install right away when I press Check for updates**: Windows' own command prompt waits for the app to close, puts the
 new version in place of the old .exe, opens the app again and closes itself), and for **Reset the app** / **Uninstall**
 in the Danger zone (it finishes the job once the app has closed).
+
+The **Quit …?** question (shown when **Ask before quitting** is on) has a **Don't ask again** box: ticking it and pressing **Quit** turns **Ask before quitting** off, and Settings turns it back on. No other pop-up has such a box; the Danger zone and anything that moves or deletes files ask every time.
 
 ## Checking it yourself
 
