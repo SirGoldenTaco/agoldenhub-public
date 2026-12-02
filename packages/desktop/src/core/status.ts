@@ -9,7 +9,8 @@ import { adminCan, APPS, installable } from './catalog.js';
 import { LNX, state } from '../base/index.js';
 import type { AppStatus, Latest, Status } from '../base/index.js';
 import { exeKeys, lastUsed, useScore } from './usage.js';
-import { needsUpdate, tidyVersion } from '@agoldenhub/shared';
+import { tidyVersion } from '@agoldenhub/types';
+import { needsUpdate } from './updatable.js';
 let statusBusy: Promise<Status> | null = null,
 	statusFreshBusy: Promise<Status> | null = null,
 	staleAskedAt = 0;

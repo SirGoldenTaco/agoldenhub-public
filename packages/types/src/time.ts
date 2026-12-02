@@ -1,4 +1,4 @@
-// Waiting, in the two shapes the app needs.
+// Waiting: a promise that resolves later, and one replaceable timeout.
 
 export const sleep = (ms: number): Promise<void> =>
 	new Promise((resolve) => setTimeout(resolve, ms));

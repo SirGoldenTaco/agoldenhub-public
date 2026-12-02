@@ -20,6 +20,8 @@ apps/app-store/svelte-app (`@agoldenhub/app-store-svelte-app`): the page
 
 - [apps/app-store/svelte-app/README.md](apps/app-store/svelte-app/README.md): what the page is, build settings, commands, folder layout, import conventions.
 - [apps/app-store/svelte-app/docs/state.md](apps/app-store/svelte-app/docs/state.md): the runes state modules, who writes them, `localStorage` keys.
+- [apps/app-store/svelte-app/docs/contract.md](apps/app-store/svelte-app/docs/contract.md): the `status` answer both hosts send (`HubInfo`, `AppEntry`, `updatable`), how desktop imports its types, how to change it.
+- [apps/app-store/svelte-app/docs/catalog.md](apps/app-store/svelte-app/docs/catalog.md): `catalog.json` and `admin-can.json`, who reads them, adding an app.
 - [apps/app-store/svelte-app/docs/host-bridge.md](apps/app-store/svelte-app/docs/host-bridge.md): every name between page and host: `HUBW`, `trayOpt`, `HUBA`, `AGDanger`, `agAndroid`, the call table, the `window.*` functions hosts call.
 
 apps/app-store: aGoldenHub, its page and three platforms (a folder, not a workspace)
@@ -42,9 +44,7 @@ packages
 - [packages/desktop/README.md](packages/desktop/README.md): the Electron main process both desktop apps run, commands, generated folders.
 - [packages/desktop/docs/architecture.md](packages/desktop/docs/architecture.md): folders, layer rules, start-up, IPC and security, data on disk, the Windows helper protocol.
 - [packages/desktop/docs/packaging.md](packages/desktop/docs/packaging.md): build → copy-page → electron-builder (shared base + per-app config), asar contents, native helper build, versions, the CI release workflow.
-- [packages/shared/README.md](packages/shared/README.md): what `@agoldenhub/shared` exports, its runtime rules, commands.
-- [packages/shared/docs/contract.md](packages/shared/docs/contract.md): the `status` answer both hosts send (`HubInfo`, `AppEntry`, `updatable`) and how to change it.
-- [packages/shared/docs/catalog.md](packages/shared/docs/catalog.md): `catalog.json` and `admin-can.json`, who reads them, adding an app.
+- [packages/types/README.md](packages/types/README.md): what `@agoldenhub/types` exports, the "nothing app-specific" rule, runtime rules, commands.
 - [packages/svelte-components/README.md](packages/svelte-components/README.md): using the component library, what belongs in it, commands.
 - [packages/svelte-components/docs/components.md](packages/svelte-components/docs/components.md): each component's props and snippets, the theme CSS variables.
 - [packages/tsconfig/README.md](packages/tsconfig/README.md): the TypeScript presets and which tsconfig extends which.
@@ -74,12 +74,12 @@ Narrow a task to some workspaces with turbo's `--filter` (by package name); turb
 
 ```sh
 npx turbo run test --filter=@agoldenhub/desktop        # desktop tests only
-npx turbo run typecheck --filter=@agoldenhub/app-store-svelte-app        # builds shared first, then checks the page
+npx turbo run typecheck --filter=@agoldenhub/app-store-svelte-app        # builds types first, then checks the page
 npx turbo run lint --filter='./packages/*'             # by folder
-npx turbo run build --filter=@agoldenhub/shared...     # shared and everything that depends on it
+npx turbo run build --filter=@agoldenhub/types...      # types and everything that depends on it
 ```
 
-`npm run <script> -w <name>` runs one workspace's script directly, without turbo and without building its dependencies. Package names: `@agoldenhub/app-store-svelte-app`, `@agoldenhub/desktop`, `@agoldenhub/app-store-windows`, `@agoldenhub/app-store-linux-appimage`, `@agoldenhub/app-store-android`, `@agoldenhub/shared`, `@agoldenhub/svelte-components`.
+`npm run <script> -w <name>` runs one workspace's script directly, without turbo and without building its dependencies. Package names: `@agoldenhub/app-store-svelte-app`, `@agoldenhub/desktop`, `@agoldenhub/app-store-windows`, `@agoldenhub/app-store-linux-appimage`, `@agoldenhub/app-store-android`, `@agoldenhub/types`, `@agoldenhub/svelte-components`.
 
 ## Running turbo as an agent
 
@@ -110,14 +110,15 @@ npx turbo run start --filter=@agoldenhub/golden-notes-linux-appimage # see the w
 
 | You are adding…                                                             | Put it in                                                                                                                                                     |
 | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Logic the page and the desktop both need, with no DOM, Node or Electron     | `packages/shared/src/<file>.ts`, exported from its `index.ts` ([README](packages/shared/README.md))                                                           |
+| A generic type (no app names or rules) with its guards/helpers, no DOM/Node | `packages/types/src/<file>.ts`, exported from its `index.ts` ([README](packages/types/README.md))                                                             |
+| An aGoldenHub type the page and the desktop both need                       | `apps/app-store/svelte-app/src/lib/contract/` (desktop imports it type-only: [contract.md](apps/app-store/svelte-app/docs/contract.md))                       |
 | A generic UI component (no app data, no host calls)                         | `packages/svelte-components/src/<Name>.svelte`, exported from its `index.ts` ([components.md](packages/svelte-components/docs/components.md))                 |
 | A page feature, screen part or page state                                   | `apps/app-store/svelte-app/src/lib/components/<feature>/` or `apps/app-store/svelte-app/src/lib/state/` ([state.md](apps/app-store/svelte-app/docs/state.md)) |
 | Something the page asks the machine to do                                   | a call: [host-bridge.md → Adding a call](apps/app-store/svelte-app/docs/host-bridge.md#adding-a-call)                                                         |
 | Desktop main-process code                                                   | the right layer of `packages/desktop/src/` ([architecture.md](packages/desktop/docs/architecture.md#layer-rules))                                             |
 | Android behaviour                                                           | Java in `apps/app-store/android/app/src/main/java/com/agolden/hub/` ([architecture.md](apps/app-store/android/docs/architecture.md))                          |
-| A field in the `status` answer                                              | [contract.md → Changing the contract](packages/shared/docs/contract.md#changing-the-contract)                                                                 |
-| A new aGolden app in the list                                               | data, not code: [catalog.md → Adding an app](packages/shared/docs/catalog.md#adding-an-app)                                                                   |
+| A field in the `status` answer                                              | [contract.md → Changing the contract](apps/app-store/svelte-app/docs/contract.md#changing-the-contract)                                                       |
+| A new aGolden app in the list                                               | data, not code: [catalog.md → Adding an app](apps/app-store/svelte-app/docs/catalog.md#adding-an-app)                                                         |
 | A new app (its svelte-app page and windows, linux-appimage, android shells) | `npx turbo gen app` ([Starting a new app](#starting-a-new-app))                                                                                               |
 | A new workspace                                                             | [monorepo.md → Adding a workspace](docs/monorepo.md#adding-a-workspace)                                                                                       |
 
@@ -128,6 +129,10 @@ npx turbo run start --filter=@agoldenhub/golden-notes-linux-appimage # see the w
 - **Lint**: each workspace has its own `eslint.config.js` built from [packages/eslint-config](packages/eslint-config/README.md); `npm run lint` must pass.
 - **Barrels**: a folder with an `index.ts` is imported through it from outside; files inside it import each other directly.
 - **Desktop layers**: `base → platform → core → actions → shell`; a folder imports only from layers below it, through their barrels; importing a file starts nothing. Full rules: [architecture.md](packages/desktop/docs/architecture.md#layer-rules).
-- **Untrusted values**: everything from the other side of the host bridge, from disk or from GitHub is `unknown` until narrowed with the guards in `@agoldenhub/shared` (or `argStr` / `argBool` in desktop call handlers).
+- **Untrusted values**: everything from the other side of the host bridge, from disk or from GitHub is `unknown` until narrowed with the guards in `@agoldenhub/types` (or `argStr` / `argBool` in desktop call handlers).
 - **Hosts decide, the page shows**: version comparison, the app list and anything touching the machine belong to the hosts; the page renders the `status` answer.
-- Don't hand-edit generated folders: `apps/app-store/svelte-app/build`, `packages/desktop/{out,page}`, `apps/*/{windows,linux-appimage}/{out,dist}`, `apps/*/windows/native`, `packages/shared/dist`.
+- Don't hand-edit generated folders: `apps/app-store/svelte-app/build`, `packages/desktop/{out,page}`, `apps/*/{windows,linux-appimage}/{out,dist}`, `apps/*/windows/native`, `packages/types/dist`.
+
+## Pre-commit
+
+- **Always configure githooks if fresh clone**: use `git config core.hooksPath .githooks` to set the correct githooks

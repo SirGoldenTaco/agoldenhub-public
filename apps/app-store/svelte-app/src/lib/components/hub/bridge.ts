@@ -1,5 +1,5 @@
 // This device's side of the page: the Android app (window.HUBA) or the Windows / Linux app (window.HUBW).
-import { asString, errorMessage, isRecord } from '@agoldenhub/shared';
+import { asString, errorMessage, isRecord } from '@agoldenhub/types';
 
 interface Waiting {
 	resolve: (answer: unknown) => void;

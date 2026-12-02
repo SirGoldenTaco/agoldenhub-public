@@ -1,4 +1,4 @@
-import { emptyHubInfo } from '@agoldenhub/shared';
+import { emptyHubInfo } from '#lib/contract/index.js';
 import { render, screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, expect, test } from 'vitest';

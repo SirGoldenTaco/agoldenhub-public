@@ -21,11 +21,11 @@ A plain browser has none of them; the page then shows "Open this inside the aGol
 - Desktop: `HUBW.call` resolves with the handler's return value; an answer `{ error }` is turned into a rejection.
 - Android: each call gets an id; `HUBA.call(name, JSON.stringify(args), id)`; the host later runs `window.hubDone(id, ok, json)`, which resolves or rejects the waiting promise.
 
-Answers are `unknown`: check them with the guards from [@agoldenhub/shared](../../../../packages/shared/README.md) before use.
+Answers are `unknown`: check them with the guards from [@agoldenhub/types](../../../../packages/types/README.md) before use.
 
 | Call         | Args                                                                                                     | Answer                                                                                             | Desktop |            Android            |
 | ------------ | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | :-----: | :---------------------------: |
-| `status`     | `{ fresh }`: `true` waits for GitHub ("Check for updates")                                               | `HubInfo` ([contract.md](../../../../packages/shared/docs/contract.md))                            |    ✓    |               ✓               |
+| `status`     | `{ fresh }`: `true` waits for GitHub ("Check for updates")                                               | `HubInfo` ([contract.md](contract.md))                                                             |    ✓    |               ✓               |
 | `install`    | `{ key, all }`: `all` while running "Update all"                                                         | `InstallResult`; progress via `hubProgress`                                                        |    ✓    |               ✓               |
 | `uninstall`  | `{ key }`                                                                                                | `{ note }`, `{ cancelled: true }`, or Android without root `{ asked: true }` (its own screen asks) |    ✓    |               ✓               |
 | `open`       | `{ key }`                                                                                                | `{ note?, cancelled? }`                                                                            |    ✓    |               ✓               |

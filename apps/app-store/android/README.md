@@ -9,7 +9,7 @@ The npm workspace exists so turbo builds `@agoldenhub/app-store-svelte-app` befo
 Needs JDK 17, Gradle 8.9 on `PATH` and an Android SDK (`ANDROID_HOME` or `local.properties`).
 
 ```sh
-npm run apk     # repo root: turbo builds shared + ui, then `gradle :app:assembleRelease`
+npm run apk     # repo root: turbo builds types + ui, then `gradle :app:assembleRelease`
 # → apps/app-store/android/app/build/outputs/apk/release/app-release.apk
 ```
 

@@ -28,7 +28,7 @@ Shared state is Svelte 5 runes in plain modules, not stores. Each module in [src
 
 Components read `hub`; the functions in [components/hub/](../src/lib/components/hub/) change it, so host calls and state updates stay in one place:
 
-- `load(fresh)` ([actions.ts](../src/lib/components/hub/actions.ts)) calls `status`, parses it ([contract.md](../../../../packages/shared/docs/contract.md)), then `hub.receive(info)` and saves it as `hub.last`.
+- `load(fresh)` ([actions.ts](../src/lib/components/hub/actions.ts)) calls `status`, parses it ([contract.md](contract.md)), then `hub.receive(info)` and saves it as `hub.last`.
 - `prepareHub()` ([start.ts](../src/lib/components/hub/start.ts)) shows `hub.last` before the first render; `runHub()` starts the first load and the 12 s running-apps poll (which also moves `hub.now` on).
 - `onProgress` (the host's `window.hubProgress`) fills `hub.progress`; [updating.ts](../src/lib/components/hub/updating.ts) drives install, "Update all", the check screen and the update log.
 

@@ -21,10 +21,10 @@ The Activity calls the page's functions with `evaluateJavascript`: `hubRefresh()
 
 ## App list and `status`
 
-- `Hub.apps()` reads `catalog.json` from the assets once and keeps the entries that have an `"android": { package, apk }` object ([catalog.md](../../../../packages/shared/docs/catalog.md)). `platforms` is `both` when the entry also has `win` or `linux`.
-- `Hub.status(fresh)` builds the [status answer](../../../../packages/shared/docs/contract.md): installed version from `PackageManager`, newest release from the cached GitHub answers, usage from `UsageStatsManager` (needs usage access; read at most every 15 minutes), running apps (root only). GitHub, usage and running are fetched in parallel.
+- `Hub.apps()` reads `catalog.json` from the assets once and keeps the entries that have an `"android": { package, apk }` object ([catalog.md](../../svelte-app/docs/catalog.md)). `platforms` is `both` when the entry also has `win` or `linux`.
+- `Hub.status(fresh)` builds the [status answer](../../svelte-app/docs/contract.md): installed version from `PackageManager`, newest release from the cached GitHub answers, usage from `UsageStatsManager` (needs usage access; read at most every 15 minutes), running apps (root only). GitHub, usage and running are fetched in parallel.
 - GitHub is asked when `fresh`, or with notifications on when an app has no cached answer or the cache is older than 3 h. Answers are cached in the `hub` SharedPreferences (`latest`, `checkedAt`) with ETags, so unchanged releases cost nothing.
-- Versions compare with `Hub.cmp`, the Java twin of `compareVersions` in [@agoldenhub/shared](../../../../packages/shared/src/versions.ts). Change both together.
+- Versions compare with `Hub.cmp`, the Java twin of `compareVersions` in [@agoldenhub/types](../../../../packages/types/src/versions.ts). Change both together.
 
 ## Settings and stored state
 

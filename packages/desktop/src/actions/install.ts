@@ -36,7 +36,7 @@ import { lnx } from '../platform/index.js';
 import { askClose, closeApp } from './processes.js';
 import { download, progress } from './download.js';
 import { startMenuShortcut } from './system.js';
-import { tidyVersion } from '@agoldenhub/shared';
+import { tidyVersion } from '@agoldenhub/types';
 /** aGoldenHub updated itself: it closes in a moment so the new copy can take over */
 function quitSoon() {
 	state.quitting = true;

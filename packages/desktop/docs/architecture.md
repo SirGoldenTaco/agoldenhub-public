@@ -62,7 +62,7 @@ The page is untrusted input. Its window ([shell/window.ts](../src/shell/window.t
 
 Main → page goes through `pageRun(js)` ([core/page.ts](../src/core/page.ts)), which runs one line in the page if the window exists and never throws (`hubRefresh`, `hubProgress`, the tray menu's `updateAll()` / `install(key)`).
 
-Call names, arguments and answers: [host-bridge.md](../../../apps/app-store/svelte-app/docs/host-bridge.md). The `status` answer: [contract.md](../../shared/docs/contract.md).
+Call names, arguments and answers: [host-bridge.md](../../../apps/app-store/svelte-app/docs/host-bridge.md). The `status` answer: [contract.md](../../../apps/app-store/svelte-app/docs/contract.md).
 
 ## Data on disk
 
@@ -73,7 +73,7 @@ Call names, arguments and answers: [host-bridge.md](../../../apps/app-store/svel
 | `userData/window.json`                                                                                                                       | the window's place, size and monitor. Written through a temp file and rename, also by the synchronous write when the window closes (its own temp name).                                      |
 | `userData/update-log.txt`                                                                                                                    | install / update log (last 500 lines), shown in Settings                                                                                                                                     |
 | `update-config.json` (the app's own folder, `app.getAppPath()`: `apps/app-store/windows`, `apps/app-store/linux-appimage`, or the asar root) | `{ token }` for the GitHub API, written by CI                                                                                                                                                |
-| `page/catalog.json`, `page/admin-can.json` (this package's `page/`)                                                                          | the app list ([catalog.md](../../shared/docs/catalog.md))                                                                                                                                    |
+| `page/catalog.json`, `page/admin-can.json` (this package's `page/`)                                                                          | the app list ([catalog.md](../../../apps/app-store/svelte-app/docs/catalog.md))                                                                                                              |
 | Windows: `~/aGolden/<folder>` or the chosen folder                                                                                           | where new apps are installed ([core/locations.ts](../src/core/locations.ts))                                                                                                                 |
 | Linux: `~/Applications/*.AppImage`, `~/.local/share/applications`, `~/.config/autostart`                                                     | AppImages and their menu / autostart entries ([platform/lnx.ts](../src/platform/lnx.ts))                                                                                                     |
 

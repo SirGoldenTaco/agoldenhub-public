@@ -24,18 +24,3 @@ export function tidyVersion(version: string | null | undefined): string {
 	while (parts.length > 2 && parts[parts.length - 1] === '0') parts.pop();
 	return parts.join('.');
 }
-
-/** an app that is installed here, doesn't update itself, and has a newer release on GitHub */
-export const needsUpdate = (app: {
-	here: boolean;
-	installed: boolean;
-	selfUpdates: boolean;
-	latest: string;
-	version: string;
-}): boolean =>
-	app.here &&
-	app.installed &&
-	!app.selfUpdates &&
-	!!app.latest &&
-	!!app.version &&
-	compareVersions(app.latest, app.version) > 0;

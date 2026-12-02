@@ -1,6 +1,6 @@
 // What the host (packages/desktop/src/core/status.ts, or the Android app's Hub.java) sends back for "status", and
-// how the page reads it: the answer is `unknown` when it arrives, and parseHubInfo turns it into these.
-import { asNumber, asString, asStrings, isRecord } from './guards.js';
+// how the page reads it: the answer is `unknown` when it arrives, and parseHubInfo turns it into these. docs/contract.md.
+import { asNumber, asString, asStrings, isRecord } from '@agoldenhub/types';
 
 export type Platform = 'windows' | 'linux' | 'android';
 

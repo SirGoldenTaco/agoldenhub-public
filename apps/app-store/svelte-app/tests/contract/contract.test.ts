@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { emptyHubInfo, parseHubInfo } from '../src/contract.js';
+import { emptyHubInfo, parseHubInfo } from '#lib/contract/index.js';
 
 describe('emptyHubInfo', () => {
 	test('is the state before the first answer: no platform, everything off, no apps', () => {

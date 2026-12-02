@@ -27,11 +27,17 @@
 		"vite": "^8.4.0",
 		"vitest": "^5.1.2"
 	},
+	"exports": {
+		"./package.json": "./package.json",
+		"./contract": {
+			"types": "./src/lib/contract/index.ts"
+		}
+	},
 	"imports": {
 		"#lib/*": "./src/lib/*"
 	},
 	"dependencies": {
-		"@agoldenhub/shared": "*",
+		"@agoldenhub/types": "*",
 		"@agoldenhub/svelte-components": "*"
 	}
 }

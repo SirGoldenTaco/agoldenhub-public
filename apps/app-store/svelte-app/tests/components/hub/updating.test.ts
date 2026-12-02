@@ -1,4 +1,4 @@
-import { type AppEntry, emptyHubInfo } from '@agoldenhub/shared';
+import { type AppEntry, emptyHubInfo } from '#lib/contract/index.js';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { install, updateAll } from '#lib/components/hub/updating.js';
 import { hub, toastState } from '#lib/state/index.js';

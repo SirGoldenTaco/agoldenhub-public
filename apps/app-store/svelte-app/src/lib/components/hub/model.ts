@@ -1,5 +1,6 @@
 // What can be worked out from the list of apps alone: statuses, order, and the words shown about versions.
-import { type AppEntry, type Platform, tidyVersion } from '@agoldenhub/shared';
+import { tidyVersion } from '@agoldenhub/types';
+import { type AppEntry, type Platform } from '#lib/contract/index.js';
 
 // each app's own icon (small copies, so the list looks the same on Windows and Android), inlined into the page
 const appIcons = import.meta.glob<string>('#lib/assets/apps/*.png', {

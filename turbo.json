@@ -39,13 +39,13 @@
 		},
 		"//#vitest:run": {
 			"outputs": [],
-			"dependsOn": ["@agoldenhub/shared#build", "@agoldenhub/app-store-svelte-app#sync"]
+			"dependsOn": ["@agoldenhub/types#build", "@agoldenhub/app-store-svelte-app#sync"]
 		},
 		"//#vitest:watch": {
 			"cache": false,
 			"persistent": true,
 			"interactive": true,
-			"dependsOn": ["@agoldenhub/shared#build", "@agoldenhub/app-store-svelte-app#sync"]
+			"dependsOn": ["@agoldenhub/types#build", "@agoldenhub/app-store-svelte-app#sync"]
 		},
 		"start": {
 			"cache": false,

@@ -1,4 +1,4 @@
-import { isRecord } from '@agoldenhub/shared';
+import { isRecord } from '@agoldenhub/types';
 
 export type DangerAction = 'reset' | 'uninstall' | 'uninstallAll';
 export interface DangerInfo {

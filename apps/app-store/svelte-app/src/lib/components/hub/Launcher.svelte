@@ -3,7 +3,7 @@
 	import { openApp } from './actions.js';
 	import { appIconUrl } from './model.js';
 	import { Spinner } from '@agoldenhub/svelte-components';
-	import type { AppEntry } from '@agoldenhub/shared';
+	import type { AppEntry } from '#lib/contract/index.js';
 </script>
 
 {#snippet icon(app: AppEntry)}

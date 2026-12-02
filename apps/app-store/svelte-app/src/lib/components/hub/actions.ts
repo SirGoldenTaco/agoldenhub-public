@@ -1,15 +1,8 @@
 // What the buttons of the Apps tab do, and keeping the list up to date.
 import { tick } from 'svelte';
 import { AGC } from '#lib/claude/index.js';
-import {
-	asString,
-	asStrings,
-	type BooleanSetting,
-	errorMessage,
-	parseHubInfo,
-	sleep,
-	tidyVersion
-} from '@agoldenhub/shared';
+import { asString, asStrings, errorMessage, sleep, tidyVersion } from '@agoldenhub/types';
+import { type BooleanSetting, parseHubInfo } from '#lib/contract/index.js';
 import { hub, overlays, toast } from '#lib/state/index.js';
 import type { WhatsNewContent } from '#lib/state/hub.svelte.js';
 import { writeJson } from '#lib/storage.js';

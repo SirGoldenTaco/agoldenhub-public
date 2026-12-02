@@ -1,7 +1,7 @@
 {
-	"name": "@agoldenhub/shared",
+	"name": "@agoldenhub/types",
 	"private": true,
-	"description": "Code both hosts and the page share: the status contract, catalog types, guards, version compare, timers",
+	"description": "Generic, app-independent types with their guards and small helpers: narrowing unknown values, versions, timers",
 	"type": "module",
 	"sideEffects": false,
 	"exports": {

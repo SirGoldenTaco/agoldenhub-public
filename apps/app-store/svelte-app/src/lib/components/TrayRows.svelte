@@ -1,5 +1,5 @@
 <script module lang="ts">
-	import { asString, isRecord } from '@agoldenhub/shared';
+	import { asString, isRecord } from '@agoldenhub/types';
 
 	// What the desktop app (packages/desktop/src/shell/tray.ts) keeps in tray.json, shared by every copy of these rows on the page.
 	const tray = $state({ min: false, close: false, ask: false });

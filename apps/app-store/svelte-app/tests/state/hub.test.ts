@@ -1,4 +1,4 @@
-import { emptyHubInfo, type HubInfo } from '@agoldenhub/shared';
+import { emptyHubInfo, type HubInfo } from '#lib/contract/index.js';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { app } from '../fixtures.js';
 

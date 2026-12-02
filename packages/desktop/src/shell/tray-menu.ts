@@ -17,7 +17,7 @@ import { lnx } from '../platform/index.js';
 import { iconPng } from '../actions/index.js';
 import { showWindow } from './window.js';
 import { okToQuit } from './tray.js';
-import { tidyVersion } from '@agoldenhub/shared';
+import { tidyVersion } from '@agoldenhub/types';
 let trayIcons: Promise<Record<string, NativeImage>> | null = null;
 /** every app's icon at tray size, read once (all at once) */
 function iconsFor(): Promise<Record<string, NativeImage>> {

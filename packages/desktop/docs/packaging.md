@@ -6,7 +6,7 @@ How the desktop apps go from source to `aGoldenHub.exe` / `aGoldenHub.AppImage`,
 
 `npm run dist` (or `dist:linux`) at the root runs, in order:
 
-1. `@agoldenhub/shared` build: `tsc` → `packages/shared/dist/`.
+1. `@agoldenhub/types` build: `tsc` → `packages/types/dist/`.
 2. `@agoldenhub/app-store-svelte-app` build: `vite build` → `apps/app-store/svelte-app/build/index.html` plus `static/` files.
 3. `@agoldenhub/desktop` build: `tsc` → `packages/desktop/out/` (with `.d.ts`, for the apps), then [scripts/copy-page.mjs](../scripts/copy-page.mjs): empties `page/`, copies `apps/app-store/svelte-app/build/` into it, and copies the app icons (`apps/app-store/svelte-app/src/lib/assets/apps/*.png`) to `page/apps/` (the page has them inlined; the tray menu and Linux app menu need files). It fails if the ui build is missing.
 4. The app's build: `tsc` → `apps/app-store/windows/out/main.js` (or `apps/app-store/linux-appimage/out/main.js`).
@@ -36,7 +36,7 @@ Both keep `productName` `aGoldenHub`, so Electron's `userData` folder (where `hu
 | ---------------------------------------------------------------------------- | -------------------------------------------------- |
 | `desktop/out/**/*.js`, `desktop/preload.cjs`                                 | the main process and the page bridge               |
 | `desktop/page/index.html`, `page/*.json`, `page/icon.png`, `page/apps/*.png` | the page, `catalog.json` / `admin-can.json`, icons |
-| `shared/dist/*.js`                                                           | `@agoldenhub/desktop`'s one runtime dependency     |
+| `types/dist/*.js`                                                            | `@agoldenhub/desktop`'s one runtime dependency     |
 
 Excluded from every workspace package: `src`, `.turbo`, `tsconfig*.json`, `eslint.config.js`, `vitest.config.ts`, `tests`, `docs`, `scripts`, `README.md`, `electron-builder.base.cjs`, every `*.map` / `*.d.ts`, and `page/_app` and `page/icon.ico`. A new runtime dependency on another workspace package must build to plain JS and stay within these rules.
 

@@ -1,7 +1,7 @@
 // What the host (the Electron preload and shell, or the Android WebView) puts on `window`, and what the page puts there
 // for the host to call, in one place. Everything the host injects is optional: a plain browser has none of it.
 import type { DangerAction } from '#lib/components/danger/bridge.js';
-import type { InstallResult } from '@agoldenhub/shared';
+import type { InstallResult } from '#lib/contract/index.js';
 
 declare global {
 	interface Window {

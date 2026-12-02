@@ -1,5 +1,5 @@
 // Test data shared by the ui tests
-import type { AppEntry } from '@agoldenhub/shared';
+import type { AppEntry } from '#lib/contract/index.js';
 
 /** an installed, up-to-date app here, with whatever is changed */
 export const app = (over: Partial<AppEntry> = {}): AppEntry => ({

@@ -1,12 +1,12 @@
 // The list of apps and everything the Apps tab (and the app rows of Settings) shows about it.
 import { read, write } from '#lib/storage.js';
+import { tidyVersion } from '@agoldenhub/types';
 import {
 	type AppEntry,
 	emptyHubInfo,
 	type HubInfo,
-	type InstallProgress,
-	tidyVersion
-} from '@agoldenhub/shared';
+	type InstallProgress
+} from '#lib/contract/index.js';
 import type { MdBlock } from '#lib/claude/agc.js';
 import {
 	VIEWS,

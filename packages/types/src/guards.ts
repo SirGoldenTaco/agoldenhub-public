@@ -1,4 +1,4 @@
-// Checks for what comes over the bridge: the host's answers are `unknown` until they have been looked at here.
+// Checks for values that arrive as `unknown` (the other side of a bridge, a file, a network answer).
 
 export function isRecord(value: unknown): value is Record<string, unknown> {
 	return typeof value === 'object' && value !== null && !Array.isArray(value);

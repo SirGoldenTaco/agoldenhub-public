@@ -13,7 +13,7 @@
 	} from './actions.js';
 	import { adminApplies, appIconUrl, appStatus, isDesktop, versionLine } from './model.js';
 	import { install } from './updating.js';
-	import type { AppEntry } from '@agoldenhub/shared';
+	import type { AppEntry } from '#lib/contract/index.js';
 	import type { WhatsNew } from '#lib/state/hub.svelte.js';
 	import type { MdPart } from '#lib/claude/agc.js';
 

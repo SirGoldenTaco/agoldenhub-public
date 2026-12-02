@@ -1,14 +1,14 @@
 # App catalog (`catalog.json`, `admin-can.json`)
 
-The list of aGolden apps is data, not code. Both files live in [apps/app-store/svelte-app/static/](../../../apps/app-store/svelte-app/static/); the types are in [src/catalog.ts](../src/catalog.ts).
+The list of aGolden apps is data, not code. Both files live in [static/](../static/); the types are in [src/lib/contract/catalog.ts](../src/lib/contract/catalog.ts).
 
 ## Where they are read
 
-| Reader                                                                                                    | How                                                                                                                                                                                                                                   |
-| --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Vite ([apps/app-store/svelte-app](../../../apps/app-store/svelte-app/README.md))                          | copies `static/` next to `build/index.html`. The page itself never reads the catalog: it gets the app list from the host's `status` answer ([contract.md](contract.md)).                                                              |
-| Desktop ([core/catalog.ts](../../desktop/src/core/catalog.ts))                                            | reads both from `page/` (copied there from the ui build, see [packaging](../../desktop/docs/packaging.md)). On Linux each entry's `win` is replaced by one made from `linux` (or `null`), so the rest of the code works on one shape. |
-| Android ([Hub.java](../../../apps/app-store/android/app/src/main/java/com/agolden/hub/Hub.java) `apps()`) | reads `catalog.json` from the APK assets and keeps only entries with an `android` object. `admin-can.json` is kept out of the APK ([android build](../../../apps/app-store/android/docs/architecture.md)).                            |
+| Reader                                                                                  | How                                                                                                                                                                                                                                                  |
+| --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Vite ([this workspace](../README.md))                                                   | copies `static/` next to `build/index.html`. The page itself never reads the catalog: it gets the app list from the host's `status` answer ([contract.md](contract.md)).                                                                             |
+| Desktop ([core/catalog.ts](../../../../packages/desktop/src/core/catalog.ts))           | reads both from `page/` (copied there from the ui build, see [packaging](../../../../packages/desktop/docs/packaging.md)). On Linux each entry's `win` is replaced by one made from `linux` (or `null`), so the rest of the code works on one shape. |
+| Android ([Hub.java](../../android/app/src/main/java/com/agolden/hub/Hub.java) `apps()`) | reads `catalog.json` from the APK assets and keeps only entries with an `android` object. `admin-can.json` is kept out of the APK ([android build](../../android/docs/architecture.md)).                                                             |
 
 ## `catalog.json`: one entry per app
 
@@ -30,8 +30,8 @@ The list of aGolden apps is data, not code. Both files live in [apps/app-store/s
 
 ## Adding an app
 
-1. Add the entry to [catalog.json](../../../apps/app-store/svelte-app/static/catalog.json).
+1. Add the entry to [catalog.json](../static/catalog.json).
 2. Add its icon as `apps/app-store/svelte-app/src/lib/assets/apps/<key>.png` (inlined into the page; also copied to `page/apps/` for the tray menu and Linux app menu).
-3. If it gains something from admin rights, add its lines to [admin-can.json](../../../apps/app-store/svelte-app/static/admin-can.json).
-4. If it has an Android version, add its `package` to `<queries>` in [AndroidManifest.xml](../../../apps/app-store/android/app/src/main/AndroidManifest.xml), or the hub can't see its installed version (Android package visibility, see [updates.md](../../../apps/app-store/android/docs/updates.md)).
-5. If you add a field, change [src/catalog.ts](../src/catalog.ts) and this file.
+3. If it gains something from admin rights, add its lines to [admin-can.json](../static/admin-can.json).
+4. If it has an Android version, add its `package` to `<queries>` in [AndroidManifest.xml](../../android/app/src/main/AndroidManifest.xml), or the hub can't see its installed version (Android package visibility, see [updates.md](../../android/docs/updates.md)).
+5. If you add a field, change [src/lib/contract/catalog.ts](../src/lib/contract/catalog.ts) and this file.
