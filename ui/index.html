@@ -86,7 +86,7 @@ body:not(.bld) #builds{display:none}body.bld main>*:not(h1):not(#tabs):not(#buil
 #apps.v-grid .top>.t>b{grid-column:2/4;white-space:normal}#apps.v-grid .top>.pill{grid-column:2;grid-row:3;justify-self:start;margin-top:4px}#apps.v-grid .top>.ic{grid-row:1/4}
 #apps.v-grid .top>.t>small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#apps.v-grid .card>p.small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #apps.v-list>.card{display:grid;grid-template-columns:minmax(340px,1fr) minmax(0,auto);align-items:center;column-gap:12px;padding:8px 12px;margin-bottom:6px;border-radius:12px}
-#apps.v-list>.card>*{grid-column:1}#apps.v-list>.card>.acts{grid-column:2;grid-row:1/3;margin:0;justify-content:flex-end}#apps.v-list>.card>.wn,#apps.v-list>.card>.bar{grid-column:1/-1}
+#apps.v-list>.card>*{grid-column:1}#apps.v-list>.card>.acts{grid-column:2;grid-row:1/3;margin:0;justify-content:flex-end}#apps.v-list>.card>.acts{align-self:start;align-content:flex-start}.acts .abr{display:none}#apps.v-list .acts .abr{display:block;flex-basis:100%;height:0}#apps.v-list>.card>.wn,#apps.v-list>.card>.bar{grid-column:1/-1}
 #apps.v-list .ic{width:32px;height:32px;border-radius:9px;font-size:18px}#apps.v-list .top>.ic{grid-row:1}#apps.v-list .top>.t>small,#apps.v-list .card>p.small{display:none}
 #apps.v-list .top{grid-template-columns:auto minmax(0,max-content) auto;justify-content:start}#apps.v-list .t b{font-size:15.5px}#apps.v-list .ver{margin:2px 0 0 44px;font-size:13px}#apps.v-list .acts button{padding:5px 10px;font-size:13px}
 @media (max-width:700px){#apps.v-list>.card{grid-template-columns:minmax(0,1fr)}#apps.v-list>.card>.acts{grid-column:1;grid-row:auto;margin-top:8px;justify-content:flex-start}}
@@ -143,6 +143,7 @@ h2{color:var(--gold,#e3b341)}
 /* on/off rows written as <label class="toggle"><input type=checkbox> text <span class="dim">detail</span></label> look like the rows above: text on the left, switch on the right */
 label.toggle{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;column-gap:12px!important;gap:0 12px!important;margin:0!important;padding:10px 0!important;border-bottom:1px solid var(--line,#2c3038);font-size:15px;color:var(--text,#eceef2);cursor:pointer}
 label.toggle:last-child{border-bottom:0}
+label.toggle[hidden]{display:none!important}      /* a line the app hides (not for this device) stays hidden */
 label.toggle>input[type=checkbox]{grid-column:2!important;grid-row:1/span 4!important;-webkit-appearance:none!important;appearance:none!important;width:46px!important;height:26px!important;border-radius:999px;background:#2c3038;position:relative;margin:0!important;cursor:pointer;transition:background .15s;flex:0 0 auto;accent-color:auto}
 label.toggle>input[type=checkbox]::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#9aa1ad;transition:transform .15s,background .15s}
 label.toggle>input[type=checkbox]:checked{background:rgba(227,179,65,.35)}
@@ -260,7 +261,7 @@ html[data-agtheme=light] ::-webkit-scrollbar-thumb{background:#c3c8cf}
   <p class="small muted" id="hint" hidden style="margin:0 2px 10px"></p>
   <div id="apps"><p class="muted">Loading…</p></div>
   <div id="tileBack" hidden></div>
-  <div data-ag-settings>
+  <div data-ag-settings data-ag-secroot>
   <div class="card" id="settings"></div>
   <div class="card" id="aiSet"><div class="sec">Claude</div><div id="agcBox"></div><p class="small muted" style="margin:8px 0 0">With a key, an app with an update shows ✨ What's new: what changed, in plain words.</p></div>
   <div class="card" id="display" style="margin-top:10px"><div class="sec">Display</div><div class="ag-row"><div class="ag-t">Apps list<small>How the apps are shown on the Apps tab (also switched with the buttons next to its search box).</small></div><div class="vsw" id="viewSw2"></div></div><div class="ag-row"><div class="ag-t">Text size<small>Click the percentage to go back to 100%. On a PC, Ctrl + mouse wheel also changes it.</small></div><div id="textsize-slot"></div></div></div>
@@ -280,7 +281,10 @@ html[data-agtheme=light] ::-webkit-scrollbar-thumb{background:#c3c8cf}
 const AGC = (() => {
   const KEY = "agc.key";
   let key = "", box = null;
-  try { key = localStorage.getItem(KEY) || ""; } catch (e) {}
+  // the key is kept encrypted by the app (window.agVault: Windows DPAPI / Linux keyring), never in the page's storage in
+  // plain text; a key an older version saved there is moved over (and removed from there) the first time
+  const V = (typeof window !== "undefined" && window.agVault) || null;
+  try { key = (V && V.get(KEY)) || ""; if (!key) { const old = localStorage.getItem(KEY) || ""; if (old) { key = old; if (V && V.set(KEY, old)) localStorage.removeItem(KEY); } } } catch (e) {}
   function draw() {
     if (!box) return;
     box.textContent = "";
@@ -289,7 +293,7 @@ const AGC = (() => {
     const row = document.createElement("div"); row.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;margin-top:8px";
     const k = document.createElement("input"); k.type = "password"; k.placeholder = "Claude API key (sk-ant-…)"; k.autocomplete = "off"; k.value = key; k.style.cssText = "flex:1 1 200px;min-width:0;padding:10px 12px;border-radius:10px;border:1px solid var(--line,#2c3038);background:var(--card2,#252931);color:inherit;font:inherit";
     const msg = document.createElement("div"); msg.className = "kv"; msg.style.marginTop = "6px"; msg.textContent = key ? "Key saved." : "";
-    k.onchange = () => { key = k.value.trim(); try { localStorage.setItem(KEY, key); } catch (e) {} msg.textContent = key ? "Key saved." : "Key removed."; };
+    k.onchange = () => { key = k.value.trim(); try { if (V && V.set(KEY, key)) localStorage.removeItem(KEY); else localStorage.setItem(KEY, key); } catch (e) {} msg.textContent = key ? "Key saved." : "Key removed."; try { window.dispatchEvent(new Event("agclaude-change")); } catch (e) {} };
     row.append(k); box.append(p, row, msg);
   }
   async function ask(app, request) {
@@ -482,11 +486,13 @@ function draw(){
       if(s.k==="upd") acts+='<button class="gold" data-a="install" data-k="'+a.key+'"'+(b?" disabled":"")+'>'+(b?"Updating…":"Update")+'</button><button data-a="whatsnew" data-k="'+a.key+'" title="What changed since your version, in plain words (Claude)">✨ What\'s new</button>';
       if(s.k==="none"&&(a.latest||a.installUrl)) acts+='<button class="gold" data-a="install" data-k="'+a.key+'"'+(b?" disabled":"")+'>'+(b?"Installing…":"Install")+'</button>';
       if(DESK()&&!a.fixedPlace) acts+='<button data-a="locate" data-k="'+a.key+'">'+(a.installed?"Change location":"I already have it…")+'</button>';
+      if(DESK()&&a.installed&&a.path&&a.homeDir&&a.path.toLowerCase().indexOf(a.homeDir.toLowerCase()+"\\")!==0) acts+='<button data-a="moveHome" data-k="'+a.key+'" title="Move its .exe to '+esc(a.homeDir)+', where it keeps its settings and files">Move to its own folder</button>';
       if(DESK()&&a.installed&&a.path) acts+='<button data-a="folder" data-k="'+a.key+'" title="Open the folder '+esc(a.name)+' is installed in">Open folder</button><button data-a="files" data-k="'+a.key+'" title="Open the folder '+esc(a.name)+' saves its files in">Files</button>';
+      acts+='<span class="abr"></span>';      // list view: Uninstall and GitHub always on their own line, under the other buttons
       if(a.installed&&a.key!=="hub") acts+='<button class="danger" data-a="uninstall" data-k="'+a.key+'"'+(b?" disabled":"")+'>Uninstall</button>';
     }
     acts+='<button data-a="github" data-k="'+a.key+'">GitHub</button>';
-    return [a.key,'<div class="card'+(s.k==="upd"?" upd":"")+(VIEW==="tiles"&&TOPEN===a.key?" open":"")+'" data-card="'+a.key+'"'+(VIEW==="tiles"?' title="'+esc(a.name)+(TOPEN===a.key?'':': click to open it'+(I.platform==="windows"&&a.installed&&a.key!=="hub"&&!a.service&&(a.adminCan||[]).length?' (its buttons and Run as administrator)':' (its buttons)'))+'"':'')+'>'+(VIEW==="tiles"?'<button type="button" class="tclose" data-tclose title="Close (Esc)">✕</button>':'')+'<div class="top"><div class="ic">'+(ICONS[a.key]?'<img alt="" src="'+ICONS[a.key]+'">':a.icon)+'</div><div class="t"><b>'+esc(a.name)+'</b><small>'+esc(a.desc)+'</small></div><span class="pill '+s.cls+'">'+s.label+'</span>'+(a.admin?'<span class="admmark" title="Opens as administrator (Windows asks each time)">Admin</span>':'')+'</div>'+
+    return [a.key,'<div class="card'+(s.k==="upd"?" upd":"")+(VIEW==="tiles"&&TOPEN===a.key?" open":"")+'" data-card="'+a.key+'"'+(VIEW==="tiles"?' title="'+esc(a.name)+(TOPEN===a.key?'':': click to open it'+(I.platform==="windows"&&a.installed&&a.key!=="hub"&&!a.service&&(a.adminCan||[]).length?' (its buttons and Run as administrator)':' (its buttons)'))+'"':'')+'>'+(VIEW==="tiles"?'<button type="button" class="tclose" data-tclose title="Close (Esc)">✕</button>':'')+'<div class="top"><div class="ic">'+(ICONS[a.key]?'<img alt="" src="'+ICONS[a.key]+'">':a.icon)+'</div><div class="t"><b>'+esc(a.name)+'</b><small>'+esc(a.desc)+'</small></div><span class="pill '+s.cls+'">'+s.label+'</span>'+(a.admin&&a.installed?'<span class="admmark" title="Opens as administrator (Windows asks each time)">Admin</span>':'')+'</div>'+
       '<p class="ver">'+ver+'</p>'+
       // Windows: "Run as administrator" (off at first); turning it on shows what it means and needs "Turn it on".
       // An app that gains nothing from it has no switch, only a small line saying so.
@@ -494,7 +500,7 @@ function draw(){
       (I.platform==="windows"&&a.installed&&a.key!=="hub"&&!a.service&&(a.adminCan||[]).length?'<label class="adm" title="Open it as administrator from aGoldenHub (Windows asks each time)"><span>Run as administrator</span><span class="tg sm"><input type="checkbox" data-admin="'+a.key+'"'+(a.admin?" checked":"")+'><i></i></span></label>':'')+(WN[a.key]?'<div class="wn" style="margin-top:10px;font-size:14px;border-top:1px solid var(--line);padding-top:8px">'+WN[a.key]+'</div>':'')+(a.path?'<p class="small muted" style="margin:4px 0 0">'+esc(a.path)+'</p>':'')+'<div class="acts">'+acts+'</div>'+(pg?'<div class="bar"><i style="width:'+Math.max(3,+pg.pct||0)+'%"></i></div>':'')+'</div>'];
   })));
   const tg=(id,on)=>'<label class="tg"><input type="checkbox" id="'+id+'"'+(on?" checked":"")+'><i></i></label>';
-  put($("#settings"),'<div class="sw"><div class="t"><b>Tell me about updates</b><small>'+(I.platform==="windows"?"aGoldenHub checks GitHub for new versions by itself every few hours and shows a Windows notification. It checks only while aGoldenHub is running: open, in the tray (if a tray switch is on), or started hidden by Start with Windows. Off: it only checks when you press Check for updates.":I.platform==="linux"?"aGoldenHub checks GitHub for new versions by itself every few hours and shows a notification. It checks only while aGoldenHub is running: open, in the tray (if a tray switch is on), or started hidden by Start when I sign in. Off: it only checks when you press Check for updates.":"aGoldenHub checks GitHub for new versions by itself a few times a day and shows a notification. Off: it only checks when you pull down.")+'</small></div>'+tg("s_notify",I.notify)+'</div>'+
+  put($("#settings"),'<div class="sec" style="margin-top:0">General</div><div class="sw"><div class="t"><b>Tell me about updates</b><small>'+(I.platform==="windows"?"aGoldenHub checks GitHub for new versions by itself every few hours and shows a Windows notification. It checks only while aGoldenHub is running: open, in the tray (if a tray switch is on), or started hidden by Start with Windows. Off: it only checks when you press Check for updates.":I.platform==="linux"?"aGoldenHub checks GitHub for new versions by itself every few hours and shows a notification. It checks only while aGoldenHub is running: open, in the tray (if a tray switch is on), or started hidden by Start when I sign in. Off: it only checks when you press Check for updates.":"aGoldenHub checks GitHub for new versions by itself a few times a day and shows a notification. Off: it only checks when you pull down.")+'</small></div>'+tg("s_notify",I.notify)+'</div>'+
     (DESK()?'<div class="sw"><div class="t"><b>Update log</b><small>What each update and "Update all" did (kept on this PC), to see why one didn\'t go through.</small></div><span style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="mini" onclick="showUpdateLog()">Show the update log</button><button type="button" class="mini" onclick="clearUpdateLog(this)">Clear the log</button></span></div>':'')+
     (I.platform==="android"?'<div class="sw"><div class="t"><b>Install without asking (root)</b><small>Installs and updates go through with no Android prompt, including first installs. Needs root (APatch).</small></div>'+tg("s_root",I.root)+'</div>'+
       (I.root?'<div class="sw"><div class="t"><b>Update my apps automatically</b><small>A few times a day, new versions are installed quietly in the background. You get one notification saying what was updated.</small></div>'+tg("s_auto",I.auto)+'</div>':''):'')+
@@ -517,7 +523,7 @@ async function load(fresh){
    in front), right away when it comes back, and just after Open / Stop, so Open turns into Stop / Force close */
 let polling=false, pollAgain=false;
 /* Opening an app (the tiles at the top, Open on a card, the tile pop-up): right away its tile / button shows it's
-   starting and can't be pressed again; once its program is running, "aGoldenX is open"; nothing after 15 seconds, or No
+   starting and can't be pressed again; once its program is running, "aGoldenX is opening!" (already running and brought to the front: "aGoldenX is open"); nothing after 15 seconds, or No
    in Windows' administrator prompt: it says so. Only this PC is asked (which apps run); nothing goes online. */
 const STARTING={};
 async function openApp(k){
@@ -533,7 +539,7 @@ async function openApp(k){
   const t0=Date.now();
   while(Date.now()-t0<15000){
     await new Promise(z=>setTimeout(z,700));
-    try{ const q=await call("running",{}); if((q.keys||[]).includes(k)){ x.running=true; end(x.name+" is open",5000); pollRunning(); return; } }catch(e){}
+    try{ const q=await call("running",{}); if((q.keys||[]).includes(k)){ x.running=true; end(x.name+" is opening!",5000); pollRunning(); return; } }catch(e){}
   }
   end(x.name+" didn't start"+(r&&r.note?" ("+r.note+")":" (nothing was running 15 seconds later)")+".",10000); pollRunning();
 }
@@ -639,6 +645,7 @@ document.addEventListener("click",async e=>{
     else if(a==="link") await call("link",{url:b.dataset.u});
     else if(a==="install") await install(k);
     else if(a==="locate"){ await call("locate",{key:k}); await load(false); }
+    else if(a==="moveHome"){ try{ const r=await call("moveHome",{key:k}); if(r&&r.note) toast(r.note); }catch(e){ toast(String(e&&e.message||e)); } await load(false); }
     else if(a==="uninstall"){ b.disabled=true; const r=await call("uninstall",{key:k}).finally(()=>{b.disabled=false; delete progress[k];}); if(r&&r.note) toast(r.note,6000); await load(false); }
     else if(a==="stop"||a==="forceClose"){ b.disabled=true; b.textContent=a==="stop"?"Stopping…":"Closing…"; const r=await call(a,{key:k}).finally(()=>{b.disabled=false;}); if(r&&r.note) toast(r.note,5000);
       const x=apps.find(y=>y.key===k); if(x&&!(r&&r.cancelled)){ x.running=false; draw(); }     // Open is back right away; the check below puts Stop back if it's still running
@@ -1009,6 +1016,7 @@ async function showUpdateLog(){
   if (!done() && !/[?&]editor=/.test(location.search)) { veil(true); setTimeout(function () { veil(false); }, 4000); } else veil(false);
   /* where Settings is (the same search as the Updates card) */
   function settingsRoot() {
+    var own = document.querySelector("[data-ag-secroot]"); if (own) return own;          // an app that names its own Settings area
     var s = document.getElementById("textsize-slot"), e = document.querySelector("[data-ag-settings]");
     if (e) return e;          // an app that says where its Settings is
     if (s && s.closest) { e = s.closest("[id^=pane-],[id^=tab-],[id^=page-],[id^=view-],[id$=Settings],[id$=settings]"); if (e && e !== document.body) return e; }
@@ -1110,6 +1118,7 @@ async function showUpdateLog(){
     function putBack() { hid.forEach(function (h) { h.style.display = ""; }); hid = []; list.forEach(function (g, i) { g.nodes.forEach(function (c, k) { var m = marks[i][k]; if (m.parentNode) m.parentNode.insertBefore(c, m); }); }); }
     function show(i) {
       at = i; putBack(); body.textContent = ""; body.scrollTop = 0;
+      try { window.dispatchEvent(new CustomEvent("ag-setup-screen", { detail: { at: i } })); } catch (e) {}      // the app fills in what its cards show (lists, folders, hotkeys), as it does when Settings opens
       var dots = o.querySelectorAll(".agsu-dots i"); for (var d = 0; d < dots.length; d++) dots[d].className = d === i ? "on" : "";
       o.querySelector(".agsu-st").textContent = T.step + (i + 1) + T.of + n;
       var back = o.querySelector(".agsu-back"), next = o.querySelector(".agsu-next");
@@ -1238,13 +1247,24 @@ async function showUpdateLog(){
     if (!at) at = document.getElementById("ag-danger") || document.getElementById("ag-upd");
     if (at && at.parentNode === root) root.insertBefore(c, at); else root.appendChild(c);
   }
-  /* The bottom of Settings, the same in every block (Start setup, Danger zone, Updates last): one order for all three,
+  /* The bottom of Settings, the same in every block (Display, Start setup, the aGoldenHub card, Updates, Danger zone last): one order for all three,
      a card is moved only when it's really out of place, and changes the blocks make themselves never wake them up again
      (no endless re-placing, no flicker). Same code in the three blocks: whichever loads first defines it. */
   var AGB = window.agBottom || (window.agBottom = (function () {
-    var IDS = ["ag-setup-card", "ag-danger", "ag-upd"], OWN = "#ag-setup-card,#ag-danger,#ag-upd,#ag-lang-card";
+    var IDS = ["ag-setup-card", "ag-hubcard", "ag-upd", "ag-danger"], OWN = "#ag-setup-card,#ag-hubcard,#ag-upd,#ag-danger,#ag-lang-card";
+    // the app's Display card (text size, theme) comes right above them
+    function display(root) {
+      var H = ".sec,h3.set-h", d = root.querySelector("#textsize-slot,.agts,#ag-theme"); while (d && d.parentNode !== root) d = d.parentNode;
+      if (!d || d.matches(OWN)) return [];
+      if (d.matches(H) || d.querySelector(H)) return [d];                 // a card of its own
+      // a plain list: its title and every line up to the next title
+      var h = d.previousElementSibling; while (h && !h.matches(H)) { if (h.querySelector(H)) { h = null; break; } h = h.previousElementSibling; }
+      if (!h) return [d];
+      var out = [h], e = h.nextElementSibling; while (e && !e.matches(H) && !e.querySelector(H) && !e.matches(OWN)) { out.push(e); e = e.nextElementSibling; }
+      return out;
+    }
     function order(root) {
-      var els = IDS.map(function (id) { return document.getElementById(id); }).filter(function (e) { return e && e.parentNode === root; }), moved = 0;
+      var els = display(root).concat(IDS.map(function (id) { return document.getElementById(id); })).filter(function (e) { return e && e.parentNode === root; }), moved = 0;
       for (var i = els.length - 1; i >= 0; i--) {
         var next = i === els.length - 1 ? null : els[i + 1];
         if (next === null) { if (root.lastElementChild !== els[i]) { root.appendChild(els[i]); moved++; } }
@@ -1343,15 +1363,15 @@ async function showUpdateLog(){
       h: "Zone de danger", open: "Afficher", shut: "Masquer",
       why: "Pour remettre l'app à zéro ou la désinstaller sans autre programme. Chaque bouton s'appuie 3 fois, puis l'app demande encore une fois.",
       reset: "Réinitialiser l'app", resetW: "Remet tous les réglages comme au premier démarrage et efface ce que l'app garde (connexions, listes, historique). Vos fichiers enregistrés restent.",
-      un: "Désinstaller", unW: "Ferme l'app et la supprime de cet appareil. Vos réglages restent au cas où vous la réinstallez. Vos fichiers enregistrés restent.",
+      un: "Désinstaller", unW: "Ferme l'app et supprime ses réglages, ses programmes d'aide et son démarrage à l'ouverture de session, puis vous dit où est son .exe pour que vous le supprimiez. Vos fichiers enregistrés restent, sauf si vous cochez la case dans la fenêtre qui s'ouvre. Un dossier que vous avez choisi vous-même reste toujours.",
       unAll: "Désinstaller et effacer ses réglages", unAllW: "Comme Désinstaller, et efface aussi son dossier de réglages. Vos fichiers enregistrés restent.",
       unA: "Désinstaller", unAW: "Android demande de confirmer, puis supprime l'app et ce qu'elle garde. Vos fichiers enregistrés (Documents ou le dossier choisi) restent.",
       more: function (n) { return n === 1 ? "Appuyez encore 1 fois" : "Appuyez encore " + n + " fois"; }, fail: "Ça n'a pas marché : " }
     : {
       h: "Danger zone", open: "Show", shut: "Hide",
       why: "Reset the app or uninstall it without anything else installed. Press a button 3 times, then the app asks once more.",
-      reset: "Reset the app", resetW: "Every setting goes back to how it was on the first start, and what the app keeps (sign-ins, lists, history) is deleted. Files you saved stay.",
-      un: "Uninstall", unW: "Closes the app and deletes it from this device. Its settings stay in case you install it again. Files you saved stay.",
+      reset: "Reset the app", resetW: "Every setting goes back to how it was on the first start, and its Settings folder (sign-ins, lists, history) is emptied. Files you saved stay.",
+      un: "Uninstall", unW: "Closes the app and deletes its settings, its helpers and its start-at-sign-in entry, then tells you where its .exe is so you can delete it. Files you saved stay unless you tick the box in the pop-up. A folder you picked yourself always stays.",
       unAll: "Uninstall and delete its settings", unAllW: "Like Uninstall, and its settings folder is deleted too. Files you saved stay.",
       unA: "Uninstall", unAW: "Android asks you to confirm, then removes the app and what it keeps. Files you saved (Documents or the folder you picked) stay.",
       more: function (n) { return "Press " + n + " more time" + (n === 1 ? "" : "s"); }, fail: "That didn't work: " };
@@ -1367,6 +1387,7 @@ async function showUpdateLog(){
     return null;
   }
   function settingsRoot() {
+    var own = document.querySelector("[data-ag-secroot]"); if (own) return own;          // an app that names its own Settings area
     var u = document.getElementById("ag-upd"); if (u && u.parentNode) return u.parentNode;
     var s = document.getElementById("textsize-slot"), e;
     if (s && s.closest) { e = s.closest("section,[id^=tab-],[id^=page-],[id^=view-],[id$=Settings],[id$=settings],[id=settings],[id=set],.page,.view,.tabpage"); if (e && e !== document.body) return e; }
@@ -1438,13 +1459,24 @@ async function showUpdateLog(){
       });
     }, function () {});
   }
-  /* The bottom of Settings, the same in every block (Start setup, Danger zone, Updates last): one order for all three,
+  /* The bottom of Settings, the same in every block (Display, Start setup, the aGoldenHub card, Updates, Danger zone last): one order for all three,
      a card is moved only when it's really out of place, and changes the blocks make themselves never wake them up again
      (no endless re-placing, no flicker). Same code in the three blocks: whichever loads first defines it. */
   var AGB = window.agBottom || (window.agBottom = (function () {
-    var IDS = ["ag-setup-card", "ag-danger", "ag-upd"], OWN = "#ag-setup-card,#ag-danger,#ag-upd,#ag-lang-card";
+    var IDS = ["ag-setup-card", "ag-hubcard", "ag-upd", "ag-danger"], OWN = "#ag-setup-card,#ag-hubcard,#ag-upd,#ag-danger,#ag-lang-card";
+    // the app's Display card (text size, theme) comes right above them
+    function display(root) {
+      var H = ".sec,h3.set-h", d = root.querySelector("#textsize-slot,.agts,#ag-theme"); while (d && d.parentNode !== root) d = d.parentNode;
+      if (!d || d.matches(OWN)) return [];
+      if (d.matches(H) || d.querySelector(H)) return [d];                 // a card of its own
+      // a plain list: its title and every line up to the next title
+      var h = d.previousElementSibling; while (h && !h.matches(H)) { if (h.querySelector(H)) { h = null; break; } h = h.previousElementSibling; }
+      if (!h) return [d];
+      var out = [h], e = h.nextElementSibling; while (e && !e.matches(H) && !e.querySelector(H) && !e.matches(OWN)) { out.push(e); e = e.nextElementSibling; }
+      return out;
+    }
     function order(root) {
-      var els = IDS.map(function (id) { return document.getElementById(id); }).filter(function (e) { return e && e.parentNode === root; }), moved = 0;
+      var els = display(root).concat(IDS.map(function (id) { return document.getElementById(id); })).filter(function (e) { return e && e.parentNode === root; }), moved = 0;
       for (var i = els.length - 1; i >= 0; i--) {
         var next = i === els.length - 1 ? null : els[i + 1];
         if (next === null) { if (root.lastElementChild !== els[i]) { root.appendChild(els[i]); moved++; } }
@@ -1477,6 +1509,41 @@ async function showUpdateLog(){
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
 })();
 </script>
+<!-- aGolden pop-ups: the app's own questions and messages, in its own colours, never the browser's grey boxes.
+     agConfirm(text [, yes, no]) -> Promise<true|false>    agAlert(text) -> Promise    agPrompt(text, value) -> Promise<text|null>
+     Same block in every aGolden app. -->
+<script id="ag-pop">
+(function () {
+  if (window.agConfirm) return;
+  var FR = /^fr/i.test(document.documentElement.lang || "");
+  var css = "#agpop{position:fixed;inset:0;z-index:2147483640;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px}" +
+    "#agpop .agp-b{max-width:520px;width:100%;background:var(--panel,var(--card,#1c1f25));color:var(--text,var(--fg,#e8e6df));border:1px solid var(--gold,#e3b341);border-radius:6px;padding:18px 18px 14px;box-shadow:0 12px 40px rgba(0,0,0,.5);max-height:86vh;display:flex;flex-direction:column}" +
+    "#agpop .agp-t{white-space:pre-wrap;word-wrap:break-word;font-size:14px;line-height:1.5;margin:0 0 12px;overflow:auto}" +
+    "#agpop input{width:100%;box-sizing:border-box;margin:0 0 12px;padding:8px 10px;border-radius:3px;border:1px solid var(--line,#2c3038);background:var(--bg,var(--ink,#14161a));color:inherit;font:inherit}" +
+    "#agpop .agp-r{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}#agpop button{width:auto!important;margin:0!important}";
+  function open(text, kind, value, yes, no) {
+    return new Promise(function (done) {
+      if (!document.getElementById("agpop-css")) { var st = document.createElement("style"); st.id = "agpop-css"; st.textContent = css; document.head.appendChild(st); }
+      var o = document.createElement("div"); o.id = "agpop"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true");
+      var b = document.createElement("div"); b.className = "agp-b"; o.appendChild(b);
+      var t = document.createElement("div"); t.className = "agp-t"; t.textContent = String(text == null ? "" : text); b.appendChild(t);
+      var inp = null; if (kind === "prompt") { inp = document.createElement("input"); inp.type = "text"; inp.value = value == null ? "" : String(value); b.appendChild(inp); }
+      var r = document.createElement("div"); r.className = "agp-r"; b.appendChild(r);
+      var end = function (v) { o.remove(); document.removeEventListener("keydown", key, true); done(v); };
+      var ok = document.createElement("button"); ok.type = "button"; ok.className = "gold"; ok.textContent = yes || (kind === "alert" ? "OK" : FR ? (kind === "prompt" ? "OK" : "Oui") : (kind === "prompt" ? "OK" : "Yes"));
+      ok.onclick = function () { end(kind === "prompt" ? inp.value : true); };
+      if (kind !== "alert") { var c = document.createElement("button"); c.type = "button"; c.className = "ghost"; c.textContent = no || (FR ? "Annuler" : "Cancel"); c.onclick = function () { end(kind === "prompt" ? null : false); }; r.appendChild(c); }
+      r.appendChild(ok);
+      var key = function (e) { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); end(kind === "prompt" ? null : kind === "alert" ? undefined : false); } else if (e.key === "Enter" && (!inp || document.activeElement === inp)) { e.preventDefault(); ok.click(); } };
+      document.addEventListener("keydown", key, true);
+      document.body.appendChild(o); try { (inp || ok).focus(); if (inp) inp.select(); } catch (e) {}
+    });
+  }
+  window.agConfirm = function (text, yes, no) { return open(text, "confirm", null, yes, no); };
+  window.agAlert = function (text) { return open(text, "alert"); };
+  window.agPrompt = function (text, value) { return open(text, "prompt", value); };
+})();
+</script>
 <!-- aGolden Updates card: "Check for updates" and "Force update" always at the bottom of Settings, and the switch
      "Install right away when I press Check for updates". Same block in every aGolden app. -->
 <script id="ag-updcard">
@@ -1491,8 +1558,8 @@ async function showUpdateLog(){
   window.agUpdNow = nowOn;
   var APP = (document.querySelector("script[data-agname]") || { getAttribute: function () { return document.title; } }).getAttribute("data-agname") || document.title || "";
   var FR = /^fr/i.test(document.documentElement.lang || "");
-  var T = FR ? { now: "Installer tout de suite quand j'appuie sur Rechercher les mises à jour", nowWhy: "Activé : une nouvelle version trouvée par votre recherche s'installe aussitôt. Désactivé : l'app dit seulement ce qu'elle a trouvé et attend que vous appuyiez sur Mettre à jour.", h: "Mises à jour", chk: "Rechercher les mises à jour", force: "Forcer la mise à jour", sure: "Toucher encore pour réinstaller", why: "Forcer réinstalle la toute dernière version, même si c'est déjà celle-ci (utile quand une mise à jour est restée bloquée).", busy: "Un instant…", top: "La réponse s'affiche en haut de la fenêtre.", fail: "Ça n'a pas marché : " }
-                 : { now: "Install right away when I press Check for updates", nowWhy: "On: a new version found by a check you start yourself installs at once. Off: the app only says what it found and waits for you to press Update.", h: "Updates", chk: "Check for updates", force: "Force update", sure: "Tap again to reinstall it", why: "Force update downloads the newest version and installs it again, even when it's the one you have (handy when an update got stuck).", busy: "One moment…", top: "The answer shows at the top of the window.", fail: "That didn't work: " };
+  var T = FR ? { now: "Installer tout de suite quand j'appuie sur Rechercher les mises à jour", nowWhy: "Activé : une nouvelle version trouvée par votre recherche s'installe aussitôt. Désactivé : l'app dit seulement ce qu'elle a trouvé et attend que vous appuyiez sur Mettre à jour.", h: "Mises à jour", chk: "Rechercher les mises à jour", force: "Forcer la mise à jour", sure: "Toucher encore pour réinstaller", cmdH: "Une fenêtre d'invite de commandes va s'afficher quelques secondes", cmd1: "Pour installer la mise à jour, l'app lance l'invite de commandes de Windows : une petite fenêtre noire qui attend que l'app se ferme, met la nouvelle version à la place de l'ancien .exe, rouvre l'app et se ferme toute seule.", cmd2: "Rien d'autre n'y est lancé et rien n'est installé ailleurs. Ne la fermez pas pendant qu'elle travaille.", cmdYes: "Installer la mise à jour", cmdNo: "Pas maintenant", cancel: "Pas installée.", why: "Forcer réinstalle la toute dernière version, même si c'est déjà celle-ci (utile quand une mise à jour est restée bloquée). Windows : pendant qu'une mise à jour s'installe, une petite fenêtre noire d'invite de commandes peut s'afficher quelques secondes. C'est l'invite de commandes de Windows, lancée par l'app : elle attend que l'app se ferme, met la nouvelle version à la place de l'ancien .exe, rouvre l'app et se ferme toute seule.", busy: "Un instant…", top: "La réponse s'affiche en haut de la fenêtre.", fail: "Ça n'a pas marché : " }
+                 : { now: "Install right away when I press Check for updates", nowWhy: "On: a new version found by a check you start yourself installs at once. Off: the app only says what it found and waits for you to press Update.", h: "Updates", chk: "Check for updates", force: "Force update", sure: "Tap again to reinstall it", cmdH: "A command window will show for a few seconds", cmd1: "To install the update, the app starts Windows' own command prompt: a small black window that waits for the app to close, puts the new version in place of the old .exe, opens the app again, and closes by itself.", cmd2: "Nothing else runs in it, and nothing is installed anywhere else. Don't close it while it works.", cmdYes: "Install the update", cmdNo: "Not now", cancel: "Not installed.", why: "Force update downloads the newest version and installs it again, even when it's the one you have (handy when an update got stuck). Windows: while an update installs, a small black command window can show for a few seconds. It's Windows' own command prompt, started by the app: it waits for the app to close, puts the new version in place of the old .exe, opens the app again, and closes by itself.", busy: "One moment…", top: "The answer shows at the top of the window.", fail: "That didn't work: " };
   function has(n) { try { return typeof window[n] !== "undefined" || eval("typeof " + n + " !== 'undefined'"); } catch (e) { return false; } }
   function g(n) { try { return eval(n); } catch (e) { return undefined; } }       // the app's own top-level names (let/const included)
   function note(r) { return r && typeof r === "object" ? (r.note || r.message || (r.ok === false ? T.fail + (r.error || "") : "")) : typeof r === "string" ? r : ""; }
@@ -1535,15 +1602,44 @@ async function showUpdateLog(){
   /* "Install right away": installs what a check you started found (the newest version, like Force update without asking
      twice). window.agUpdInstall is what the shared top row calls after its own button finds an update. */
   var installing = false;
-  window.agUpdInstall = async function () { if (installing) return ""; installing = true; try { return await force(); } finally { installing = false; } };
+  window.agUpdInstall = async function () { if (installing) return ""; if (!(await cmdOk())) return T.cancel; installing = true; try { return await force(); } finally { installing = false; } };
+  /* Windows: before an update installs, an in-app pop-up says that a small command window will show for a few seconds
+     and what it does (every time). One answer covers the next half minute, so one update never asks twice. */
+  var okUntil = 0;
+  function cmdOk() {
+    if (!/Windows/i.test(navigator.userAgent) || /Android/i.test(navigator.userAgent) || Date.now() < okUntil) return Promise.resolve(true);
+    return new Promise(function (done) {
+      if (!document.getElementById("agcmd-css")) { var st = document.createElement("style"); st.id = "agcmd-css"; st.textContent = "#agcmd{position:fixed;inset:0;z-index:2147483600;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px}#agcmd .agcmd-b{max-width:520px;width:100%;background:var(--panel,var(--card,#1c1f25));color:var(--text,var(--fg,#e8e6df));border:1px solid var(--gold,#e3b341);border-radius:6px;padding:18px 18px 14px;box-shadow:0 12px 40px rgba(0,0,0,.5)}#agcmd h3{margin:0 0 8px;color:var(--gold,#e3b341);font-size:16px}#agcmd p{margin:0 0 10px;font-size:13.5px;line-height:1.5;opacity:.9}#agcmd .agcmd-r{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:6px}#agcmd button{width:auto!important;margin:0!important}"; document.head.appendChild(st); }
+      var o = document.createElement("div"); o.id = "agcmd"; o.setAttribute("role", "dialog");
+      o.innerHTML = '<div class="agcmd-b"><h3></h3><p class="agcmd-1"></p><p class="agcmd-2"></p><div class="agcmd-r"><button type="button" class="ghost agcmd-n"></button><button type="button" class="gold agcmd-y"></button></div></div>';
+      o.querySelector("h3").textContent = T.cmdH; o.querySelector(".agcmd-1").textContent = T.cmd1; o.querySelector(".agcmd-2").textContent = T.cmd2;
+      o.querySelector(".agcmd-n").textContent = T.cmdNo; o.querySelector(".agcmd-y").textContent = T.cmdYes;
+      var end = function (yes) { o.remove(); if (yes) okUntil = Date.now() + 30000; done(yes); };
+      o.querySelector(".agcmd-y").onclick = function () { end(true); }; o.querySelector(".agcmd-n").onclick = function () { end(false); };
+      o.addEventListener("keydown", function (e) { if (e.key === "Escape") end(false); });
+      document.body.appendChild(o); try { o.querySelector(".agcmd-y").focus(); } catch (e) {}
+    });
+  }
+  window.agCmdOk = cmdOk;
+  // the top row's own "Update to v…" button (and any other update button of the app's): the pop-up first
+  document.addEventListener("click", function (e) {
+    var b = e.target && e.target.closest && e.target.closest("button"); if (!b || b.closest("#agcmd") || Date.now() < okUntil) return;
+    var t = (b.getAttribute("data-agen") || b.textContent || "").replace(/\s+/g, " ").trim();
+    if (!/^(update to v|mettre à jour vers|update$|mettre à jour$)/i.test(t)) return;
+    if (b.getAttribute("data-k") && b.getAttribute("data-k") !== "hub") return;      // aGoldenHub updating another app: no command window
+    if (!/Windows/i.test(navigator.userAgent) || /Android/i.test(navigator.userAgent)) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    cmdOk().then(function (yes) { if (yes) b.click(); });
+  }, true);
   function hookCommon() {        // apps with the shared update code: its check, when you start it, is followed by the install
     if (!has("checkUpdates") || !has("installUpdate") || !has("updUI") || window.checkUpdates && window.checkUpdates.agNow) return;
     var orig = window.checkUpdates; if (typeof orig !== "function") return;
-    var w = async function (manual) { var r = await orig.apply(this, arguments); var U = g("updUI"); if (manual && nowOn() && U && U.availNow && !U.busy) await g("installUpdate")(); return r; };
+    var w = async function (manual) { var r = await orig.apply(this, arguments); var U = g("updUI"); if (manual && nowOn() && U && U.availNow && !U.busy && (await cmdOk())) await g("installUpdate")(); return r; };
     w.agNow = true; try { window.checkUpdates = w; } catch (e) {}
   }
   /* where Settings is: the page around the Text size row, or the usual names */
   function settingsRoot() {
+    var own = document.querySelector("[data-ag-secroot]"); if (own) return own;          // an app that names its own Settings area
     var s = document.getElementById("textsize-slot"), e;
     if (s && s.closest) { e = s.closest("section,[id^=tab-],[id^=page-],[id^=view-],[id$=Settings],[id$=settings],[id=settings],[id=set],.page,.view,.tabpage"); if (e && e !== document.body) return e; }
     var ids = ["tab-set", "tab-settings", "settings", "page-settings", "view-settings", "viewSettings", "set", "setPage", "pane-settings", "sec-settings"];
@@ -1574,19 +1670,30 @@ async function showUpdateLog(){
     };
     bf.onclick = async function () {
       if (!armed) { armed = setTimeout(function () { armed = 0; bf.textContent = T.force; }, 4000); bf.textContent = T.sure; return; }
-      clearTimeout(armed); armed = 0; bf.textContent = T.force; bf.disabled = true; say(T.busy);
+      clearTimeout(armed); armed = 0; bf.textContent = T.force; if (!(await cmdOk())) { say(T.cancel); return; } bf.disabled = true; say(T.busy);
       try { say(await force()); } catch (e) { say(T.fail + (e && e.message || e)); } bf.disabled = false;
     };
     return c;
   }
   function version() { var v = document.querySelector("#agname .agv"); return v && v.textContent ? (FR ? "Version installée : " : "You have ") + v.textContent : ""; }
-  /* The bottom of Settings, the same in every block (Start setup, Danger zone, Updates last): one order for all three,
+  /* The bottom of Settings, the same in every block (Display, Start setup, the aGoldenHub card, Updates, Danger zone last): one order for all three,
      a card is moved only when it's really out of place, and changes the blocks make themselves never wake them up again
      (no endless re-placing, no flicker). Same code in the three blocks: whichever loads first defines it. */
   var AGB = window.agBottom || (window.agBottom = (function () {
-    var IDS = ["ag-setup-card", "ag-danger", "ag-upd"], OWN = "#ag-setup-card,#ag-danger,#ag-upd,#ag-lang-card";
+    var IDS = ["ag-setup-card", "ag-hubcard", "ag-upd", "ag-danger"], OWN = "#ag-setup-card,#ag-hubcard,#ag-upd,#ag-danger,#ag-lang-card";
+    // the app's Display card (text size, theme) comes right above them
+    function display(root) {
+      var H = ".sec,h3.set-h", d = root.querySelector("#textsize-slot,.agts,#ag-theme"); while (d && d.parentNode !== root) d = d.parentNode;
+      if (!d || d.matches(OWN)) return [];
+      if (d.matches(H) || d.querySelector(H)) return [d];                 // a card of its own
+      // a plain list: its title and every line up to the next title
+      var h = d.previousElementSibling; while (h && !h.matches(H)) { if (h.querySelector(H)) { h = null; break; } h = h.previousElementSibling; }
+      if (!h) return [d];
+      var out = [h], e = h.nextElementSibling; while (e && !e.matches(H) && !e.querySelector(H) && !e.matches(OWN)) { out.push(e); e = e.nextElementSibling; }
+      return out;
+    }
     function order(root) {
-      var els = IDS.map(function (id) { return document.getElementById(id); }).filter(function (e) { return e && e.parentNode === root; }), moved = 0;
+      var els = display(root).concat(IDS.map(function (id) { return document.getElementById(id); })).filter(function (e) { return e && e.parentNode === root; }), moved = 0;
       for (var i = els.length - 1; i >= 0; i--) {
         var next = i === els.length - 1 ? null : els[i + 1];
         if (next === null) { if (root.lastElementChild !== els[i]) { root.appendChild(els[i]); moved++; } }
@@ -1619,6 +1726,134 @@ async function showUpdateLog(){
     AGB.order(root);      // always the last thing in Settings
   }
   function go() { hookCommon(); place(); var t = 0; new MutationObserver(function (ms) { if (t || AGB.own(ms)) return; t = setTimeout(function () { t = 0; place(); }, 200); }).observe(document.body, { childList: true, subtree: true }); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
+})();
+</script>
+<script id="ag-sections">
+(function () {
+  if (window.__agSections) return; window.__agSections = 1;
+  var KEY = "ag-sec-fold", HEAD = ".sec,h3.set-h,.ag-secroot>.card>h2,.ag-secroot>div:not(.card)>.card>h2,.ag-secroot>.card>h3,.ag-secroot>div:not(.card)>.card>h3,.ag-secroot>.card>h4,.ag-secroot>div:not(.card)>.card>h4,.ag-secroot>.card>b,.ag-secroot>div:not(.card)>.card>b,.ag-secroot>.card>strong,.ag-secroot>div:not(.card)>.card>strong", KIT = "#ag-upd,#ag-hubcard,#ag-setup-card,#ag-lang-card";
+  var css = ".ag-secroot .ag-sech{font-size:15px!important;font-weight:800!important;letter-spacing:.07em!important;text-transform:uppercase!important;color:var(--gold,#e3b341)!important;margin-top:0!important;margin-bottom:10px;cursor:pointer!important;user-select:none;display:flex!important;align-items:center;gap:8px}" +
+    ".ag-secroot .ag-sech::after{content:'';margin-left:auto;width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .15s;opacity:.8;flex:none}" +
+    ".ag-secroot .ag-sech[aria-expanded=false]::after{transform:rotate(-45deg)}" +
+    ".ag-secroot .ag-sech:focus-visible{outline:2px solid var(--gold,#e3b341);outline-offset:3px}" +
+    ".ag-secroot .ag-sech.ag-sec-mid{border-top:2px solid var(--line,#2c3038)!important;padding-top:16px!important;margin-top:20px!important}" +
+    ".ag-secroot>.card,.ag-secroot>section,.ag-secroot>.box,.ag-secroot>.ag-seccard,.ag-secroot>div:not(.card):not(.ag-seccard)>.card{border-color:rgba(227,179,65,.32)!important}" +
+    ".ag-secroot>#ag-upd.ag-seccard,.ag-secroot>#ag-hubcard.ag-seccard,.ag-secroot>#ag-setup-card.ag-seccard,.ag-secroot>#ag-lang-card.ag-seccard{border:1px solid rgba(227,179,65,.32)!important;border-radius:12px!important;padding:16px 18px!important;background:var(--card,var(--panel,#111318))!important;box-sizing:border-box!important}" +
+    ".ag-secroot>.ag-seccard{display:block;box-sizing:border-box;border:1px solid;border-radius:12px;background:var(--card,var(--panel,#111318));padding:16px 18px;margin:14px 0}" +
+    // the whole of Settings sits in one panel titled "Settings", its cards set apart by a gap
+    ".ag-secroot.ag-secpanel{border:1px solid var(--line,#2c3038)!important;border-radius:14px!important;padding:22px 22px 6px!important;background:rgba(127,127,127,.05);box-sizing:border-box}" +
+    ".ag-secroot .ag-sectitle{font-size:26px!important;font-weight:800!important;color:var(--gold,#e3b341)!important;margin:0 0 20px!important;padding:0!important;line-height:1.2;text-transform:none;letter-spacing:0}" +
+    ".ag-secroot>.card,.ag-secroot>.ag-seccard,.ag-secroot>section,.ag-secroot>div:not(.card):not(.ag-seccard)>.card,.ag-secroot>#ag-danger{margin:0 0 24px!important}" +
+    "@media (max-width:560px){.ag-secroot.ag-secpanel{padding:14px 12px 2px!important}.ag-secroot>.card,.ag-secroot>.ag-seccard,.ag-secroot>section,.ag-secroot>div:not(.card):not(.ag-seccard)>.card,.ag-secroot>#ag-danger{margin:0 0 16px!important}}" +
+    "html:not(.ag-sec-off) .ag-sec-folded{display:none!important}.ag-sec-empty{display:none!important}";
+  var folded = {}; try { folded = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) {}
+  var save = function () { try { localStorage.setItem(KEY, JSON.stringify(folded)); } catch (e) {} };
+  var keyOf = function (h) { return String(h.getAttribute("data-agen") || h.getAttribute("data-agsec") || h.textContent || "").replace(/\s+/g, " ").trim().toLowerCase(); };
+  function root() { var own = document.querySelector("[data-ag-secroot]"); if (own) return own; var u = document.getElementById("ag-upd"); return u && u.parentNode && u.parentNode !== document.body ? u.parentNode : null; }
+  // a bold word in the middle of a sentence is not a title: a title has no text right before or after it
+  var alone = function (e) { if (e.matches(".sec,h3.set-h") || /^H[234]$/.test(e.tagName)) return true; var a = e.previousSibling, b = e.nextSibling; return !(a && a.nodeType === 3 && a.nodeValue.trim()) && !(b && b.nodeType === 3 && b.nodeValue.trim()) && !e.closest("label,button,a,p"); };
+  var isHead = function (e) { return e && e.nodeType === 1 && e.matches(HEAD) && alone(e); };
+  var emptied = [];
+  var gone = function (c) { return c.classList.contains("ag-sec-empty") || c.tagName === "SCRIPT" || c.tagName === "STYLE"; };
+  function hideEmptied(r) { emptied.forEach(function (p) { if (p && p !== r && p.parentNode && ![].some.call(p.childNodes, function (c) { return c.nodeType === 1 ? !gone(c) : c.nodeType === 3 && c.nodeValue.trim(); })) p.classList.add("ag-sec-empty"); }); }
+  // what a title folds: what follows it up to the next title (or the end of its card)
+  function body(h) {
+    var out = [], e = h.nextElementSibling;
+    while (e && !isHead(e) && !(e.querySelector && [].some.call(e.querySelectorAll(HEAD), alone))) { out.push(e); e = e.nextElementSibling; }
+    return out;
+  }
+  function paint(h) {
+    var f = !!folded[keyOf(h)]; h.setAttribute("aria-expanded", f ? "false" : "true");
+    body(h).forEach(function (b) { b.classList.toggle("ag-sec-folded", f); });
+  }
+  function toggle(h) { var k = keyOf(h); if (folded[k]) delete folded[k]; else folded[k] = 1; save(); paint(h); }
+  var busy = false;
+  function run() {
+    var r = root(); if (!r) return;
+    busy = true;
+    try {
+      document.documentElement.classList.toggle("ag-sec-off", !!window.agSetupOpen);   // the start setup shows every group open
+      r.classList.add("ag-secroot");
+      // the outer panel and its "Settings" title (an app that already draws them keeps its own)
+      if (!r.hasAttribute("data-ag-secp")) {
+        r.setAttribute("data-ag-secp", "");
+        var cs = getComputedStyle(r); if (!(parseFloat(cs.borderTopWidth) > 0) && !r.hasAttribute("data-ag-nosecpanel")) r.classList.add("ag-secpanel");          // data-ag-nosecpanel: a page that is more than Settings
+      }
+      var own = r.hasAttribute("data-ag-nosecpanel") || [].some.call(r.querySelectorAll(":scope>h1,:scope>h2,:scope>*>h1,:scope>*>h2"), function (c) { return !c.classList.contains("ag-sectitle") && !c.closest(".card,.ag-seccard," + KIT) && !c.hidden && c.style.display !== "none"; });
+      var tt = r.querySelector(":scope>.ag-sectitle");
+      if (!own && !tt) { tt = document.createElement("h2"); tt.className = "ag-sectitle"; tt.setAttribute("data-ag-nosetup", ""); tt.textContent = "Settings"; r.insertBefore(tt, r.firstChild); }
+      else if (own && tt) tt.remove();
+      // the tray switches and the folder lines an app shows without a title of their own get a "Window" card
+      var tr = document.getElementById("trayRow");
+      if (tr && r.contains(tr) && !tr.closest("#ag-wincard")) {
+        var th = null, x = tr.previousElementSibling; while (x && !th) { if (isHead(x)) th = x; x = x.previousElementSibling; }
+        var inWin = (th && /^(window|fenêtre)$/i.test(keyOf(th))) || (tr.firstElementChild && tr.firstElementChild.classList.contains("card"));
+        if (!inWin) {
+          var host = tr; while (host.parentNode && host.parentNode !== r) host = host.parentNode;
+          var wc = document.getElementById("ag-wincard"); if (wc) wc.remove();
+          wc = document.createElement("div"); wc.id = "ag-wincard"; wc.className = "card ag-seccard"; wc.innerHTML = '<div class="sec" style="margin-top:0">Window</div>';
+          emptied.push(tr.parentNode);
+          wc.appendChild(tr); ["agFolderRow", "agAppDirRow"].forEach(function (id) { var e = document.getElementById(id); if (e) wc.appendChild(e); });
+          r.insertBefore(wc, host.parentNode === r ? host.nextSibling : null);
+        }
+      }
+      var hs = [].slice.call(r.querySelectorAll(HEAD)).filter(function (h) { return alone(h) && !h.closest("#ag-danger") && !h.closest(".ag-sec-empty"); });
+      // the same group twice (the app's own "Updates" and the Updates card): one group, in the card
+      var first = {};
+      hs.forEach(function (h) { var k = keyOf(h); if (!k) return; if (!first[k] || (h.closest(KIT) && !first[k].closest(KIT))) first[k] = h; });
+      hs.forEach(function (h) {
+        var k = keyOf(h), keep = first[k]; if (!keep || keep === h) return;
+        var into = keep, last = body(keep); last = last.length ? last[last.length - 1] : keep;
+        var mine = body(h), card = h.parentNode;
+        mine.forEach(function (b) { last.parentNode.insertBefore(b, last.nextSibling); last = b; });
+        h.classList.add("ag-sec-empty"); h.setAttribute("data-ag-merged", "");
+        if (card && card !== r && ![].some.call(card.children, function (c) { return !c.classList.contains("ag-sec-empty"); })) card.classList.add("ag-sec-empty");
+        void into;
+      });
+      // a line the app marks as an update setting (data-ag-upd-row) sits in the Updates card, below its buttons
+      var upd = document.getElementById("ag-upd"); if (upd) [].forEach.call(document.querySelectorAll("[data-ag-upd-row]"), function (e) { if (!upd.contains(e)) { emptied.push(e.parentNode); e.style.marginTop = "8px"; upd.appendChild(e); } });
+      // one card per group, like aGoldenHub: a group in a plain list gets a card of its own, and a second group inside
+      // a card moves to a card of its own just below it (same kind of card)
+      var cardClass = ""; [].some.call(r.children, function (c) { if (c.classList.contains("card") && !c.classList.contains("ag-seccard") && !c.matches(KIT + ",#ag-danger")) { cardClass = "card"; return true; } return false; });
+      if (!cardClass) [].forEach.call(r.querySelectorAll(KIT), function (c) { if (c.parentNode === r) c.classList.add("ag-seccard"); });
+      hs.forEach(function (h) {
+        if (h.classList.contains("ag-sec-empty") || h.closest(KIT)) return;
+        var p = h.parentNode, items = [h].concat(body(h)), box;
+        if (p === r) {
+          box = document.createElement("div"); box.className = "ag-seccard" + (cardClass ? " " + cardClass : "");
+          r.insertBefore(box, h); items.forEach(function (e) { box.appendChild(e); });
+        } else if (p.parentNode === r && p.firstElementChild !== h) {
+          box = document.createElement(p.tagName); box.className = p.className; box.classList.add("ag-secsplit");
+          emptied.push(p); r.insertBefore(box, p.nextSibling); items.forEach(function (e) { box.appendChild(e); });
+        }
+      });
+      hideEmptied(r);
+      hs.forEach(function (h) {
+        if (h.classList.contains("ag-sec-empty")) return;
+        if (!h.classList.contains("ag-sech")) {
+          h.classList.add("ag-sech"); h.setAttribute("role", "button"); h.tabIndex = 0;
+          h.addEventListener("click", function (e) { if (e.target.closest("a,button,input,select,label")) return; toggle(h); });
+          h.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(h); } });
+        }
+        // a title in the middle of a card or list gets a line above it
+        var p = h.previousElementSibling; while (p && (p.offsetParent === null && !p.classList.contains("ag-sec-folded"))) p = p.previousElementSibling;
+        h.classList.toggle("ag-sec-mid", !!p);
+        paint(h);
+      });
+    } finally { setTimeout(function () { busy = false; }, 0); }
+  }
+  function go() {
+    var st = document.createElement("style"); st.id = "ag-sections-css"; st.textContent = css; document.head.appendChild(st);
+    run();
+    var t = 0; new MutationObserver(function () { if (busy || t) return; t = setTimeout(function () { t = 0; run(); }, 250); }).observe(document.body, { childList: true, subtree: true });
+    document.addEventListener("ag-setup-screen", function () { setTimeout(run, 0); });
+    // a safety net for cards drawn while this block was busy: anything not dressed yet gets its turn
+    var needs = function () { var r = root(); if (!r) return false;
+      if (!r.querySelector(":scope>.card:not(.ag-seccard):not(#ag-upd):not(#ag-hubcard):not(#ag-setup-card):not(#ag-lang-card)") && r.querySelector(":scope>#ag-upd:not(.ag-seccard),:scope>#ag-hubcard:not(.ag-seccard),:scope>#ag-setup-card:not(.ag-seccard)")) return true;
+      return [].some.call(r.querySelectorAll(HEAD), function (h) { return !h.classList.contains("ag-sech") && !h.classList.contains("ag-sec-empty") && !h.closest("#ag-danger,.ag-sec-empty") && alone(h); }); };
+    setInterval(function () { var off = !!window.agSetupOpen; if (document.documentElement.classList.contains("ag-sec-off") !== off || (!busy && needs())) run(); }, 500);
+  }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
 })();
 </script>

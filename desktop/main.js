@@ -6,6 +6,7 @@
 require("./self").clean();
 const { app, BrowserWindow, WebContentsView, session, ipcMain, shell, Notification, Tray, Menu, dialog, nativeImage, safeStorage } = require("electron");
 require("electron").app.on("session-created", (s) => { try { s.setSpellCheckerEnabled(false); s.setSpellCheckerLanguages([]); } catch (e) {} });   // no spelling dictionary downloaded from Google when the app opens
+require("./home").setup();      // everything in C:\Users\<you>\aGolden\<app> (Settings, Files, bin), wherever the .exe is; the old settings folder is moved there once
 
 // Ctrl + / Ctrl - / Ctrl 0 change the text size (each aGolden page handles it), instead of Electron's own zoom
 app.on("web-contents-created", (_e, wc) => {
@@ -39,6 +40,13 @@ const CHECK_EVERY = 3 * 3600 * 1000;
 let token = "";
 try { token = JSON.parse(fs.readFileSync(path.join(__dirname, "update-config.json"), "utf8")).token || ""; } catch {}
 
+// started by "Move to its own folder" from the copy it replaces: wait (20 s at most) until that copy has closed, so it
+// isn't found "already open"; that copy's .exe is deleted once this one runs (cleanAfterMove)
+{
+  const i = process.argv.findIndex((x) => /^--wait-pid=\d+$/.test(x)), pid = i >= 0 ? Number(process.argv[i].slice(11)) : 0;
+  const nap = (ms) => { try { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms); } catch (e) { } };
+  for (let t = 0; pid && pid !== process.pid && t < 80; t++) { try { process.kill(pid, 0); } catch (e) { if (e.code !== "EPERM") break; } nap(250); }
+}
 if (!require("./single").claim(app, "aGoldenHub")) return;      // one copy at a time: a second one offers to show or force-close the open one
 app.setAppUserModelId("ca.sirgoldentaco.agoldenhub.public");
 
@@ -88,12 +96,15 @@ function installRoot(make) {
     try { if (fs.statSync(c).isDirectory()) { fs.accessSync(c, fs.constants.W_OK); rootOk = true; } } catch (e) { rootOk = e.code === "ENOENT" ? null : false; }
     if (rootOk === null && make) { try { fs.mkdirSync(c); fs.accessSync(c, fs.constants.W_OK); rootOk = true; } catch { rootOk = false; } }
   }
-  return rootOk === false ? LEGACY() : c;
+  return rootOk === false ? path.join(app.getPath("documents"), "aGolden") : c;      // never the hidden Programs folder
 }
 const legacyPath = (a) => LNX || a.win.service ? "" : path.join(LEGACY(), a.win.folder, a.win.exe);
 const cRootPath = (a) => LNX || a.win.service ? "" : path.join(C_ROOT(), a.win.folder, a.win.exe);      // installed in C:\aGolden before
+// a new install goes in the app's own folder, C:\Users\<you>\aGolden\<app> (the same folder where the app keeps its
+// Settings, Files and bin); one already installed is updated where it is
 const defaultPath = (a) => LNX ? path.join(lnx.APPS_DIR, a.win.exe) : a.win.service ? path.join(process.env.ProgramFiles || "C:\\Program Files", a.win.folder, a.win.exe)
-  : path.join(installRoot(), a.win.folder, a.win.exe);
+  : path.join(installRoot(), a.name, a.win.exe);
+const prevPath = (a) => LNX || a.win.service || a.win.folder === a.name ? "" : path.join(installRoot(), a.win.folder, a.win.exe);      // where it went before
 
 /** Where is this app's exe on this PC? The place you picked, the usual place, or Desktop / Downloads / Documents
  *  (and their folders one level down). Those three folders used to be listed again for every app on every refresh,
@@ -124,7 +135,7 @@ const fileSig = (p) => { try { const st = fs.statSync(p); return st.size + ":" +
 const isFile = async (p) => { try { return !!p && (await fs.promises.stat(p)).isFile(); } catch { return false; } };
 async function findExeAsync(a) {
   if (a.key === "hub" && selfExe) return selfExe;
-  for (const p of [D.paths[a.key], defaultPath(a), cRootPath(a), legacyPath(a)]) if (await isFile(p) && !isOld(a, p)) return p;
+  for (const p of [D.paths[a.key], defaultPath(a), prevPath(a), cRootPath(a), legacyPath(a)]) if (await isFile(p) && !isOld(a, p)) return p;
   const m = await scanFolders(), p = m[a.win.exe.toLowerCase()];
   if (p && (await isFile(p))) return p;
   return "";
@@ -132,7 +143,7 @@ async function findExeAsync(a) {
 /** Same, without waiting (install / open / uninstall): the picked or usual place, else what the last scan found. */
 function findExe(a) {
   if (a.key === "hub" && selfExe) return selfExe;
-  for (const p of [D.paths[a.key], defaultPath(a), cRootPath(a), legacyPath(a), scan.map && scan.map[a.win.exe.toLowerCase()]]) { try { if (p && !isOld(a, p) && fs.statSync(p).isFile()) return p; } catch {} }
+  for (const p of [D.paths[a.key], defaultPath(a), prevPath(a), cRootPath(a), legacyPath(a), scan.map && scan.map[a.win.exe.toLowerCase()]]) { try { if (p && !isOld(a, p) && fs.statSync(p).isFile()) return p; } catch {} }
   return "";
 }
 
@@ -169,7 +180,7 @@ function procNames(fresh) {
   return procsBusy;
 }
 const ADMIN_CAN = require("./admincan"), adminCan = (k) => (Array.isArray(ADMIN_CAN[k]) ? ADMIN_CAN[k] : []);     // what an app can do only as administrator
-const NOT_ELECTRON = new Set(["flipfuse"]);     // these don't answer a second launch by showing themselves
+const NOT_ELECTRON = new Set([]);     // these don't answer a second launch by showing themselves
 const exeBase = (exeName) => String(exeName || "").toLowerCase().replace(/\.(exe|appimage)$/, "");
 
 /** The version number stamped into each exe file. Kept per file (path + size + date), so the helper is only asked when
@@ -267,7 +278,7 @@ async function statusNow(fresh) {
     }
     return { key: a.key, name: a.name, icon: a.icon, desc: a.desc, repo: a.repo, platforms: a.win && a.android ? "both" : a.win ? "windows" : "android", onlyOn: a.on.length ? a.on.join(" and ") + " only" : "",
       here: !!a.win, installed: !!p, path: p, version: tidy(version), latest: a.source === "self" ? "" : L.version || "", latestError: L.error || "",
-      selfUpdates: a.source === "self", installUrl: a.installUrl || "", installHint: a.installHint || "", fixedPlace: !!(a.win && a.win.service) || a.key === "hub", service: !!(a.win && a.win.service), use: useScore(a.key), last: a.win && a.key !== "hub" ? Math.round(lastUsed(a)) : 0, running: run.has(a.key), admin: !LNX && !!(D.admin && D.admin[a.key]) && adminCan(a.key).length > 0, adminCan: LNX ? [] : adminCan(a.key) };
+      selfUpdates: a.source === "self", installUrl: a.installUrl || "", installHint: a.installHint || "", fixedPlace: !!(a.win && a.win.service) || a.key === "hub", homeDir: !LNX && a.win && !a.win.service && (a.key !== "hub" || selfExe) ? path.dirname(defaultPath(a)) : "", service: !!(a.win && a.win.service), use: useScore(a.key), last: a.win && a.key !== "hub" ? Math.round(lastUsed(a)) : 0, running: run.has(a.key), admin: !LNX && !!(D.admin && D.admin[a.key]) && adminCan(a.key).length > 0, adminCan: LNX ? [] : adminCan(a.key) };
   });
   lastApps = apps; setImmediate(() => { try { trayMenu(); } catch {} });
   return { platform: LNX ? "linux" : "windows", menu: !!D.menu, installDir: LNX ? "" : installRoot(), installCustom: !!D.installDir, installDefault: DEFAULT_ROOT(), version: app.getVersion(), hasToken: !!token, notify: D.notify, useTrack: D.useTrack, shortcut: D.shortcut, startup: D.startup, checkedAt: D.checkedAt, extras: EXTRAS, apps };
@@ -474,9 +485,32 @@ async function install(key, all) {
   try { const r = await installCore(key, all); ulog(key + ": done in " + Math.round((Date.now() - t0) / 1000) + " s · " + ((r && r.note) || "")); return r; }
   catch (e) { ulog(key + ": FAILED after " + Math.round((Date.now() - t0) / 1000) + " s · " + (e && e.message || e)); throw e; }
 }
+/* A new install (Windows): asks where the .exe goes, C:\Users\<you>\aGolden\<app>\<app>.exe by default (Choose another
+   folder… to put it anywhere else), and offers a shortcut on the desktop (off until you tick it). An app already on
+   this PC is updated where it is, never moved. */
+async function askWhere(a) {
+  const { dialog } = require("electron");
+  let target = defaultPath(a);
+  for (;;) {
+    const r = await require("./agdialog").box(win, { type: "question", noLink: true, title: "Install " + a.name, message: "Install " + a.name + "?",
+      detail: "It goes in:\n" + target + "\n\nIt runs from there; you can move the .exe later and it keeps working. Its settings and files are kept in " + path.join(installRoot(), a.name) + ".",
+      buttons: ["Install", "Choose another folder…", "Cancel"], defaultId: 0, cancelId: 2, checkboxLabel: "Put a shortcut on my desktop", checkboxChecked: !!D.desktopLnk });
+    if (r.response === 2) return null;
+    D.desktopLnk = !!r.checkboxChecked; save();
+    if (r.response === 0) return { target, desktop: !!r.checkboxChecked };
+    const p = await dialog.showOpenDialog(win, { title: "Where should " + a.name + " go?", defaultPath: path.dirname(target), properties: ["openDirectory", "createDirectory"] });
+    if (!p.canceled && p.filePaths[0]) target = path.join(p.filePaths[0], a.win.exe);
+  }
+}
+function desktopShortcut(a, target) {
+  try { shell.writeShortcutLink(path.join(app.getPath("desktop"), a.name.replace(/[<>:"/\\|?*]/g, "") + ".lnk"), "create", { target, cwd: path.dirname(target), description: a.name }); } catch {}
+}
 async function installCore(key, all) {
   const a = APPS.find((x) => x.key === key);
   if (!a || !a.win) throw new Error("There's no " + OSN + " version of that app.");
+  let picked = null;
+  if (!LNX && !a.win.service && key !== "hub" && !findExe(a)) { picked = await askWhere(a); if (!picked) return { note: a.name + " wasn't installed." }; }
+  if (picked && D.admin) delete D.admin[key];      // a new install starts without "Run as administrator" (one left from before an uninstall included)
   // aGoldenTimer saves its timers with their end times, so it's closed and reopened like the others: they carry on.
   // It's first asked to close the normal way, so it saves the very last change, then ended if it's still there.
   let gentlyClosed = false;
@@ -519,11 +553,11 @@ async function installCore(key, all) {
     setTimeout(() => app.quit(), 400);
     return { note: "aGoldenHub restarts with the new version in a few seconds." };
   }
-  const found = findExe(a), moving = isOld(a, found);
+  const found = findExe(a), moving = false;      // a copy under an old name is updated where it is: never moved
   // a zipped app replaces a whole folder: only one that already holds that app's folder (its resources beside the exe),
   // never the folder a single-file copy was sitting in (Downloads, the desktop): that one goes to %LOCALAPPDATA%\Programs
   const existing = moving ? "" : zipped && found && !fs.existsSync(path.join(path.dirname(found), "resources")) && path.basename(path.dirname(found)).toLowerCase() !== a.win.folder.toLowerCase() ? "" : found;
-  const target = existing || defaultPath(a);
+  const target = existing || (picked && picked.target) || defaultPath(a);
   // close the app if it's open (force, so it can't hold the file), and reopen it afterwards
   const running = found ? path.basename(found) : a.win.exe;
   const wasRunning = (found ? await closeApp(running) : false) || gentlyClosed;
@@ -559,6 +593,7 @@ async function installCore(key, all) {
   try { const st = fs.statSync(target); ulog(key + ": " + target + " is now " + st.size + " bytes, changed " + new Date(st.mtimeMs).toISOString()); } catch (e) { ulog(key + ": can't read the new file: " + e.message); }
   if (wasRunning) { try { if (LNX) lnx.launch(target); else spawn(target, [], { cwd: path.dirname(target), detached: true, stdio: "ignore" }).unref(); } catch {} }
   if ((!existing && D.shortcut) || LNX) startMenuShortcut(a, target);          // Windows: only when "Add a Start-menu shortcut when installing an app" is on (Linux: only when "Add apps to the app menu" is on, checked inside)
+  if (!existing && picked && picked.desktop) desktopShortcut(a, target);
   return { note: existing ? `${a.name} is updated to ${tidy(L.version)}.` + (wasRunning ? " It was open, so it was closed and reopened." : "")
                           : LNX ? `${a.name} is installed in ${target}` + (D.menu ? " and added to your app menu." : ". Open it from here, or turn on \"Add apps to the app menu\" in Settings.")
                           : `${a.name} is installed.` + (D.shortcut ? " It's in your Start menu." : " Open it from here with Open.") };
@@ -572,19 +607,35 @@ async function runningKeys() {
   const names = await procNames();
   return APPS.filter((a) => a.win && a.key !== "hub" && (names.has(exeBase(a.win.exe)))).map((a) => a.key);
 }
+// the files you saved with an app in its own Files folder (<aGolden>\<app>\Files): how many and how big
+function savedFiles(home) {
+  const d = path.join(home, "Files"); let n = 0, bytes = 0;
+  (function walk(p) { let es = []; try { es = fs.readdirSync(p, { withFileTypes: true }); } catch { return; }
+    for (const e of es) { const q = path.join(p, e.name); if (e.isDirectory()) walk(q); else if (e.isFile()) { n++; try { bytes += fs.statSync(q).size; } catch {} } } })(d);
+  return { dir: d, n, size: bytes >= 1073741824 ? (bytes / 1073741824).toFixed(1) + " GB" : bytes >= 1048576 ? (bytes / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(bytes / 1024)) + " KB" };
+}
+// Uninstall: its settings, helpers and everything else it keeps go; the files you saved (its Files folder) stay unless
+// you tick the box; a folder you picked yourself always stays. The app's own folder goes only if it ends up empty.
+function wipeHome(home, alsoFiles, old) {
+  let es = []; try { es = fs.readdirSync(home, { withFileTypes: true }); } catch {}
+  for (const e of es) { if (e.name.toLowerCase() === "files" && !alsoFiles) continue; try { fs.rmSync(path.join(home, e.name), { recursive: true, force: true }); } catch {} }
+  try { fs.rmdirSync(home); } catch {}
+  for (const d of old) { try { fs.rmSync(d, { recursive: true, force: true }); } catch {} }
+}
 async function uninstall(key) {
   const a = APPS.find((x) => x.key === key);
   if (!a || !a.win || key === "hub") throw new Error("That can't be uninstalled from here.");
   const exe = findExe(a);
   if (!exe) throw new Error(a.name + " isn't installed on this " + (LNX ? "computer" : "PC") + ".");
   if (LNX) return uninstallLinux(a, exe);
-  const dataDirs = [path.join(app.getPath("appData"), a.win.data || a.name)];
-  const hasData = dataDirs.some((d) => { try { return fs.statSync(d).isDirectory(); } catch { return false; } });
+  const dataDirs = [path.join(installRoot(), a.name), path.join(app.getPath("appData"), a.win.data || a.name)];
+  const saved = savedFiles(dataDirs[0]);
   const extra = key === "flipfuse" ? "\n\nA timer that's running stops." : "";
-  const r = await dialog.showMessageBox(win, { type: "warning", title: "Uninstall " + a.name, noLink: true, defaultId: 1, cancelId: 1,
+  const r = await require("./agdialog").box(win, { type: "warning", title: "Uninstall " + a.name, noLink: true, defaultId: 1, cancelId: 1,
     message: "Uninstall " + a.name + " from this PC?",
-    detail: "It's closed if it's open, removed from the Start menu and from starting with Windows, and " + exe + " is deleted." + extra + (fs.existsSync(path.join(path.dirname(exe), "Files")) ? "\n\nWhat you saved with it stays, in " + path.join(path.dirname(exe), "Files") + "." : "") + "\n\nYou can install it again from aGoldenHub any time.",
-    checkboxLabel: hasData ? "Also delete its settings and saved data" : undefined, checkboxChecked: false,
+    detail: "It's closed if it's open, removed from the Start menu, the desktop and from starting with Windows, and these are deleted:\n" + exe + "\n" + path.join(dataDirs[0], "Settings") + "  (its settings)\n" + path.join(dataDirs[0], "bin") + "  (its helpers)" + extra +
+      "\n\nThese stay:\n" + (saved.n ? saved.dir + "  (" + saved.n + " saved files, " + saved.size + "; tick the box below to delete them too)\n" : "") + "A folder you picked yourself for its files.\n\nYou can install it again from aGoldenHub any time.",
+    checkboxLabel: saved.n ? "Also delete my saved files (" + saved.n + " files, " + saved.size + ")" : undefined, checkboxChecked: false,
     buttons: ["Uninstall", "Cancel"] });
   if (r.response !== 0) return { cancelled: true };
   progress(key, 100, "Uninstalling " + a.name + "…");
@@ -597,8 +648,9 @@ async function uninstall(key) {
     let left = names.length; if (!left) return res();
     for (const n of names) execFile("reg.exe", ["delete", "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run", "/v", n, "/f"], { windowsHide: true, timeout: 15000 }, () => { if (--left === 0) res(); });
   }));
-  // the Start menu shortcut
+  // the Start menu and desktop shortcuts
   try { fs.unlinkSync(path.join(app.getPath("appData"), "Microsoft", "Windows", "Start Menu", "Programs", "aGolden", a.name.replace(/[<>:"/\\|?*]/g, "") + ".lnk")); } catch {}
+  try { const l = path.join(app.getPath("desktop"), a.name.replace(/[<>:"/\\|?*]/g, "") + ".lnk"); if (path.resolve(shell.readShortcutLink(l).target).toLowerCase() === path.resolve(exe).toLowerCase()) fs.unlinkSync(l); } catch {}
   // the exe (Windows can take a moment to let go of a closed one)
   let gone = false;
   for (let i = 0; i < 20 && !gone; i++) {
@@ -613,21 +665,22 @@ async function uninstall(key) {
     for (const n of list) if (n.toLowerCase() !== "files") { try { fs.rmSync(path.join(dir, n), { recursive: true, force: true }); } catch {} }
     try { fs.rmdirSync(dir); } catch {}
   }
-  if (r.checkboxChecked) for (const d of dataDirs) { try { fs.rmSync(d, { recursive: true, force: true }); } catch {} }
-  delete D.paths[key]; delete D.installedVer[key]; delete D.notified[key]; save(); exeMap = null;
-  return { note: a.name + " is uninstalled" + (r.checkboxChecked ? ", with its settings and data." : ". Its settings are kept in case you install it again.") };
+  wipeHome(dataDirs[0], !!r.checkboxChecked, dataDirs.slice(1));
+  delete D.paths[key]; delete D.installedVer[key]; delete D.notified[key]; if (D.admin) delete D.admin[key]; save(); exeMap = null;      // "Run as administrator" goes with it
+  return { note: a.name + " is uninstalled" + (r.checkboxChecked || !saved.n ? "." : ". Your saved files stay in " + saved.dir + ".") };
 }
 
 /* Linux: closes it, takes it out of the app menu and out of starting when you sign in, deletes its AppImage, and, if
    asked (the box starts unticked), its settings and saved data in ~/.config (aGoldenTimer: ~/.local/share). */
 async function uninstallLinux(a, exe) {
   const key = a.key;
-  const dataDirs = [...new Set([a.win.data, a.win.folder].filter(Boolean))].map((d) => path.join(a.win.home === "share" ? lnx.DATA_HOME : app.getPath("appData"), d));
-  const hasData = dataDirs.some((d) => { try { return fs.statSync(d).isDirectory(); } catch { return false; } });
-  const r = await dialog.showMessageBox(win, { type: "warning", title: "Uninstall " + a.name, noLink: true, defaultId: 1, cancelId: 1,
+  const dataDirs = [path.join(os.homedir(), "aGolden", a.name)].concat([...new Set([a.win.data, a.win.folder].filter(Boolean))].map((d) => path.join(a.win.home === "share" ? lnx.DATA_HOME : app.getPath("appData"), d)));
+  const saved = savedFiles(dataDirs[0]);
+  const r = await require("./agdialog").box(win, { type: "warning", title: "Uninstall " + a.name, noLink: true, defaultId: 1, cancelId: 1,
     message: "Uninstall " + a.name + " from this computer?",
-    detail: "It's closed if it's open, removed from the app menu and from starting when you sign in, and " + exe + " is deleted." + (key === "flipfuse" ? "\n\nA timer that's running stops." : "") + "\n\nYou can install it again from aGoldenHub any time.",
-    checkboxLabel: hasData ? "Also delete its settings and saved data" : undefined, checkboxChecked: false,
+    detail: "It's closed if it's open, removed from the app menu and from starting when you sign in, and these are deleted:\n" + exe + "\n" + path.join(dataDirs[0], "Settings") + "  (its settings)" + (key === "flipfuse" ? "\n\nA timer that's running stops." : "") +
+      "\n\nThese stay:\n" + (saved.n ? saved.dir + "  (" + saved.n + " saved files, " + saved.size + "; tick the box below to delete them too)\n" : "") + "A folder you picked yourself for its files.\n\nYou can install it again from aGoldenHub any time.",
+    checkboxLabel: saved.n ? "Also delete my saved files (" + saved.n + " files, " + saved.size + ")" : undefined, checkboxChecked: false,
     buttons: ["Uninstall", "Cancel"] });
   if (r.response !== 0) return { cancelled: true };
   progress(key, 100, "Uninstalling " + a.name + "…");
@@ -635,9 +688,9 @@ async function uninstallLinux(a, exe) {
   lnx.autostartRemoveFor(exe);
   lnx.menuRemove(exe);
   try { fs.unlinkSync(exe); } catch (e) { if (e.code !== "ENOENT") throw new Error("Couldn't delete " + exe + " (" + (e.code || e.message) + ")."); }
-  if (r.checkboxChecked) for (const d of dataDirs) { try { fs.rmSync(d, { recursive: true, force: true }); } catch {} }
-  delete D.paths[key]; delete D.installedVer[key]; delete D.notified[key]; save(); exeMap = null;
-  return { note: a.name + " is uninstalled" + (r.checkboxChecked ? ", with its settings and data." : ". Its settings are kept in case you install it again.") };
+  wipeHome(dataDirs[0], !!r.checkboxChecked, dataDirs.slice(1));
+  delete D.paths[key]; delete D.installedVer[key]; delete D.notified[key]; if (D.admin) delete D.admin[key]; save(); exeMap = null;      // "Run as administrator" goes with it
+  return { note: a.name + " is uninstalled" + (r.checkboxChecked || !saved.n ? "." : ". Your saved files stay in " + saved.dir + ".") };
 }
 
 /* ------------------------------------------------------------------ watching for updates */
@@ -718,6 +771,26 @@ const calls = {
     }
     const err = await shell.openPath(d); if (err) throw new Error(err); return {};
   },
+  // "Move to its own folder": only when you press it (nothing moves an .exe by itself). The .exe goes to
+  // C:\Users\<you>\aGolden\<app>\, its shortcuts and "start with Windows" follow, and its old folder goes if it's empty.
+  moveHome: async (a) => {
+    const x = APPS.find((y) => y.key === a.key); if (!x || !x.win || x.win.service || LNX) return {};
+    if (x.key === "hub") return moveHubHome(x);
+    const from = findExe(x), to = defaultPath(x); if (!from || path.resolve(from).toLowerCase() === path.resolve(to).toLowerCase()) return {};
+    const r = await require("./agdialog").box(win, { type: "question", noLink: true, title: "Move " + x.name, message: "Move " + x.name + " to its own folder?",
+      detail: "From:\n" + from + "\nTo:\n" + to + "\n\nIt's closed if it's open, and its shortcuts and \"start with Windows\" follow it. Its settings and files don't move (they're already in " + path.dirname(to) + ").", buttons: ["Move it", "Cancel"], defaultId: 0, cancelId: 1 });
+    if (r.response !== 0) return {};
+    const was = await isRunning(path.basename(from)); if (was) await closeGently(path.basename(from));
+    fs.mkdirSync(path.dirname(to), { recursive: true });
+    let ok = false; for (let i = 0; i < 20 && !ok; i++) { try { fs.copyFileSync(from, to); ok = true; } catch { await new Promise((res) => setTimeout(res, 500)); } }
+    if (!ok) throw new Error("Couldn't copy " + path.basename(from) + " (Windows still has it open). Close it and try again.");
+    await retargetRun(from, to); retargetShortcuts(from, to, x);
+    let gone = false; for (let i = 0; i < 20 && !gone; i++) { try { fs.unlinkSync(from); gone = true; } catch (e) { if (e.code === "ENOENT") gone = true; else await new Promise((res) => setTimeout(res, 500)); } }
+    try { const d = path.dirname(from); if (/^agolden/i.test(path.basename(d)) && !fs.readdirSync(d).length) fs.rmdirSync(d); } catch {}
+    D.paths[x.key] = to; if (D.installedVer[x.key]) D.installedVer[x.key].path = to; save(); exeMap = null;
+    if (was) { try { spawn(to, [], { cwd: path.dirname(to), detached: true, stdio: "ignore" }).unref(); } catch {} }
+    return { note: x.name + " is now in " + path.dirname(to) + "." + (gone ? "" : " The old copy couldn't be deleted yet: " + from) };
+  },
   locate: async (a) => {
     const x = APPS.find((y) => y.key === a.key);
     const r = await dialog.showOpenDialog(win, { title: `Where is ${x.win.exe}?`, properties: ["openFile"], filters: [{ name: "Programs", extensions: [LNX ? "AppImage" : "exe"] }] });
@@ -771,7 +844,7 @@ calls.stop = async (a) => {
   if (!(await isRunning(exeOf(x)))) return { note: x.name + " isn't running." };
   await askClose(exeOf(x));
   for (let i = 0; i < 12; i++) { await new Promise((r) => setTimeout(r, 500)); if (!(await isRunning(exeOf(x)))) return { note: x.name + " was stopped." }; }
-  const r = await dialog.showMessageBox(win, { type: "warning", title: "Stop " + x.name, noLink: true, defaultId: 1, cancelId: 1,
+  const r = await require("./agdialog").box(win, { type: "warning", title: "Stop " + x.name, noLink: true, defaultId: 1, cancelId: 1,
     message: x.name + " is still running. Force close it?",
     detail: "It didn't close by itself (it may have only gone to the tray, next to the clock: quit it from there to close it the normal way). " + forceNote(x),
     buttons: ["Force close", "Leave it running"] });
@@ -785,7 +858,7 @@ calls.forceClose = async (a) => {
   if (!x || !x.win || x.key === "hub") throw new Error("That can't be force closed from here.");
   if (x.win.service) throw new Error(x.name + " runs as a Windows service: stop it from its own window.");
   if (!(await isRunning(exeOf(x)))) return { note: x.name + " isn't running." };
-  const r = await dialog.showMessageBox(win, { type: "warning", title: "Force close " + x.name, noLink: true, defaultId: 1, cancelId: 1,
+  const r = await require("./agdialog").box(win, { type: "warning", title: "Force close " + x.name, noLink: true, defaultId: 1, cancelId: 1,
     message: "Force close " + x.name + "?",
     detail: forceNote(x),
     buttons: ["Force close", "Cancel"] });
