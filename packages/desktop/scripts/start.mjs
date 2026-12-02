@@ -40,5 +40,10 @@ if (argv1 && realpathSync(argv1) === fileURLToPath(import.meta.url)) {
 		console.error('usage: agoldenhub-start <app>   (an apps/<app> folder, e.g. app-store)');
 		process.exit(2);
 	}
-	process.exit(startDesktop(app));
+	try {
+		process.exit(startDesktop(app));
+	} catch (e) {
+		console.error(e instanceof Error ? e.message : String(e));
+		process.exit(2);
+	}
 }

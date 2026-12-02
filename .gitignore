@@ -5,3 +5,4 @@ dist/
 *.apk
 *.exe
 .envrc
+.claude/skills/create-agolden-app/evals

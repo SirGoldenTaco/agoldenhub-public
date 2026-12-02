@@ -98,7 +98,7 @@ npx turbo run build --filter=@agoldenhub/types...      # types and everything th
 npx turbo gen app                                     # interactive: asks name, then product title
 npx turbo gen app --args golden-notes aGoldenNotes    # non-interactive (use this as an agent): answers in prompt order
 npx turbo run build typecheck lint --filter='./apps/golden-notes/*'   # check the new workspaces
-npx turbo run start --filter=@agoldenhub/golden-notes-linux-appimage # see the window
+npx agoldenhub-start golden-notes                     # see the window (this system's shell: -windows or -linux-appimage)
 ```
 
 - `name`: kebab-case folder and package name (`@agoldenhub/<name>-svelte-app`, `-windows`, `-linux-appimage`, `-android`); the Java package and app id use it without dashes (`com.agolden.goldennotes`). `title`: product name for window, `.exe` and AppImage (default: PascalCase of `name`).

@@ -25,7 +25,7 @@ A `devDependency` on a workspace exists only to order the builds: `^build` means
 | `build`                            | `^build`                                   |         yes         | outputs `build/**`, `out/**`, `page/**`, `dist/**` are restored on a cache hit                                                                                                                                   |
 | `dev`                              | `^build`                                   |         no          | persistent (the Vite dev server); the root `npm run dev` filters it to `@agoldenhub/app-store-svelte-app`                                                                                                        |
 | `dist`                             | `build`                                    |         no          | the same workspace's `build` first; passes `CSC_*` (electron-builder code signing) through. The root `dist` / `dist:linux` filter it to `@agoldenhub/app-store-windows` / `@agoldenhub/app-store-linux-appimage` |
-| `start`                            | `build`                                    |         no          | persistent (`electron .`); the root `npm start` ([scripts/start.mjs](../scripts/start.mjs)) filters it to this system's desktop app                                                                              |
+| `start`                            | `build`                                    |         no          | persistent (`electron .`); the root `npm start` (`agoldenhub-start app-store`, a bin of [@agoldenhub/desktop](../packages/desktop/README.md#commands)) filters it to this system's desktop app                   |
 | `apk`                              | `^build`                                   |         no          | `GITHUB_RUN_NUMBER` and `UPDATE_TOKEN` are hashed inputs; `JAVA_HOME`, `ANDROID_*`, `GRADLE_*`, `KS_*` are passed through                                                                                        |
 | `test`, `typecheck`, `lint`        | `^build`                                   |         yes         | no outputs (only logs are cached); `^build` so imports of `@agoldenhub/types` resolve to a built `dist/`                                                                                                         |
 | `sync`                             | none                                       |         no          | `@agoldenhub/app-store-svelte-app` only: `svelte-kit sync`, which generates the `$app/tsconfig` its tsconfig extends                                                                                             |
@@ -64,7 +64,7 @@ Lint enforces this: `turbo/no-undeclared-env-vars` ([eslint-config](../packages/
 
 The cache is local (`.turbo/` in each workspace and the root, git-ignored). A task re-runs when its workspace's files, its dependencies' outputs, or its hashed `env` change. If a build output looks stale, `npx turbo run build --force` ignores the cache.
 
-The root `npm run typecheck` also runs `tsc -p tsconfig.json` at the root, outside turbo, for the root `*.mjs` and `scripts/*.mjs` files and `apps/app-store/svelte-app/vite.config.mjs`.
+The root `npm run typecheck` also runs `tsc -p tsconfig.json` at the root, outside turbo, for the root `*.mjs` files and `apps/app-store/svelte-app/vite.config.mjs`.
 
 ## Adding a workspace
 
