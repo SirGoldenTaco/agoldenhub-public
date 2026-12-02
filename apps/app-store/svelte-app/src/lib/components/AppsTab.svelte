@@ -20,7 +20,7 @@
 					{hub.updatable.map((app) => app.name).join(', ')}
 				</small>
 			</div>
-			<Button variant="gold" disabled={!!hub.held.all} onclick={updateAllFromBar}>
+			<Button variant="gold" disabled={!!hub.pressed.all} onclick={updateAllFromBar}>
 				Update all
 			</Button>
 		</div>
@@ -38,7 +38,7 @@
 	/>
 	<SegmentedControl
 		label="How the apps are shown"
-		options={hub.drawn ? VIEWS : []}
+		options={hub.hasList ? VIEWS : []}
 		value={hub.view}
 		onselect={(view: View) => {
 			hub.setView(view);
@@ -47,7 +47,7 @@
 </div>
 <p class="small muted hint" hidden={!hub.nothingAsked}>
 	{#if hub.nothingAsked}
-		{hub.info.platform === 'android'
+		{hub.status.platform === 'android'
 			? 'Pull down to see what you can install.'
 			: 'Press Check for updates to see what you can install.'}
 	{/if}

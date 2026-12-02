@@ -1,6 +1,6 @@
 // The user's own Claude API key. The desktop app keeps it itself, encrypted by the system (the `claudeKey` call,
 // packages/desktop/src/core/secret.ts), and the page only learns whether there is one. Elsewhere (Android, a plain
-// browser) it stays in this device's localStorage. agc.ts sends requests the same two ways.
+// browser) it stays in this device's localStorage. api.ts sends requests the same two ways.
 import { errorMessage } from '@agoldenhub/types';
 import { callRecord } from '#lib/bridge.js';
 import { read, remove, write } from '#lib/storage.js';

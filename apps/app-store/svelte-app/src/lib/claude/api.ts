@@ -1,11 +1,11 @@
 /* Claude for this app, with your own Claude API key (console.anthropic.com). The key stays on this device and is
  * sent only to api.anthropic.com: by the desktop app's main process when it keeps the key (the `claude` call), else
  * from here.
- *   AGC.ready()             is there a key?
- *   AGC.ask(app, request)   one Messages API request -> the answer (JSON); throws with a readable message
- *   AGC.text(answer) / AGC.tool(answer)   the answer's text / its tool input
- *   AGC.md(markdown)        the answer's light Markdown as safe HTML
- * The key is held by key.svelte.js; its field (Settings → Claude) is ClaudeKeyField.svelte. */
+ *   claude.ready()             is there a key?
+ *   claude.ask(app, request)   one Messages API request -> the answer (JSON); throws with a readable message
+ *   claude.replyText(answer) / claude.toolInput(answer) the answer's text / its tool input
+ *   claude.markdownToHtml(markdown) the answer's light Markdown as safe HTML
+ * The key is held by key.svelte.ts; its field (Settings → Claude) is ClaudeKeyField.svelte. */
 import { isRecord } from '@agoldenhub/types';
 import { callRecord } from '#lib/bridge.js';
 import { claudeKey, hostKeepsKey } from './key.svelte.js';
@@ -94,13 +94,13 @@ async function ask(app: string, request: ClaudeRequest): Promise<ClaudeAnswer> {
 	return parseAnswer(answer);
 }
 
-const text = (answer: ClaudeAnswer): string =>
+const replyText = (answer: ClaudeAnswer): string =>
 	answer.content
 		.map((block) => (block.type === 'text' ? block.text : ''))
 		.join('')
 		.trim();
 
-const tool = (answer: ClaudeAnswer): Record<string, unknown> => {
+const toolInput = (answer: ClaudeAnswer): Record<string, unknown> => {
 	for (const block of answer.content) if (block.type === 'tool_use') return block.input;
 	throw new Error("Claude's answer couldn't be read.");
 };
@@ -127,7 +127,7 @@ function parts(line: string): MdPart[] {
 
 /** Light Markdown (bold, bullets, headings) as blocks to draw, for showing Claude's text. Text only: nothing in
  * Claude's answer can turn into markup. */
-function md(markdown: string): MdBlock[] {
+function markdownToHtml(markdown: string): MdBlock[] {
 	const blocks: MdBlock[] = [];
 	let list: MdPart[][] | null = null;
 	for (const line of markdown.split('\n')) {
@@ -146,4 +146,4 @@ function md(markdown: string): MdBlock[] {
 	return blocks;
 }
 
-export const AGC = { ready, ask, text, tool, md };
+export const claude = { ready, ask, replyText, toolInput, markdownToHtml };

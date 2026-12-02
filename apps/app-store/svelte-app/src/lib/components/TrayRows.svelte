@@ -34,7 +34,7 @@
 </script>
 
 <script lang="ts">
-	import { load } from '#lib/components/hub/index.js';
+	import { loadStatus } from '#lib/components/hub/index.js';
 	import { onMount } from 'svelte';
 	import { Button, SettingRow, Switch } from '@agoldenhub/svelte-components';
 
@@ -59,7 +59,7 @@
 		try {
 			takeTray(await window.trayOpt?.({ [key]: on }));
 		} catch {}
-		void load(false);
+		void loadStatus();
 	}
 </script>
 

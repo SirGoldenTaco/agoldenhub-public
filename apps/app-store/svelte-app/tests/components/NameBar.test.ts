@@ -26,7 +26,7 @@ test('the version, short', () => {
 
 test('before the first answer: no version yet', () => {
 	hub.receive(hubInfo());
-	hub.drawn = false;
+	hub.hasList = false;
 	const { container } = render(NameBar);
 	expect(screen.queryByText(/^v\d/)).toBeNull();
 	expect(container.querySelector('#verbar')?.textContent).toBe(' ');

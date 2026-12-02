@@ -21,19 +21,19 @@
 		{#if checkScreen.barShown}<div class="bar">
 				<ProgressBar size="large" width={checkScreen.barWidth ?? '0%'} />
 			</div>{/if}
-		{#if checkScreen.answer}
+		{#if checkScreen.respond}
 			<div class="choice">
 				<Button
 					variant="gold"
 					onclick={() => {
-						checkScreen.answer?.(true);
+						checkScreen.respond?.(true);
 					}}
 					{@attach focus}
 				>
 					Update all
 				</Button><Button
 					onclick={() => {
-						checkScreen.answer?.(false);
+						checkScreen.respond?.(false);
 					}}
 				>
 					Later

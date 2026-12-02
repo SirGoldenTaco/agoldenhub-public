@@ -9,18 +9,18 @@
 		openGitHub,
 		setAdmin,
 		uninstall,
-		whatsNew
+		explainWhatsNew
 	} from './actions.js';
 	import { adminApplies, appIconUrl, appStatus, isDesktop, versionLine } from './model.js';
 	import { install } from './updating.js';
 	import type { AppEntry } from '#lib/contract/index.js';
 	import type { WhatsNew } from '#lib/state/hub.svelte.js';
-	import type { MdPart } from '#lib/claude/agc.js';
+	import type { MdPart } from '#lib/claude/api.js';
 
 	let { app }: { app: AppEntry } = $props();
 
 	const adminId = $props.id();
-	const platform = $derived(hub.info.platform);
+	const platform = $derived(hub.status.platform);
 	const desktop = $derived(isDesktop(platform));
 	const status = $derived(appStatus(app, platform));
 	const tiles = $derived(hub.view === 'tiles');
@@ -28,7 +28,7 @@
 	const open = $derived(tiles && hub.openTile === app.key);
 	// a closed tile shows only its icon, name and status
 	const full = $derived(!tiles || open);
-	const busy = $derived(hub.busy[app.key]);
+	const busy = $derived(hub.installing[app.key]);
 	const starting = $derived(hub.starting[app.key]);
 	const progress = $derived(hub.progress[app.key]);
 	const news = $derived(hub.whatsNew[app.key]);
@@ -49,7 +49,7 @@
 			: undefined
 	);
 
-	const held = (action: string) => hub.held[`${app.key}:${action}`];
+	const held = (action: string) => hub.pressed[`${app.key}:${action}`];
 
 	// Tiles: a click anywhere but on a control opens the tile. Inside the pop-up nothing closes it but ✕, Esc or outside.
 	function openTile(event: MouseEvent) {
@@ -92,7 +92,7 @@
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 <div
-	class={['card', `in-${hub.view}`, { upd: status.kind === 'upd', open }]}
+	class={['card', `in-${hub.view}`, { update: status.kind === 'update', open }]}
 	title={tooltip}
 	onclick={openTile}
 >
@@ -171,17 +171,17 @@
 						{#if starting}<Spinner />Starting…{:else}Open{/if}
 					</Button>
 				{/if}
-				{#if status.kind === 'upd'}
+				{#if status.kind === 'update'}
 					<Button variant="gold" disabled={busy} onclick={() => install(app.key)}>
 						{busy ? 'Updating…' : 'Update'}
 					</Button><Button
 						title="What changed since your version, in plain words (Claude)"
-						onclick={() => whatsNew(app.key)}
+						onclick={() => explainWhatsNew(app.key)}
 					>
 						✨ What's new
 					</Button>
 				{/if}
-				{#if status.kind === 'none' && (app.latest || app.installUrl)}
+				{#if status.kind === 'notInstalled' && (app.latest || app.installUrl)}
 					<Button variant="gold" disabled={busy} onclick={() => install(app.key)}>
 						{busy ? 'Installing…' : 'Install'}
 					</Button>
@@ -233,7 +233,7 @@
 		min-width: 0;
 		overflow-wrap: anywhere;
 	}
-	.card.upd {
+	.card.update {
 		border-color: var(--gold);
 	}
 	/* the name and its status share the first line; the description gets the full width under them, so nothing is squeezed
@@ -302,7 +302,7 @@
 		color: var(--ok);
 		background: #12301c;
 	}
-	.pill.upd {
+	.pill.update {
 		color: var(--ink);
 		background: var(--gold);
 	}

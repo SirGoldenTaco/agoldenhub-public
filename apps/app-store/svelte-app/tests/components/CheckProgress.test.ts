@@ -9,7 +9,7 @@ const screenBox = (): HTMLElement =>
 	screen.getByRole('heading', { hidden: true }).closest('.chk') as HTMLElement;
 
 beforeEach(() => {
-	checkScreen.answer?.(false);
+	checkScreen.respond?.(false);
 	checkScreen.hide();
 });
 

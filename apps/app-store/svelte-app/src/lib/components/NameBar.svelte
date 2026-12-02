@@ -16,10 +16,10 @@
 				: 'Linux';
 
 	// a space holds the line's height until the first answer; then it shows only what the name bar does not say
-	const words = $derived(hub.drawn ? hub.versionLine : '\u00a0');
+	const words = $derived(hub.hasList ? hub.versionLine : '\u00a0');
 
 	// a phone has no button: it pulls down instead
-	const onPhone = $derived(hub.drawn && hub.info.platform === 'android');
+	const onPhone = $derived(hub.hasList && hub.status.platform === 'android');
 </script>
 
 <div id="agname">

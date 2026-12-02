@@ -7,7 +7,7 @@ import { hub, textSize, theme } from '#lib/state/index.js';
 
 beforeEach(() => {
 	localStorage.clear();
-	hub.drawn = false;
+	hub.hasList = false;
 	hub.setView('cards');
 	theme.set('dark');
 	textSize.reset();

@@ -1,41 +1,41 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { AGC } from '#lib/claude/agc.js';
+import { claude } from '#lib/claude/api.js';
 import { claudeKey } from '#lib/claude/key.svelte.js';
 
 const plain = (text: string) => ({ bold: false, text });
 const bold = (text: string) => ({ bold: true, text });
 
-describe('AGC.md', () => {
+describe('claude.markdownToHtml', () => {
 	test('plain lines become paragraphs; blank lines vanish', () => {
-		expect(AGC.md('One\n\n  \nTwo')).toEqual([
+		expect(claude.markdownToHtml('One\n\n  \nTwo')).toEqual([
 			{ kind: 'p', parts: [plain('One')] },
 			{ kind: 'p', parts: [plain('Two')] }
 		]);
 	});
 
 	test('**bold** pieces are told apart, anywhere in the line', () => {
-		expect(AGC.md('**New:** faster **start** now')).toEqual([
+		expect(claude.markdownToHtml('**New:** faster **start** now')).toEqual([
 			{ kind: 'p', parts: [bold('New:'), plain(' faster '), bold('start'), plain(' now')] }
 		]);
 	});
 
 	test('an unclosed ** stays as text', () => {
-		expect(AGC.md('a **b')).toEqual([{ kind: 'p', parts: [plain('a **b')] }]);
+		expect(claude.markdownToHtml('a **b')).toEqual([{ kind: 'p', parts: [plain('a **b')] }]);
 	});
 
 	test('consecutive bullets (-, *, •, indented) make one list', () => {
-		expect(AGC.md('- one\n* **two**\n  • three')).toEqual([
+		expect(claude.markdownToHtml('- one\n* **two**\n  • three')).toEqual([
 			{ kind: 'ul', items: [[plain('one')], [bold('two')], [plain('three')]] }
 		]);
 	});
 
 	test('anything between bullets starts a new list', () => {
-		const blocks = AGC.md('- a\n\n- b\ntext\n- c');
+		const blocks = claude.markdownToHtml('- a\n\n- b\ntext\n- c');
 		expect(blocks.map((block) => block.kind)).toEqual(['ul', 'ul', 'p', 'ul']);
 	});
 
 	test('# to #### headings become h4; more #s or no space are text', () => {
-		expect(AGC.md('# Big\n#### Small\n##### Five\n#NoSpace')).toEqual([
+		expect(claude.markdownToHtml('# Big\n#### Small\n##### Five\n#NoSpace')).toEqual([
 			{ kind: 'h4', parts: [plain('Big')] },
 			{ kind: 'h4', parts: [plain('Small')] },
 			{ kind: 'p', parts: [plain('##### Five')] },
@@ -44,24 +44,26 @@ describe('AGC.md', () => {
 	});
 
 	test('a dash without a space is not a bullet', () => {
-		expect(AGC.md('-5 degrees')).toEqual([{ kind: 'p', parts: [plain('-5 degrees')] }]);
+		expect(claude.markdownToHtml('-5 degrees')).toEqual([
+			{ kind: 'p', parts: [plain('-5 degrees')] }
+		]);
 	});
 
 	test('markup stays text (nothing turns into HTML)', () => {
-		expect(AGC.md('<img src=x onerror=alert(1)>')).toEqual([
+		expect(claude.markdownToHtml('<img src=x onerror=alert(1)>')).toEqual([
 			{ kind: 'p', parts: [plain('<img src=x onerror=alert(1)>')] }
 		]);
 	});
 
 	test('empty input: no blocks', () => {
-		expect(AGC.md('')).toEqual([]);
+		expect(claude.markdownToHtml('')).toEqual([]);
 	});
 });
 
-describe('AGC.text and AGC.tool', () => {
+describe('claude.replyText and claude.toolInput', () => {
 	test('text joins the text blocks, trimmed, skipping the rest', () => {
 		expect(
-			AGC.text({
+			claude.replyText({
 				content: [
 					{ type: 'text', text: '  Hello' },
 					{ type: 'tool_use', input: {} },
@@ -69,12 +71,12 @@ describe('AGC.text and AGC.tool', () => {
 				]
 			})
 		).toBe('Hello world');
-		expect(AGC.text({ content: [] })).toBe('');
+		expect(claude.replyText({ content: [] })).toBe('');
 	});
 
 	test('tool gives the first tool input, or throws', () => {
 		expect(
-			AGC.tool({
+			claude.toolInput({
 				content: [
 					{ type: 'text', text: 'x' },
 					{ type: 'tool_use', input: { a: 1 } },
@@ -82,13 +84,13 @@ describe('AGC.text and AGC.tool', () => {
 				]
 			})
 		).toEqual({ a: 1 });
-		expect(() => AGC.tool({ content: [{ type: 'text', text: 'x' }] })).toThrow(
+		expect(() => claude.toolInput({ content: [{ type: 'text', text: 'x' }] })).toThrow(
 			"Claude's answer couldn't be read."
 		);
 	});
 });
 
-describe('AGC.ask', () => {
+describe('claude.ask', () => {
 	const fetchMock = vi.fn<typeof fetch>();
 	const respond = (status: number, body: unknown): void => {
 		fetchMock.mockResolvedValueOnce(
@@ -107,20 +109,20 @@ describe('AGC.ask', () => {
 	});
 
 	test('ready follows the key', () => {
-		expect(AGC.ready()).toBe(true);
+		expect(claude.ready()).toBe(true);
 		void claudeKey.save('');
-		expect(AGC.ready()).toBe(false);
+		expect(claude.ready()).toBe(false);
 	});
 
 	test('without a key it throws before asking anything', async () => {
 		void claudeKey.save('   ');
-		await expect(AGC.ask('app', {})).rejects.toThrow('Add your Claude API key first');
+		await expect(claude.ask('app', {})).rejects.toThrow('Add your Claude API key first');
 		expect(fetchMock).not.toHaveBeenCalled();
 	});
 
 	test('sends the request with the key to the Messages API', async () => {
 		respond(200, { content: [] });
-		await AGC.ask('app', { model: 'm', max_tokens: 5 });
+		await claude.ask('app', { model: 'm', max_tokens: 5 });
 		const [url, init] = fetchMock.mock.calls[0] ?? [];
 		expect(url).toBe('https://api.anthropic.com/v1/messages');
 		expect(init?.method).toBe('POST');
@@ -143,7 +145,7 @@ describe('AGC.ask', () => {
 				null
 			]
 		});
-		expect(await AGC.ask('app', {})).toEqual({
+		expect(await claude.ask('app', {})).toEqual({
 			content: [
 				{ type: 'text', text: 'hi' },
 				{ type: 'tool_use', input: { a: 1 } },
@@ -157,12 +159,12 @@ describe('AGC.ask', () => {
 
 	test('an OK answer that is not JSON has no content', async () => {
 		respond(200, 'not json');
-		expect(await AGC.ask('app', {})).toEqual({ content: [] });
+		expect(await claude.ask('app', {})).toEqual({ content: [] });
 	});
 
 	test('no connection', async () => {
 		fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'));
-		await expect(AGC.ask('app', {})).rejects.toThrow("Couldn't reach Claude.");
+		await expect(claude.ask('app', {})).rejects.toThrow("Couldn't reach Claude.");
 	});
 
 	test.each([
@@ -171,7 +173,7 @@ describe('AGC.ask', () => {
 		[529, 'Claude is busy right now.']
 	])('status %d', async (status, message) => {
 		respond(status, { error: { message: 'raw' } });
-		await expect(AGC.ask('app', {})).rejects.toThrow(message);
+		await expect(claude.ask('app', {})).rejects.toThrow(message);
 	});
 
 	test.each([
@@ -181,11 +183,11 @@ describe('AGC.ask', () => {
 		['<html>', "Claude couldn't answer (400)."]
 	])('other errors: the reason given (%j)', async (body, message) => {
 		respond(400, body);
-		await expect(AGC.ask('app', {})).rejects.toThrow(message);
+		await expect(claude.ask('app', {})).rejects.toThrow(message);
 	});
 });
 
-describe('AGC.ask under the desktop app (it keeps the key and sends the request)', () => {
+describe('claude.ask under the desktop app (it keeps the key and sends the request)', () => {
 	const hostCall = vi.fn<(name: string, args: Record<string, unknown>) => Promise<unknown>>();
 	const fetchMock = vi.fn<typeof fetch>();
 	beforeEach(() => {
@@ -206,23 +208,23 @@ describe('AGC.ask under the desktop app (it keeps the key and sends the request)
 			status: 200,
 			answer: { content: [{ type: 'text', text: 'hi' }] }
 		});
-		const answer = await AGC.ask('app', { model: 'm' });
+		const answer = await claude.ask('app', { model: 'm' });
 		expect(hostCall).toHaveBeenCalledWith('claude', { request: { model: 'm' } });
 		expect(fetchMock).not.toHaveBeenCalled();
-		expect(AGC.text(answer)).toBe('hi');
+		expect(claude.replyText(answer)).toBe('hi');
 	});
 
 	test('the host’s statuses give the same readable errors', async () => {
 		hostCall.mockResolvedValueOnce({ status: 401, answer: null });
-		await expect(AGC.ask('app', {})).rejects.toThrow("That Claude API key isn't accepted");
+		await expect(claude.ask('app', {})).rejects.toThrow("That Claude API key isn't accepted");
 		hostCall.mockResolvedValueOnce({ status: 529, answer: null });
-		await expect(AGC.ask('app', {})).rejects.toThrow('Claude is busy');
+		await expect(claude.ask('app', {})).rejects.toThrow('Claude is busy');
 	});
 
 	test('a host error (no key, no connection) comes through as it is', async () => {
 		hostCall.mockResolvedValueOnce({
 			error: "Couldn't reach Claude. Check the internet connection."
 		});
-		await expect(AGC.ask('app', {})).rejects.toThrow("Couldn't reach Claude");
+		await expect(claude.ask('app', {})).rejects.toThrow("Couldn't reach Claude");
 	});
 });

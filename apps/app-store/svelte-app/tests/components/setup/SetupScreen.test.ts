@@ -99,7 +99,7 @@ test('the page behind it does not scroll while it is up, and its veil is lifted'
 });
 
 test('before the app has answered, the General group is left out', () => {
-	hub.drawn = false;
+	hub.hasList = false;
 	shown();
 	expect(stepLine()).toHaveTextContent(`${texts.step}1${texts.of}5`);
 });
