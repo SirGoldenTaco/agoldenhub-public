@@ -1,7 +1,7 @@
 {
 	"name": "@agoldenhub/svelte-components",
 	"private": true,
-	"description": "Reusable Svelte 5 UI components (buttons, cards, modal, switches, settings rows) and the aGolden themes",
+	"description": "Reusable Svelte 5 UI components (buttons, cards, modal, switches, tabs, toast, pull-to-refresh, settings rows) and the aGolden themes",
 	"type": "module",
 	"sideEffects": [
 		"**/*.css"

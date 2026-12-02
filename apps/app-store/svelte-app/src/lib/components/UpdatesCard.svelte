@@ -3,10 +3,9 @@
 <script lang="ts">
 	import { hub, isFrench, updates } from '#lib/state/index.js';
 	import { checkFromButton } from '#lib/components/hub/index.js';
-	import { Button, Card, SettingRow, Switch } from '@agoldenhub/svelte-components';
+	import { Button, Card, PressToConfirm, SettingRow, Switch } from '@agoldenhub/svelte-components';
 	import { updatesHeading } from './updatesHeading.js';
 	import { onDestroy, tick } from 'svelte';
-	import { PressToConfirm } from '#lib/confirm.svelte.js';
 
 	/** `heading`: false when the start setup shows its own title instead */
 	let { heading: showHeading = true }: { heading?: boolean } = $props();

@@ -1,50 +1,19 @@
 <script lang="ts">
 	import { tabs } from '#lib/state/index.js';
 	import type { Tab } from '#lib/state/tabs.svelte.js';
+	import { Tabs } from '@agoldenhub/svelte-components';
 
-	const TABS: { id: Tab; label: string }[] = [
-		{ id: 'apps', label: 'Apps' },
-		{ id: 'set', label: 'Settings' }
+	const TABS: { value: Tab; label: string }[] = [
+		{ value: 'apps', label: 'Apps' },
+		{ value: 'set', label: 'Settings' }
 	];
 </script>
 
-<div id="tabs">
-	{#each TABS as tab (tab.id)}
-		<button
-			type="button"
-			class={{ on: tabs.current === tab.id }}
-			onclick={() => {
-				tabs.show(tab.id);
-			}}
-		>
-			{tab.label}
-		</button>
-	{/each}
-</div>
-
-<style>
-	#tabs {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 6px;
-		margin-bottom: 12px;
-	}
-	#tabs button {
-		flex: 1;
-		font: inherit;
-		font-weight: 600;
-		font-size: 14.5px;
-		background: var(--card);
-		color: var(--dim, #9aa1ad);
-		border: 1px solid var(--line);
-		border-radius: 8px;
-		padding: 10px 6px;
-		cursor: pointer;
-		white-space: nowrap;
-	}
-	#tabs button.on {
-		background: var(--gold);
-		color: #1b1503;
-		border-color: var(--gold);
-	}
-</style>
+<Tabs
+	tabs={TABS}
+	value={tabs.current}
+	label="Screens"
+	onselect={(tab: Tab) => {
+		tabs.show(tab);
+	}}
+/>

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { PressToConfirm } from '#lib/confirm.svelte.js';
+import { PressToConfirm } from '../src/press-to-confirm.svelte.js';
 
 beforeEach(() => {
 	vi.useFakeTimers();

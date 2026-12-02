@@ -1,10 +1,9 @@
 // "Press again to be sure": a button that only acts on its Nth press, each one within `windowMs` of the last.
-import { Timer } from '@agoldenhub/types';
 
 export class PressToConfirm {
 	#needed: number;
 	#windowMs: number;
-	#timer = new Timer();
+	#timer: ReturnType<typeof setTimeout> | undefined;
 	/** presses still missing */
 	left = $state(0);
 
@@ -24,7 +23,8 @@ export class PressToConfirm {
 	press(): boolean {
 		this.left--;
 		if (this.left > 0) {
-			this.#timer.start(() => {
+			clearTimeout(this.#timer);
+			this.#timer = setTimeout(() => {
 				this.disarm();
 			}, this.#windowMs);
 			return false;
@@ -34,7 +34,7 @@ export class PressToConfirm {
 	}
 
 	disarm(): void {
-		this.#timer.stop();
+		clearTimeout(this.#timer);
 		this.left = this.#needed;
 	}
 }

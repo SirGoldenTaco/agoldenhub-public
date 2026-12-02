@@ -45,7 +45,6 @@ Runes modules that belong to one feature live next to it, not in `state/`:
 
 | Module                                                                           | What                                                                      | Persisted       |
 | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------- | --------------- |
-| [confirm.svelte.ts](../src/lib/confirm.svelte.ts)                                | `PressToConfirm`: counts presses within a time window                     | none            |
 | [danger/danger.svelte.ts](../src/lib/components/danger/danger.svelte.ts)         | `DangerCard`: the Danger zone's offered actions and their 3-press buttons | none            |
 | [setup/walkthrough.svelte.ts](../src/lib/components/setup/walkthrough.svelte.ts) | the start setup: open or not, current step                                | `ag-setup-done` |
 | [setup/firstRun.svelte.ts](../src/lib/components/setup/firstRun.svelte.ts)       | opens the start setup once per device                                     | none            |
