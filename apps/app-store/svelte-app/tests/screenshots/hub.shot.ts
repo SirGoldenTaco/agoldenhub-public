@@ -1,10 +1,10 @@
-import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import Hub from '#lib/components/Hub.svelte';
 import { checkScreen, hub, tabs, theme } from '#lib/state/index.js';
 import { app, fakeDesktopHost, hubInfo } from '../fixtures.js';
 
-// The whole screen against a fake desktop app, once per theme. A fixed time keeps "Last checked just now" the same.
+// Every tab of the screen against a fake desktop app, once per theme. A fixed time keeps "Last checked just now" the same.
 
 const NOW = new Date('2026-01-15T12:00:00Z');
 
@@ -42,11 +42,17 @@ afterEach(() => {
 	delete window.HUBW;
 });
 
-test.each(['dark', 'light', 'amoled'] as const)('apps tab, %s theme', async (name) => {
-	theme.set(name);
-	const screen = await render(Hub);
-	await expect.element(screen.getByText('⬆️ 1 update ready')).toBeVisible();
-	// let the theme's colour transitions finish: a shot taken in the middle blends two themes
-	await new Promise((resolve) => setTimeout(resolve, 500));
-	await expect(document.body).toMatchScreenshot(`hub-apps-${name}`);
+describe.each([
+	['apps', 'apps'],
+	['set', 'settings']
+] as const)('%s tab', (tab, label) => {
+	test.each(['dark', 'light', 'amoled'] as const)('%s theme', async (name) => {
+		theme.set(name);
+		tabs.show(tab);
+		const screen = await render(Hub);
+		await expect.element(screen.getByText('⬆️ 1 update ready')).toBeInTheDocument();
+		// let the theme's colour transitions finish: a shot taken in the middle blends two themes
+		await new Promise((resolve) => setTimeout(resolve, 500));
+		await expect(document.body).toMatchScreenshot(`hub-${label}-${name}`);
+	});
 });
