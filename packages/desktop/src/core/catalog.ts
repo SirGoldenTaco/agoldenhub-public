@@ -7,7 +7,7 @@
 // admin-can.json: shown above "Turn it on" in the Run as administrator pop-up. An app that isn't listed gains nothing
 // from it: its card has no switch, only "Nothing gained from admin!".
 import path from 'node:path';
-import { isRecord, LNX, readJson, UI_BUILD } from '../base/index.js';
+import { asStrings, isRecord, LNX, readJson, UI_BUILD } from '../base/index.js';
 import type { App, HereApp } from '../base/index.js';
 
 const readAsset = (name: string): Promise<unknown> => readJson(path.join(UI_BUILD, name));
@@ -53,10 +53,7 @@ export function loadCatalog(): Promise<void> {
 }
 
 /** what an app can do only as administrator (lines for the pop-up), [] for none */
-export const adminCan = (key: string): string[] => {
-	const lines = ADMIN_CAN[key];
-	return Array.isArray(lines) ? lines.filter((l): l is string => typeof l === 'string') : [];
-};
+export const adminCan = (key: string): string[] => asStrings(ADMIN_CAN[key]);
 
 /** the apps this computer can have (the ones with a file for it) */
 export const installable = (): HereApp[] => APPS.filter((a): a is HereApp => !!a.win);

@@ -1,6 +1,6 @@
 import { net } from 'electron';
 /** whose releases are asked (github.com/<OWNER>/<repo>) */
-import { isRecord, OSN, sleep, state } from '../base/index.js';
+import { asString, errorMessage, errorName, isRecord, OSN, sleep, state } from '../base/index.js';
 import type { Latest } from '../base/index.js';
 import { APPS } from './catalog.js';
 import { D, save } from './settings.js';
@@ -42,12 +42,10 @@ const isAsset = (v: unknown): v is GhAsset =>
 const asRelease = (v: unknown): GhRelease => {
 	if (!isRecord(v)) throw new Error('GitHub gave an answer that is not a release.');
 	return {
-		tag_name: typeof v.tag_name === 'string' ? v.tag_name : '',
+		tag_name: asString(v.tag_name),
 		assets: Array.isArray(v.assets) ? v.assets.filter(isAsset) : []
 	};
 };
-const errName = (e: unknown): string =>
-	typeof e === 'object' && e !== null && 'name' in e && typeof e.name === 'string' ? e.name : '';
 
 let latestBusy: Promise<void> | null = null;
 function fetchLatest(): Promise<void> {
@@ -82,7 +80,7 @@ async function fetchLatestNow(): Promise<void> {
 					res = await ask();
 					if (res.status >= 500 || res.status === 429) throw new TypeError('retry');
 				} catch (e) {
-					if (errName(e) !== 'TimeoutError' && errName(e) !== 'TypeError') throw e;
+					if (errorName(e) !== 'TimeoutError' && errorName(e) !== 'TypeError') throw e;
 					await sleep(1200);
 					res = await ask();
 				}
@@ -114,11 +112,9 @@ async function fetchLatestNow(): Promise<void> {
 			} catch (e) {
 				D.latest[a.key] = Object.assign({}, D.latest[a.key], {
 					error:
-						errName(e) === 'TimeoutError' || errName(e) === 'TypeError'
+						errorName(e) === 'TimeoutError' || errorName(e) === 'TypeError'
 							? "Couldn't reach GitHub."
-							: e instanceof Error
-								? e.message
-								: String(e)
+							: errorMessage(e)
 				});
 				return;
 			}

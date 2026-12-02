@@ -1,5 +1,5 @@
 // This device's side of the page: the Android app (window.HUBA) or the Windows / Linux app (window.HUBW).
-import { asString, errorMessage, isRecord } from '@agoldenhub/types';
+import { asString, errorMessage, isRecord, prop } from '@agoldenhub/types';
 
 interface Waiting {
 	resolve: (answer: unknown) => void;
@@ -19,8 +19,7 @@ export function onCallDone(id: number, ok: boolean, text: string): void {
 		answer = JSON.parse(text || '{}');
 	} catch {}
 	if (ok) call.resolve(answer);
-	else
-		call.reject(new Error((isRecord(answer) && asString(answer.error)) || 'Something went wrong.'));
+	else call.reject(new Error(asString(prop(answer, 'error')) || 'Something went wrong.'));
 }
 
 /** Asks the app to do something. What comes back is for the caller to look at: nothing is known about it here. */

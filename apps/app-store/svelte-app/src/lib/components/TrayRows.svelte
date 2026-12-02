@@ -1,5 +1,5 @@
 <script module lang="ts">
-	import { asString, isRecord } from '@agoldenhub/types';
+	import { asString, isRecord, prop } from '@agoldenhub/types';
 
 	// What the desktop app (packages/desktop/src/shell/tray.ts) keeps in tray.json, shared by every copy of these rows on the page.
 	const tray = $state({ min: false, close: false, ask: false });
@@ -26,7 +26,7 @@
 		try {
 			takeTray(await trayOpt());
 			const answer = await trayOpt({ __x: 'appdir', v: 'get' });
-			appDir = isRecord(answer) ? asString(answer.dir) : '';
+			appDir = asString(prop(answer, 'dir'));
 		} catch {
 			asked = false;
 		}

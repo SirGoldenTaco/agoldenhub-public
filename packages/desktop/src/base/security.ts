@@ -1,6 +1,6 @@
 // The trust boundary between the page and the machine. Nothing here touches Electron or the disk, so it is testable
 // alone (tests/base/security.test.ts). Everything the page sends is untrusted input until it passed through here.
-import { isRecord } from '@agoldenhub/types';
+import { asBoolean, asString, isRecord } from '@agoldenhub/types';
 
 /** Only http(s) goes to the user's browser; no file:, javascript:, custom protocol handlers, or malformed URLs. */
 function isWebUrl(url: unknown): boolean {
@@ -52,12 +52,9 @@ type CallArgs = Record<string, unknown>;
 type CallTable = Record<string, (args: CallArgs) => unknown>;
 
 /** a string argument, '' when it is missing or isn't a string */
-const argStr = (args: CallArgs, name: string): string => {
-	const v = args[name];
-	return typeof v === 'string' ? v : '';
-};
+const argStr = (args: CallArgs, name: string): string => asString(args[name]);
 /** a boolean argument: true only for `true` */
-const argBool = (args: CallArgs, name: string): boolean => args[name] === true;
+const argBool = (args: CallArgs, name: string): boolean => asBoolean(args[name]);
 
 /**
  * A call table the page can reach: only its own entries (never `constructor`, `__proto__`, …), arguments are always a

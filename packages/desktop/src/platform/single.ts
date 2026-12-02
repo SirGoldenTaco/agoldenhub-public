@@ -7,6 +7,7 @@ import fsSync from 'node:fs';
 import path from 'node:path';
 import { BrowserWindow, dialog, type App } from 'electron';
 import {
+	errorCode,
 	fill as tt,
 	isRecord,
 	readJson,
@@ -27,7 +28,7 @@ function alive(pid: number): boolean {
 		process.kill(pid, 0);
 		return true;
 	} catch (e) {
-		return e instanceof Error && 'code' in e && e.code === 'EPERM';
+		return errorCode(e) === 'EPERM';
 	}
 }
 async function nameOf(pid: number): Promise<string> {

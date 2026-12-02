@@ -16,7 +16,16 @@ import crypto from 'node:crypto';
 import type { Stats } from 'node:fs';
 import { app, BrowserWindow, dialog, shell } from 'electron';
 
-import { fill as t, isDir, isFile, isRecord, LNX, readJson, sys32 } from '../base/index.js';
+import {
+	asString,
+	fill as t,
+	isDir,
+	isFile,
+	isRecord,
+	LNX,
+	readJson,
+	sys32
+} from '../base/index.js';
 import type { Extension } from './tray.js'; // type only: tray.ts imports this file
 import { self } from '../platform/index.js'; // this app's own file, checked (never one inherited from the app that opened it)
 const exe = async (): Promise<string> =>
@@ -128,11 +137,7 @@ async function unzipped(file: string): Promise<Unzipped | null> {
 	try {
 		m = await readJson(path.join(dir, LIST));
 	} catch {}
-	if (
-		!isRecord(m) ||
-		!Array.isArray(m.files) ||
-		(typeof m.exe === 'string' ? m.exe : '').toLowerCase() !== me
-	) {
+	if (!isRecord(m) || !Array.isArray(m.files) || asString(m.exe).toLowerCase() !== me) {
 		// no list of its own (or not this .exe's): only the .exe goes, as before; the rest of the folder stays
 		const asar = await isFile(path.join(dir, 'resources', 'app.asar'));
 		return asar ? { dir, files: [], dirs: [], kept: [], noList: true } : null;

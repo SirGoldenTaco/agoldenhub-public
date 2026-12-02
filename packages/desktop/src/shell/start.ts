@@ -2,7 +2,16 @@
 // and runs when the app's main.ts (apps/app-store/windows, apps/app-store/linux-appimage) calls start(). Importing any other file does nothing by itself.
 import path from 'node:path';
 import { app, dialog, Notification } from 'electron';
-import { errorMessage, ICON, isRecord, LNX, readJson, START_HIDDEN, state } from '../base/index.js';
+import {
+	asString,
+	errorMessage,
+	ICON,
+	LNX,
+	prop,
+	readJson,
+	START_HIDDEN,
+	state
+} from '../base/index.js';
 import { claim, stop as stopHelper } from '../platform/index.js';
 import { registerCalls, applyMenu, applyStartup } from '../actions/index.js';
 import {
@@ -62,7 +71,7 @@ async function loadToken(): Promise<void> {
 	try {
 		// written by the GitHub build into the desktop app's own folder (apps/app-store/windows, apps/app-store/linux-appimage): { token }
 		const j = await readJson(path.join(app.getAppPath(), 'update-config.json'));
-		state.token = isRecord(j) && typeof j.token === 'string' ? j.token : '';
+		state.token = asString(prop(j, 'token'));
 	} catch {}
 }
 

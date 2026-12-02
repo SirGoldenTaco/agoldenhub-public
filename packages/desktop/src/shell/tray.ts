@@ -11,6 +11,8 @@ import { trayIcon } from './tray-icon.js';
 import { app, dialog, ipcMain, Menu, screen, shell, Tray } from 'electron';
 import type { BrowserWindow, WebContents } from 'electron';
 import {
+	asBoolean,
+	asString,
 	isRecord,
 	isTrustedSender,
 	readJson,
@@ -319,14 +321,14 @@ export function attach(w: BrowserWindow, o: AttachOptions = {}) {
 			if (!isTrustedSender(_e, UI_URL)) return null;
 			await prepare(); // the saved switches are in before anything is answered or changed
 			if (isRecord(v) && v.__x) {
-				const key = typeof v.__x === 'string' ? v.__x : '';
+				const key = asString(v.__x);
 				const fn = EXT[key];
 				return Object.hasOwn(EXT, key) && fn ? fn(v.v, _e.sender) : null;
 			}
 			if (isRecord(v)) {
-				if (typeof v.min === 'boolean') on = v.min;
-				if (typeof v.close === 'boolean') closeOn = v.close;
-				if (typeof v.ask === 'boolean') ask = v.ask;
+				on = asBoolean(v.min, on);
+				closeOn = asBoolean(v.close, closeOn);
+				ask = asBoolean(v.ask, ask);
 				void saveOptions();
 				sync();
 			}

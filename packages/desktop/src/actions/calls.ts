@@ -31,6 +31,7 @@ import {
 import {
 	argBool,
 	argStr,
+	asString,
 	createRouter,
 	type CallTable,
 	type HereApp,
@@ -41,6 +42,7 @@ import {
 	isWebUrl,
 	LNX,
 	OSN,
+	prop,
 	sleep,
 	state,
 	THIS_MACHINE,
@@ -155,7 +157,7 @@ const calls: CallTable = {
 			const savedDir = async (n: string): Promise<string> => {
 				try {
 					const j = await readJson(path.join(app.getPath('appData'), n, 'savedir.json'));
-					return isRecord(j) && typeof j['dir'] === 'string' ? j['dir'] : '';
+					return asString(prop(j, 'dir'));
 				} catch {
 					return '';
 				}
@@ -262,10 +264,7 @@ const calls: CallTable = {
 	}
 };
 /** the message of one commit in GitHub's compare answer, '' when it has none */
-const commitMessage = (c: unknown): string =>
-	isRecord(c) && isRecord(c['commit']) && typeof c['commit']['message'] === 'string'
-		? c['commit']['message']
-		: '';
+const commitMessage = (c: unknown): string => asString(prop(prop(c, 'commit'), 'message'));
 calls['changes'] = async (a) => {
 	const repo = argStr(a, 'repo').replace(/[^\w.-]/g, ''),
 		from = argStr(a, 'from').replace(/[^\w.]/g, ''),
@@ -273,7 +272,8 @@ calls['changes'] = async (a) => {
 	const r = await ghFetch(`${repo}/compare/v${from}...v${to}`);
 	if (!r.ok) throw new Error(`GitHub answered ${r.status}`);
 	const j: unknown = await r.json();
-	const list: unknown[] = isRecord(j) && Array.isArray(j['commits']) ? j['commits'] : [];
+	const commits = prop(j, 'commits');
+	const list: unknown[] = Array.isArray(commits) ? commits : [];
 	return {
 		commits: list
 			.map(

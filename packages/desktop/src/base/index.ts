@@ -8,7 +8,17 @@ import { pathToFileURL } from 'node:url';
 import type { RunResult, SharedState } from './types.js';
 
 export type * from './types.js';
-export { errorMessage, isRecord, sleep } from '@agoldenhub/types';
+export {
+	asBoolean,
+	asString,
+	asStrings,
+	errorCode,
+	errorMessage,
+	errorName,
+	isRecord,
+	prop,
+	sleep
+} from '@agoldenhub/types';
 export {
 	argBool,
 	argStr,
@@ -71,10 +81,6 @@ export const THIS_MACHINE = LNX ? 'computer' : 'PC';
 /** "{1}" is filled with the first value, "{2}" with the second… */
 export const fill = (text: string, ...values: string[]): string =>
 	text.replace(/\{(\d)\}/g, (_m, n: string) => values[Number(n) - 1] ?? '');
-
-/** the `code` of a caught system error ('ENOENT', 'EBUSY'…), '' when it has none */
-export const errorCode = (e: unknown): string =>
-	typeof e === 'object' && e !== null && 'code' in e && typeof e.code === 'string' ? e.code : '';
 
 /** a JSON file's content, as `unknown`: narrow it before use (it rejects when the file is missing or isn't JSON) */
 export const readJson = async (file: string): Promise<unknown> =>
