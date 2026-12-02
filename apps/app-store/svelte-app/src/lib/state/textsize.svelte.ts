@@ -1,6 +1,6 @@
 // Text size: the zoom of the whole page (Ctrl + / Ctrl - / Ctrl 0, Ctrl + mouse wheel, and the A− A+ row).
 import { on } from 'svelte/events';
-import { Timer } from '@agoldenhub/shared';
+import { Timer } from '@agoldenhub/svelte-components/utils';
 import { read, write } from '#lib/storage.js';
 
 const STORAGE_KEY = 'agolden-textsize';

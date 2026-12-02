@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { sleep, Timer } from '../src/time.js';
+import { sleep, Timer } from '../../src/utils/time.js';
 
 beforeEach(() => {
 	vi.useFakeTimers();

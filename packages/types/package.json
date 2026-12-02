@@ -1,13 +1,12 @@
 {
-	"name": "@agoldenhub/shared",
+	"name": "@agoldenhub/types",
 	"private": true,
-	"description": "Code both hosts and the page share: the status contract, catalog types, guards, version compare, timers",
+	"description": "Types both hosts and the page share: the status contract and the catalog.json entries. No runtime code",
 	"type": "module",
 	"sideEffects": false,
 	"exports": {
 		".": {
-			"types": "./dist/index.d.ts",
-			"default": "./dist/index.js"
+			"types": "./dist/index.d.ts"
 		}
 	},
 	"files": [
@@ -15,15 +14,13 @@
 	],
 	"scripts": {
 		"build": "tsc -p tsconfig.json",
-		"typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tests",
-		"lint": "eslint .",
-		"test": "vitest run"
+		"typecheck": "tsc -p tsconfig.json --noEmit",
+		"lint": "eslint ."
 	},
 	"devDependencies": {
 		"@agoldenhub/eslint-config": "*",
 		"@agoldenhub/tsconfig": "*",
 		"eslint": "^10.16.0",
-		"typescript": "^6.0.3",
-		"vitest": "^5.1.2"
+		"typescript": "^6.0.3"
 	}
 }

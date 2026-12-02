@@ -1,6 +1,6 @@
 // The trust boundary between the page and the machine. Nothing here touches Electron or the disk, so it is testable
 // alone (tests/base/security.test.ts). Everything the page sends is untrusted input until it passed through here.
-import { isRecord } from '@agoldenhub/shared';
+import { isRecord } from '@agoldenhub/svelte-components/utils';
 
 /** Only http(s) goes to the user's browser; no file:, javascript:, custom protocol handlers, or malformed URLs. */
 function isWebUrl(url: unknown): boolean {

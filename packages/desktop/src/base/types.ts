@@ -1,7 +1,7 @@
 // The shapes the desktop app passes around. Type-only: this file has no runtime code.
 import type { BrowserWindow, Tray } from 'electron';
 import type { ChildProcess } from 'node:child_process';
-import type { AppEntry, CatalogEntry, DesktopStatus, WinFile } from '@agoldenhub/shared';
+import type { AppEntry, CatalogEntry, DesktopStatus, WinFile } from '@agoldenhub/types';
 
 /** one entry of catalog.json, plus the systems it has for the "Windows and Android only" label (made when the
  * catalog loads) */
@@ -58,7 +58,7 @@ export interface Settings {
 /** the optional parts of Settings that are objects keyed by name */
 export type SettingsBucket = 'admin' | 'use' | 'lastOpened' | 'lastFront' | 'verCache';
 
-/** what status() tells the page and the tray menu: the contract in @agoldenhub/shared */
+/** what status() tells the page and the tray menu: the contract in @agoldenhub/types */
 export type AppStatus = AppEntry;
 export type Status = DesktopStatus;
 

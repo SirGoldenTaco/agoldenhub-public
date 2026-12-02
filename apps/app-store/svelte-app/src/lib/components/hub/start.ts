@@ -1,6 +1,6 @@
 // Starting the main screen.
 import { checkScreen, hub, toast } from '#lib/state/index.js';
-import { isRecord, parseHubInfo } from '@agoldenhub/shared';
+import { isRecord, parseHubInfo } from '@agoldenhub/svelte-components/utils';
 import { readJson, remove } from '#lib/storage.js';
 import { inView, load, pollRunning } from './actions.js';
 

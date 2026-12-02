@@ -14,7 +14,7 @@
 	import { adminApplies, appIconUrl, appStatus, isDesktop, versionLine } from './model.js';
 	import { Spinner } from '@agoldenhub/svelte-components';
 	import { install } from './updating.js';
-	import type { AppEntry } from '@agoldenhub/shared';
+	import type { AppEntry } from '@agoldenhub/types';
 	import type { WhatsNew } from '#lib/state/hub.svelte.js';
 	import type { MdPart } from '#lib/claude/agc.js';
 

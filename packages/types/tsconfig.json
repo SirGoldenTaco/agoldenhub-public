@@ -9,8 +9,8 @@
 		"rootDir": "src",
 		"outDir": "dist",
 		"declaration": true,
-		"declarationMap": true,
-		"sourceMap": false
+		"emitDeclarationOnly": true,
+		"declarationMap": true
 	},
 	"include": ["src/**/*.ts"]
 }

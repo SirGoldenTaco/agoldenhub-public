@@ -1,5 +1,6 @@
 // What shows over the page: the toast, the "Checking for updates" screen, the administrator question, the update log.
-import { type AppEntry, Timer } from '@agoldenhub/shared';
+import type { AppEntry } from '@agoldenhub/types';
+import { Timer } from '@agoldenhub/svelte-components/utils';
 
 /** the "Apps: ..." line of the check screen: an optional bold start, then the rest */
 export interface AppsLine {

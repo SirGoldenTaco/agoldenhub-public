@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { compareVersions, needsUpdate, tidyVersion } from '../src/versions.js';
+import { compareVersions, needsUpdate, tidyVersion } from '../../src/utils/versions.js';
 
 describe('compareVersions', () => {
 	test.each([

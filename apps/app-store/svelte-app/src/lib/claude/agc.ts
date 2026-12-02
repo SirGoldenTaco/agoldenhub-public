@@ -5,7 +5,7 @@
  *   AGC.text(answer) / AGC.tool(answer)   the answer's text / its tool input
  *   AGC.md(markdown)        the answer's light Markdown as safe HTML
  * The key is held by key.svelte.js; its field (Settings → Claude) is ClaudeKeyField.svelte. */
-import { isRecord } from '@agoldenhub/shared';
+import { isRecord } from '@agoldenhub/svelte-components/utils';
 import { claudeKey } from './key.svelte.js';
 
 /** a Messages API request, as it is sent */
