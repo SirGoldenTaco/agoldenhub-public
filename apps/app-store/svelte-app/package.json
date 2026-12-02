@@ -9,7 +9,8 @@
 		"typecheck": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"lint": "eslint .",
 		"sync": "svelte-kit sync",
-		"test": "svelte-kit sync && vitest run"
+		"test": "svelte-kit sync && vitest run",
+		"test:screenshots": "svelte-kit sync && vitest run --config vitest.screenshots.config.ts"
 	},
 	"devDependencies": {
 		"@agoldenhub/eslint-config": "*",
@@ -19,13 +20,16 @@
 		"@sveltejs/vite-plugin-svelte": "*",
 		"@testing-library/jest-dom": "*",
 		"@testing-library/svelte": "*",
+		"@vitest/browser-playwright": "*",
 		"eslint": "*",
 		"jsdom": "*",
+		"playwright": "*",
 		"svelte": "*",
 		"svelte-check": "*",
 		"typescript": "*",
 		"vite": "*",
-		"vitest": "*"
+		"vitest": "*",
+		"vitest-browser-svelte": "*"
 	},
 	"exports": {
 		"./package.json": "./package.json",
