@@ -6,7 +6,7 @@ import CheckProgress from '#lib/components/CheckProgress.svelte';
 import { checkScreen } from '#lib/state/index.js';
 
 const screenBox = (): HTMLElement =>
-	screen.getByRole('heading', { hidden: true }).closest('.chk') as HTMLElement;
+	screen.getByRole('heading', { hidden: true }).closest('#check-screen') as HTMLElement;
 
 beforeEach(() => {
 	checkScreen.respond?.(false);
