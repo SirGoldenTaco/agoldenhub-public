@@ -2,7 +2,7 @@ import { APPS } from './catalog.js';
 import { bucket, save } from './settings.js';
 import { LNX, run, sys32 } from '../base/index.js';
 import fs from 'node:fs/promises';
-import { aghelper as AH, lnx } from '../platform/index.js';
+import { aghelper as AH, linux } from '../platform/index.js';
 const helperStart = (): void => {
 	void AH.start(); // never rejects; ask() waits for it when it needs the answer
 };
@@ -20,7 +20,7 @@ function procNames(fresh?: boolean): Promise<Set<string>> {
 async function readProcNames(): Promise<Set<string>> {
 	let set: Set<string> | null = null;
 	if (LNX)
-		set = await lnx.names(); // read straight from /proc (a few ms)
+		set = await linux.names(); // read straight from /proc (a few ms)
 	else {
 		const ans = await helperAsk('ps', 3000);
 		if (ans)
@@ -55,8 +55,19 @@ async function readProcNames(): Promise<Set<string>> {
 const NOT_ELECTRON = new Set(['flipfuse']);
 const exeBase = (exeName: string | null | undefined): string =>
 	(exeName ?? '').toLowerCase().replace(/\.(exe|appimage)$/, '');
+/**
+ * The version stamped in each of these programs (Windows; read through the helper, cached by size and time). `paths` is
+ * every app found here, so a cached path not among them (an app moved or uninstalled) is forgotten.
+ */
 async function fileVersions(paths: string[]): Promise<Record<string, string>> {
 	const verCache = bucket('verCache');
+	const wanted = new Set(paths);
+	let changed = false;
+	for (const p of Object.keys(verCache))
+		if (!wanted.has(p)) {
+			Reflect.deleteProperty(verCache, p);
+			changed = true;
+		}
 	const out: Record<string, string> = {},
 		todo: string[] = [],
 		sig: Record<string, string> = {};
@@ -75,16 +86,15 @@ async function fileVersions(paths: string[]): Promise<Record<string, string>> {
 	);
 	if (todo.length) {
 		const got = await psVersions(todo);
-		let added = false;
 		for (const p of todo)
 			if (got[p]) {
 				out[p] = got[p];
 				verCache[p] = { sig: sig[p] ?? '', v: got[p] };
-				added = true;
+				changed = true;
 			}
-		// only a newly read version is worth a write (a file without one is asked again next time, as before)
-		if (added) void save();
 	}
+	// only a change is worth a write (a file without a version is asked again next time, as before)
+	if (changed) void save();
 	return out;
 }
 async function psVersions(paths: string[]): Promise<Record<string, string>> {

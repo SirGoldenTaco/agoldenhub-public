@@ -8,7 +8,8 @@ const { root } = await vi.hoisted(async () => {
 });
 vi.mock('electron', async () => (await import('../support/fixtures.js')).electronStub(root));
 
-const { D, bucket, loadData, save, saved } = await import('../../src/core/settings.js');
+const { D, bucket, loadData, parseSettings, save, saved } =
+	await import('../../src/core/settings.js');
 
 const hubJson = path.join(root, 'userData', 'hub.json');
 const onDisk = (): unknown => JSON.parse(fs.readFileSync(hubJson, 'utf8'));
@@ -44,6 +45,52 @@ describe('loadData', () => {
 			await loadData();
 			expect(D).toEqual(DEFAULTS);
 		}
+	});
+});
+
+describe('parseSettings', () => {
+	test('a field of the wrong shape gives its default, so status() never meets one', () => {
+		const s = parseSettings({
+			notify: 'yes',
+			paths: null,
+			latest: 5,
+			checkedAt: 'soon',
+			installedVer: { timer: { version: 1, path: '/x' }, ok: { version: '1.0.0', path: '/y' } },
+			use: { timer: { '2026-01-01': { min: 'a', opens: 2 } } }
+		});
+		expect(s.notify).toBe(false);
+		expect(s.paths).toEqual({});
+		expect(s.latest).toEqual({});
+		expect(s.checkedAt).toBe(0);
+		expect(s.installedVer).toEqual({ ok: { version: '1.0.0', path: '/y', sig: undefined } });
+		expect(s.use).toEqual({ timer: { '2026-01-01': { min: 0, opens: 2 } } });
+	});
+	test('entries of the wrong type are dropped, the rest kept', () => {
+		const s = parseSettings({
+			paths: { timer: '/a', bad: 3 },
+			latest: { timer: { version: '1.2.0', size: 10, etag: 7 } },
+			admin: { timer: true, winonly: 'true' }
+		});
+		expect(s.paths).toEqual({ timer: '/a' });
+		expect(s.latest).toEqual({ timer: { version: '1.2.0', size: 10 } });
+		expect(s.admin).toEqual({ timer: true });
+	});
+	test('unknown fields are dropped and __proto__ never changes a prototype', () => {
+		const raw: unknown = JSON.parse(
+			'{"__proto__":{"installDir":"C:\\\\evil"},"paths":{"__proto__":{"x":"y"}},"extra":1}'
+		);
+		const s = parseSettings(raw);
+		expect(Object.getPrototypeOf(s)).toBe(Object.prototype);
+		expect(s.installDir).toBeUndefined();
+		expect(Object.getPrototypeOf(s.paths)).toBe(Object.prototype);
+		expect('extra' in s).toBe(false);
+	});
+	test('loadData lays a hub.json with bad parts over the defaults without breaking', async () => {
+		fs.mkdirSync(path.dirname(hubJson), { recursive: true });
+		fs.writeFileSync(hubJson, JSON.stringify({ notify: true, paths: null }));
+		await loadData();
+		expect(D.notify).toBe(true);
+		expect(D.paths).toEqual({});
 	});
 });
 

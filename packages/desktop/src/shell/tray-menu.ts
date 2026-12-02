@@ -13,7 +13,7 @@ import { errorMessage, ICON, LNX, state, THIS_MACHINE } from '../base/index.js';
 import { trayIcon } from './tray-icon.js';
 import { app, Menu, nativeImage, Notification, shell, Tray } from 'electron';
 import type { MenuItemConstructorOptions, NativeImage } from 'electron';
-import { lnx } from '../platform/index.js';
+import { linux } from '../platform/index.js';
 import { iconPng } from '../actions/index.js';
 import { showWindow } from './window.js';
 import { okToQuit } from './tray.js';
@@ -36,7 +36,7 @@ function iconsFor(): Promise<Record<string, NativeImage>> {
 		return icons;
 	})());
 }
-const pageDo = (js: string) => {
+const pageDo = (js: string): void => {
 	showWindow();
 	void pageRun(js);
 };
@@ -98,7 +98,7 @@ async function trayMenu(): Promise<void> {
 				click: () => {
 					noteOpened(x.key);
 					if (LNX)
-						lnx.launch(x.path).catch((e: unknown) => {
+						linux.launch(x.path).catch((e: unknown) => {
 							ulog(`open ${x.key}: ${errorMessage(e)}`);
 						});
 					else
@@ -124,7 +124,7 @@ async function trayMenu(): Promise<void> {
 	} catch {}
 }
 let checkingTray = false;
-async function trayCheck() {
+async function trayCheck(): Promise<void> {
 	checkingTray = true;
 	redraw();
 	try {
@@ -154,7 +154,7 @@ const redraw = (): void => {
 };
 
 /** The tray icon, with its menu (right-click) and the quiet re-check when the mouse comes over it. */
-export function createTray() {
+export function createTray(): void {
 	try {
 		state.tray = new Tray(trayIcon());
 		state.tray.setToolTip('aGoldenHub');

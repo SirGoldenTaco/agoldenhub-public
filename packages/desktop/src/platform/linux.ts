@@ -9,8 +9,7 @@
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { spawn } from 'node:child_process';
-import { exists, mapLimit } from '../base/index.js';
+import { exists, mapLimit, spawnDetached } from '../base/index.js';
 import type { App } from '../base/index.js';
 
 const HOME = os.homedir();
@@ -119,14 +118,7 @@ const childEnv = async (): Promise<NodeJS.ProcessEnv> => {
 export const launch = async (file: string, args?: string[]): Promise<void> => {
 	await fs.chmod(file, 0o755).catch(() => {});
 	const env = await childEnv();
-	const p = spawn(file, args ?? [], {
-		cwd: path.dirname(file),
-		env,
-		detached: true,
-		stdio: 'ignore'
-	});
-	p.on('error', () => {});
-	p.unref();
+	spawnDetached(file, args ?? [], { cwd: path.dirname(file), env });
 };
 /** Puts a new AppImage in place: written beside it first, then swapped in (a running AppImage can't be written over). */
 export const place = async (tmp: string, target: string): Promise<void> => {
@@ -139,18 +131,46 @@ export const place = async (tmp: string, target: string): Promise<void> => {
 /** aGoldenHub updating itself: the new file is swapped in, and started again 2 seconds after this copy has quit. */
 export const restartInto = async (self: string): Promise<void> => {
 	const env = await childEnv();
-	const p = spawn('sh', ['-c', 'sleep 2; nohup "$0" >/dev/null 2>&1 &', self], {
-		env,
-		detached: true,
-		stdio: 'ignore'
-	});
-	p.on('error', () => {});
-	p.unref();
+	spawnDetached('/bin/sh', ['-c', 'sleep 2; nohup "$0" >/dev/null 2>&1 &', self], { env });
 };
 
 /* ---- app-menu entries (only while "Add apps to the app menu" is on) */
 const esc = (s: unknown): string => String(s).replace(/[\r\n]/g, ' ');
-const q = (p: unknown): string => `"${String(p).replace(/(["`$\\])/g, '\\$1')}"`;
+/**
+ * One argument of an Exec= line (Desktop Entry spec): quoted, with `"` `` ` `` `$` `\` escaped inside the quotes, then
+ * the line's own escaping on top (a value is a string, where `\\` is one backslash) and `%` as `%%` (a field code).
+ */
+const q = (p: unknown): string =>
+	`"${String(p).replace(/(["`$\\])/g, '\\$1')}"`.replace(/\\/g, '\\\\').replace(/%/g, '%%');
+
+/**
+ * The program an Exec= value starts, as written by q() above or by another app (quoted or not): the string escapes
+ * undone, then the quoting, then `%%`. '' when there is none.
+ */
+export function execProgram(value: string): string {
+	const v = value
+		.replace(/\\(.)/g, (_m, c: string) =>
+			c === 's' ? ' ' : c === 'n' ? '\n' : c === 't' ? '\t' : c === 'r' ? '\r' : c
+		)
+		.trimStart();
+	let prog = '';
+	if (v.startsWith('"')) {
+		let escaped = false;
+		for (const c of v.slice(1)) {
+			if (escaped) {
+				prog += c;
+				escaped = false;
+			} else if (c === '\\') escaped = true;
+			else if (c === '"') break;
+			else prog += c;
+		}
+	} else prog = v.split(/\s/)[0] ?? '';
+	return prog.replace(/%%/g, '%');
+}
+
+/** does this .desktop file's text start exactly `file` (not a file whose name only contains it)? */
+export const startsFile = (text: string, file: string): boolean =>
+	text.split(/\r?\n/).some((l) => l.startsWith('Exec=') && execProgram(l.slice(5)) === file);
 const idOf = (file: string): string =>
 	path
 		.basename(file)
@@ -247,10 +267,7 @@ export const autostartRemoveFor = async (file: string): Promise<number> => {
 				const p = path.join(AUTO_DIR, f);
 				try {
 					const t = await fs.readFile(p, 'utf8');
-					if (
-						/^Exec=/m.test(t) &&
-						t.split('\n').some((l) => l.startsWith('Exec=') && l.includes(file))
-					) {
+					if (startsFile(t, file)) {
 						await fs.unlink(p);
 						return true;
 					}

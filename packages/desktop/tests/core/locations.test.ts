@@ -35,8 +35,7 @@ beforeEach(() => {
 	D.paths = {};
 	D.installDir = '';
 	state.rootOk = null;
-	L.scan.map = null;
-	L.scan.at = 0;
+	L.invalidateScan(true);
 	fs.rmSync(home, { recursive: true, force: true });
 	fs.rmSync(path.join(root, 'downloads'), { recursive: true, force: true });
 	fs.mkdirSync(home, { recursive: true });

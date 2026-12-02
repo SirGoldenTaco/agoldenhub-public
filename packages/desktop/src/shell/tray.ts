@@ -33,7 +33,7 @@ let ask = false,
 let own: Tray | null = null,
 	win: BrowserWindow | null = null,
 	appTray: () => Tray | null = () => null;
-const file = () => path.join(app.getPath('userData'), 'tray.json');
+const file = (): string => path.join(app.getPath('userData'), 'tray.json');
 async function load(): Promise<void> {
 	let j: Record<string, unknown> = {};
 	try {
@@ -51,7 +51,7 @@ const saveOptions = serial(() =>
 /** resolves once the tray.json writes asked for so far are done (the quit waits for it) */
 export const trayWritten = (): Promise<void> => saveOptions.idle();
 /* "Quit <app>?" when Ask before quitting is on: true to go on. Asked once per quit (the rest of the quit doesn't ask again). */
-function okToQuit() {
+function okToQuit(): boolean {
 	if (!ask || asked) return true;
 	const parent = win && !win.isDestroyed() && win.isVisible() ? win : undefined;
 	const options: Electron.MessageBoxSyncOptions = {
@@ -72,7 +72,7 @@ function okToQuit() {
 	asked = true;
 	return true;
 }
-function show() {
+function show(): void {
 	if (!win || win.isDestroyed()) return;
 	if (win.isMinimized()) win.restore();
 	win.show();
@@ -80,7 +80,7 @@ function show() {
 }
 // The hub makes its tray icon a moment after its window: this one must never be added beside it. An icon is only
 // made here as a last resort, at the moment the window is about to be hidden with no icon to bring it back.
-function sync(lastResort?: boolean) {
+function sync(lastResort?: boolean): void {
 	const theirs = appTray();
 	const want = on || closeOn;
 	if (own && (theirs || !want)) {
@@ -122,7 +122,7 @@ function sync(lastResort?: boolean) {
  * extend("danger", async (value, sender) => answer) answers window.trayOpt({ __x: "danger", v: value }). */
 export type Extension = (value: unknown, sender: WebContents) => unknown;
 const EXT: Record<string, Extension> = {};
-export const extend = (key: string, fn: Extension) => {
+export const extend = (key: string, fn: Extension): void => {
 	EXT[key] = fn;
 };
 // the folder this copy of the app is installed in (its .exe / AppImage), for "This app's folder"; none while it isn't built
@@ -152,7 +152,7 @@ let wired = false;
 /* Where the window was: reopening the app puts it back on the same monitor, at the same place and size (and maximized
    if it was). If that monitor isn't connected any more, the window opens where it normally would. Kept in window.json. */
 const placed = new WeakSet();
-const placeFile = () => path.join(app.getPath('userData'), 'window.json');
+const placeFile = (): string => path.join(app.getPath('userData'), 'window.json');
 /** window.json as it was read or last written: read before the window opens (prepare()) */
 let savedPlace: unknown = null;
 let prepared: Promise<void> | null = null;
@@ -167,7 +167,7 @@ export function prepare(): Promise<void> {
 		}
 	));
 }
-function placement(w: BrowserWindow) {
+function placement(w: BrowserWindow): void {
 	if (placed.has(w)) return;
 	placed.add(w);
 	const file = placeFile();
@@ -265,7 +265,7 @@ function place(w: BrowserWindow, saved: unknown): void {
 /* Keeps this app's icon next to the clock instead of hidden under the ^ after an update. Windows remembers each
    tray icon by the program's path; the portable .exe now always unpacks to the same folder (unpackDirName), and any
    entry Windows still made for this program is set to "shown" (HKCU\Control Panel\NotifyIconSettings, IsPromoted). */
-function keepIconShown() {
+function keepIconShown(): void {
 	if (process.platform !== 'win32') return;
 	const tail = `${path.basename(path.dirname(process.execPath))}\\${path.basename(
 		process.execPath
@@ -301,7 +301,7 @@ interface AttachOptions {
 	name?: string;
 	tray?: () => Tray | null;
 }
-export function attach(w: BrowserWindow, o: AttachOptions = {}) {
+export function attach(w: BrowserWindow, o: AttachOptions = {}): void {
 	placement(w);
 	win = w;
 	name = o.name || app.getName();
@@ -361,9 +361,9 @@ export function attach(w: BrowserWindow, o: AttachOptions = {}) {
 		asked = true;
 	}); // Windows is shutting down or signing out: never ask
 }
-export const appName = () => name || app.getName();
+export const appName = (): string => name || app.getName();
 export { okToQuit }; // the X and the hub's tray menu: ask before they quit (true: go on)
-export const close = () => {
+export const close = (): boolean => {
 	if (closeOn) sync(true);
 	return closeOn && !!(appTray() || own);
 };

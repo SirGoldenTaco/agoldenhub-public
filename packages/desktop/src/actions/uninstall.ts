@@ -14,7 +14,7 @@ import {
 import path from 'node:path';
 import fs from 'node:fs/promises';
 import { app } from 'electron';
-import { lnx, parseRegQuery, runEntryExe } from '../platform/index.js';
+import { linux, parseRegQuery, runEntryExe } from '../platform/index.js';
 import { progress } from './download.js';
 import { closeApp, closeGently } from './processes.js';
 import { shortcutPath } from './system.js';
@@ -22,7 +22,7 @@ import { shortcutPath } from './system.js';
 function dataFolders(a: HereApp): string[] {
 	if (!LNX) return [path.join(app.getPath('appData'), a.win.data || a.name)];
 	return [...new Set([a.win.data, a.win.folder].filter((d): d is string => !!d))].map((d) =>
-		path.join(a.win.home === 'share' ? lnx.DATA_HOME : app.getPath('appData'), d)
+		path.join(a.win.home === 'share' ? linux.DATA_HOME : app.getPath('appData'), d)
 	);
 }
 
@@ -36,6 +36,15 @@ async function question(a: HereApp, exe: string): Promise<string> {
 	const kept = (await exists(files)) ? `\n\nWhat you saved with it stays, in ${files}.` : '';
 	return `It's closed if it's open, removed from the Start menu and from starting with Windows, and ${exe} is deleted.${timer}${kept}${again}`;
 }
+
+/**
+ * Is the exe's folder the app's own (<install folder>\<app folder>\<app exe>), whose other files go with it? Only
+ * when both the folder and the file have the app's own names: a file located by hand under another name (Settings →
+ * Locate) never takes its folder with it.
+ */
+export const wipesFolder = (a: HereApp, exe: string): boolean =>
+	path.basename(path.dirname(exe)).toLowerCase() === folderKey(a) &&
+	path.basename(exe).toLowerCase() === a.win.exe.toLowerCase();
 
 /** Windows: closes it, removes its startup entry, Start menu shortcut, exe and folder (never its Files folder) */
 async function removeWindows(a: HereApp, exe: string): Promise<void> {
@@ -73,8 +82,8 @@ async function removeWindows(a: HereApp, exe: string): Promise<void> {
 		);
 	// its own folder (only the app's usual folder, never Desktop / Downloads where you may have put it yourself), but
 	// never its Files folder: what you saved with the app stays (<install folder>\<app>\Files), and so does the folder then
-	const dir = path.dirname(exe);
-	if (path.basename(dir).toLowerCase() === folderKey(a)) {
+	if (wipesFolder(a, exe)) {
+		const dir = path.dirname(exe);
 		const list = await fs.readdir(dir).catch((): string[] => []);
 		await Promise.all(
 			list
@@ -88,7 +97,7 @@ async function removeWindows(a: HereApp, exe: string): Promise<void> {
 /** Linux: asks it to close, removes its app-menu and autostart entries, then the AppImage */
 async function removeLinux(exe: string): Promise<void> {
 	await closeGently(path.basename(exe));
-	await Promise.all([lnx.autostartRemoveFor(exe), lnx.menuRemove(exe)]);
+	await Promise.all([linux.autostartRemoveFor(exe), linux.menuRemove(exe)]);
 	try {
 		await fs.unlink(exe);
 	} catch (e) {

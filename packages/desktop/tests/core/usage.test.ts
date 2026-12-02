@@ -69,7 +69,7 @@ describe('use keys', () => {
 });
 
 describe('useScore', () => {
-	test('minutes plus 5 per open, over the last 60 days; older days are dropped', () => {
+	test('minutes plus 5 per open, over the last 60 days; reading changes nothing', () => {
 		D.use = {
 			timer: {
 				[today]: { min: 10, opens: 2 },
@@ -78,8 +78,18 @@ describe('useScore', () => {
 			}
 		};
 		expect(U.useScore('timer')).toBe(21);
-		expect(Object.keys(D.use['timer'] ?? {})).not.toContain(daysAgo(90));
+		expect(Object.keys(D.use['timer'] ?? {})).toContain(daysAgo(90));
 		expect(U.useScore('nothing')).toBe(0);
+	});
+});
+
+describe('pruneUse', () => {
+	test('drops the days older than 60, keeps the rest', () => {
+		D.use = {
+			timer: { [today]: { min: 1, opens: 0 }, [daysAgo(90)]: { min: 500, opens: 50 } }
+		};
+		U.pruneUse();
+		expect(Object.keys(D.use['timer'] ?? {})).toEqual([today]);
 	});
 });
 

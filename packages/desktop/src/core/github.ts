@@ -47,6 +47,24 @@ const asRelease = (v: unknown): GhRelease => {
 	};
 };
 
+/**
+ * What a refused answer means for the person. GitHub limits how often it is asked (60 times an hour without a token): it
+ * then answers 403 or 429 with no requests left, which is not the same as an app without releases.
+ */
+function failMessage(res: Response): string {
+	const left = res.headers.get('x-ratelimit-remaining');
+	if ((res.status === 403 || res.status === 429) && left === '0') {
+		const reset = Number(res.headers.get('x-ratelimit-reset'));
+		const mins = reset ? Math.max(1, Math.ceil((reset * 1000 - Date.now()) / 60000)) : 0;
+		return mins
+			? `GitHub's hourly limit is used up: try again in ${mins} min.`
+			: "GitHub's hourly limit is used up: try again later.";
+	}
+	if (res.status === 404 || res.status === 401 || res.status === 403)
+		return "GitHub couldn't find this app's releases.";
+	return `GitHub answered ${res.status}`;
+}
+
 let latestBusy: Promise<void> | null = null;
 function fetchLatest(): Promise<void> {
 	return (
@@ -90,12 +108,7 @@ async function fetchLatestNow(): Promise<void> {
 					D.latest[a.key] = kept;
 					return;
 				}
-				if (!res.ok)
-					throw new Error(
-						res.status === 404 || res.status === 401 || res.status === 403
-							? "GitHub couldn't find this app's releases."
-							: `GitHub answered ${res.status}`
-					);
+				if (!res.ok) throw new Error(failMessage(res));
 				const rel = asRelease(await res.json());
 				const asset = a.win && rel.assets.find((x) => x.name === assetOf(a));
 				// asset: which file name this answer was for. The answer GitHub said was unchanged ("304") was reused even after the
@@ -126,4 +139,4 @@ async function fetchLatestNow(): Promise<void> {
 	await save();
 }
 
-export { fetchLatest, gh, latestBusy };
+export { failMessage, fetchLatest, gh, latestBusy };

@@ -59,6 +59,6 @@ export const appimage = async (): Promise<string> => {
 	return f;
 };
 export const file = async (): Promise<string> => (await portable()) || (await appimage());
-export const clean = () => {
+export const clean = (): void => {
 	for (const k of KEYS) delete process.env[k];
 };

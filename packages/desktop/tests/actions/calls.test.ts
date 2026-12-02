@@ -34,7 +34,7 @@ vi.mock('../../src/core/index.js', async (load) => ({
 }));
 vi.mock('../../src/platform/index.js', async (load) => {
 	const real = await load<typeof import('../../src/platform/index.js')>();
-	return { ...real, lnx: { ...real.lnx, launch: M.launch } };
+	return { ...real, linux: { ...real.linux, launch: M.launch } };
 });
 vi.mock('../../src/actions/system.js', () => ({
 	applyMenu: () => Promise.resolve(),

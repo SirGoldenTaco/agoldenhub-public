@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { app, shell } from 'electron';
-import { lnx } from '../platform/index.js';
+import { linux } from '../platform/index.js';
 import { D, installable, defaultPath, findApp, findExe, selfExe } from '../core/index.js';
 import { APP_ICONS, LNX, type App } from '../base/index.js';
 /** the app's icon (page/apps/<key>.png), null when it has none */
@@ -16,8 +16,8 @@ async function iconPng(key: string): Promise<Buffer | null> {
 async function applyMenu(): Promise<void> {
 	if (!LNX) return;
 	const one = async (a: App, found: string, fallback: string): Promise<void> => {
-		if (D.menu && found) await lnx.menuAdd(a, found, await iconPng(a.key));
-		else await lnx.menuRemove(found || fallback);
+		if (D.menu && found) await linux.menuAdd(a, found, await iconPng(a.key));
+		else await linux.menuRemove(found || fallback);
 	};
 	await Promise.all(
 		installable()
@@ -40,7 +40,7 @@ export const shortcutPath = (a: App): string =>
 	);
 async function startMenuShortcut(a: App, target: string): Promise<void> {
 	if (LNX) {
-		if (D.menu) await lnx.menuAdd(a, target, await iconPng(a.key));
+		if (D.menu) await linux.menuAdd(a, target, await iconPng(a.key));
 		return;
 	}
 	try {
@@ -58,7 +58,7 @@ async function startMenuShortcut(a: App, target: string): Promise<void> {
 /** "Start when I sign in" follows the setting */
 async function applyStartup(): Promise<void> {
 	if (LNX) {
-		await lnx.autostart(app.getName(), selfExe, D.startup, ['--hidden']);
+		await linux.autostart(app.getName(), selfExe, D.startup, ['--hidden']);
 		return;
 	}
 	try {

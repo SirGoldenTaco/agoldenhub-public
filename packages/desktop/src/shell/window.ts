@@ -13,18 +13,18 @@ import {
 } from '../base/index.js';
 import { BrowserWindow, shell } from 'electron';
 import { attach as trayAttach, close as trayWantsClose, okToQuit } from './tray.js';
-function agShow(w: BrowserWindow) {
+function agShow(w: BrowserWindow): void {
 	const max = w.isMaximized();
 	if (!w.isVisible()) w.show();
 	if (w.isMinimized()) w.restore();
 	if (max && !w.isMaximized()) w.maximize();
 	w.focus();
 }
-function showWindow() {
+function showWindow(): void {
 	if (!state.win || state.win.isDestroyed()) createWindow();
 	else agShow(state.win);
 }
-function createWindow() {
+function createWindow(): void {
 	const win = new BrowserWindow({
 		width: 620,
 		height: 900,
@@ -50,9 +50,24 @@ function createWindow() {
 			});
 		return { action: 'deny' };
 	});
-	win.webContents.on('will-navigate', (e, url) => {
+	// the page may only go to its own files: in the window, in any frame inside it, and through a redirect
+	const stay = (e: { preventDefault: () => void }, url: string): void => {
 		if (!isInternalNavigation(url, UI_URL)) e.preventDefault();
+	};
+	win.webContents.on('will-navigate', (e, url) => {
+		stay(e, url);
 	});
+	win.webContents.on('will-frame-navigate', (e) => {
+		stay(e, e.url);
+	});
+	win.webContents.on('will-redirect', (e, url) => {
+		stay(e, url);
+	});
+	// the page asks for nothing the browser could grant (camera, location, notifications…): every ask is refused
+	win.webContents.session.setPermissionRequestHandler((_wc, _perm, answer) => {
+		answer(false);
+	});
+	win.webContents.session.setPermissionCheckHandler(() => false);
 	win.loadFile(UI_INDEX).catch((e: unknown) => {
 		ulog(`the page didn't load: ${errorMessage(e)}`);
 	});

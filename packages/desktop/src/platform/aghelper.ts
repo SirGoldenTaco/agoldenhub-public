@@ -124,7 +124,7 @@ async function ask(cmd: string, ms?: number): Promise<string | null> {
 		}
 	});
 }
-function stop() {
+function stop(): void {
 	S.quitting = true;
 	if (S.proc) {
 		try {
@@ -136,5 +136,5 @@ function stop() {
 	}
 }
 export { ask, start, stop };
-export const ready = () => S.ready;
-export const available = () => process.platform === 'win32' && S.fails <= 5;
+export const ready = (): boolean => S.ready;
+export const available = (): boolean => process.platform === 'win32' && S.fails <= 5;

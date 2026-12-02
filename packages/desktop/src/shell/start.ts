@@ -24,6 +24,7 @@ import {
 	loadCatalog,
 	loadData,
 	logged,
+	pruneUse,
 	refreshPage,
 	save,
 	saved,
@@ -39,7 +40,7 @@ import { prepare as prepareTray, trayWritten } from './tray.js';
 import { tidyVersion } from '@agoldenhub/types';
 
 // no spelling dictionary downloaded from Google when the app opens
-function noSpellcheck() {
+function noSpellcheck(): void {
 	app.on('session-created', (s) => {
 		try {
 			s.setSpellCheckerEnabled(false);
@@ -49,7 +50,7 @@ function noSpellcheck() {
 }
 
 // Ctrl + / Ctrl - / Ctrl 0 change the text size (each aGolden page handles it), instead of Electron's own zoom
-function textSizeKeys() {
+function textSizeKeys(): void {
 	app.on('web-contents-created', (_e, wc) => {
 		wc.on('before-input-event', (e, i) => {
 			if (
@@ -76,7 +77,7 @@ async function loadToken(): Promise<void> {
 }
 
 /** The regular check (when 'Tell me about updates' is on): a notification for each app with a newer version. */
-async function backgroundCheck() {
+async function backgroundCheck(): Promise<void> {
 	if (!D.notify) return;
 	await fetchLatest();
 	const s = await status(false);
@@ -103,6 +104,7 @@ async function onReady(): Promise<void> {
 	helperStart(); // warm by the time the window asks what's running
 	// what the window needs from the disk, all read at once before it opens: the page's first call gets the real answers
 	await Promise.all([loadCatalog(), loadData(), findSelf(), loadToken(), prepareTray()]);
+	pruneUse(); // use older than 60 days isn't counted any more: it goes with the next save
 	// only when "Sort my apps by how much I use them" is on; off: what an earlier version noted is forgotten
 	setTimeout(() => {
 		if (D.useTrack) trackUse();
@@ -120,7 +122,9 @@ async function onReady(): Promise<void> {
 	createWindow();
 	createTray();
 	const check = (): void => {
-		void backgroundCheck();
+		backgroundCheck().catch((e: unknown) => {
+			ulog(`background check: ${errorMessage(e)}`);
+		});
 	};
 	setTimeout(check, 8000);
 	setInterval(check, CHECK_EVERY);
@@ -129,7 +133,7 @@ async function onReady(): Promise<void> {
 /** app 'before-quit': stop the watchers and keep what use tracking noted since the last save. The first time, the quit
  * is held back until the settings, tray.json and log writes still on their way are done, then asked for again. */
 let flushed = false;
-function quit(e: Electron.Event) {
+function quit(e: Electron.Event): void {
 	state.quitting = true;
 	if (flushed) return;
 	e.preventDefault();
@@ -150,8 +154,8 @@ function cannotStart(e: unknown): void {
 	app.exit(1);
 }
 
-/** @returns {boolean} false: another copy is open (it was asked what to do) and this one ends */
-export function start() {
+/** @returns false: another copy is open (it was asked what to do) and this one ends */
+export function start(): boolean {
 	noSpellcheck();
 	textSizeKeys();
 	// one copy at a time: a second one offers to show or force-close the open one

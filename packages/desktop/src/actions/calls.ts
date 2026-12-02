@@ -44,16 +44,16 @@ import {
 	OSN,
 	prop,
 	sleep,
+	spawnDetached,
 	state,
 	THIS_MACHINE,
 	UI_URL
 } from '../base/index.js';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { spawn } from 'node:child_process';
 import os from 'node:os';
 import { app, dialog, ipcMain, shell } from 'electron';
-import { lnx } from '../platform/index.js';
+import { linux } from '../platform/index.js';
 import { install } from './install.js';
 import { uninstall } from './uninstall.js';
 import { askClose, closeApp } from './processes.js';
@@ -72,7 +72,12 @@ const calls: CallTable = {
 			return '';
 		}
 		if (argStr(a, 'note')) {
-			ulog(`summary: ${argStr(a, 'note').slice(0, 2000)}`);
+			// one line in the log, whatever the page sends (a newline would make it look like more lines)
+			ulog(
+				`summary: ${argStr(a, 'note')
+					.replace(/[\r\n]+/g, ' ')
+					.slice(0, 2000)}`
+			);
 			return true;
 		}
 		return readLog(200);
@@ -92,10 +97,10 @@ const calls: CallTable = {
 					return {
 						note: `${x.name} is already open (look for it in the tray).`
 					};
-				await lnx.launch(p, ['--hidden']);
+				await linux.launch(p, ['--hidden']);
 				return { front: true };
 			}
-			await lnx.launch(p);
+			await linux.launch(p);
 			return {};
 		}
 		if (await isOpen(p)) {
@@ -107,8 +112,12 @@ const calls: CallTable = {
 				// In the tray: a second copy knocks ("--hidden" makes that copy leave quietly) and the open one shows its window.
 				// The knock takes a moment (the .exe unpacks first), and the window it shows can't take the front by itself,
 				// so the window is asked for again every half second until it is in front (10 seconds at most).
-				try {
-					if (first !== '2') spawn(p, ['--hidden'], { detached: true, stdio: 'ignore' }).unref();
+				const knocked =
+					first === '2' ||
+					spawnDetached(p, ['--hidden'], {}, (e) => {
+						ulog(`open ${x.key}: ${e.message}`);
+					});
+				if (knocked) {
 					(async () => {
 						for (let i = 0; i < 20; i++) {
 							await sleep(500);
@@ -117,7 +126,7 @@ const calls: CallTable = {
 						ulog(`open ${x.key}: its window didn't come to the front`);
 					})().catch(() => {});
 					return { front: true };
-				} catch {}
+				}
 			} else if (first === '2') return { front: true };
 		}
 		// "Run as administrator" (its card, off at first): Windows' own prompt asks first, every time
@@ -191,12 +200,21 @@ const calls: CallTable = {
 			filters: [{ name: 'Programs', extensions: [LNX ? 'AppImage' : 'exe'] }]
 		});
 		const chosen = r.filePaths[0];
-		if (!r.canceled && chosen) {
-			D.paths[x.key] = chosen;
-			state.exeMap = null;
-			await save();
-			if (LNX && D.menu) await lnx.menuAdd(x, chosen, await iconPng(x.key));
+		if (r.canceled || !chosen) return {};
+		// only the app's own file: Open would run whatever is picked, and Uninstall would delete it
+		if (path.basename(chosen).toLowerCase() !== x.win.exe.toLowerCase()) {
+			const ok = await confirmBox({
+				title: `Locate ${x.name}`,
+				message: `${path.basename(chosen)} isn't ${x.win.exe}. Use it for ${x.name} anyway?`,
+				detail: `Open runs this file as ${x.name}, and Uninstall deletes it. Pick ${x.win.exe} unless you renamed it yourself.`,
+				buttons: ['Use it anyway', 'Cancel']
+			});
+			if (ok.response !== 0) return { cancelled: true };
 		}
+		D.paths[x.key] = chosen;
+		state.exeMap = null;
+		await save();
+		if (LNX && D.menu) await linux.menuAdd(x, chosen, await iconPng(x.key));
 		return {};
 	},
 	settings: async (a) => {

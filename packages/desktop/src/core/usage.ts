@@ -79,19 +79,22 @@ const useOf = (key: string): UseDay => {
 		() => ({ min: 0, opens: 0 })
 	);
 };
+/** the first day still counted: use older than 60 days is neither scored nor kept */
+const cutDay = (): string => new Date(Date.now() - 60 * 864e5).toISOString().slice(0, 10);
+/** how much an app was used in the last 60 days (minutes in front, plus 5 per open); reads only */
 function useScore(key: string): number {
 	const u = (D.use || {})[key];
 	if (!u) return 0;
-	const cut = new Date(Date.now() - 60 * 864e5).toISOString().slice(0, 10);
+	const cut = cutDay();
 	let s = 0;
-	for (const [d, v] of Object.entries(u)) {
-		if (d < cut) {
-			delete u[d];
-			continue;
-		}
-		s += v.min + v.opens * 5;
-	}
+	for (const [d, v] of Object.entries(u)) if (d >= cut) s += v.min + v.opens * 5;
 	return Math.round(s);
+}
+/** forgets the days older than 60 (once at start; saved with the next save) */
+function pruneUse(): void {
+	const cut = cutDay();
+	for (const days of Object.values(D.use || {}))
+		for (const d of Object.keys(days)) if (d < cut) Reflect.deleteProperty(days, d);
 }
 const fgSince: Record<string, number> = {};
 let fgLast = '',
@@ -159,7 +162,7 @@ export async function saveUsage(): Promise<void> {
 	if (fgDirty) await save();
 }
 
-export { exeKeys, lastUsed, noteOpened, trackUse, useScore };
+export { exeKeys, lastUsed, noteOpened, pruneUse, trackUse, useScore };
 
 /** stops watching which program is in front */
 export function stopTracking(): void {

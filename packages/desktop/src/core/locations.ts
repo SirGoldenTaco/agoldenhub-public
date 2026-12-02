@@ -1,13 +1,11 @@
 // Where each app is installed on this computer, and where new ones go.
-import { errorCode, errorMessage, isFile, LNX, state } from '../base/index.js';
+import { errorCode, isFile, LNX, run, state, sys32 } from '../base/index.js';
 import type { App, HereApp } from '../base/index.js';
 import path from 'node:path';
 import os from 'node:os';
-import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
 import fs from 'node:fs/promises';
 import { app } from 'electron';
-import { file as ownFile, lnx } from '../platform/index.js';
+import { file as ownFile, linux } from '../platform/index.js';
 import { ulog } from './log.js';
 import { D } from './settings.js';
 import { installable } from './catalog.js';
@@ -25,23 +23,22 @@ const DEFAULT_ROOT = (): string => path.join(os.homedir(), 'aGolden');
 // a new, empty folder you pick right in a drive (D:\aGolden) would let every account on the PC change the apps in it:
 // only this account, SYSTEM and the administrators keep access (Windows' own icacls; nothing inherited from the drive)
 async function lockDown(d: string): Promise<void> {
-	try {
-		const who = `${process.env.USERDOMAIN ? `${process.env.USERDOMAIN}\\` : ''}${process.env.USERNAME}`;
-		await promisify(execFile)(
-			path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'icacls.exe'),
-			[
-				d,
-				'/inheritance:r',
-				'/grant:r',
-				`${who}:(OI)(CI)F`,
-				'*S-1-5-18:(OI)(CI)F',
-				'*S-1-5-32-544:(OI)(CI)F'
-			],
-			{ windowsHide: true, timeout: 15000 }
-		);
-	} catch (e) {
-		ulog(`couldn't lock ${d}: ${errorMessage(e)}`);
+	const user = process.env['USERNAME'];
+	if (!user) {
+		ulog(`couldn't lock ${d}: USERNAME isn't set`);
+		return;
 	}
+	const domain = process.env['USERDOMAIN'];
+	const who = domain ? `${domain}\\${user}` : user;
+	const { ok } = await run(sys32('icacls.exe'), [
+		d,
+		'/inheritance:r',
+		'/grant:r',
+		`${who}:(OI)(CI)F`,
+		'*S-1-5-18:(OI)(CI)F',
+		'*S-1-5-32-544:(OI)(CI)F'
+	]);
+	if (!ok) ulog(`couldn't lock ${d}: icacls failed`);
 }
 /** where new apps go: the folder picked in Settings, else C:\Users\<you>\aGolden (made now when `make`), else the old place */
 async function installRoot(make?: boolean): Promise<string> {
@@ -75,7 +72,7 @@ const cRootPath = (a: HereApp): string =>
 // installed in C:\aGolden before
 const defaultPath = async (a: HereApp): Promise<string> =>
 	LNX
-		? path.join(lnx.APPS_DIR, a.win.exe)
+		? path.join(linux.APPS_DIR, a.win.exe)
 		: a.win.service
 			? path.join(process.env.ProgramFiles || 'C:\\Program Files', a.win.folder, a.win.exe)
 			: path.join(await installRoot(), a.win.folder, a.win.exe);
@@ -85,10 +82,18 @@ interface Scan {
 	busy: Promise<Record<string, string>> | null;
 }
 let scan: Scan = { at: 0, map: null, busy: null };
+/**
+ * The next look at Desktop / Downloads / Documents searches them again ("Check for updates"). `forget`: the last
+ * search's answer is dropped too (until then findExe() still uses it).
+ */
+function invalidateScan(forget = false): void {
+	scan.at = 0;
+	if (forget) scan.map = null;
+}
 async function scanFolders(): Promise<Record<string, string>> {
 	if (scan.map && Date.now() - scan.at < 5 * 60000) return scan.map;
 	if (scan.busy) return scan.busy;
-	scan.busy = (async () => {
+	const busy = (async () => {
 		const want = new Set(installable().map((a) => a.win.exe.toLowerCase())),
 			map: Record<string, string> = {};
 		const look = async (dir: string, deeper: boolean): Promise<void> => {
@@ -106,16 +111,29 @@ async function scanFolders(): Promise<Record<string, string>> {
 			}
 			await Promise.all(subs.map((x) => look(x, false)));
 		};
+		const where = (name: 'desktop' | 'downloads' | 'documents'): string => {
+			try {
+				return app.getPath(name);
+			} catch {
+				return ''; // some Linux desktops have no such folder: nothing to search there
+			}
+		};
 		await Promise.all(
-			[app.getPath('desktop'), app.getPath('downloads'), app.getPath('documents')].map((b) =>
-				look(b, true)
-			)
+			[where('desktop'), where('downloads'), where('documents')]
+				.filter(Boolean)
+				.map((b) => look(b, true))
 		);
 		scan = { at: Date.now(), map, busy: null };
 		return map;
 	})();
-	return scan.busy;
+	scan.busy = busy;
+	// a search that failed is never kept as the answer: the next look tries again
+	return busy.finally(() => {
+		if (scan.busy === busy) scan.busy = null;
+	});
 }
+/** the last search's answer for this file name (no new search) */
+const scanned = (exeLower: string): string => scan.map?.[exeLower] ?? '';
 /** size:modified time of a file, '' when it can't be read: tells whether it changed since */
 const fileSig = async (p: string): Promise<string> => {
 	try {
@@ -147,7 +165,7 @@ async function findExeAnywhere(a: HereApp): Promise<string> {
 /** where the app is, without searching folders again (the last search's answer counts) */
 async function findExe(a: HereApp): Promise<string> {
 	if (a.key === 'hub' && selfExe) return selfExe;
-	return firstFile([...(await knownPlaces(a)), scan.map && scan.map[a.win.exe.toLowerCase()]]);
+	return firstFile([...(await knownPlaces(a)), scanned(a.win.exe.toLowerCase())]);
 }
 
 /** this app's own file (the portable .exe or the AppImage), '' when it isn't one (run from source); see findSelf() */
@@ -167,6 +185,6 @@ export {
 	findExe,
 	findExeAnywhere,
 	installRoot,
-	lockDown,
-	scan
+	invalidateScan,
+	lockDown
 };

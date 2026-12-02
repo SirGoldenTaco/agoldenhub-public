@@ -11,32 +11,42 @@
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import cp from 'node:child_process';
 import crypto from 'node:crypto';
 import type { Stats } from 'node:fs';
 import { app, BrowserWindow, dialog, shell } from 'electron';
 
 import {
 	asString,
+	cmdSafe,
 	fill as t,
 	isDir,
 	isFile,
 	isRecord,
 	LNX,
 	readJson,
+	spawnDetached,
 	sys32
 } from '../base/index.js';
 import type { Extension } from './tray.js'; // type only: tray.ts imports this file
-import { self } from '../platform/index.js'; // this app's own file, checked (never one inherited from the app that opened it)
+import { linux, self } from '../platform/index.js'; // this app's own file, checked (never one inherited from the app that opened it)
 const exe = async (): Promise<string> =>
 	LNX ? self.appimage() : (await self.portable()) || (app.isPackaged ? process.execPath : '');
 const dataDirs = async (): Promise<string[]> => {
 	const d = app.getPath('userData');
 	return (await isDir(d)) ? [d] : [];
 };
-const sh = (s: string) => `'${s.replace(/'/g, "'\\''")}'`; // a shell string
+const sh = (s: string): string => `'${s.replace(/'/g, "'\\''")}'`; // a shell string
 
-async function texts(name: string, own: string) {
+/** the question and its button for each danger-zone action */
+interface DangerText {
+	q: string;
+	d: string;
+	y: string;
+}
+async function texts(
+	name: string,
+	own: string
+): Promise<Record<'reset' | 'uninstall' | 'uninstallAll', DangerText>> {
 	const W = !LNX,
 		data = (await dataDirs()).join('\n'),
 		z = await unzipped(own),
@@ -79,7 +89,7 @@ async function texts(name: string, own: string) {
 	};
 }
 
-const ownFolder = (file: string) => {
+const ownFolder = (file: string): string => {
 	// its own install folder (%LOCALAPPDATA%\Programs\aGolden…) — never Downloads, Desktop or any other folder
 	if (LNX || !file) return '';
 	const dir = path.dirname(file),
@@ -92,7 +102,7 @@ const ownFolder = (file: string) => {
 // An app in the shared aGolden folder (C:\aGolden\<app>\<app>.exe, put there by aGoldenHub): its folder also holds
 // what you saved with it (Files), so it's never deleted with everything in it: after the exe goes, it's removed only if
 // it's empty (plain rmdir).
-const softFolder = (file: string) => {
+const softFolder = (file: string): string => {
 	if (LNX || !file) return '';
 	const dir = path.dirname(file);
 	return /^agolden$/i.test(path.basename(path.dirname(dir))) && /^agolden/i.test(path.basename(dir))
@@ -104,7 +114,7 @@ const softFolder = (file: string) => {
 // deleted only if it still has the same name, the same size AND the same SHA-256; anything else (a file that changed, a file not on the
 // list, a list that's missing) stays and is named in the pop-up. Nothing is ever matched by a pattern.
 const LIST = path.join('resources', 'app-files.json');
-const safeRel = (r: unknown): r is string =>
+export const safeRel = (r: unknown): r is string =>
 	typeof r === 'string' &&
 	r.length > 0 &&
 	!path.isAbsolute(r) &&
@@ -129,7 +139,7 @@ interface Listed {
 	noList?: undefined;
 }
 type Unzipped = NoList | Listed;
-async function unzipped(file: string): Promise<Unzipped | null> {
+export async function unzipped(file: string): Promise<Unzipped | null> {
 	if (LNX || !file || !app.isPackaged || ownFolder(file) || (await self.portable())) return null;
 	const dir = path.dirname(file),
 		me = path.basename(file).toLowerCase();
@@ -202,7 +212,7 @@ async function unzipped(file: string): Promise<Unzipped | null> {
 			: dir;
 	return { dir, top, files, dirs, kept, list: path.join(dir, LIST) };
 }
-function zText(z: Unzipped | null) {
+function zText(z: Unzipped | null): string {
 	if (!z) return '';
 	if (z.noList)
 		return `\n\n${t(
@@ -246,7 +256,7 @@ async function cleanupNow(file: string): Promise<void> {
 		await sweep(
 			[path.join(home, '.local/share/applications'), path.join(home, '.config/autostart')],
 			(n) => n.endsWith('.desktop'),
-			async (f) => (await fs.readFile(f, 'utf8')).includes(file)
+			async (f) => linux.startsFile(await fs.readFile(f, 'utf8'), file)
 		);
 		await fs.unlink(file).catch(() => {});
 		return;
@@ -265,6 +275,13 @@ async function cleanupNow(file: string): Promise<void> {
 			)
 	);
 }
+/** text for cmd's title / echo: without the characters cmd would act on */
+const plain = (s: string): string => s.replace(/[&|<>^%"()\r\n]/g, '');
+/**
+ * Every path afterQuit() would write into the Windows command line can go there between double quotes (no % or ").
+ * Linux quotes with sh() instead, which takes anything.
+ */
+const cmdPathsOk = (paths: string[]): boolean => LNX || paths.every((p) => !p || cmdSafe(p));
 // What only works once it has closed (its own .exe, its settings folder while in use): ONE plain, visible command
 // window ("Removing aGoldenX…") that waits a moment, deletes those, and closes. No script file, nothing hidden.
 function afterQuit(
@@ -275,54 +292,56 @@ function afterQuit(
 	done: string,
 	z?: Unzipped | null,
 	soft?: string
-) {
+): void {
 	if (LNX) {
 		const s = `while kill -0 ${process.pid} 2>/dev/null; do sleep 0.4; done; sleep 0.5; ${dirs
 			.map((d) => `rm -rf ${sh(d)}`)
 			.join('; ')}${restart ? `; nohup ${sh(restart)} >/dev/null 2>&1 &` : ''}`;
-		if (dirs.length || restart)
-			cp.spawn('/bin/sh', ['-c', s], {
-				detached: true,
-				stdio: 'ignore'
-			}).unref();
-		if (done) {
-			try {
-				cp.spawn('notify-send', [done], {
-					detached: true,
-					stdio: 'ignore'
-				}).unref();
-			} catch {}
-		}
+		if (dirs.length || restart) spawnDetached('/bin/sh', ['-c', s]);
+		// a desktop without notify-send just shows nothing (its 'error' is caught inside)
+		if (done) spawnDetached('notify-send', [done]);
 		return;
 	}
-	const q = (x: string) => `"${x}"`,
+	const q = (x: string): string => `"${x}"`,
 		wait = 'timeout /t 3 /nobreak >nul';
-	const twice = (cmd: string, x: string) => `${cmd} & if exist ${q(x)} (${wait} & ${cmd})`;
-	const parts = ['chcp 65001 >nul', `title ${title}`, `echo ${title}`, wait]; // 65001: accents show right in any language
+	// title and echo take plain text: cmd's own characters in it would be read as commands, so they are left out
+	const head = plain(title),
+		tail = plain(done);
+	const twice = (cmd: string, x: string): string => `${cmd} & if exist ${q(x)} (${wait} & ${cmd})`;
+	const parts = ['chcp 65001 >nul', `title ${head}`, `echo ${head}`, wait]; // 65001: accents show right in any language
 	if (delFile) parts.push(twice(`del /f /q ${q(delFile)}`, delFile));
 	if (soft && !(z && !z.noList)) parts.push(`rmdir ${q(soft)} 2>nul`); // only if empty (its Files folder stays)
 	for (const d of dirs) parts.push(twice(`rmdir /s /q ${q(d)}`, d));
 	if (z && !z.noList) {
 		// an unzipped copy: what's left of its listed files (exact paths), its list,
-		const one = (f: string) => `del /f /q ${q(f)}`; // then its folders and the folder itself, each only if empty
-		for (const f of z.files) parts.push(z.files.length > 25 ? one(f) : twice(one(f), f));
+		const one = (f: string): string => `del /f /q ${q(f)}`; // then its folders and the folder itself, each only if empty
+		// a listed name with a % in it can't be written safely: that file stays (and so then does its folder)
+		const files = z.files.filter(cmdSafe);
+		for (const f of files) parts.push(files.length > 25 ? one(f) : twice(one(f), f));
 		parts.push(one(z.list));
-		for (const d of z.dirs) parts.push(`rmdir ${q(d)} 2>nul`);
+		for (const d of z.dirs.filter(cmdSafe)) parts.push(`rmdir ${q(d)} 2>nul`);
 		if (z.top) parts.push(`rmdir ${q(z.top)} 2>nul`);
 	}
 	if (restart) parts.push(`start "" ${q(restart)}`);
-	if (done) parts.push('echo.', `echo ${done}`, 'timeout /t 4 >nul');
-	cp.spawn(process.env.ComSpec || sys32('cmd.exe'), ['/c', parts.join(' & ')], {
-		detached: true,
-		stdio: 'ignore',
+	if (tail) parts.push('echo.', `echo ${tail}`, 'timeout /t 4 >nul');
+	spawnDetached(process.env.ComSpec || sys32('cmd.exe'), ['/c', parts.join(' & ')], {
 		windowsHide: false,
 		windowsVerbatimArguments: true
-	}).unref();
+	});
 }
 
+/** what the page gets back from the danger zone */
+type DangerAnswer =
+	| {
+			ok: true;
+			can?: { reset: boolean; uninstall: boolean; uninstallAll: boolean };
+			exe?: string;
+			data?: string[];
+	  }
+	| { ok: false; cancelled?: true; note?: string };
 const isTextKey = (v: unknown): v is 'reset' | 'uninstall' | 'uninstallAll' =>
 	v === 'reset' || v === 'uninstall' || v === 'uninstallAll';
-async function handle(v: unknown) {
+async function handle(v: unknown): Promise<DangerAnswer> {
 	let name = app.getName();
 	try {
 		name = trayApi.appName() || name;
@@ -341,6 +360,17 @@ async function handle(v: unknown) {
 		return {
 			ok: false,
 			note: t("This copy wasn't started from an installed file, so there's nothing to uninstall.")
+		};
+	// checked before asking: what can't be written into the command window is refused, never half done
+	if (
+		!cmdPathsOk([file, process.execPath, ownFolder(file), softFolder(file), ...(await dataDirs())])
+	)
+		return {
+			ok: false,
+			note: t(
+				"This can't be done from a folder whose name has a % in it. Move {1} or remove it by hand.",
+				name
+			)
 		};
 	const w = BrowserWindow.getFocusedWindow() || BrowserWindow.getAllWindows()[0];
 	const ask: Electron.MessageBoxOptions = {
@@ -396,7 +426,7 @@ let trayApi: { appName: () => string } = { appName: () => '' }; // what tray.ts 
 export const wire = (tray: {
 	appName: () => string;
 	extend: (key: string, fn: Extension) => void;
-}) => {
+}): void => {
 	if (wired) return;
 	wired = true;
 	trayApi = tray;

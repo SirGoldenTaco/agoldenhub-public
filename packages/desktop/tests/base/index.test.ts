@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { afterAll, describe, expect, test } from 'vitest';
 import {
+	cmdSafe,
 	errorCode,
 	exists,
 	fill,
@@ -10,6 +11,7 @@ import {
 	mapLimit,
 	readJson,
 	readJsonSync,
+	spawnDetached,
 	run,
 	serial,
 	writeFileAtomic
@@ -180,5 +182,30 @@ describe('run', () => {
 	test('a program that runs too long is ended and counts as failed', async () => {
 		const r = await run(process.execPath, ['-e', 'setTimeout(() => {}, 5000)'], { timeout: 100 });
 		expect(r.ok).toBe(false);
+	});
+});
+
+describe('spawnDetached', () => {
+	test('a program that is missing is reported to onError, never thrown or left unhandled', async () => {
+		const err = await new Promise<Error>((resolve) => {
+			const asked = spawnDetached('/no/such/program-aghub', [], {}, resolve);
+			expect(asked).toBe(true); // asked to start; the failure comes as an event
+		});
+		expect(errorCode(err)).toBe('ENOENT');
+	});
+	test('without onError a failure is still caught', async () => {
+		spawnDetached('/no/such/program-aghub', []);
+		await new Promise((r) => setTimeout(r, 50)); // an unhandled 'error' would fail the run here
+	});
+});
+
+describe('cmdSafe', () => {
+	test.each([
+		['C:\\Users\\me\\aGolden\\App.exe', true],
+		['C:\\Program Files (x86)\\A & B\\x.exe', true],
+		['C:\\100%done\\x.exe', false],
+		['C:\\a"b', false]
+	])('%s → %s', (p, ok) => {
+		expect(cmdSafe(p)).toBe(ok);
 	});
 });

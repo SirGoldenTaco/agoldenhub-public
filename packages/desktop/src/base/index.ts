@@ -3,7 +3,7 @@
 import fs from 'node:fs/promises';
 import fsSync from 'node:fs';
 import path from 'node:path';
-import { execFile, type ExecFileOptions } from 'node:child_process';
+import { execFile, spawn, type ExecFileOptions, type SpawnOptions } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import type { RunResult, SharedState } from './types.js';
 
@@ -204,6 +204,34 @@ export function serial(job: () => Promise<void>): Serial {
  */
 export const sys32 = (exe: string): string =>
 	path.join(process.env['SystemRoot'] || process.env['WINDIR'] || 'C:\\Windows', 'System32', exe);
+
+/**
+ * Starts a program that lives on by itself (it isn't waited for). A program that can't start (missing, not allowed)
+ * reports that as an 'error' event, not a throw: without a listener that event would end this app, so it is caught
+ * here and only logged through `onError`. Returns false when it couldn't even be asked to start.
+ */
+export function spawnDetached(
+	file: string,
+	args: readonly string[],
+	options: SpawnOptions = {},
+	onError: (e: Error) => void = () => {}
+): boolean {
+	try {
+		const p = spawn(file, args, { detached: true, stdio: 'ignore', ...options });
+		p.on('error', onError);
+		p.unref();
+		return true;
+	} catch (e) {
+		onError(e instanceof Error ? e : new Error(String(e)));
+		return false;
+	}
+}
+
+/**
+ * Can this path be written into a cmd.exe line between double quotes? `%` would be read as a variable and `"` would end
+ * the quotes; neither can be escaped there, so such a path is refused instead.
+ */
+export const cmdSafe = (p: string): boolean => !/["%\r\n]/.test(p);
 
 /** Runs a program without a window. Never rejects: `ok` is false when it failed or ran out of time (15 s unless told). */
 export function run(

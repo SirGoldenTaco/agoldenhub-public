@@ -2,12 +2,18 @@ import { fileVersions, runningKeys } from './procs.js';
 import { notifyApps } from './events.js';
 import { refreshPage } from './page.js';
 import { app } from 'electron';
-import { DEFAULT_ROOT, fileSig, findExeAnywhere, installRoot, scan } from './locations.js';
+import {
+	DEFAULT_ROOT,
+	fileSig,
+	findExeAnywhere,
+	installRoot,
+	invalidateScan
+} from './locations.js';
 import { D } from './settings.js';
 import { CHECK_EVERY, fetchLatest, latestBusy } from './github.js';
 import { adminCan, APPS, installable } from './catalog.js';
 import { LNX, state } from '../base/index.js';
-import type { AppStatus, Latest, Status } from '../base/index.js';
+import type { App, AppStatus, Latest, Status } from '../base/index.js';
 import { exeKeys, lastUsed, useScore } from './usage.js';
 import { tidyVersion } from '@agoldenhub/types';
 import { needsUpdate } from './updatable.js';
@@ -30,9 +36,68 @@ function status(fresh?: boolean): Promise<Status> {
 		}))
 	);
 }
+/** what statusNow() gathered about one app on this computer */
+interface Seen {
+	/** path -> the version stamped in that file (Windows) */
+	vers: Record<string, string>;
+	/** the found AppImage's size:time (Linux) */
+	sig: string;
+	last: number;
+	running: boolean;
+}
+
+/** the installed copy's version ('' when it can't be told), for the app found at `p` */
+function installedVersion(a: App, p: string, seen: Seen, L: Latest): string {
+	if (!p) return '';
+	const iv = D.installedVer[a.key];
+	if (a.key === 'hub') return app.getVersion();
+	// Linux: an AppImage has no version inside it. The one aGoldenHub put there counts while the file is unchanged; an app
+	// that updated itself since then is the newest when it's exactly the size of the newest release's file, else "unknown".
+	if (LNX)
+		return iv && iv.path === p && iv.sig === seen.sig
+			? iv.version
+			: L.size && seen.sig && Number(seen.sig.split(':')[0]) === L.size
+				? (L.version ?? '')
+				: '';
+	const stamped = seen.vers[p] || '';
+	if (stamped && !/^0(\.0)*$/.test(stamped)) return stamped;
+	return iv?.path === p ? iv.version : '';
+}
+
+/** one app as the page and the tray menu see it */
+function appEntry(a: App, p: string, seen: Seen): AppStatus {
+	const L: Latest = D.latest[a.key] || {};
+	const entry: Omit<AppStatus, 'updatable'> = {
+		key: a.key,
+		name: a.name,
+		icon: a.icon,
+		desc: a.desc,
+		repo: a.repo,
+		platforms: a.win && a.android ? 'both' : a.win ? 'windows' : 'android',
+		onlyOn: a.on.length ? `${a.on.join(' and ')} only` : '',
+		here: !!a.win,
+		installed: !!p,
+		path: p,
+		version: tidyVersion(installedVersion(a, p, seen, L)),
+		latest: a.source === 'self' ? '' : L.version || '',
+		latestError: L.error || '',
+		selfUpdates: a.source === 'self',
+		installUrl: a.installUrl || '',
+		installHint: a.installHint || '',
+		fixedPlace: !!(a.win && a.win.service) || a.key === 'hub',
+		service: !!(a.win && a.win.service),
+		use: useScore(a.key),
+		last: seen.last,
+		running: seen.running,
+		admin: !LNX && !!(D.admin && D.admin[a.key]) && adminCan(a.key).length > 0,
+		adminCan: LNX ? [] : adminCan(a.key)
+	};
+	return { ...entry, updatable: needsUpdate(entry) };
+}
+
 async function statusNow(fresh: boolean): Promise<Status> {
 	// also when an app was just added to the list and GitHub hasn't been asked about it yet (otherwise it shows no Install button)
-	if (fresh) scan.at = 0; // Check for updates also looks in Desktop / Downloads / Documents again
+	if (fresh) invalidateScan(); // Check for updates also looks in Desktop / Downloads / Documents again
 	// "Check for updates" waits for GitHub. Any other look shows what's on this PC right away; if GitHub's answers are
 	// old they're asked for in the background and the page is told when they're in (it used to wait up to 15 s for them).
 	const stale =
@@ -76,54 +141,14 @@ async function statusNow(fresh: boolean): Promise<Status> {
 		})
 	]);
 	const run = new Set(runList);
-	const apps = APPS.map((a): AppStatus => {
-		const L: Latest = D.latest[a.key] || {};
-		const p = a.win ? (found[a.key] ?? '') : '';
-		let version = '';
-		if (p) {
-			version = a.key === 'hub' ? app.getVersion() : vers[p] || '';
-			if (!version || /^0(\.0)*$/.test(version))
-				version = D.installedVer[a.key]?.path === p ? (D.installedVer[a.key]?.version ?? '') : '';
-			// Linux: an AppImage has no version inside it. The one aGoldenHub put there counts while the file is unchanged; an app
-			// that updated itself since then is the newest when it's exactly the size of the newest release's file, else "unknown".
-			if (LNX && a.key !== 'hub') {
-				const iv = D.installedVer[a.key],
-					sg = sigs[a.key] ?? '';
-				version =
-					iv && iv.path === p && iv.sig === sg
-						? iv.version
-						: L.size && sg && Number(sg.split(':')[0]) === L.size
-							? (L.version ?? '')
-							: '';
-			}
-		}
-		const entry: Omit<AppStatus, 'updatable'> = {
-			key: a.key,
-			name: a.name,
-			icon: a.icon,
-			desc: a.desc,
-			repo: a.repo,
-			platforms: a.win && a.android ? 'both' : a.win ? 'windows' : 'android',
-			onlyOn: a.on.length ? `${a.on.join(' and ')} only` : '',
-			here: !!a.win,
-			installed: !!p,
-			path: p,
-			version: tidyVersion(version),
-			latest: a.source === 'self' ? '' : L.version || '',
-			latestError: L.error || '',
-			selfUpdates: a.source === 'self',
-			installUrl: a.installUrl || '',
-			installHint: a.installHint || '',
-			fixedPlace: !!(a.win && a.win.service) || a.key === 'hub',
-			service: !!(a.win && a.win.service),
-			use: useScore(a.key),
+	const apps = APPS.map((a) =>
+		appEntry(a, a.win ? (found[a.key] ?? '') : '', {
+			vers,
+			sig: sigs[a.key] ?? '',
 			last: last[a.key] ?? 0,
-			running: run.has(a.key),
-			admin: !LNX && !!(D.admin && D.admin[a.key]) && adminCan(a.key).length > 0,
-			adminCan: LNX ? [] : adminCan(a.key)
-		};
-		return { ...entry, updatable: needsUpdate(entry) };
-	});
+			running: run.has(a.key)
+		})
+	);
 	state.lastApps = apps;
 	notifyApps();
 	return {

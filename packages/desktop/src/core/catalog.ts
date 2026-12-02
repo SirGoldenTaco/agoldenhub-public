@@ -21,7 +21,7 @@ const isApps = (v: unknown): v is App[] =>
 export const APPS: App[] = [];
 let ADMIN_CAN: Record<string, unknown> = {};
 
-/* On Linux the same window and the same steps, with each app's AppImage in place of its exe (platform/lnx.ts does the
+/* On Linux the same window and the same steps, with each app's AppImage in place of its exe (platform/linux.ts does the
    Linux side). Each app keeps the systems it has (for the "Windows and Android only" label); a.win then means "the file
    for this computer", so the rest of the code works unchanged for both. Apps without a Linux version show as not available. */
 export function prepare(a: App, linux: boolean): void {
