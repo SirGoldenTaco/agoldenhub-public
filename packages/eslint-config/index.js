@@ -3,6 +3,7 @@
 import js from '@eslint/js';
 import sveltePlugin from 'eslint-plugin-svelte';
 import globals from 'globals';
+import turbo from 'eslint-plugin-turbo';
 import ts from 'typescript-eslint';
 
 export { globals, ts };
@@ -18,6 +19,8 @@ export function base(tsconfigRootDir, allowDefaultProject = []) {
 		{ ignores: ['node_modules/', '.turbo/'] },
 		js.configs.recommended,
 		...ts.configs.strictTypeChecked,
+		// every env var the code reads must be listed in turbo.json (env / passThroughEnv / globalEnv), so caching sees it
+		turbo.configs['flat/recommended'],
 		{
 			languageOptions: {
 				parserOptions: {

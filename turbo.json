@@ -1,5 +1,6 @@
 {
 	"$schema": "https://turborepo.dev/schema.json",
+	"globalPassThroughEnv": ["WINDIR"],
 	"tasks": {
 		"build": {
 			"dependsOn": ["^build"],
