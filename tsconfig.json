@@ -5,5 +5,5 @@
 		"checkJs": true,
 		"noEmit": true
 	},
-	"include": ["*.mjs", "scripts/*.mjs", "apps/ui/vite.config.mjs"]
+	"include": ["*.mjs", "scripts/*.mjs", "turbo/generators/*.ts", "apps/ui/vite.config.mjs"]
 }

@@ -1,0 +1,26 @@
+{
+	"name": "@agoldenhub/{{ name }}-windows",
+	"productName": "{{ title }}",
+	"version": "0.1.0",
+	"description": "{{ title }} for Windows",
+	"private": true,
+	"type": "module",
+	"main": "./out/main.js",
+	"scripts": {
+		"build": "tsc -p tsconfig.json",
+		"start": "electron .",
+		"dist": "electron-builder --win --config electron-builder.config.cjs",
+		"typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.cjs.json",
+		"lint": "eslint ."
+	},
+	"devDependencies": {
+		"@agoldenhub/desktop": "*",
+		"@agoldenhub/eslint-config": "*",
+		"@agoldenhub/tsconfig": "*",
+		"@types/node": "{{ver "@types/node"}}",
+		"electron": "{{ver "electron"}}",
+		"electron-builder": "{{ver "electron-builder"}}",
+		"eslint": "{{ver "eslint"}}",
+		"typescript": "{{ver "typescript"}}"
+	}
+}

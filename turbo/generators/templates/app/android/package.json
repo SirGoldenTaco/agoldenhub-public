@@ -1,0 +1,8 @@
+{
+	"name": "@agoldenhub/{{ name }}-android",
+	"private": true,
+	"description": "{{ title }} for Android: a WebView showing app/src/main/assets/index.html",
+	"scripts": {
+		"apk": "gradle :app:assembleRelease --no-daemon"
+	}
+}

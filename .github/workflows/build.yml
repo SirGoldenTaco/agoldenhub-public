@@ -15,7 +15,21 @@ concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: false
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm clean-install --no-audit --no-fund
+      - name: Lint
+        run: npm run lint
+      - name: Check formatting
+        run: npm run check-format
+
   build:
+    needs: check
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -59,18 +73,18 @@ jobs:
         env:
           UPDATE_TOKEN: ''
         run: npm run apk
-      - run: cp apps/android/app/build/outputs/apk/release/app-release.apk aGoldenHub.apk
+      - run: cp apps/app-store/android/app/build/outputs/apk/release/app-release.apk aGoldenHub.apk
 
       - name: Build aGoldenHub.exe
         env:
           UPDATE_TOKEN: ''
         run: |
-          node -e "require('fs').writeFileSync('apps/windows/update-config.json', JSON.stringify({token: process.env.UPDATE_TOKEN || ''}))"
-          npm pkg set version="1.${{ github.run_number }}.0" -w @agoldenhub/windows
+          node -e "require('fs').writeFileSync('apps/app-store/windows/update-config.json', JSON.stringify({token: process.env.UPDATE_TOKEN || ''}))"
+          npm pkg set version="1.${{ github.run_number }}.0" -w @agoldenhub/app-store-windows
           npm install --no-audit --no-fund
-          if [ -f apps/windows/helper/AgHelper.cs ]; then npm run helper -w @agoldenhub/windows; fi      # the helper program, built here from its source with the C# compiler that comes with Windows
+          if [ -f apps/app-store/windows/helper/AgHelper.cs ]; then npm run helper -w @agoldenhub/app-store-windows; fi      # the helper program, built here from its source with the C# compiler that comes with Windows
           npm run dist
-          cp apps/windows/dist/aGoldenHub.exe aGoldenHub.exe
+          cp apps/app-store/windows/dist/aGoldenHub.exe aGoldenHub.exe
 
       - name: Release page (what changed, SHA-256, VirusTotal, attestation)
         env:
@@ -165,11 +179,11 @@ jobs:
         env:
           UPDATE_TOKEN: ''
         run: |
-          node -e "require('fs').writeFileSync('apps/linux-appimage/update-config.json', JSON.stringify({token: process.env.UPDATE_TOKEN || ''}))"
-          npm pkg set version="1.${{ github.run_number }}.0" -w @agoldenhub/linux-appimage
+          node -e "require('fs').writeFileSync('apps/app-store/linux-appimage/update-config.json', JSON.stringify({token: process.env.UPDATE_TOKEN || ''}))"
+          npm pkg set version="1.${{ github.run_number }}.0" -w @agoldenhub/app-store-linux-appimage
           npm install --no-audit --no-fund
           npm run dist:linux
-          cp apps/linux-appimage/dist/aGoldenHub.AppImage aGoldenHub.AppImage
+          cp apps/app-store/linux-appimage/dist/aGoldenHub.AppImage aGoldenHub.AppImage
       - uses: actions/attest-build-provenance@v2
         with:
           subject-path: aGoldenHub.AppImage

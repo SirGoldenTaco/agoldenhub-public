@@ -22,7 +22,7 @@ export type { CallArgs, CallTable } from './security.js';
 // Where the files the app loads from itself live, relative to this package's root folder (packages/desktop, or
 // node_modules/@agoldenhub/desktop in the asar when packaged). page/ is the SvelteKit page from apps/ui, copied in by
 // scripts/copy-page.mjs (npm run build). What belongs to one desktop app (update-config.json, the Windows helper) is
-// found from app.getAppPath() instead: apps/windows or apps/linux-appimage.
+// found from app.getAppPath() instead: apps/app-store/windows or apps/app-store/linux-appimage.
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 

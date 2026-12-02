@@ -1,0 +1,27 @@
+{
+	"name": "@agoldenhub/{{ name }}-linux-appimage",
+	"productName": "{{ title }}",
+	"version": "0.1.0",
+	"description": "{{ title }} for Linux",
+	"private": true,
+	"type": "module",
+	"main": "./out/main.js",
+	"scripts": {
+		"build": "tsc -p tsconfig.json",
+		"start": "electron .",
+		"dist": "electron-builder --linux --config electron-builder.config.cjs",
+		"typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.cjs.json",
+		"lint": "eslint ."
+	},
+	"devDependencies": {
+		"@agoldenhub/desktop": "*",
+		"@agoldenhub/eslint-config": "*",
+		"@agoldenhub/tsconfig": "*",
+		"@types/node": "{{ver "@types/node"}}",
+		"electron": "{{ver "electron"}}",
+		"electron-builder": "{{ver "electron-builder"}}",
+		"eslint": "{{ver "eslint"}}",
+		"typescript": "{{ver "typescript"}}"
+	},
+	"desktopName": "{{ title }}.desktop"
+}

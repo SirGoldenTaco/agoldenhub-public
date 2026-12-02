@@ -4,11 +4,11 @@ The list of aGolden apps is data, not code. Both files live in [apps/ui/static/]
 
 ## Where they are read
 
-| Reader                                                                                          | How                                                                                                                                                                                                                                   |
-| ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Vite ([apps/ui](../../../apps/ui/README.md))                                                    | copies `static/` next to `build/index.html`. The page itself never reads the catalog: it gets the app list from the host's `status` answer ([contract.md](contract.md)).                                                              |
-| Desktop ([core/catalog.ts](../../desktop/src/core/catalog.ts))                                  | reads both from `page/` (copied there from the ui build, see [packaging](../../desktop/docs/packaging.md)). On Linux each entry's `win` is replaced by one made from `linux` (or `null`), so the rest of the code works on one shape. |
-| Android ([Hub.java](../../../apps/android/app/src/main/java/com/agolden/hub/Hub.java) `apps()`) | reads `catalog.json` from the APK assets and keeps only entries with an `android` object. `admin-can.json` is kept out of the APK ([android build](../../../apps/android/docs/architecture.md)).                                      |
+| Reader                                                                                                    | How                                                                                                                                                                                                                                   |
+| --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Vite ([apps/ui](../../../apps/ui/README.md))                                                              | copies `static/` next to `build/index.html`. The page itself never reads the catalog: it gets the app list from the host's `status` answer ([contract.md](contract.md)).                                                              |
+| Desktop ([core/catalog.ts](../../desktop/src/core/catalog.ts))                                            | reads both from `page/` (copied there from the ui build, see [packaging](../../desktop/docs/packaging.md)). On Linux each entry's `win` is replaced by one made from `linux` (or `null`), so the rest of the code works on one shape. |
+| Android ([Hub.java](../../../apps/app-store/android/app/src/main/java/com/agolden/hub/Hub.java) `apps()`) | reads `catalog.json` from the APK assets and keeps only entries with an `android` object. `admin-can.json` is kept out of the APK ([android build](../../../apps/app-store/android/docs/architecture.md)).                            |
 
 ## `catalog.json`: one entry per app
 
@@ -33,5 +33,5 @@ The list of aGolden apps is data, not code. Both files live in [apps/ui/static/]
 1. Add the entry to [catalog.json](../../../apps/ui/static/catalog.json).
 2. Add its icon as `apps/ui/src/lib/assets/apps/<key>.png` (inlined into the page; also copied to `page/apps/` for the tray menu and Linux app menu).
 3. If it gains something from admin rights, add its lines to [admin-can.json](../../../apps/ui/static/admin-can.json).
-4. If it has an Android version, add its `package` to `<queries>` in [AndroidManifest.xml](../../../apps/android/app/src/main/AndroidManifest.xml), or the hub can't see its installed version (Android package visibility, see [updates.md](../../../apps/android/docs/updates.md)).
+4. If it has an Android version, add its `package` to `<queries>` in [AndroidManifest.xml](../../../apps/app-store/android/app/src/main/AndroidManifest.xml), or the hub can't see its installed version (Android package visibility, see [updates.md](../../../apps/app-store/android/docs/updates.md)).
 5. If you add a field, change [src/catalog.ts](../src/catalog.ts) and this file.

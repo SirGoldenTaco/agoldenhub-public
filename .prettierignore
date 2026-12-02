@@ -7,19 +7,22 @@ bun.lockb
 
 # Miscellaneous
 /apps/ui/static/
-/apps/android/
+/apps/*/android/
 
 # Build output
 /apps/ui/build/
 /packages/desktop/out/
 /packages/desktop/page/
-/apps/windows/out/
-/apps/windows/dist/
-/apps/linux-appimage/out/
-/apps/linux-appimage/dist/
+/apps/*/windows/out/
+/apps/*/windows/dist/
+/apps/*/linux-appimage/out/
+/apps/*/linux-appimage/dist/
 .svelte-kit/
 .turbo/
 
 # vendored skills
 /.agents/
 skills-lock.json
+
+# generator templates (Handlebars inside JSON, HTML…)
+/turbo/generators/templates/

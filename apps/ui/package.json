@@ -8,7 +8,8 @@
 		"build": "vite build",
 		"typecheck": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"lint": "eslint .",
-		"test": "vitest run"
+		"sync": "svelte-kit sync",
+		"test": "svelte-kit sync && vitest run"
 	},
 	"devDependencies": {
 		"@agoldenhub/eslint-config": "*",

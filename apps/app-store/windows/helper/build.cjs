@@ -1,5 +1,5 @@
 /* Builds the helper program (native/aghelper.exe) from its source, helper/AgHelper.cs, with the C# compiler that comes
- * with Windows (.NET Framework 4). Run from apps/windows: npm run helper
+ * with Windows (.NET Framework 4). Run from apps/app-store/windows: npm run helper
  * (Windows' paths are passed as they are: the old compiler misreads a "/" inside a file path as the start of an option.) */
 const path = require('path'),
 	fs = require('fs');

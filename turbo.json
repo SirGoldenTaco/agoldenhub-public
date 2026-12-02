@@ -33,6 +33,19 @@
 			"outputs": [],
 			"dependsOn": ["^build"]
 		},
+		"sync": {
+			"cache": false
+		},
+		"//#vitest:run": {
+			"outputs": [],
+			"dependsOn": ["@agoldenhub/shared#build", "@agoldenhub/ui#sync"]
+		},
+		"//#vitest:watch": {
+			"cache": false,
+			"persistent": true,
+			"interactive": true,
+			"dependsOn": ["@agoldenhub/shared#build", "@agoldenhub/ui#sync"]
+		},
 		"start": {
 			"cache": false,
 			"persistent": true,

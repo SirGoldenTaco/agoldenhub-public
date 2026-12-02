@@ -1,10 +1,10 @@
 # Android installs and updates
 
-How the Android app installs APKs, uses root, and checks for updates in the background. The bridge calls that start these are in [host-bridge.md](../../ui/docs/host-bridge.md).
+How the Android app installs APKs, uses root, and checks for updates in the background. The bridge calls that start these are in [host-bridge.md](../../../ui/docs/host-bridge.md).
 
 ## Seeing installed apps
 
-`Hub.installedVersion` asks `PackageManager` for each catalog entry's `package`. Since Android 11, an app can only see packages it declares, so every Android package in [catalog.json](../../../packages/shared/docs/catalog.md) must also be listed under `<queries>` in [AndroidManifest.xml](../app/src/main/AndroidManifest.xml). Otherwise it always shows as not installed.
+`Hub.installedVersion` asks `PackageManager` for each catalog entry's `package`. Since Android 11, an app can only see packages it declares, so every Android package in [catalog.json](../../../../packages/shared/docs/catalog.md) must also be listed under `<queries>` in [AndroidManifest.xml](../app/src/main/AndroidManifest.xml). Otherwise it always shows as not installed.
 
 ## `install` without root
 
@@ -29,7 +29,7 @@ With Settings → root on (`root` preference; turning it on runs `su id` and fai
 - With `notify` on (and not auto-updating): ask GitHub, then `tell()` posts one notification listing apps with a newer version. Each version is announced once (`told_<key>`); the notification is cleared once nothing has an update. `status` calls `tell()` too.
 - With root and `auto` on: schedule [UpdateJob](../app/src/main/java/com/agolden/hub/UpdateJob.java) (any network, within 15 minutes). It asks GitHub, installs every update with root (`Hub.autoUpdate`, aGoldenHub last because replacing it ends the run), posts "N apps were updated", and announces whatever is still out of date.
 
-The comparison that decides "has an update" is `Hub.cmp`, which must match the desktop's ([contract.md](../../../packages/shared/docs/contract.md#updatable)).
+The comparison that decides "has an update" is `Hub.cmp`, which must match the desktop's ([contract.md](../../../../packages/shared/docs/contract.md#updatable)).
 
 ## Permissions
 

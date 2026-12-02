@@ -5,25 +5,33 @@
 	"packageManager": "npm@12.2.3",
 	"workspaces": [
 		"apps/*",
+		"apps/*/*",
 		"packages/*"
 	],
 	"scripts": {
 		"build": "turbo run build",
 		"dev": "turbo run dev --filter=@agoldenhub/ui",
 		"start": "node scripts/start.mjs",
-		"dist": "turbo run dist --filter=@agoldenhub/windows",
-		"dist:linux": "turbo run dist --filter=@agoldenhub/linux-appimage",
-		"apk": "turbo run apk --filter=@agoldenhub/android",
+		"dist": "turbo run dist --filter=@agoldenhub/app-store-windows",
+		"dist:linux": "turbo run dist --filter=@agoldenhub/app-store-linux-appimage",
+		"apk": "turbo run apk --filter=@agoldenhub/app-store-android",
 		"test": "turbo run test",
+		"test:projects": "turbo run vitest:run",
+		"test:watch": "turbo run vitest:watch",
+		"vitest:run": "vitest run",
+		"vitest:watch": "vitest",
 		"typecheck": "turbo run typecheck && tsc -p tsconfig.json",
 		"lint": "turbo run lint",
-		"format": "prettier --write ."
+		"format": "prettier --write .",
+		"check-format": "prettier --check ."
 	},
 	"devDependencies": {
 		"@agoldenhub/tsconfig": "*",
+		"@turbo/gen": "^2.11.13",
 		"prettier": "^3.10.1",
 		"prettier-plugin-svelte": "^4.2.0",
 		"turbo": "^2.11.13",
-		"typescript": "^6.0.3"
+		"typescript": "^6.0.3",
+		"vitest": "^5.1.2"
 	}
 }

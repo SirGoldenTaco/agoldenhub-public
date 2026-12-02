@@ -1,18 +1,18 @@
 # @agoldenhub/ui
 
-The aGoldenHub screen: a SvelteKit (Svelte 5) page built into one self-contained `build/index.html`. Both hosts load it from disk: the desktop app copies it into `packages/desktop/page/` and opens it with `loadFile` ([packaging](../../packages/desktop/docs/packaging.md)); the Android app ships `build/` as its assets and opens `file:///android_asset/index.html` ([android](../android/docs/architecture.md)).
+The aGoldenHub screen: a SvelteKit (Svelte 5) page built into one self-contained `build/index.html`. Both hosts load it from disk: the desktop app copies it into `packages/desktop/page/` and opens it with `loadFile` ([packaging](../../packages/desktop/docs/packaging.md)); the Android app ships `build/` as its assets and opens `file:///android_asset/index.html` ([android](../app-store/android/docs/architecture.md)).
 
 [vite.config.mjs](vite.config.mjs) makes that possible: `adapter-static` (no server), hash routing (works from `file://`), `bundleStrategy: 'inline'` and an unlimited `assetsInlineLimit` (every script, style and image goes into `index.html`). Files in [static/](static/) (`catalog.json`, `admin-can.json`, icons) are copied next to it for the hosts to read.
 
 ## Commands
 
-| Command (from the repo root)          | What                                                                                                  |
-| ------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `npm run dev`                         | Vite dev server for this workspace (builds `@agoldenhub/shared` first)                                |
-| `npm run build -w @agoldenhub/ui`     | `vite build` → `build/`. Use `npx turbo run build --filter=@agoldenhub/ui` to build dependencies too. |
-| `npm run typecheck -w @agoldenhub/ui` | `svelte-kit sync` + `svelte-check`                                                                    |
-| `npm run lint -w @agoldenhub/ui`      | ESLint                                                                                                |
-| `npm run test -w @agoldenhub/ui`      | Vitest + Testing Library in jsdom; tests live in `tests/`                                             |
+| Command (from the repo root)          | What                                                                                                                               |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`                         | Vite dev server for this workspace (builds `@agoldenhub/shared` first)                                                             |
+| `npm run build -w @agoldenhub/ui`     | `vite build` → `build/`. Use `npx turbo run build --filter=@agoldenhub/ui` to build dependencies too.                              |
+| `npm run typecheck -w @agoldenhub/ui` | `svelte-kit sync` + `svelte-check`                                                                                                 |
+| `npm run lint -w @agoldenhub/ui`      | ESLint                                                                                                                             |
+| `npm run test -w @agoldenhub/ui`      | `svelte-kit sync` (the tsconfig extends the generated `$app/tsconfig`) + Vitest + Testing Library in jsdom; tests live in `tests/` |
 
 In a plain browser (`npm run dev`) the page renders, but there is no host: every host call rejects with "Open this inside the aGoldenHub app." To see real data, build and run the desktop app (`npm start` at the root).
 

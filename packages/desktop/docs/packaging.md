@@ -9,8 +9,8 @@ How the desktop apps go from source to `aGoldenHub.exe` / `aGoldenHub.AppImage`,
 1. `@agoldenhub/shared` build: `tsc` → `packages/shared/dist/`.
 2. `@agoldenhub/ui` build: `vite build` → `apps/ui/build/index.html` plus `static/` files.
 3. `@agoldenhub/desktop` build: `tsc` → `packages/desktop/out/` (with `.d.ts`, for the apps), then [scripts/copy-page.mjs](../scripts/copy-page.mjs): empties `page/`, copies `apps/ui/build/` into it, and copies the app icons (`apps/ui/src/lib/assets/apps/*.png`) to `page/apps/` (the page has them inlined; the tray menu and Linux app menu need files). It fails if the ui build is missing.
-4. The app's build: `tsc` → `apps/windows/out/main.js` (or `apps/linux-appimage/out/main.js`).
-5. The app's `dist`: `electron-builder --win` in [apps/windows](../../../apps/windows/README.md) (portable x64 → `apps/windows/dist/aGoldenHub.exe`) or `--linux` in [apps/linux-appimage](../../../apps/linux-appimage/README.md) (AppImage x64 → `apps/linux-appimage/dist/aGoldenHub.AppImage`).
+4. The app's build: `tsc` → `apps/app-store/windows/out/main.js` (or `apps/app-store/linux-appimage/out/main.js`).
+5. The app's `dist`: `electron-builder --win` in [apps/app-store/windows](../../../apps/app-store/windows/README.md) (portable x64 → `apps/app-store/windows/dist/aGoldenHub.exe`) or `--linux` in [apps/app-store/linux-appimage](../../../apps/app-store/linux-appimage/README.md) (AppImage x64 → `apps/app-store/linux-appimage/dist/aGoldenHub.AppImage`).
 
 ## electron-builder settings
 
@@ -18,10 +18,10 @@ The shared settings are `base` in [electron-builder.base.cjs](../electron-builde
 
 Each app's `electron-builder.config.cjs` spreads `base` and adds its target. Its `dist` script passes it with `--config` (electron-builder didn't pick the file up on its own):
 
-| App                                                                             | Adds                                                                                                                        |
-| ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| [apps/windows](../../../apps/windows/electron-builder.config.cjs)               | `win` (portable x64, `page/icon.ico`), `portable` (artifact and unpack names), `afterPack`, `extraResources`                |
-| [apps/linux-appimage](../../../apps/linux-appimage/electron-builder.config.cjs) | `linux` (AppImage x64, `page/icon.png`, category, artifact name, `syncDesktopName`); `desktopName` is in its `package.json` |
+| App                                                                                                 | Adds                                                                                                                        |
+| --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| [apps/app-store/windows](../../../apps/app-store/windows/electron-builder.config.cjs)               | `win` (portable x64, `page/icon.ico`), `portable` (artifact and unpack names), `afterPack`, `extraResources`                |
+| [apps/app-store/linux-appimage](../../../apps/app-store/linux-appimage/electron-builder.config.cjs) | `linux` (AppImage x64, `page/icon.png`, category, artifact name, `syncDesktopName`); `desktopName` is in its `package.json` |
 
 Both keep `productName` `aGoldenHub`, so Electron's `userData` folder (where `hub.json` lives) is the same as before the split.
 
@@ -41,22 +41,22 @@ At run time the page and preload are found relative to the package ([base/index.
 
 Outside the asar (Windows only):
 
-- `extraResources`: `apps/windows/native/aghelper.exe` → `resources/native/` (skipped when it wasn't built).
-- `afterPack` ([apps/windows/ag-afterpack.cjs](../../../apps/windows/ag-afterpack.cjs)): writes `resources/app-files.json`, the list of every shipped file with its size and SHA-256. The Danger zone's Uninstall of an unzipped copy deletes only files that still match this list.
+- `extraResources`: `apps/app-store/windows/native/aghelper.exe` → `resources/native/` (skipped when it wasn't built).
+- `afterPack` ([apps/app-store/windows/ag-afterpack.cjs](../../../apps/app-store/windows/ag-afterpack.cjs)): writes `resources/app-files.json`, the list of every shipped file with its size and SHA-256. The Danger zone's Uninstall of an unzipped copy deletes only files that still match this list.
 
 ## Native helper
 
-The Windows helper is built from source, never committed as a binary: [apps/windows/helper/AgHelper.cs](../../../apps/windows/helper/AgHelper.cs) is compiled by [helper/build.cjs](../../../apps/windows/helper/build.cjs) with the C# compiler that ships with Windows (.NET Framework 4 `csc.exe`, x64, `winexe`) into `apps/windows/native/aghelper.exe`.
+The Windows helper is built from source, never committed as a binary: [apps/app-store/windows/helper/AgHelper.cs](../../../apps/app-store/windows/helper/AgHelper.cs) is compiled by [helper/build.cjs](../../../apps/app-store/windows/helper/build.cjs) with the C# compiler that ships with Windows (.NET Framework 4 `csc.exe`, x64, `winexe`) into `apps/app-store/windows/native/aghelper.exe`.
 
 ```sh
-npm run helper -w @agoldenhub/windows   # Windows only
+npm run helper -w @agoldenhub/app-store-windows   # Windows only
 ```
 
 At run time the app uses `resources/native/aghelper.exe` when packaged, else `native/aghelper.exe` in the app's folder, else runs without it. Its protocol: [architecture.md](architecture.md#windows-helper).
 
 ## Versions
 
-`version` in each app's `package.json` ([windows](../../../apps/windows/package.json), [linux-appimage](../../../apps/linux-appimage/package.json)) is the local version; it is what `app.getVersion()` answers. CI sets `1.<run number>.0` on the app it packages before packaging (`npm pkg set version=… -w @agoldenhub/windows` / `-w @agoldenhub/linux-appimage`), and the release tag is `v1.<run number>`. The Android app takes its version from the same run number ([android build](../../../apps/android/README.md)).
+`version` in each app's `package.json` ([windows](../../../apps/app-store/windows/package.json), [linux-appimage](../../../apps/app-store/linux-appimage/package.json)) is the local version; it is what `app.getVersion()` answers. CI sets `1.<run number>.0` on the app it packages before packaging (`npm pkg set version=… -w @agoldenhub/app-store-windows` / `-w @agoldenhub/app-store-linux-appimage`), and the release tag is `v1.<run number>`. The Android app takes its version from the same run number ([android build](../../../apps/app-store/android/README.md)).
 
 ## CI
 
@@ -67,10 +67,10 @@ At run time the app uses `resources/native/aghelper.exe` when packaged, else `na
 1. Node 22, `npm clean-install`, `npx turbo run build`.
 2. Java 17 + Gradle 8.9; the signing key from secrets (`PUBLIC_KEYSTORE_*`), or a one-off key with a warning (such an APK can't update an earlier install).
 3. `npm run apk` → `aGoldenHub.apk`.
-4. Writes `apps/windows/update-config.json`, sets the version, `npm run helper -w @agoldenhub/windows`, `npm run dist` → `aGoldenHub.exe`.
+4. Writes `apps/app-store/windows/update-config.json`, sets the version, `npm run helper -w @agoldenhub/app-store-windows`, `npm run dist` → `aGoldenHub.exe`.
 5. Release notes: [RELEASE-NOTES.md](../../../RELEASE-NOTES.md), the files changed since the previous release, SHA-256 sums, VirusTotal links (with `VIRUSTOTAL_API_KEY`), and `gh attestation verify` commands.
 6. Build provenance attestation, `gh release create v1.<run>` with the APK and EXE, then deletes all but the 3 newest releases.
 
-**Job `linux`** (ubuntu-latest, after `build`): the same steps for `apps/linux-appimage` with `npm run dist:linux`, attests the AppImage, uploads it to the same release and appends a Linux section to its notes.
+**Job `linux`** (ubuntu-latest, after `build`): the same steps for `apps/app-store/linux-appimage` with `npm run dist:linux`, attests the AppImage, uploads it to the same release and appends a Linux section to its notes.
 
 User-facing release text goes in [RELEASE-NOTES.md](../../../RELEASE-NOTES.md) (this release) and [CHANGELOG.md](../../../CHANGELOG.md) (history).

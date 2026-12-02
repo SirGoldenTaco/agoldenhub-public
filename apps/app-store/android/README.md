@@ -1,6 +1,6 @@
-# @agoldenhub/android
+# @agoldenhub/app-store-android
 
-The Android app: one Activity with a WebView that shows the page from [apps/ui](../ui/README.md), plus the Java side of its buttons (installed versions, GitHub releases, APK installs, root installs, update notifications). Plain Java, no AndroidX, no Gradle wrapper. Package `com.agolden.hub.public`, min SDK 29, target SDK 34.
+The Android app: one Activity with a WebView that shows the page from [apps/ui](../../ui/README.md), plus the Java side of its buttons (installed versions, GitHub releases, APK installs, root installs, update notifications). Plain Java, no AndroidX, no Gradle wrapper. Package `com.agolden.hub.public`, min SDK 29, target SDK 34.
 
 The npm workspace exists so turbo builds `@agoldenhub/ui` before the APK (it is a `devDependency`); Gradle reads `../../ui/build` as the APK's assets.
 
@@ -10,7 +10,7 @@ Needs JDK 17, Gradle 8.9 on `PATH` and an Android SDK (`ANDROID_HOME` or `local.
 
 ```sh
 npm run apk     # repo root: turbo builds shared + ui, then `gradle :app:assembleRelease`
-# → apps/android/app/build/outputs/apk/release/app-release.apk
+# → apps/app-store/android/app/build/outputs/apk/release/app-release.apk
 ```
 
 | Environment variable             | Used for                                                                    |
@@ -19,7 +19,7 @@ npm run apk     # repo root: turbo builds shared + ui, then `gradle :app:assembl
 | `GITHUB_RUN_NUMBER`              | `versionCode` and `versionName` `1.<n>` (defaults `1` / `1.0`)              |
 | `UPDATE_TOKEN`                   | optional GitHub token compiled into `BuildConfig.UPDATE_TOKEN`              |
 
-Turbo passes these through (see [docs/monorepo.md](../../docs/monorepo.md)). CI builds and signs the release APK: [desktop packaging → CI](../../packages/desktop/docs/packaging.md#ci).
+Turbo passes these through (see [docs/monorepo.md](../../../docs/monorepo.md)). CI builds and signs the release APK: [desktop packaging → CI](../../../packages/desktop/docs/packaging.md#ci).
 
 ## Source
 

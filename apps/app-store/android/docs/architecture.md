@@ -9,7 +9,7 @@
 
 ## Bridges
 
-The names, arguments and answers are in [host-bridge.md](../../ui/docs/host-bridge.md); this is how Android implements them.
+The names, arguments and answers are in [host-bridge.md](../../../ui/docs/host-bridge.md); this is how Android implements them.
 
 | Interface   | Class                                                           | Notes                                                                                                                                                                                                    |
 | ----------- | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -21,13 +21,13 @@ The Activity calls the page's functions with `evaluateJavascript`: `hubRefresh()
 
 ## App list and `status`
 
-- `Hub.apps()` reads `catalog.json` from the assets once and keeps the entries that have an `"android": { package, apk }` object ([catalog.md](../../../packages/shared/docs/catalog.md)). `platforms` is `both` when the entry also has `win` or `linux`.
-- `Hub.status(fresh)` builds the [status answer](../../../packages/shared/docs/contract.md): installed version from `PackageManager`, newest release from the cached GitHub answers, usage from `UsageStatsManager` (needs usage access; read at most every 15 minutes), running apps (root only). GitHub, usage and running are fetched in parallel.
+- `Hub.apps()` reads `catalog.json` from the assets once and keeps the entries that have an `"android": { package, apk }` object ([catalog.md](../../../../packages/shared/docs/catalog.md)). `platforms` is `both` when the entry also has `win` or `linux`.
+- `Hub.status(fresh)` builds the [status answer](../../../../packages/shared/docs/contract.md): installed version from `PackageManager`, newest release from the cached GitHub answers, usage from `UsageStatsManager` (needs usage access; read at most every 15 minutes), running apps (root only). GitHub, usage and running are fetched in parallel.
 - GitHub is asked when `fresh`, or with notifications on when an app has no cached answer or the cache is older than 3 h. Answers are cached in the `hub` SharedPreferences (`latest`, `checkedAt`) with ETags, so unchanged releases cost nothing.
-- Versions compare with `Hub.cmp`, the Java twin of `compareVersions` in [@agoldenhub/shared](../../../packages/shared/src/versions.ts). Change both together.
+- Versions compare with `Hub.cmp`, the Java twin of `compareVersions` in [@agoldenhub/shared](../../../../packages/shared/src/versions.ts). Change both together.
 
 ## Settings and stored state
 
-Everything lives in the `hub` SharedPreferences: `notify` ("Tell me about updates"), `root` (installs through `su`; turning it on runs `su id` first and fails if root is refused), `auto` (update automatically; needs `root`, cleared when `root` goes off), `latest` / `checkedAt` (GitHub cache), `told_<key>` (versions already announced). The page's own preferences live in the WebView's `localStorage` ([state.md](../../ui/docs/state.md)).
+Everything lives in the `hub` SharedPreferences: `notify` ("Tell me about updates"), `root` (installs through `su`; turning it on runs `su id` first and fails if root is refused), `auto` (update automatically; needs `root`, cleared when `root` goes off), `latest` / `checkedAt` (GitHub cache), `told_<key>` (versions already announced). The page's own preferences live in the WebView's `localStorage` ([state.md](../../../ui/docs/state.md)).
 
 How installs, background checks and auto-update work: [updates.md](updates.md).

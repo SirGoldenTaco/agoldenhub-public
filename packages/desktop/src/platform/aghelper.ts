@@ -1,4 +1,4 @@
-/* aGolden kit: talks to the app's helper program (apps/windows/helper/AgHelper.cs, built into native\aghelper.exe by the Windows app's own
+/* aGolden kit: talks to the app's helper program (apps/app-store/windows/helper/AgHelper.cs, built into native\aghelper.exe by the Windows app's own
  * GitHub build). Windows only. It's started once, when first needed, and asked one-line questions; it has no window
  * and runs nothing else. If it's missing or stops answering, ask() gives null and the app does without.
  *   import * as H from './aghelper.js';   await H.ask('fg')  ->  'brave'   (or null) */
@@ -25,7 +25,7 @@ const S: {
 
 async function exePath(): Promise<string> {
 	const packed = path.join(process.resourcesPath || '', 'native', 'aghelper.exe'),
-		// running from the source: apps/windows/native, where its build puts it
+		// running from the source: apps/app-store/windows/native, where its build puts it
 		dev = path.join(app.getAppPath(), 'native', 'aghelper.exe');
 	return app.isPackaged && (await exists(packed)) ? packed : (await exists(dev)) ? dev : '';
 }

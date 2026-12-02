@@ -1,5 +1,5 @@
 // Starting the app: everything with a side effect (listeners, the single-instance claim, the first window) is here,
-// and runs when the app's main.ts (apps/windows, apps/linux-appimage) calls start(). Importing any other file does nothing by itself.
+// and runs when the app's main.ts (apps/app-store/windows, apps/app-store/linux-appimage) calls start(). Importing any other file does nothing by itself.
 import path from 'node:path';
 import { app, dialog, Notification } from 'electron';
 import { errorMessage, ICON, isRecord, LNX, readJson, START_HIDDEN, state } from '../base/index.js';
@@ -60,7 +60,7 @@ function textSizeKeys() {
 
 async function loadToken(): Promise<void> {
 	try {
-		// written by the GitHub build into the desktop app's own folder (apps/windows, apps/linux-appimage): { token }
+		// written by the GitHub build into the desktop app's own folder (apps/app-store/windows, apps/app-store/linux-appimage): { token }
 		const j = await readJson(path.join(app.getAppPath(), 'update-config.json'));
 		state.token = isRecord(j) && typeof j.token === 'string' ? j.token : '';
 	} catch {}
