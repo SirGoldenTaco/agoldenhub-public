@@ -1,132 +1,71 @@
 ---
 name: update-docs
-description: Update README documentation in the folder of changed components/abstractions to reflect code changes — keeps docs lean, precise, and in sync
+description: Bring this monorepo's docs in line with a code change, following CLAUDE.md's rule that each topic is documented in exactly one file and everything else links to it. Use after any change that adds, moves, renames or removes files, exports, packages, workspaces, commands, env vars, calls between page and host, contract fields or catalog fields — and whenever the user says "update the docs", "fix the docs", "docs are stale" or asks to finish/commit a change. Also use before committing a refactor, even if the user didn't mention docs.
 ---
 
-# Update Docs Skill
+# Update docs
 
-Update README.md files in the folders where code was changed. Documentation lives next to the code it describes — each component/abstraction folder has its own README.
+This repo documents each topic in exactly **one** file; every other file links to it. The doc index in the root [CLAUDE.md](../../../CLAUDE.md) (section "Doc index") says which file owns what. A change is not finished until the owning docs say what the code now does, and nothing else points at what no longer exists.
 
-## When to Use
+Why it matters: these docs are what the next person (or agent) reads instead of the code. A stale path or a second copy of a topic that drifted is worse than no doc, because it is trusted.
 
-Activate this skill when:
+## 1. See what changed
 
-- The user explicitly asks to update documentation after changes
-- After completing a task that adds, removes, or significantly modifies files in a component/abstraction folder
-
-## Principles
-
-1. **Co-located** — Each README lives in the folder it documents
-2. **Lean** — Only document what helps a developer understand the folder's purpose, structure, and patterns
-3. **Precise** — Accurate file names, sizes, type counts, and descriptions
-4. **Compact** — No verbose prose. Use tables, bullet points, and code snippets
-5. **Delta-driven** — Only update sections affected by the change. Don't rewrite unrelated content
-
-## README Structure Convention
-
-Each folder's README follows this skeleton (sections included only when relevant):
-
-```markdown
-# folder-name/ - Short Purpose
-
-One-sentence overview. Contains **N files**.
-
-## Architecture
-
-[Only if the folder has a non-obvious entry point, router, or coordination pattern]
-
-## Components / Modules / Types
-
-[Table or bullet list of files with one-line descriptions]
-
-## Pattern
-
-[Code snippet showing the common pattern, if one exists]
+```sh
+git status --short                 # uncommitted work
+git diff --stat <base>...HEAD      # a branch; <base> is usually main or v2
+git diff -M --name-status <base>   # -M shows moves/renames as R
 ```
 
-## What to Document
+From the diff, write down the **names that changed**: file paths, folder names, package names (`@agoldenhub/...`), exported symbols, scripts, turbo tasks, env vars, call names, contract/catalog fields. Old names matter most: every place that still mentions one is a stale doc.
 
-| Change Type               | Documentation Action                                 |
-| ------------------------- | ---------------------------------------------------- |
-| New file added            | Add entry to the file list with one-line description |
-| File removed              | Remove entry from the file list                      |
-| File renamed              | Update the entry                                     |
-| New pattern introduced    | Add/update the Pattern section                       |
-| Architecture change       | Update the Architecture section                      |
-| File count changed        | Update the count in the overview line                |
-| New block/menu/popup type | Add to the relevant type list                        |
+## 2. Find every doc that mentions them
 
-## What NOT to Document
+Search all docs for each old name (and each moved path):
 
-- Implementation details that are obvious from reading the code
-- Function-level API docs (that's what the code and types are for)
-- Changelog/history of what changed when
-- TODO items or future plans
-- Descriptions longer than one sentence per file
-- Redundant information already in CLAUDE.md
-
-## Process
-
-1. **Identify affected folders** — Determine which folders had files added, removed, or significantly changed
-2. **Read existing README** — Check if a README.md exists in each affected folder
-3. **Determine delta** — Compare the change against what the README currently says
-4. **Apply minimal update** — Edit only the affected lines/sections
-5. **Verify accuracy** — Ensure file names, counts, and descriptions match reality
-
-## Scope Rules
-
-- Only update READMEs in folders where code actually changed
-- If a folder has no README yet and the change is significant (new subfolder, new abstraction layer), create one following the convention
-- If the change is trivial (typo fix, minor logic tweak), skip documentation update
-- Never update CLAUDE.md from this skill — that file has its own maintenance process
-
-## Examples
-
-### File added to block/
-
-```
-Change: Added `src/ts/component/block/ai.tsx`
-
-Action: Edit `src/ts/component/block/README.md`
-- Update file count in overview line
-- Add entry under "Other Blocks":
-  - `ai.tsx` - AI-generated content block
+```sh
+git grep -n -e '<old name>' -e '<old/path>' -- '*.md' ':!CHANGELOG.md'
 ```
 
-### New store added
+Search code comments too (`-- ':!*.md'`): file-header comments here often name docs and other files, and they go stale the same way.
 
+Then open the doc index in CLAUDE.md and pick the **owner** of each touched topic. For orientation, the usual owners:
+
+| Change                                                         | Owning doc                                                              |
+| -------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| a workspace's purpose, commands, folder layout, its file table | that workspace's `README.md`                                            |
+| desktop layers, IPC, data on disk                              | `packages/desktop/docs/architecture.md`                                 |
+| build, asar contents, CI release                               | `packages/desktop/docs/packaging.md`                                    |
+| `status` answer fields, `updatable`                            | `apps/app-store/svelte-app/docs/contract.md`                            |
+| `catalog.json`, `admin-can.json`                               | `apps/app-store/svelte-app/docs/catalog.md`                             |
+| a page↔host call or `window.*` function                        | `apps/app-store/svelte-app/docs/host-bridge.md`                         |
+| runes state, `localStorage` keys                               | `apps/app-store/svelte-app/docs/state.md`                               |
+| a component's props/snippets, theme variables                  | `packages/svelte-components/docs/components.md`                         |
+| workspace dependencies, turbo tasks, caching, hooks, env vars  | `docs/monorepo.md`                                                      |
+| where new code goes, conventions, package names, root commands | `CLAUDE.md`                                                             |
+| something a user of the app notices                            | `CHANGELOG.md` / `RELEASE-NOTES.md` (only then; these are user-facing) |
+
+The index in CLAUDE.md wins over this table if they disagree.
+
+## 3. Edit
+
+- **Owner first.** Update the owning doc so it describes the code as it is now. Edit only the affected rows/sentences; leave the rest alone.
+- **Everyone else links.** Any other doc that repeats the topic gets its copy replaced by a link to the owner. Never paste the same content into a second file, not even "a short summary".
+- **Moved doc:** `git mv` it, then fix (a) the relative links *inside* it (its depth changed) and (b) every link *to* it (found in step 2). Update its line in the CLAUDE.md index.
+- **New topic:** give it one home (the workspace README, or a new file in that workspace's `docs/`), add a line to the CLAUDE.md doc index, and add a row to "Where new code goes" if it tells people where to put something.
+- **Renamed/removed package or workspace:** also check the package-name list and examples in CLAUDE.md, the workspace table in `docs/monorepo.md`, `turbo.json`, root `vitest.config.mjs`, and `package.json` descriptions.
+- **Generated folders** (`build/`, `out/`, `page/`, `dist/`, `native/`) are never documentation sources; don't edit or link into them.
+
+Write the way the existing docs do: plain words, short sentences, tables for lists of files/fields/commands, links instead of explanations of other topics. No file counts, no history ("was moved from…"), no TODOs: say what is, not what changed.
+
+## 4. Verify
+
+```sh
+node .claude/skills/update-docs/scripts/check-links.mjs     # every relative link and #anchor in tracked .md files resolves
+npx prettier --write <changed .md files>                     # tables get re-aligned
+git grep -n -e '<each old name>' -- '*.md'                   # should now print nothing (CHANGELOG aside)
 ```
-Change: Added `src/ts/store/theme.ts`
 
-Action: Edit `src/ts/store/README.md`
-- Add row to the Stores table:
-  | `theme.ts` | `S.Theme` | Theme management: color schemes, dark mode preferences |
-```
+`check-links.mjs` exits non-zero and lists each broken link as `file:line → target`. Fix them all; a broken link usually means a missed move.
 
-### File removed from menu/
-
-```
-Change: Removed `src/ts/component/menu/legacySearch.tsx`
-
-Action: Edit `src/ts/component/menu/README.md`
-- Remove entry for legacySearch from the menu types list
-- Update count if mentioned
-```
-
-### New subfolder created
-
-```
-Change: Created `src/ts/component/block/ai/` with index.tsx, toolbar.tsx, preview.tsx
-
-Action: Create `src/ts/component/block/ai/README.md`:
-  # ai/ - AI Content Block
-
-  AI-generated content blocks with toolbar controls and preview. Contains **3 files**.
-
-  ## Files
-  - `index.tsx` - Main block component, renders AI content with edit/regenerate actions
-  - `toolbar.tsx` - Prompt input and model selection toolbar
-  - `preview.tsx` - Streaming preview of AI-generated content
-
-Also update parent `src/ts/component/block/README.md` to reference the new subfolder.
-```
+Finish by telling the user which docs you changed and why, in a line each, and anything you deliberately left (e.g. a CHANGELOG entry that needs their wording).
