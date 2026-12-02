@@ -7,7 +7,6 @@
 	},
 	"include": [
 		"*.mjs",
-		"scripts/*.mjs",
 		"turbo/generators/*.ts",
 		"apps/app-store/svelte-app/vite.config.mjs"
 	]

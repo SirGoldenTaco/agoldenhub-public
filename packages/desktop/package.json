@@ -4,6 +4,9 @@
 	"private": true,
 	"description": "The Electron main process both desktop apps (Windows, Linux AppImage) run, its preload, the page, and their shared electron-builder settings",
 	"type": "module",
+	"bin": {
+		"agoldenhub-start": "./scripts/start.mjs"
+	},
 	"exports": {
 		".": {
 			"types": "./out/index.d.ts",
