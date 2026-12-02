@@ -65,12 +65,12 @@ jobs:
         env:
           UPDATE_TOKEN: ''
         run: |
-          node -e "require('fs').writeFileSync('apps/desktop/update-config.json', JSON.stringify({token: process.env.UPDATE_TOKEN || ''}))"
-          npm pkg set version="1.${{ github.run_number }}.0" -w agoldenhub
+          node -e "require('fs').writeFileSync('apps/windows/update-config.json', JSON.stringify({token: process.env.UPDATE_TOKEN || ''}))"
+          npm pkg set version="1.${{ github.run_number }}.0" -w @agoldenhub/windows
           npm install --no-audit --no-fund
-          if [ -f apps/desktop/helper/AgHelper.cs ]; then npm run helper -w agoldenhub; fi      # the helper program, built here from its source with the C# compiler that comes with Windows
+          if [ -f apps/windows/helper/AgHelper.cs ]; then npm run helper -w @agoldenhub/windows; fi      # the helper program, built here from its source with the C# compiler that comes with Windows
           npm run dist
-          cp apps/desktop/dist/aGoldenHub.exe aGoldenHub.exe
+          cp apps/windows/dist/aGoldenHub.exe aGoldenHub.exe
 
       - name: Release page (what changed, SHA-256, VirusTotal, attestation)
         env:
@@ -165,11 +165,11 @@ jobs:
         env:
           UPDATE_TOKEN: ''
         run: |
-          node -e "require('fs').writeFileSync('apps/desktop/update-config.json', JSON.stringify({token: process.env.UPDATE_TOKEN || ''}))"
-          npm pkg set version="1.${{ github.run_number }}.0" -w agoldenhub
+          node -e "require('fs').writeFileSync('apps/linux-appimage/update-config.json', JSON.stringify({token: process.env.UPDATE_TOKEN || ''}))"
+          npm pkg set version="1.${{ github.run_number }}.0" -w @agoldenhub/linux-appimage
           npm install --no-audit --no-fund
           npm run dist:linux
-          cp apps/desktop/dist/aGoldenHub.AppImage aGoldenHub.AppImage
+          cp apps/linux-appimage/dist/aGoldenHub.AppImage aGoldenHub.AppImage
       - uses: actions/attest-build-provenance@v2
         with:
           subject-path: aGoldenHub.AppImage

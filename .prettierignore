@@ -11,9 +11,12 @@ bun.lockb
 
 # Build output
 /apps/ui/build/
-/apps/desktop/out/
-/apps/desktop/page/
-/apps/desktop/dist/
+/packages/desktop/out/
+/packages/desktop/page/
+/apps/windows/out/
+/apps/windows/dist/
+/apps/linux-appimage/out/
+/apps/linux-appimage/dist/
 .svelte-kit/
 .turbo/
 

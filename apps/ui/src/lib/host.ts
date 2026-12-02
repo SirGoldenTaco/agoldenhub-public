@@ -1,4 +1,4 @@
-// What the desktop app (apps/desktop: shell/start.ts, shell/tray-menu.ts) and the Android app (MainActivity.java) call by name, in one place.
+// What the desktop app (packages/desktop: shell/start.ts, shell/tray-menu.ts) and the Android app (MainActivity.java) call by name, in one place.
 // Nothing else in the page needs a window.* name.
 import { install, load, onCallDone, onProgress, updateAll } from '#lib/components/hub/index.js';
 import { tabs, textSize } from '#lib/state/index.js';
@@ -32,7 +32,7 @@ export function installHostApi(): void {
 	window.hubRefresh = () => {
 		void load(false);
 	};
-	// the tray menu (apps/desktop/src/shell/tray-menu.ts pageDo)
+	// the tray menu (packages/desktop/src/shell/tray-menu.ts pageDo)
 	Object.assign(window, { updateAll, install });
 	// Android's Back key
 	window.agBack = goBack;
@@ -41,7 +41,7 @@ export function installHostApi(): void {
 		tabs.show('apps');
 		return true;
 	});
-	// the desktop app takes Ctrl + / - / 0 before the page sees them and calls this instead (apps/desktop/src/shell/start.ts)
+	// the desktop app takes Ctrl + / - / 0 before the page sees them and calls this instead (packages/desktop/src/shell/start.ts)
 	window.agTextSize = {
 		bigger: () => {
 			textSize.bigger();

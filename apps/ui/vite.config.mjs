@@ -1,4 +1,4 @@
-// SvelteKit builds the page that both apps load from disk: Electron (apps/desktop copies it in, loadFile) and the
+// SvelteKit builds the page that both apps load from disk: Electron (packages/desktop copies it in, loadFile) and the
 // Android WebView (file:///android_asset/index.html). So: no server, hash routing, and everything inlined into one
 // index.html. Output: build/ (the page plus everything in static/). Packaging is the desktop app's job, not this one's.
 import adapter from '@sveltejs/adapter-static';

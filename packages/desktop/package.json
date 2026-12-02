@@ -1,0 +1,37 @@
+{
+	"name": "@agoldenhub/desktop",
+	"version": "1.8.0",
+	"private": true,
+	"description": "The Electron main process both desktop apps (Windows, Linux AppImage) run, its preload, the page, and their shared electron-builder settings",
+	"type": "module",
+	"exports": {
+		".": {
+			"types": "./out/index.d.ts",
+			"default": "./out/index.js"
+		},
+		"./electron-builder": "./electron-builder.base.cjs"
+	},
+	"scripts": {
+		"build": "tsc -p tsconfig.json && node scripts/copy-page.mjs",
+		"test": "vitest run",
+		"typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tests && tsc -p tsconfig.cjs.json",
+		"lint": "eslint ."
+	},
+	"dependencies": {
+		"@agoldenhub/shared": "*"
+	},
+	"peerDependencies": {
+		"electron": "45.5.0"
+	},
+	"devDependencies": {
+		"@agoldenhub/eslint-config": "*",
+		"@agoldenhub/tsconfig": "*",
+		"@agoldenhub/ui": "*",
+		"@types/node": "^26.6.11",
+		"electron": "45.5.0",
+		"electron-builder": "^26.18.1",
+		"eslint": "^10.16.0",
+		"typescript": "^6.0.3",
+		"vitest": "^5.1.2"
+	}
+}

@@ -12,7 +12,7 @@ import { needsUpdate, parseHubInfo, Timer, type AppEntry } from '@agoldenhub/sha
 
 The package exports compiled `dist/` (see `exports` in [package.json](package.json)), so it must be built before anything that imports it. Turbo does that (`"dependsOn": ["^build"]`, see [docs/monorepo.md](../../docs/monorepo.md)). `npm run dev` builds it once and does not watch it: after changing it, run `npm run build -w @agoldenhub/shared`.
 
-Consumers: [apps/ui](../../apps/ui/README.md) (bundled into the page) and [apps/desktop](../../apps/desktop/README.md) (a runtime dependency, packed into the asar: see [packaging](../../apps/desktop/docs/packaging.md)). The Android app is Java and keeps its own copy of the few rules it needs.
+Consumers: [apps/ui](../../apps/ui/README.md) (bundled into the page) and [packages/desktop](../desktop/README.md) (a runtime dependency, packed into each desktop app's asar: see [packaging](../desktop/docs/packaging.md)). The Android app is Java and keeps its own copy of the few rules it needs.
 
 ## What is in it
 

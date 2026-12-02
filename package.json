@@ -10,9 +10,9 @@
 	"scripts": {
 		"build": "turbo run build",
 		"dev": "turbo run dev --filter=@agoldenhub/ui",
-		"start": "turbo run build --filter=agoldenhub && npm run start -w agoldenhub",
-		"dist": "turbo run dist --filter=agoldenhub",
-		"dist:linux": "turbo run dist:linux --filter=agoldenhub",
+		"start": "node scripts/start.mjs",
+		"dist": "turbo run dist --filter=@agoldenhub/windows",
+		"dist:linux": "turbo run dist --filter=@agoldenhub/linux-appimage",
 		"apk": "turbo run apk --filter=@agoldenhub/android",
 		"test": "turbo run test",
 		"typecheck": "turbo run typecheck && tsc -p tsconfig.json",

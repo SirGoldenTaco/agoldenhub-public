@@ -1,6 +1,6 @@
 # @agoldenhub/ui
 
-The aGoldenHub screen: a SvelteKit (Svelte 5) page built into one self-contained `build/index.html`. Both hosts load it from disk: the desktop app copies it into `apps/desktop/page/` and opens it with `loadFile` ([packaging](../desktop/docs/packaging.md)); the Android app ships `build/` as its assets and opens `file:///android_asset/index.html` ([android](../android/docs/architecture.md)).
+The aGoldenHub screen: a SvelteKit (Svelte 5) page built into one self-contained `build/index.html`. Both hosts load it from disk: the desktop app copies it into `packages/desktop/page/` and opens it with `loadFile` ([packaging](../../packages/desktop/docs/packaging.md)); the Android app ships `build/` as its assets and opens `file:///android_asset/index.html` ([android](../android/docs/architecture.md)).
 
 [vite.config.mjs](vite.config.mjs) makes that possible: `adapter-static` (no server), hash routing (works from `file://`), `bundleStrategy: 'inline'` and an unlimited `assetsInlineLimit` (every script, style and image goes into `index.html`). Files in [static/](static/) (`catalog.json`, `admin-can.json`, icons) are copied next to it for the hosts to read.
 

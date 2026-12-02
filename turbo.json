@@ -15,10 +15,6 @@
 			"cache": false,
 			"passThroughEnv": ["CSC_*"]
 		},
-		"dist:linux": {
-			"dependsOn": ["build"],
-			"cache": false
-		},
 		"apk": {
 			"dependsOn": ["^build"],
 			"cache": false,
@@ -36,6 +32,11 @@
 		"lint": {
 			"outputs": [],
 			"dependsOn": ["^build"]
+		},
+		"start": {
+			"cache": false,
+			"persistent": true,
+			"dependsOn": ["build"]
 		}
 	}
 }

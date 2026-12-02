@@ -1,13 +1,13 @@
 # Host bridge
 
-The page runs inside a host: the Electron app ([apps/desktop](../../desktop/README.md)) or the Android WebView ([apps/android](../../android/README.md)). This file lists every name crossing that boundary, in both directions. The types are in [src/app.d.ts](../src/app.d.ts). How each host implements and secures its side: [desktop architecture](../../desktop/docs/architecture.md#ipc-and-security), [Android architecture](../../android/docs/architecture.md#bridges).
+The page runs inside a host: the Electron app ([packages/desktop](../../../packages/desktop/README.md)) or the Android WebView ([apps/android](../../android/README.md)). This file lists every name crossing that boundary, in both directions. The types are in [src/app.d.ts](../src/app.d.ts). How each host implements and secures its side: [desktop architecture](../../../packages/desktop/docs/architecture.md#ipc-and-security), [Android architecture](../../android/docs/architecture.md#bridges).
 
 ## Host → page objects (injected by the host)
 
 | Name               | Host    | Set up in                                                                                                         | Shape                                                                                         |
 | ------------------ | ------- | ----------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `window.HUBW`      | desktop | [preload.cjs](../../desktop/preload.cjs) (`contextBridge`)                                                        | `call(name, args) → Promise<answer>`, over IPC channel `hub`                                  |
-| `window.trayOpt`   | desktop | [preload.cjs](../../desktop/preload.cjs)                                                                          | `(value?) → Promise<answer>`, over IPC channel `tray-opt`: window/tray options and extensions |
+| `window.HUBW`      | desktop | [preload.cjs](../../../packages/desktop/preload.cjs) (`contextBridge`)                                            | `call(name, args) → Promise<answer>`, over IPC channel `hub`                                  |
+| `window.trayOpt`   | desktop | [preload.cjs](../../../packages/desktop/preload.cjs)                                                              | `(value?) → Promise<answer>`, over IPC channel `tray-opt`: window/tray options and extensions |
 | `window.HUBA`      | Android | [MainActivity.java](../../android/app/src/main/java/com/agolden/hub/MainActivity.java) (`addJavascriptInterface`) | `call(name, argsJson, id)`: returns nothing; the answer comes later through `window.hubDone`  |
 | `window.AGDanger`  | Android | [Danger.java](../../android/app/src/main/java/com/agolden/hub/Danger.java)                                        | `info()` / `run(action)`: synchronous, return JSON strings                                    |
 | `window.agAndroid` | Android | [MainActivity.java](../../android/app/src/main/java/com/agolden/hub/MainActivity.java)                            | `theme("name\|css colour")`: the phone's bars take the page's background                      |
@@ -70,7 +70,7 @@ Features that want the Back key register with `onBack(handler)` from `host.ts`.
 
 ## Adding a call
 
-1. Desktop: add a handler to the `calls` table in [actions/calls.ts](../../desktop/src/actions/calls.ts); read arguments only with `argStr` / `argBool` ([architecture](../../desktop/docs/architecture.md#ipc-and-security)).
+1. Desktop: add a handler to the `calls` table in [actions/calls.ts](../../../packages/desktop/src/actions/calls.ts); read arguments only with `argStr` / `argBool` ([architecture](../../../packages/desktop/docs/architecture.md#ipc-and-security)).
 2. Android: add a `case` to `handle()` in [MainActivity.java](../../android/app/src/main/java/com/agolden/hub/MainActivity.java), or hide the feature on Android.
 3. Page: call it through `call` / `callRecord` from the feature's actions module and narrow the answer.
 4. Add a row to the table above.

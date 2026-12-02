@@ -1,4 +1,4 @@
-// What the host (apps/desktop/src/core/status.ts, or the Android app's Hub.java) sends back for "status", and
+// What the host (packages/desktop/src/core/status.ts, or the Android app's Hub.java) sends back for "status", and
 // how the page reads it: the answer is `unknown` when it arrives, and parseHubInfo turns it into these.
 import { asNumber, asString, asStrings, isRecord } from './guards.js';
 

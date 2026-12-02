@@ -19,7 +19,7 @@ npm run apk     # repo root: turbo builds shared + ui, then `gradle :app:assembl
 | `GITHUB_RUN_NUMBER`              | `versionCode` and `versionName` `1.<n>` (defaults `1` / `1.0`)              |
 | `UPDATE_TOKEN`                   | optional GitHub token compiled into `BuildConfig.UPDATE_TOKEN`              |
 
-Turbo passes these through (see [docs/monorepo.md](../../docs/monorepo.md)). CI builds and signs the release APK: [desktop packaging → CI](../desktop/docs/packaging.md#ci).
+Turbo passes these through (see [docs/monorepo.md](../../docs/monorepo.md)). CI builds and signs the release APK: [desktop packaging → CI](../../packages/desktop/docs/packaging.md#ci).
 
 ## Source
 
