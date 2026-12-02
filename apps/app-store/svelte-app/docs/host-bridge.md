@@ -39,6 +39,8 @@ Answers are `unknown`: check them with the guards from [@agoldenhub/types](../..
 | `locate`     | `{ key }`: file picker for an app installed somewhere unusual                                            | `{}`                                                                                               |    ✓    |               —               |
 | `updateLog`  | `{}` read, `{ note }` append, `{ clear: true }` clear                                                    | log text / `true` / `''`                                                                           |    ✓    |               —               |
 | `log`        | `{ text }`: an error the page couldn't show ([errors-and-csp.md](errors-and-csp.md))                     | `{}`; desktop: a `page error:` line in the update log, Android: logcat                             |    ✓    |               ✓               |
+| `claudeKey`  | `{ key }` keeps it encrypted (`''` deletes it), `{}` only asks                                           | `{ has }`, never the key; refuses where the system has no keyring                                  |    ✓    |  — (the page keeps the key)   |
+| `claude`     | `{ request }`: one Messages API request, sent with the kept key                                          | `{ status, answer }` (HTTP status and its JSON)                                                    |    ✓    |     — (the page sends it)     |
 
 A call a host doesn't have rejects (desktop: `{ error: 'Not found' }`; Android: `Not found`). The page hides the desktop-only features on Android by checking `hub.info.platform`.
 
