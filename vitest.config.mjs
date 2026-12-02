@@ -6,7 +6,6 @@ import { defineConfig } from 'vitest/config';
 // runs are `npm run test:workspaces`. See docs/monorepo.md.
 export default defineConfig({
 	test: {
-		pool: 'vmThreads',
 		projects: ['packages/*/vitest.config.ts', 'apps/**/vitest.config.ts'],
 		// `npm run coverage` (`--coverage`). Coverage options only take effect here, not in a project's config.
 		// docs/monorepo.md#coverage
