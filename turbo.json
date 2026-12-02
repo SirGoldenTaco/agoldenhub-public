@@ -1,6 +1,13 @@
 {
 	"$schema": "https://turborepo.dev/schema.json",
-	"globalPassThroughEnv": ["WINDIR"],
+	"globalPassThroughEnv": [
+		"WINDIR",
+		"GITHUB_ACTIONS",
+		"GITHUB_STEP_SUMMARY",
+		"GITHUB_REPOSITORY",
+		"GITHUB_SHA",
+		"GITHUB_WORKSPACE"
+	],
 	"tasks": {
 		"build": {
 			"dependsOn": ["^build"],
@@ -47,6 +54,10 @@
 		},
 		"//#vitest:coverage": {
 			"outputs": ["coverage/**"],
+			"dependsOn": ["@agoldenhub/types#build", "@agoldenhub/app-store-svelte-app#sync"]
+		},
+		"//#vitest:bench": {
+			"cache": false,
 			"dependsOn": ["@agoldenhub/types#build", "@agoldenhub/app-store-svelte-app#sync"]
 		},
 		"//#vitest:watch": {

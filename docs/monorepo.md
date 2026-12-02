@@ -42,6 +42,7 @@ Every third-party version is declared once, in the root [package.json](../packag
 | `sync`                             | none                                       |         no          | `@agoldenhub/app-store-svelte-app` only: `svelte-kit sync`, which generates the `$app/tsconfig` its tsconfig extends                                                                                                                              |
 | `//#vitest:run`, `//#vitest:watch` | `types#build`, `app-store-svelte-app#sync` | run: yes, watch: no | root tasks behind `npm run test` / `test:watch`: [Vitest projects](#vitest-projects)                                                                                                                                                              |
 | `//#vitest:coverage`               | `types#build`, `app-store-svelte-app#sync` |         yes         | root task behind `npm run coverage`; output `coverage/**` is restored on a cache hit: [Coverage](#coverage)                                                                                                                                       |
+| `//#vitest:bench`                  | `types#build`, `app-store-svelte-app#sync` |         no          | root task behind `npm run bench`: timings depend on the machine and the moment, so a replayed log would be meaningless: [Benchmarks](#benchmarks)                                                                                                 |
 
 A workspace without a script for a task is skipped for it (for example `svelte-components` has no `build`, `android` only has `apk` and `deps`).
 
@@ -68,6 +69,41 @@ The settings are in the root [vitest.config.mjs](../vitest.config.mjs), not in t
 
 There are no thresholds yet: once the baseline is known, `coverage.thresholds` in the root config will make the run fail when coverage drops.
 
+## Benchmarks
+
+`npm run bench` (`turbo run vitest:bench`, the root script `vitest bench --run --reporter=verbose`) runs every workspace's benchmarks in the same single Vitest process as `npm run test`, through the same [Vitest projects](#vitest-projects). Never cached. It prints one table per benchmark: operations per second (`hz`), min/max/mean and percentiles in milliseconds, relative margin of error (`rme`) and sample count.
+
+- **Where**: `tests/**/*.bench.ts` next to the tests, mirroring the source path (`packages/types/src/versions.ts` → `packages/types/tests/versions.bench.ts`). Each workspace's `vitest.config.ts` sets `benchmark.include` to that glob. `npm run test` never runs them (`benchmark.enabled` is off), and `test.include` only matches `*.test.ts`.
+- **Writing one** (Vitest 5): `bench` is a fixture of the test context, not an import. Register with `bench(name, fn)` and run with `.run()`; `bench.compare(bench('a', fa), bench('b', fb))` runs alternatives interleaved, prints a comparison table, and allows `expect(r.get('a')).toBeFasterThan(r.get('b'), { delta: 0.1 })`. See [Vitest benchmarking](https://vitest.dev/guide/benchmarking).
+
+  ```ts
+  import { expect, test } from 'vitest';
+  import { tidyVersion } from '../src/versions.js';
+
+  const tidy = tidyVersion; // a local copy: see "module-runner overhead" below
+
+  test('tidyVersion', async ({ bench }) => {
+  	let out = '';
+  	await bench('tidy', () => {
+  		out = tidy('v1.2.0');
+  	}).run();
+  	expect(out).toBe('1.2');
+  });
+  ```
+
+- **Keep the result**: assign what the benchmarked code returns to a variable the test reads afterwards, or the engine may drop the call as dead code. Avoid absolute thresholds (`hz > N`): they fail on slower machines. Compare alternatives with `bench.compare` and a `delta` instead.
+- **Module-runner overhead**: under Vite's module runner every imported binding is a getter, which slows each call. Copy the function into a local `const` in the bench file. For calls made inside the code under test, Vitest warns `accessed module export getters too many times`. `packages/desktop` therefore loads the built `@agoldenhub/types` through Node (`server.deps.external` in its `vitest.config.ts`; no desktop test mocks it).
+- **Narrowing**: in bench mode a project is named `<package> (bench)`, so filter with a wildcard: `npm run bench -- -- --project '@agoldenhub/desktop*'`. `-t <name>` filters by test name, a path fragment by file.
+- **Saving numbers**: `npm run bench -- -- --reporter=json --outputFile=bench.json` writes the results for comparing runs: each test in `testResults[].assertionResults[]` carries a `benchmarks` field (latency and throughput statistics per benchmark). To keep a baseline in the repo, pass `{ writeResult: './benchmarks/<name>.json' }` to `bench(...)` and compare later runs against it with `bench.from('baseline', './benchmarks/<name>.json')` inside `bench.compare`.
+
+## CI reporter
+
+On GitHub Actions Vitest turns on its [`github-actions` reporter](https://vitest.dev/guide/reporters#github-actions-reporter) by itself (`GITHUB_ACTIONS=true`): failures show as annotations on the diff, and a "Vitest Test Report" job summary lists file and test counts and flaky (retried) tests. Nothing to configure, as long as no workspace sets `test.reporters` (that replaces the defaults; spread `configDefaults.reporters` to keep them). Turbo's strict env mode would hide the variables from the test tasks, so `GITHUB_ACTIONS`, `GITHUB_STEP_SUMMARY`, `GITHUB_REPOSITORY`, `GITHUB_SHA` and `GITHUB_WORKSPACE` are in `globalPassThroughEnv` ([Environment variables](#environment-variables)). A cache hit replays the log but writes no new annotations or summary.
+
+## Test parallelism
+
+Vitest already runs test files in parallel (`forks` pool, one worker per CPU core) and that is [the biggest speed factor](https://vitest.dev/guide/parallelism); keep it. Nothing here needs more: `test.concurrent` only helps tests that wait on I/O, timers or the network, and these are synchronous, and no test shares an external resource that would need `fileParallelism: false`. Per-file isolation costs the most (~350 ms worker start per file); `isolate: false` would save about a second but lets module state leak between files, so it stays off.
+
 ## Pre-commit hook
 
 [.githooks/pre-commit](../.githooks/pre-commit) runs before every commit:
@@ -80,7 +116,7 @@ There are no thresholds yet: once the baseline is known, `coverage.thresholds` i
 
 ## Environment variables
 
-Turbo 2 runs tasks in strict environment mode: a task sees only the variables listed for it in `turbo.json` (`env` changes the cache hash, `passThroughEnv` doesn't) plus a few system ones. A task that needs a new variable must have it added there, or it silently gets nothing. `globalPassThroughEnv` holds `WINDIR` (where `helper/build.cjs` finds the C# compiler) for every task.
+Turbo 2 runs tasks in strict environment mode: a task sees only the variables listed for it in `turbo.json` (`env` changes the cache hash, `passThroughEnv` doesn't) plus a few system ones. A task that needs a new variable must have it added there, or it silently gets nothing. `globalPassThroughEnv` holds `WINDIR` (where `helper/build.cjs` finds the C# compiler) and the `GITHUB_*` variables Vitest's GitHub Actions reporter reads ([CI reporter](#ci-reporter)) for every task.
 
 Lint enforces this: `turbo/no-undeclared-env-vars` ([eslint-config](../packages/eslint-config/README.md)) fails on any `process.env.X` not declared in `turbo.json`. `packages/desktop` turns it off for `src/` and `tests/`: the main process reads the user's machine env at run time, which is no task input.
 

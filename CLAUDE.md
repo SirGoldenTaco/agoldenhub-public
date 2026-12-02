@@ -13,7 +13,7 @@ Root
 - [README.md](README.md): the user-facing product readme (features, downloads, privacy). Not developer docs.
 - [CHANGELOG.md](CHANGELOG.md): user-facing history, newest first.
 - [RELEASE-NOTES.md](RELEASE-NOTES.md): the text at the top of the next GitHub release.
-- [docs/monorepo.md](docs/monorepo.md): workspace dependencies, dependency versions (declared once, in the root `package.json`), install-script approvals (`allowScripts`, `.npmrc`), turbo tasks, Vitest projects, test coverage, caching, env vars, the pre-commit hook, adding a workspace.
+- [docs/monorepo.md](docs/monorepo.md): workspace dependencies, dependency versions (declared once, in the root `package.json`), install-script approvals (`allowScripts`, `.npmrc`), turbo tasks, Vitest projects, test coverage, benchmarks, the GitHub Actions test reporter, test parallelism, caching, env vars, the pre-commit hook, adding a workspace.
 - [.github/SECURITY.md](.github/SECURITY.md): how to report a vulnerability.
 
 apps/app-store/svelte-app (`@agoldenhub/app-store-svelte-app`): the page
@@ -65,6 +65,7 @@ Install once at the root with npm (the `packageManager` field pins its version):
 | `npm run test`            | every workspace's tests in one Vitest run (Vitest projects; `test:watch` to watch): [monorepo.md](docs/monorepo.md#vitest-projects)      |
 | `npm run test:workspaces` | Vitest in every workspace, one turbo task each (cached; what CI runs)                                                                    |
 | `npm run coverage`        | `npm run test` with V8 coverage; report in `coverage/` (`index.html`, `coverage-summary.json`): [monorepo.md](docs/monorepo.md#coverage) |
+| `npm run bench`           | every workspace's `tests/**/*.bench.ts` in one Vitest run (never cached): [monorepo.md](docs/monorepo.md#benchmarks)                     |
 | `npm run typecheck`       | every workspace, plus the root `*.mjs` files                                                                                             |
 | `npm run lint`            | ESLint in every workspace                                                                                                                |
 | `npm run format`          | Prettier over the repo (tabs, single quotes, width 100: [prettier.config.mjs](prettier.config.mjs))                                      |
