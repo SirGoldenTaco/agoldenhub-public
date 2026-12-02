@@ -29,7 +29,7 @@ A `devDependency` on a workspace exists only to order the builds: `^build` means
 | `apk`                              | `^build`                                    |         no          | `GITHUB_RUN_NUMBER` and `UPDATE_TOKEN` are hashed inputs; `JAVA_HOME`, `ANDROID_*`, `GRADLE_*`, `KS_*` are passed through                                                                                        |
 | `test`, `typecheck`, `lint`        | `^build`                                    |         yes         | no outputs (only logs are cached); `^build` so imports of `@agoldenhub/shared` resolve to a built `dist/`                                                                                                        |
 | `sync`                             | none                                        |         no          | `@agoldenhub/app-store-svelte-app` only: `svelte-kit sync`, which generates the `$app/tsconfig` its tsconfig extends                                                                                             |
-| `//#vitest:run`, `//#vitest:watch` | `shared#build`, `app-store-svelte-app#sync` | run: yes, watch: no | root tasks behind `npm run test:projects` / `test:watch`: [Vitest projects](#vitest-projects)                                                                                                                    |
+| `//#vitest:run`, `//#vitest:watch` | `shared#build`, `app-store-svelte-app#sync` | run: yes, watch: no | root tasks behind `npm run test` / `test:watch`: [Vitest projects](#vitest-projects)                                                                                                                             |
 
 A workspace without a script for a task is skipped for it (for example `svelte-components` has no `build`, `android` only has `apk`).
 
@@ -39,10 +39,20 @@ A workspace without a script for a task is skipped for it (for example `svelte-c
 
 Two ways to run the tests, following Turborepo's [hybrid approach](https://turborepo.dev/docs/guides/tools/vitest#hybrid-approach):
 
-- `npm run test`: turbo runs each workspace's own `test` script. It is cached per workspace, so a change only re-runs the workspaces it touches. CI uses this.
-- `npm run test:projects` (once) and `npm run test:watch` (watch mode): one Vitest process at the root runs every workspace's tests as a [Vitest project](https://vitest.dev/guide/projects), with one report. [vitest.config.mjs](../vitest.config.mjs) lists each workspace's own `vitest.config.ts`, so a workspace's settings stay in its own config. Each project is named after its package: `npm run test:projects -- -- --project @agoldenhub/desktop` (or `npx vitest run --project …` once `shared` is built).
+- `npm run test` (once) and `npm run test:watch` (watch mode): one Vitest process at the root runs every workspace's tests as a [Vitest project](https://vitest.dev/guide/projects), with one report. [vitest.config.mjs](../vitest.config.mjs) lists each workspace's own `vitest.config.ts`, so a workspace's settings stay in its own config. Each project is named after its package: `npm run test -- -- --project @agoldenhub/desktop` (or `npx vitest run --project …` once `shared` is built).
+- `npm run test:workspaces` (`turbo run test`): turbo runs each workspace's own `test` script. It is cached per workspace, so a change only re-runs the workspaces it touches. CI and the pre-commit hook use this.
 
 The root scripts go through turbo root tasks (`//#vitest:run`, `//#vitest:watch`) so `@agoldenhub/shared` is built and `svelte-kit sync` has run first. A root task's inputs are the whole repository, so `//#vitest:run` misses the cache on any change. A new workspace with a `vitest.config.ts` under `apps/*/*` or `packages/*` is picked up without changing the root config.
+
+## Pre-commit hook
+
+[.githooks/pre-commit](../.githooks/pre-commit) runs before every commit:
+
+1. `prettier --check` on the staged files (their working-tree content; files Prettier doesn't know are skipped). Fix with `npm run format`.
+2. `turbo run lint typecheck test --affected`: the workspaces changed since `main`, cached, failing tasks' logs only.
+3. `tsc -p tsconfig.json` for the root `*.mjs` files.
+
+`npm install` turns it on: the root `prepare` script sets `git config core.hooksPath .githooks` (shared by all worktrees of the clone). `git commit --no-verify` skips it once. CI runs the same checks over the whole repo ([packaging.md → CI](../packages/desktop/docs/packaging.md#ci)).
 
 ## Environment variables
 

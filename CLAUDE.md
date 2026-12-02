@@ -13,7 +13,7 @@ Root
 - [README.md](README.md): the user-facing product readme (features, downloads, privacy). Not developer docs.
 - [CHANGELOG.md](CHANGELOG.md): user-facing history, newest first.
 - [RELEASE-NOTES.md](RELEASE-NOTES.md): the text at the top of the next GitHub release.
-- [docs/monorepo.md](docs/monorepo.md): workspace dependencies, turbo tasks, caching, env vars, adding a workspace.
+- [docs/monorepo.md](docs/monorepo.md): workspace dependencies, turbo tasks, caching, env vars, the pre-commit hook, adding a workspace.
 - [.github/SECURITY.md](.github/SECURITY.md): how to report a vulnerability.
 
 apps/app-store/svelte-app (`@agoldenhub/app-store-svelte-app`): the page
@@ -54,19 +54,21 @@ packages
 
 Install once at the root with npm (the `packageManager` field pins its version): `npm install`. It installs every workspace and links them to each other.
 
-| Root command            | What                                                                                                                                |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `npm run build`         | build every workspace in dependency order (cached)                                                                                  |
-| `npm run dev`           | Vite dev server for the page (no host: host calls fail in a plain browser)                                                          |
-| `npm start`             | build the desktop app for this system (windows / linux-appimage) and its dependencies, run it                                       |
-| `npm run dist`          | Windows portable `.exe` in `apps/app-store/windows/dist/` (`dist:linux`: AppImage in `apps/app-store/linux-appimage/dist/`)         |
-| `npm run apk`           | Android release APK (needs JDK 17, Gradle, Android SDK, signing env)                                                                |
-| `npm run test`          | Vitest in every workspace, one turbo task each (cached; what CI runs)                                                               |
-| `npm run test:projects` | every workspace's tests in one Vitest run (Vitest projects; `test:watch` to watch): [monorepo.md](docs/monorepo.md#vitest-projects) |
-| `npm run typecheck`     | every workspace, plus the root `*.mjs` files                                                                                        |
-| `npm run lint`          | ESLint in every workspace                                                                                                           |
-| `npm run format`        | Prettier over the repo (tabs, single quotes, width 100: [prettier.config.mjs](prettier.config.mjs))                                 |
-| `npm run check-format`  | Prettier in check mode: lists unformatted files, fails if any (CI runs it with `lint`)                                              |
+| Root command              | What                                                                                                                                |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run build`           | build every workspace in dependency order (cached)                                                                                  |
+| `npm run dev`             | Vite dev server for the page (no host: host calls fail in a plain browser)                                                          |
+| `npm start`               | build the desktop app for this system (windows / linux-appimage) and its dependencies, run it                                       |
+| `npm run dist`            | Windows portable `.exe` in `apps/app-store/windows/dist/` (`dist:linux`: AppImage in `apps/app-store/linux-appimage/dist/`)         |
+| `npm run apk`             | Android release APK (needs JDK 17, Gradle, Android SDK, signing env)                                                                |
+| `npm run test`            | every workspace's tests in one Vitest run (Vitest projects; `test:watch` to watch): [monorepo.md](docs/monorepo.md#vitest-projects) |
+| `npm run test:workspaces` | Vitest in every workspace, one turbo task each (cached; what CI runs)                                                               |
+| `npm run typecheck`       | every workspace, plus the root `*.mjs` files                                                                                        |
+| `npm run lint`            | ESLint in every workspace                                                                                                           |
+| `npm run format`          | Prettier over the repo (tabs, single quotes, width 100: [prettier.config.mjs](prettier.config.mjs))                                 |
+| `npm run check-format`    | Prettier in check mode: lists unformatted files, fails if any (CI runs it with `lint`, `typecheck`, `test:workspaces`)              |
+
+Before committing: `npm run format`, then `lint`, `typecheck`, `test`. The [pre-commit hook](docs/monorepo.md#pre-commit-hook) checks the same on staged and affected files.
 
 Narrow a task to some workspaces with turbo's `--filter` (by package name); turbo still runs the `^build` of their dependencies first:
 

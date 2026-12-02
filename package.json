@@ -15,12 +15,16 @@
 		"dist": "turbo run dist --filter=@agoldenhub/app-store-windows",
 		"dist:linux": "turbo run dist --filter=@agoldenhub/app-store-linux-appimage",
 		"apk": "turbo run apk --filter=@agoldenhub/app-store-android",
-		"test": "vitest run",
-		"vitest:watch": "vitest ",
+		"test": "turbo run vitest:run",
+		"test:watch": "turbo run vitest:watch",
+		"test:workspaces": "turbo run test",
+		"vitest:run": "vitest run",
+		"vitest:watch": "vitest",
 		"typecheck": "turbo run typecheck && tsc -p tsconfig.json",
 		"lint": "turbo run lint",
 		"format": "prettier --write .",
-		"check-format": "prettier --check ."
+		"check-format": "prettier --check .",
+		"prepare": "git config core.hooksPath .githooks || true"
 	},
 	"devDependencies": {
 		"@agoldenhub/tsconfig": "*",

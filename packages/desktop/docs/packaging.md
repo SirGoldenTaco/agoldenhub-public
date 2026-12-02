@@ -65,6 +65,8 @@ At run time the app uses `resources/native/aghelper.exe` when packaged, else `na
 
 [.github/workflows/build.yml](../../../.github/workflows/build.yml) runs on push to `main` (changes to `*.md` only don't trigger it) and on manual dispatch.
 
+**Job `check`** (ubuntu-latest): `npm clean-install`, then `npm run lint`, `check-format`, `typecheck` and `test:workspaces`. Every other job waits for it.
+
 **Job `build`** (windows-latest):
 
 1. Node 22, `npm clean-install`, `npx turbo run build`.
