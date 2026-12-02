@@ -34,13 +34,13 @@ In a plain browser (`npm run dev`) the page renders, but there is no host: every
 | [src/lib/confirm.svelte.ts](src/lib/confirm.svelte.ts)   | `PressToConfirm`: a button that acts on its Nth press                                                                                    |
 | [src/lib/styles/](src/lib/styles/)                       | page-wide CSS that code outside components needs                                                                                         |
 | `src/lib/assets/apps/<key>.png`                          | app icons, inlined into the page (and copied to the desktop's `page/apps/`)                                                              |
-| [static/](static/)                                       | `catalog.json`, `admin-can.json` ([catalog.md](../../../packages/shared/docs/catalog.md)), `icon.png`, `icon.ico`                        |
+| [static/](static/)                                       | `catalog.json`, `admin-can.json` ([catalog.md](../../../packages/types/docs/catalog.md)), `icon.png`, `icon.ico`                        |
 
 ## Conventions
 
 - Import app code through the `#lib/*` alias (`package.json` `imports`), e.g. `import { hub } from '#lib/state/index.js'`. A folder with an `index.ts` is imported through it from outside; files inside it import each other directly.
 - Shared logic comes from [@agoldenhub/shared](../../../packages/shared/README.md), generic UI from [@agoldenhub/svelte-components](../../../packages/svelte-components/README.md).
-- The page never compares versions or reads the catalog: the host's `status` answer says everything ([contract.md](../../../packages/shared/docs/contract.md)).
+- The page never compares versions or reads the catalog: the host's `status` answer says everything ([contract.md](../../../packages/types/docs/contract.md)).
 
 ## Docs
 
