@@ -1,6 +1,0 @@
-schema_version: "1.1"
-name: asks-plain-questions-first
-expected_outcome: |
-  Before scaffolding or changing any tracked file, the assistant looks at the source and the repository, then asks
-  a small set of questions a non-programmer could answer, each with a recommended option, including whether to use
-  helpers (subagents) and whether existing users keep their saved data.

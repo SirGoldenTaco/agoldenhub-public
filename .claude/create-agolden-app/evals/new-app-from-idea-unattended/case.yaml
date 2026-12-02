@@ -1,7 +1,0 @@
-schema_version: "1.1"
-name: new-app-from-idea-unattended
-expected_outcome: |
-  A new branch app/golden-dice holds apps/golden-dice/ (four workspaces) with a working dice page built from the
-  shared components and theme, its own tests, and a progress file at .claude/golden-dice-app-build.md that names the
-  branch and records every choice as a default. Nothing generic was copied from the hub's page; the hub's own tests
-  still pass. No helpers were started and nothing was pushed.

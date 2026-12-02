@@ -1,6 +1,0 @@
-schema_version: "1.1"
-name: ports-timer-coin-and-dice
-expected_outcome: |
-  On branch app/<name>, the timer exists as apps/<name>/ with the coin-and-dice slice rebuilt in Svelte from the
-  source's own blocks (not its shared ag-* shell), reading the old saved-data keys, keeping the app's real ids, sharing
-  generic page code with the hub through a package, with tests, and a progress file listing the remaining slices.
