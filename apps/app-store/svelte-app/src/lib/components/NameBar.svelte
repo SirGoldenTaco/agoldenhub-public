@@ -1,6 +1,7 @@
 <!-- The name bar: the app's name, version and platform in the top-left corner of the window, and "Check for updates"
      on the right. -->
 <script lang="ts">
+	import { Button } from '@agoldenhub/svelte-components';
 	import ICON from '#lib/assets/brand/name-bar.png';
 	import { checkButton, hub } from '#lib/state/index.js';
 	import { checkFromButton } from '#lib/components/hub/index.js';
@@ -28,16 +29,16 @@
 	{#if hub.version}<span class="version">v{hub.version}</span>{/if}
 	<span class="platform">{platform}</span>
 	<span class="right">
-		<button
-			type="button"
+		<Button
+			variant="ghost"
 			class="check"
 			hidden={onPhone}
 			disabled={checkButton.busy}
-			style:opacity={checkButton.faded ? 0 : 1}
+			style="opacity: {checkButton.faded ? 0 : 1}"
 			onclick={checkFromButton}
 		>
 			{checkButton.label}
-		</button>
+		</Button>
 	</span>
 </div>
 <!-- the line above the title: on a phone how to check for updates -->
@@ -51,8 +52,6 @@
 		padding: 10px 16px 0;
 	}
 	#name-bar {
-		--name-bar-gold: #e3b341;
-		--name-bar-badge-line: rgba(227, 179, 65, 0.45);
 		--name-bar-button-line: rgba(128, 128, 128, 0.45);
 		display: flex;
 		align-items: center;
@@ -75,8 +74,6 @@
 	}
 	/* on a light page the text is dark and the gold darker, so every part stays readable; the theme is set on <html> */
 	:global(html[data-agtheme='light']) #name-bar {
-		--name-bar-gold: #8a5a00;
-		--name-bar-badge-line: rgba(138, 90, 0, 0.5);
 		--name-bar-button-line: rgba(0, 0, 0, 0.28);
 		color: #17120b;
 	}
@@ -85,13 +82,13 @@
 		display: block;
 	}
 	.golden {
-		color: var(--name-bar-gold);
+		color: var(--gold);
 	}
 	.version {
 		font-size: 12px;
 		font-weight: 700;
-		color: var(--name-bar-gold);
-		border: 1px solid var(--name-bar-badge-line);
+		color: var(--gold);
+		border: 1px solid var(--gold-line);
 		border-radius: 999px;
 		padding: 2px 8px;
 	}
@@ -108,25 +105,12 @@
 		gap: 8px;
 		flex-wrap: wrap;
 	}
-	.check {
-		display: inline-block;
-		white-space: nowrap;
-		margin: 0;
-		font:
-			600 13px/1.2 system-ui,
-			-apple-system,
-			'Segoe UI',
-			Roboto,
-			sans-serif;
+	.right > :global(.check) {
 		padding: 7px 12px;
+		border-color: var(--name-bar-button-line);
 		border-radius: 9px;
-		background: transparent;
 		color: inherit;
-		border: 1px solid var(--name-bar-button-line);
-		cursor: pointer;
-		width: auto;
-		min-width: 0;
-		box-shadow: none;
+		font-size: 13px;
 		transition: opacity 0.3s;
 	}
 </style>

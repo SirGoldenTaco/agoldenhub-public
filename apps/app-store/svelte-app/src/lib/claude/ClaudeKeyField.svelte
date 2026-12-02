@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { TextInput } from '@agoldenhub/svelte-components';
 	import { claudeKey } from './key.svelte.js';
 
 	const INTRO =
@@ -23,7 +24,14 @@
 
 <div class="intro">{INTRO}</div>
 <div class="row">
-	<input type="password" {placeholder} autocomplete="off" value={storedKey} {onchange} />
+	<TextInput
+		type="password"
+		class="key"
+		{placeholder}
+		autocomplete="off"
+		value={storedKey}
+		{onchange}
+	/>
 </div>
 <div class="message">{claudeKey.message}</div>
 
@@ -38,21 +46,8 @@
 		flex-wrap: wrap;
 		margin-top: 8px;
 	}
-	input {
+	.row > :global(.key) {
 		flex: 1 1 200px;
-		min-width: 0;
-		padding: 10px 12px;
-		border-radius: 10px;
-		border: 1px solid var(--line, #2c3038);
-		background: var(--card2, #252931);
-		color: inherit;
-		font: inherit;
-	}
-	/* the light theme's fields are white; the theme is marked on <html>, outside this component */
-	:global(html[data-agtheme='light']) input {
-		background-color: #fff;
-		color: #1b1f25;
-		border-color: #c9ced6;
 	}
 	.message {
 		margin-top: 6px;

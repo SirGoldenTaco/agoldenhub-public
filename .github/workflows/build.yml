@@ -31,6 +31,9 @@ jobs:
         run: npm run typecheck
       - name: Test
         run: npm run test:workspaces
+      # the built page in the runner's Chrome and Firefox (WebdriverIO downloads the drivers)
+      - name: End-to-end tests
+        run: npm run e2e
 
   build:
     needs: check
