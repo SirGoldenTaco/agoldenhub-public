@@ -25,6 +25,11 @@ describe('Button', () => {
 		}
 	);
 
+	test('size small becomes a class', () => {
+		render(Button, { props: { size: 'small', children: text('Go') } });
+		expect(screen.getByRole('button')).toHaveClass('small');
+	});
+
 	test('passes other attributes on to the element', () => {
 		render(Button, {
 			props: { id: 'go', title: 'Go now', 'aria-label': 'Go', children: text('→') }

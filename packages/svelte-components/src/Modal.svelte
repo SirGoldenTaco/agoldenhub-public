@@ -6,11 +6,13 @@
 	interface Props {
 		title: string;
 		onclose: () => void;
+		/** wide: up to 900px instead of 560px (the update log) */
+		wide?: boolean;
 		children: Snippet;
 		actions?: Snippet;
 	}
 
-	let { title, onclose, children, actions }: Props = $props();
+	let { title, onclose, wide = false, children, actions }: Props = $props();
 	const titleId = $props.id();
 
 	function onkeydowncapture(event: KeyboardEvent) {
@@ -43,7 +45,7 @@
 	}}
 	onkeydown={() => {}}
 >
-	<div class="box">
+	<div class={['box', { wide }]}>
 		<Button class="close" title="Close (Esc)" aria-label="Close" onclick={onclose}>✕</Button>
 		<h2 id={titleId}>{title}</h2>
 		<div class="body">{@render children()}</div>
@@ -73,6 +75,9 @@
 		max-height: 88vh;
 		overflow: auto;
 		padding: 22px 20px 18px;
+	}
+	.wide {
+		width: min(900px, 100%);
 	}
 	h2 {
 		margin: 0 34px 12px 0;

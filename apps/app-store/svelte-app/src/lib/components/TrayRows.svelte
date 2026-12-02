@@ -17,8 +17,7 @@
 	let asked = false;
 
 	/** only the desktop app has trayOpt (packages/desktop/preload.cjs) */
-	const available = (): boolean =>
-		typeof window !== 'undefined' && typeof window.trayOpt === 'function';
+	const available = (): boolean => typeof window.trayOpt === 'function';
 
 	async function read(): Promise<void> {
 		const trayOpt = window.trayOpt;

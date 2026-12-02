@@ -6,11 +6,14 @@
 	import { checkFromButton } from '#lib/components/hub/index.js';
 
 	const userAgent = navigator.userAgent;
+	// the desktop app runs on Windows and Linux; 'Web' is the dev server in a plain browser
 	const platform = /Android/i.test(userAgent)
 		? 'Android'
-		: /Electron/i.test(userAgent)
-			? 'Windows'
-			: 'Web';
+		: !/Electron/i.test(userAgent)
+			? 'Web'
+			: /Windows/i.test(userAgent)
+				? 'Windows'
+				: 'Linux';
 
 	// a space holds the line's height until the first answer; then it shows only what the name bar does not say
 	const words = $derived(hub.drawn ? hub.versionLine : '\u00a0');

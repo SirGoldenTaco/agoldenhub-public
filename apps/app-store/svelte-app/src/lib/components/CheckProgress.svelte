@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { checkScreen } from '#lib/state/index.js';
-	import { Button } from '@agoldenhub/svelte-components';
+	import { Button, ProgressBar, Spinner } from '@agoldenhub/svelte-components';
 
 	const focus = (button: HTMLElement) => {
 		button.focus();
@@ -8,9 +8,9 @@
 </script>
 
 <!-- "Checking for updates": covers the whole app until the check (and any updates it found) are done -->
-<div class={['chk', { done: checkScreen.done }]} hidden={!checkScreen.open}>
+<div class="chk" hidden={!checkScreen.open}>
 	<div class="in">
-		<div class="sp"></div>
+		<Spinner size="large" done={checkScreen.done} />
 		<h2>{checkScreen.title}</h2>
 		<p class="ln">
 			{#if checkScreen.appsLine}Apps: {#if checkScreen.appsLine.bold}<b>
@@ -18,9 +18,9 @@
 					</b>{/if}{checkScreen.appsLine.rest}{/if}
 		</p>
 		<p class="ln">{checkScreen.note}</p>
-		<div class="bar" hidden={!checkScreen.barShown}>
-			<i style:width={checkScreen.barWidth}></i>
-		</div>
+		{#if checkScreen.barShown}<div class="bar">
+				<ProgressBar size="large" width={checkScreen.barWidth ?? '0%'} />
+			</div>{/if}
 		{#if checkScreen.answer}
 			<div class="choice">
 				<Button
@@ -59,24 +59,6 @@
 		max-width: 520px;
 		width: 100%;
 	}
-	.sp {
-		width: 54px;
-		height: 54px;
-		border-radius: 50%;
-		border: 5px solid var(--card2);
-		border-top-color: var(--gold);
-		margin: 0 auto 22px;
-		animation: chkspin 0.9s linear infinite;
-	}
-	.chk.done .sp {
-		animation: none;
-		border-color: var(--ok);
-	}
-	@keyframes chkspin {
-		to {
-			transform: rotate(360deg);
-		}
-	}
 	h2 {
 		margin: 0 0 14px;
 		font-size: 24px;
@@ -92,22 +74,8 @@
 		color: var(--text);
 	}
 	.bar {
-		height: 8px;
-		background: var(--well);
-		border-radius: 6px;
-		overflow: hidden;
 		margin: 18px auto 0;
 		max-width: 380px;
-	}
-	.bar[hidden] {
-		display: none;
-	}
-	.bar i {
-		display: block;
-		height: 100%;
-		background: var(--gold);
-		width: 0;
-		transition: width 0.2s;
 	}
 	.choice {
 		display: flex;

@@ -11,7 +11,7 @@
 	const texts = dangerTexts(isFrench);
 	// Both apps put their bridge there before the page's scripts run, so this is decided once. The card must stay the
 	// same element: the start setup and the other Settings cards count on it.
-	const bridge = typeof window === 'undefined' ? null : findDangerBridge(window);
+	const bridge = findDangerBridge(window);
 	const card = bridge && new DangerCard(bridge, texts);
 
 	onDestroy(() => card?.dispose());

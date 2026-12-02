@@ -4,13 +4,15 @@
 
 	interface Props extends HTMLButtonAttributes {
 		variant?: 'plain' | 'gold' | 'danger' | 'stop' | 'mini';
+		/** small: the plain button at a smaller text size (Settings cards) */
+		size?: 'small';
 		children: Snippet;
 	}
 
-	let { variant = 'plain', class: extraClass, children, ...rest }: Props = $props();
+	let { variant = 'plain', size, class: extraClass, children, ...rest }: Props = $props();
 </script>
 
-<button type="button" class={[variant !== 'plain' && variant, extraClass]} {...rest}>
+<button type="button" class={[variant !== 'plain' && variant, size, extraClass]} {...rest}>
 	{@render children()}
 </button>
 
@@ -27,6 +29,9 @@
 		cursor: pointer;
 		white-space: nowrap;
 		display: inline-block;
+	}
+	.small {
+		font-size: 13.5px;
 	}
 	/* the small buttons of the update log and the Settings rows */
 	.mini {

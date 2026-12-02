@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button, Switch } from '@agoldenhub/svelte-components';
+	import { Button, ProgressBar, Spinner, Switch } from '@agoldenhub/svelte-components';
 	import { hub } from '#lib/state/index.js';
 	import {
 		closeApp,
@@ -12,7 +12,6 @@
 		whatsNew
 	} from './actions.js';
 	import { adminApplies, appIconUrl, appStatus, isDesktop, versionLine } from './model.js';
-	import { Spinner } from '@agoldenhub/svelte-components';
 	import { install } from './updating.js';
 	import type { AppEntry } from '@agoldenhub/shared';
 	import type { WhatsNew } from '#lib/state/hub.svelte.js';
@@ -25,7 +24,10 @@
 	const desktop = $derived(isDesktop(platform));
 	const status = $derived(appStatus(app, platform));
 	const tiles = $derived(hub.view === 'tiles');
+	const list = $derived(hub.view === 'list');
 	const open = $derived(tiles && hub.openTile === app.key);
+	// a closed tile shows only its icon, name and status
+	const full = $derived(!tiles || open);
 	const busy = $derived(hub.busy[app.key]);
 	const starting = $derived(hub.starting[app.key]);
 	const progress = $derived(hub.progress[app.key]);
@@ -90,20 +92,11 @@
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 <div
-	class={[
-		'card',
-		{
-			upd: status.kind === 'upd',
-			open,
-			'in-grid': hub.view === 'grid',
-			'in-list': hub.view === 'list',
-			'in-tiles': tiles
-		}
-	]}
+	class={['card', `in-${hub.view}`, { upd: status.kind === 'upd', open }]}
 	title={tooltip}
 	onclick={openTile}
 >
-	{#if tiles}<button
+	{#if open}<button
 			type="button"
 			class="tclose"
 			title="Close (Esc)"
@@ -117,111 +110,117 @@
 		<div class="ic">
 			{#if appIconUrl(app.key)}<img alt="" src={appIconUrl(app.key)} />{:else}{app.icon}{/if}
 		</div>
-		<div class="t"><b>{app.name}</b><small>{app.desc}</small></div>
+		<b>{app.name}</b>
+		{#if full && !list}<small>{app.desc}</small>{/if}
 		<span class={['pill', status.pill]}>{status.label}</span>
-		{#if app.admin}<span class="admmark" title="Opens as administrator (Windows asks each time)">
+		{#if app.admin && tiles}<span
+				class="admmark"
+				title="Opens as administrator (Windows asks each time)"
+			>
 				Admin
 			</span>{/if}
 	</div>
-	<!-- installing right now: the progress text stands in for the versions -->
-	<p class="ver">
-		{#if progress?.text}{progress.text}{:else}{#each versionLine(app, platform) as part, index (index)}{#if part.tag === 'b'}<b>
-						{part.text}
-					</b>{:else if part.tag === 'bad'}<span class="bad">
-						{part.text}
-					</span>{:else}{part.text}{/if}{/each}{/if}
-	</p>
-	<!-- Windows: "Run as administrator" (off at first); an app that gains nothing from it has no switch, only a line saying so -->
-	{#if adminOffered && !adminGains}<p class="admno">Nothing gained from admin!</p>{/if}
-	{#if adminOffered && adminGains}
-		<div class="adm" title="Open it as administrator from aGoldenHub (Windows asks each time)">
-			<label for={adminId}>Run as administrator</label>
-			<Switch
-				small
-				id={adminId}
-				bind:checked={() => hub.adminSwitch[app.key] ?? app.admin, (on) => setAdmin(app.key, on)}
-			/>
+	{#if full}
+		<!-- installing right now: the progress text stands in for the versions -->
+		<p class="ver">
+			{#if progress?.text}{progress.text}{:else}{#each versionLine(app, platform) as part, index (index)}{#if part.tag === 'b'}<b>
+							{part.text}
+						</b>{:else if part.tag === 'bad'}<span class="bad">
+							{part.text}
+						</span>{:else}{part.text}{/if}{/each}{/if}
+		</p>
+		<!-- Windows: "Run as administrator" (off at first); an app that gains nothing from it has no switch, only a line saying so -->
+		{#if adminOffered && !adminGains}<p class="admno">Nothing gained from admin!</p>{/if}
+		{#if adminOffered && adminGains}
+			<div class="adm" title="Open it as administrator from aGoldenHub (Windows asks each time)">
+				<label for={adminId}>Run as administrator</label>
+				<Switch
+					small
+					id={adminId}
+					bind:checked={() => hub.adminSwitch[app.key] ?? app.admin, (on) => setAdmin(app.key, on)}
+				/>
+			</div>
+		{/if}
+		{#if news && !news.atEnd}{@render newsBox(news)}{/if}
+		{#if app.path && !list}<p class="small muted path">{app.path}</p>{/if}
+		<div class="acts">
+			{#if app.here}
+				{#if app.installed && notHub && app.running && !app.service}
+					<Button
+						variant="stop"
+						title="Close it the normal way"
+						disabled={!!held('stop')}
+						onclick={() => closeApp(app.key, 'stop')}
+					>
+						{held('stop')?.label || 'Stop'}
+					</Button><Button
+						title="End it right away, if it's stuck or won't close"
+						disabled={!!held('forceClose')}
+						onclick={() => closeApp(app.key, 'forceClose')}
+					>
+						{held('forceClose')?.label || 'Force close'}
+					</Button>
+				{:else if app.installed && notHub}
+					<Button
+						class={{ starting }}
+						disabled={starting}
+						aria-busy={starting ? 'true' : undefined}
+						title={starting ? `Starting ${app.name}…` : undefined}
+						onclick={() => openApp(app.key)}
+					>
+						{#if starting}<Spinner />Starting…{:else}Open{/if}
+					</Button>
+				{/if}
+				{#if status.kind === 'upd'}
+					<Button variant="gold" disabled={busy} onclick={() => install(app.key)}>
+						{busy ? 'Updating…' : 'Update'}
+					</Button><Button
+						title="What changed since your version, in plain words (Claude)"
+						onclick={() => whatsNew(app.key)}
+					>
+						✨ What's new
+					</Button>
+				{/if}
+				{#if status.kind === 'none' && (app.latest || app.installUrl)}
+					<Button variant="gold" disabled={busy} onclick={() => install(app.key)}>
+						{busy ? 'Installing…' : 'Install'}
+					</Button>
+				{/if}
+				{#if desktop && !app.fixedPlace}
+					<Button onclick={() => locate(app.key)}>
+						{app.installed ? 'Change location' : 'I already have it…'}
+					</Button>
+				{/if}
+				{#if desktop && app.installed && app.path}
+					<Button
+						title={`Open the folder ${app.name} is installed in`}
+						onclick={() => openFolder(app.key, 'folder')}
+					>
+						Open folder
+					</Button><Button
+						title={`Open the folder ${app.name} saves its files in`}
+						onclick={() => openFolder(app.key, 'files')}
+					>
+						Files
+					</Button>
+				{/if}
+				{#if app.installed && notHub}
+					<Button
+						variant="danger"
+						disabled={busy || !!held('uninstall')}
+						onclick={() => uninstall(app.key)}
+					>
+						Uninstall
+					</Button>
+				{/if}
+			{/if}
+			<Button onclick={() => openGitHub(app.key)}>GitHub</Button>
 		</div>
 	{/if}
-	{#if news && !news.atEnd}{@render newsBox(news)}{/if}
-	{#if app.path}<p class="small muted path">{app.path}</p>{/if}
-	<div class="acts">
-		{#if app.here}
-			{#if app.installed && notHub && app.running && !app.service}
-				<Button
-					variant="stop"
-					title="Close it the normal way"
-					disabled={!!held('stop')}
-					onclick={() => closeApp(app.key, 'stop')}
-				>
-					{held('stop')?.label || 'Stop'}
-				</Button><Button
-					title="End it right away, if it's stuck or won't close"
-					disabled={!!held('forceClose')}
-					onclick={() => closeApp(app.key, 'forceClose')}
-				>
-					{held('forceClose')?.label || 'Force close'}
-				</Button>
-			{:else if app.installed && notHub}
-				<Button
-					class={{ starting }}
-					disabled={starting}
-					aria-busy={starting ? 'true' : undefined}
-					title={starting ? `Starting ${app.name}…` : undefined}
-					onclick={() => openApp(app.key)}
-				>
-					{#if starting}<Spinner />Starting…{:else}Open{/if}
-				</Button>
-			{/if}
-			{#if status.kind === 'upd'}
-				<Button variant="gold" disabled={busy} onclick={() => install(app.key)}>
-					{busy ? 'Updating…' : 'Update'}
-				</Button><Button
-					title="What changed since your version, in plain words (Claude)"
-					onclick={() => whatsNew(app.key)}
-				>
-					✨ What's new
-				</Button>
-			{/if}
-			{#if status.kind === 'none' && (app.latest || app.installUrl)}
-				<Button variant="gold" disabled={busy} onclick={() => install(app.key)}>
-					{busy ? 'Installing…' : 'Install'}
-				</Button>
-			{/if}
-			{#if desktop && !app.fixedPlace}
-				<Button onclick={() => locate(app.key)}>
-					{app.installed ? 'Change location' : 'I already have it…'}
-				</Button>
-			{/if}
-			{#if desktop && app.installed && app.path}
-				<Button
-					title={`Open the folder ${app.name} is installed in`}
-					onclick={() => openFolder(app.key, 'folder')}
-				>
-					Open folder
-				</Button><Button
-					title={`Open the folder ${app.name} saves its files in`}
-					onclick={() => openFolder(app.key, 'files')}
-				>
-					Files
-				</Button>
-			{/if}
-			{#if app.installed && notHub}
-				<Button
-					variant="danger"
-					disabled={busy || !!held('uninstall')}
-					onclick={() => uninstall(app.key)}
-				>
-					Uninstall
-				</Button>
-			{/if}
-		{/if}
-		<Button onclick={() => openGitHub(app.key)}>GitHub</Button>
-	</div>
 	{#if progress}<div class="bar">
-			<i style:width={`${Math.max(3, progress.pct || 0)}%`}></i>
+			<ProgressBar width={`${Math.max(3, progress.pct || 0)}%`} />
 		</div>{/if}
-	{#if news?.atEnd}{@render newsBox(news)}{/if}
+	{#if full && news?.atEnd}{@render newsBox(news)}{/if}
 </div>
 
 <style>
@@ -251,10 +250,7 @@
 		grid-row: 1/3;
 		align-self: start;
 	}
-	.top > .t {
-		display: contents;
-	}
-	.top > .t > b {
+	.top > b {
 		display: block;
 		font-size: 17px;
 		grid-column: 2;
@@ -264,7 +260,7 @@
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
-	.top > .t > small {
+	.top > small {
 		color: var(--muted);
 		font-size: 13.5px;
 		grid-column: 2/4;
@@ -334,41 +330,14 @@
 		margin-top: 12px;
 	}
 	/* :global: the buttons are ui/Button's own elements. Opening an app: its button shows it's starting */
+	/* (its pulse is lib/styles/hub.css) */
 	.acts > :global(button.starting) {
 		border: 2px solid var(--gold);
-		animation: agpulse 1.1s ease-in-out infinite;
 		cursor: progress;
 		opacity: 1;
 	}
-	@keyframes agpulse {
-		0%,
-		100% {
-			box-shadow: 0 0 0 1px rgba(227, 179, 65, 0.25);
-		}
-		50% {
-			box-shadow:
-				0 0 0 3px rgba(227, 179, 65, 0.55),
-				0 0 16px rgba(227, 179, 65, 0.35);
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.acts > :global(button.starting) {
-			animation: none;
-		}
-	}
 	.bar {
-		height: 6px;
-		background: var(--well);
-		border-radius: 6px;
-		overflow: hidden;
 		margin-top: 10px;
-	}
-	.bar i {
-		display: block;
-		height: 100%;
-		background: var(--gold);
-		width: 0;
-		transition: width 0.2s;
 	}
 
 	/* "Run as administrator" */
@@ -391,10 +360,6 @@
 		font-size: 12px;
 		color: var(--muted);
 	}
-	/* only Tiles shows the "Admin" mark and the ✕ of an opened tile */
-	.admmark {
-		display: none;
-	}
 	.tclose {
 		position: absolute;
 		top: 10px;
@@ -409,9 +374,6 @@
 		border-radius: 11px;
 		cursor: pointer;
 		white-space: nowrap;
-	}
-	.card:not(.open) .tclose {
-		display: none;
 	}
 
 	/* Grid */
@@ -428,7 +390,7 @@
 		padding: 6px 10px;
 		font-size: 13.5px;
 	}
-	.card.in-grid .top > .t > b {
+	.card.in-grid .top > b {
 		grid-column: 2/4;
 		white-space: normal;
 	}
@@ -441,14 +403,14 @@
 	.card.in-grid .top > .ic {
 		grid-row: 1/4;
 	}
-	.card.in-grid .top > .t > small {
+	.card.in-grid .top > small {
 		display: -webkit-box;
 		-webkit-line-clamp: 2;
 		line-clamp: 2;
 		-webkit-box-orient: vertical;
 		overflow: hidden;
 	}
-	.card.in-grid > p.small {
+	.card.in-grid > .path {
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
@@ -486,15 +448,11 @@
 	.card.in-list .top > .ic {
 		grid-row: 1;
 	}
-	.card.in-list .top > .t > small,
-	.card.in-list > p.small {
-		display: none;
-	}
 	.card.in-list .top {
 		grid-template-columns: auto minmax(0, max-content) auto;
 		justify-content: start;
 	}
-	.card.in-list .top > .t > b {
+	.card.in-list .top > b {
 		font-size: 15.5px;
 	}
 	.card.in-list .ver {
@@ -551,7 +509,7 @@
 		font-size: 30px;
 	}
 	/* one line: a long name ends in … (its full name is the tile's tooltip) */
-	.card.in-tiles .top > .t > b {
+	.card.in-tiles .top > b {
 		font-size: 14.5px;
 		white-space: nowrap;
 		overflow: hidden;
@@ -560,7 +518,6 @@
 		overflow-wrap: normal;
 	}
 	.card.in-tiles .admmark {
-		display: inline;
 		font-size: 11px;
 		color: var(--gold);
 		border: 1px solid var(--gold);
@@ -570,11 +527,6 @@
 	.card.in-tiles .pill {
 		font-size: 11.5px;
 		padding: 3px 8px;
-	}
-	.card.in-tiles:not(.open) .top > .t > small,
-	.card.in-tiles:not(.open) > :not(.top):not(.bar),
-	.card.in-tiles:not(.open) :is(.adm, .admno) {
-		display: none;
 	}
 	/* clicking a tile opens it as a pop-up over the page (✕, Esc or a click outside closes it) */
 	.card.in-tiles.open {
@@ -599,7 +551,7 @@
 	.card.in-tiles.open .acts {
 		justify-content: center;
 	}
-	.card.in-tiles.open .top > .t > b {
+	.card.in-tiles.open .top > b {
 		white-space: normal;
 	}
 </style>

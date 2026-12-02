@@ -90,10 +90,10 @@
 		hint={text.forceWhy}
 	/>
 	<div class="actions">
-		<Button class="small" disabled={checking} onclick={check}>
+		<Button size="small" disabled={checking} onclick={check}>
 			{text.check}
 		</Button>
-		<Button class="small" disabled={forcing} onclick={onforce}>
+		<Button size="small" disabled={forcing} onclick={onforce}>
 			{confirm.isArmed ? text.confirmForce : text.force}
 		</Button>
 	</div>
@@ -106,11 +106,9 @@
 		gap: 8px;
 		flex-wrap: wrap;
 	}
-	/* the shared Button has no small or stretching variant, and its element is outside this component's scope */
+	/* stretch the buttons; their element is outside this component's scope */
 	.actions > :global(button) {
 		flex: 1 1 180px;
-		margin: 0;
-		font-size: 13.5px;
 	}
 	.message {
 		margin-top: 8px;

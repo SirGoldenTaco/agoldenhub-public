@@ -9,7 +9,6 @@ type ThemeName = (typeof THEMES)[number];
 /** the theme with this name, or null when there is none */
 const asTheme = (name: string | null): ThemeName | null =>
 	THEMES.find((theme) => theme === name) ?? null;
-const inBrowser = typeof document !== 'undefined';
 
 /** on Android the phone's status and navigation bars take the page's background, with dark or light icons to match */
 function paintPhoneBars(name: string): void {
@@ -24,11 +23,11 @@ function paintPhoneBars(name: string): void {
 class Theme {
 	/** the theme that is on screen */
 	current = $state<ThemeName>(
-		(inBrowser && asTheme(document.documentElement.getAttribute('data-agtheme'))) || 'dark'
+		asTheme(document.documentElement.getAttribute('data-agtheme')) ?? 'dark'
 	);
 
 	constructor() {
-		if (inBrowser) paintPhoneBars(this.current);
+		paintPhoneBars(this.current);
 	}
 
 	set(name: string): void {

@@ -10,3 +10,13 @@ test('Spinner is one empty, decorative ring', () => {
 	expect(container.children).toHaveLength(1);
 	expect(ring).not.toHaveAttribute('role');
 });
+
+test('Spinner is small unless asked; large and done become classes', () => {
+	const small = render(Spinner).container.querySelector('i.spin');
+	expect(small).toHaveClass('small');
+	expect(small).not.toHaveClass('done');
+	const large = render(Spinner, { props: { size: 'large', done: true } }).container.querySelector(
+		'i.spin'
+	);
+	expect(large).toHaveClass('large', 'done');
+});

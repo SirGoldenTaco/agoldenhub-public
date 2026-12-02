@@ -9,8 +9,7 @@
 <!-- put away while the setup is up: it is not one of its screens -->
 <Card heading={texts.title} hidden={walkthrough.isOpen}>
 	<div class="why">{texts.runAgainWhy}</div>
-	<!-- inline: the small size has to win over the shared button's own -->
-	<Button class="small" style="margin: 0; font-size: 13.5px" onclick={() => walkthrough.start()}>
+	<Button size="small" onclick={() => walkthrough.start()}>
 		{texts.runAgain}
 	</Button>
 </Card>

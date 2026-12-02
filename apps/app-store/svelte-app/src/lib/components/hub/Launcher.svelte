@@ -78,10 +78,9 @@
 			0 0 14px rgba(227, 179, 65, 0.18);
 		padding: 9px 3px;
 	}
-	/* opening an app: the tile shows it's starting until its window is up */
+	/* opening an app: the tile shows it's starting until its window is up (its pulse is lib/styles/hub.css) */
 	#launch button.starting {
 		border: 2px solid var(--gold);
-		animation: agpulse 1.1s ease-in-out infinite;
 		cursor: progress;
 		opacity: 1;
 	}
@@ -89,21 +88,5 @@
 		width: 34px;
 		height: 34px;
 		border-radius: 8px;
-	}
-	@keyframes agpulse {
-		0%,
-		100% {
-			box-shadow: 0 0 0 1px rgba(227, 179, 65, 0.25);
-		}
-		50% {
-			box-shadow:
-				0 0 0 3px rgba(227, 179, 65, 0.55),
-				0 0 16px rgba(227, 179, 65, 0.35);
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		#launch button.starting {
-			animation: none;
-		}
 	}
 </style>

@@ -4,7 +4,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import Modal from '../src/Modal.svelte';
 import { html, text } from './snippets.js';
 
-const open = (extra: Partial<{ actions: ReturnType<typeof text> }> = {}) => {
+const open = (extra: Partial<{ actions: ReturnType<typeof text>; wide: boolean }> = {}) => {
 	const onclose = vi.fn();
 	const result = render(Modal, {
 		props: { title: 'Delete it?', onclose, children: text('It goes for good.'), ...extra }
@@ -41,6 +41,11 @@ describe('Modal', () => {
 		unmount();
 		open({ actions: html('<button type="button">Yes</button>') });
 		expect(screen.getByRole('button', { name: 'Yes' }).parentElement).toHaveClass('actions');
+	});
+
+	test('wide widens the box', () => {
+		const { container } = open({ wide: true });
+		expect(container.querySelector('.box')).toHaveClass('wide');
 	});
 
 	test('the ✕ button closes it', async () => {
