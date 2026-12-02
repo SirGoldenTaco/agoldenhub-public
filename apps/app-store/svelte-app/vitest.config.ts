@@ -10,6 +10,8 @@ export default defineConfig({
 		include: ['tests/**/*.test.ts'],
 		benchmark: { include: ['tests/**/*.bench.ts'] },
 		environment: 'jsdom',
+		// one jsdom per worker, still a fresh context per file: about a third faster than a jsdom per file (forks)
+		pool: 'vmThreads',
 		setupFiles: ['tests/setup.ts']
 	}
 });

@@ -22,6 +22,7 @@ apps/app-store/svelte-app (`@agoldenhub/app-store-svelte-app`): the page
 - [apps/app-store/svelte-app/docs/state.md](apps/app-store/svelte-app/docs/state.md): the runes state modules, who writes them, `localStorage` keys.
 - [apps/app-store/svelte-app/docs/contract.md](apps/app-store/svelte-app/docs/contract.md): the `status` answer both hosts send (`HubInfo`, `AppEntry`, `updatable`), how desktop imports its types, how to change it.
 - [apps/app-store/svelte-app/docs/catalog.md](apps/app-store/svelte-app/docs/catalog.md): `catalog.json` and `admin-can.json`, who reads them, adding an app.
+- [apps/app-store/svelte-app/docs/errors-and-csp.md](apps/app-store/svelte-app/docs/errors-and-csp.md): where page errors go (`<svelte:boundary>`, `hooks.client.ts`, the `log` call) and the Content Security Policy in `vite.config.mjs`.
 - [apps/app-store/svelte-app/docs/host-bridge.md](apps/app-store/svelte-app/docs/host-bridge.md): every name between page and host: `HUBW`, `trayOpt`, `HUBA`, `AGDanger`, `agAndroid`, the call table, the `window.*` functions hosts call.
 
 apps/app-store: aGoldenHub, its page and three platforms (a folder, not a workspace)

@@ -64,7 +64,13 @@ export interface HubInfo {
 
 /** the switches of Settings that the host keeps (and `settings` saves) */
 export type BooleanSetting =
-	'notify' | 'startup' | 'useTrack' | 'shortcut' | 'menu' | 'root' | 'auto';
+	| 'notify'
+	| 'startup'
+	| 'useTrack'
+	| 'shortcut'
+	| 'menu'
+	| 'root'
+	| 'auto';
 
 export interface InstallProgress {
 	pct: number;

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { call, callRecord, onCallDone } from '#lib/components/hub/bridge.js';
+import { call, callRecord, onCallDone } from '#lib/bridge.js';
 
 afterEach(() => {
 	delete window.HUBW;

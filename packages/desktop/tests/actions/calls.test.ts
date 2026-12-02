@@ -159,6 +159,30 @@ describe('open', () => {
 	});
 });
 
+test('log: a page error becomes one line of the update log', async () => {
+	fs.mkdirSync(`${root}/userData`, { recursive: true });
+	expect(await call('log', { text: 'boom\nat AppCard.svelte:12' })).toEqual({});
+	await call('log', { text: 42 });
+	const lines = String(await call('updateLog', {}))
+		.split('\n')
+		.filter((line) => line.includes('page error'));
+	expect(lines).toHaveLength(1);
+	expect(lines[0]).toMatch(/page error: boom at AppCard\.svelte:12$/);
+});
+
+describe('claude', () => {
+	test('claudeKey never hands the key back, only whether there is one', async () => {
+		expect(await call('claudeKey', {})).toEqual({ has: false });
+	});
+
+	test('claude refuses a missing or oversized request before anything is read', async () => {
+		expect(await call('claude', {})).toEqual({ error: 'Nothing to ask Claude.' });
+		expect(await call('claude', { request: { text: 'x'.repeat(200001) } })).toEqual({
+			error: 'That request is too long.'
+		});
+	});
+});
+
 test('link: only http(s) goes to the browser', async () => {
 	await call('link', { url: 'https://example.com/' });
 	await call('link', { url: 'file:///etc/passwd' });
