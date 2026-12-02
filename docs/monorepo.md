@@ -18,6 +18,14 @@ npm workspaces (`apps/*`, `packages/*`) with [Turborepo](https://turborepo.com) 
 
 A `devDependency` on a workspace exists only to order the builds: `^build` means "the `build` task of every workspace I depend on", so the desktop and Android apps get the ui built first.
 
+## Dependency versions
+
+Every third-party version is declared once, in the root [package.json](../package.json): its `devDependencies` hold the version, and its `overrides` (`"electron-builder": "$electron-builder"`) force that version on every workspace. A workspace lists the package it uses with `"*"`, in `dependencies`, `devDependencies` or `peerDependencies`, exactly as it lists `@agoldenhub/*` workspaces. npm hoists each package to the root `node_modules`, so there is one copy, and turbo still hashes each workspace's resolved versions from the lockfile.
+
+- Bump a version: edit it in the root `package.json`, then `npm install`.
+- Use a new package in a workspace: add it with its version to the root `devDependencies` and `overrides`, and with `"*"` to the workspace.
+- Electron: the version is exact (`45.5.0`). electron-builder reads it from the installed `electron`, so `"*"` in an app's `package.json` is enough.
+
 ## Tasks
 
 | Task                               | `dependsOn`                                |       Cached        | Notes                                                                                                                                                                                                            |
@@ -71,7 +79,7 @@ The root `npm run typecheck` also runs `tsc -p tsconfig.json` at the root, outsi
 A new app (windows, linux-appimage and android shells) comes from `turbo gen app`: [CLAUDE.md → Starting a new app](../CLAUDE.md#starting-a-new-app). By hand:
 
 1. A folder under `apps/` (something that runs or ships) or `packages/` (something other workspaces import), with a `package.json` whose scripts use the task names above.
-2. `devDependencies` on `@agoldenhub/tsconfig` and `@agoldenhub/eslint-config`; a `tsconfig.json` extending a preset; an `eslint.config.js` built from the shared config.
+2. `devDependencies` on `@agoldenhub/tsconfig` and `@agoldenhub/eslint-config`; a `tsconfig.json` extending a preset; an `eslint.config.js` built from the shared config. Third-party packages with `"*"` ([Dependency versions](#dependency-versions)).
 3. Tests in `tests/` with a `vitest.config.ts`.
 4. A `README.md` (and `docs/` for topics), linked from the index in [CLAUDE.md](../CLAUDE.md), and a row in the table above.
 5. If it adds a task name or needs environment variables, add them to [turbo.json](../turbo.json) and this file.

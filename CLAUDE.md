@@ -13,7 +13,7 @@ Root
 - [README.md](README.md): the user-facing product readme (features, downloads, privacy). Not developer docs.
 - [CHANGELOG.md](CHANGELOG.md): user-facing history, newest first.
 - [RELEASE-NOTES.md](RELEASE-NOTES.md): the text at the top of the next GitHub release.
-- [docs/monorepo.md](docs/monorepo.md): workspace dependencies, turbo tasks, caching, env vars, the pre-commit hook, adding a workspace.
+- [docs/monorepo.md](docs/monorepo.md): workspace dependencies, dependency versions (declared once, in the root `package.json`), turbo tasks, caching, env vars, the pre-commit hook, adding a workspace.
 - [.github/SECURITY.md](.github/SECURITY.md): how to report a vulnerability.
 
 apps/app-store/svelte-app (`@agoldenhub/app-store-svelte-app`): the page
@@ -92,7 +92,7 @@ npx turbo run build --filter=@agoldenhub/types...      # types and everything th
 
 ## Starting a new app
 
-`turbo gen app` ([turbo/generators/config.ts](turbo/generators/config.ts), templates in `turbo/generators/templates/app/`) scaffolds `apps/<name>/{svelte-app,windows,linux-appimage,android}`, the same four workspaces `apps/app-store` has: a SvelteKit page (static adapter, hash routing, one inlined `index.html`) and three minimal shells that show its build (the desktop ones copy it into `page/`, Android reads it as its assets). Versions are copied from `packages/desktop` and `apps/app-store/svelte-app`, so they never drift.
+`turbo gen app` ([turbo/generators/config.ts](turbo/generators/config.ts), templates in `turbo/generators/templates/app/`) scaffolds `apps/<name>/{svelte-app,windows,linux-appimage,android}`, the same four workspaces `apps/app-store` has: a SvelteKit page (static adapter, hash routing, one inlined `index.html`) and three minimal shells that show its build (the desktop ones copy it into `page/`, Android reads it as its assets). Its third-party dependencies are written `"*"`: the root `package.json` holds every version ([monorepo.md → Dependency versions](docs/monorepo.md#dependency-versions)), so they never drift.
 
 ```sh
 npx turbo gen app                                     # interactive: asks name, then product title
@@ -104,7 +104,7 @@ npx agoldenhub-start golden-notes                     # see the window (this sys
 - `name`: kebab-case folder and package name (`@agoldenhub/<name>-svelte-app`, `-windows`, `-linux-appimage`, `-android`); the Java package and app id use it without dashes (`com.agolden.goldennotes`). `title`: product name for window, `.exe` and AppImage (default: PascalCase of `name`).
 - It refuses an existing `apps/<name>/`, then runs `npm install` to link the new workspaces (the `apps/*/*` workspace glob finds them) and prettier over them.
 - Afterwards: add the new READMEs to the doc index above and rows to the workspace table in [monorepo.md](docs/monorepo.md#workspaces-and-their-dependencies). The app's screen is `apps/<name>/svelte-app/src/routes/+page.svelte`; `npx turbo run dev --filter=@agoldenhub/<name>-svelte-app` serves it in a browser.
-- Changing what new apps get: edit the templates (Handlebars; helpers `{{flat name}}`, `{{ver "<devDependency>"}}`) or the generator, then scaffold a throwaway app to check it and delete it.
+- Changing what new apps get: edit the templates (Handlebars; helpers `{{flat name}}`, `{{ver "<package>"}}` → `*`, failing if the root `package.json` doesn't declare it) or the generator, then scaffold a throwaway app to check it and delete it.
 
 ## Where new code goes
 
