@@ -1,0 +1,39 @@
+# @agoldenhub/app-store-android
+
+The Android app: one Activity with a WebView that shows the page from [apps/app-store/svelte-app](../svelte-app/README.md), plus the Java side of its buttons (installed versions, GitHub releases, APK installs, root installs, update notifications). Plain Java, no AndroidX, no Gradle wrapper. Package `com.agolden.hub.public`, min SDK 29, target SDK 34.
+
+The npm workspace exists so turbo builds `@agoldenhub/app-store-svelte-app` before the APK (it is a `devDependency`); Gradle reads `../../svelte-app/build` (from `app/`) as the APK's assets.
+
+## Build
+
+Needs JDK 17, Gradle 8.9 on `PATH` and an Android SDK (`ANDROID_HOME` or `local.properties`).
+
+```sh
+npm run apk     # repo root: turbo builds shared + ui, then `gradle :app:assembleRelease`
+# → apps/app-store/android/app/build/outputs/apk/release/app-release.apk
+```
+
+| Environment variable             | Used for                                                                    |
+| -------------------------------- | --------------------------------------------------------------------------- |
+| `KS_PATH`, `KS_PASS`, `KS_ALIAS` | release signing key (default path `app/release.jks`, alias `agoldenpublic`) |
+| `GITHUB_RUN_NUMBER`              | `versionCode` and `versionName` `1.<n>` (defaults `1` / `1.0`)              |
+| `UPDATE_TOKEN`                   | optional GitHub token compiled into `BuildConfig.UPDATE_TOKEN`              |
+
+Turbo passes these through (see [docs/monorepo.md](../../../docs/monorepo.md)). CI builds and signs the release APK: [desktop packaging → CI](../../../packages/desktop/docs/packaging.md#ci).
+
+## Source
+
+| File                                                                       | What                                                                                    |
+| -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| [MainActivity.java](app/src/main/java/com/agolden/hub/MainActivity.java)   | the WebView, the `HUBA` call handler, APK installs, Back key, system bar colours        |
+| [Hub.java](app/src/main/java/com/agolden/hub/Hub.java)                     | app list from `catalog.json`, installed versions, GitHub, `status`, root helpers, usage |
+| [Danger.java](app/src/main/java/com/agolden/hub/Danger.java)               | `AGDanger`: Settings → Danger zone (reset / uninstall the hub)                          |
+| [CheckReceiver.java](app/src/main/java/com/agolden/hub/CheckReceiver.java) | alarm every 3 h: background check and notifications                                     |
+| [UpdateJob.java](app/src/main/java/com/agolden/hub/UpdateJob.java)         | root + "update automatically": installs updates in the background                       |
+| [app/build.gradle](app/build.gradle)                                       | SDK levels, signing, version, assets source and filter                                  |
+| [AndroidManifest.xml](app/src/main/AndroidManifest.xml)                    | permissions, `<queries>` package list, receiver and job                                 |
+
+## Docs
+
+- [docs/architecture.md](docs/architecture.md): loading the page, the bridges, `catalog.json`, `status`
+- [docs/updates.md](docs/updates.md): installing APKs, root installs, background checks and auto-update

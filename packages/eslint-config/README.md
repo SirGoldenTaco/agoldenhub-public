@@ -4,11 +4,11 @@ The lint rules every workspace shares ([index.js](index.js)). Each workspace has
 
 ## Exports
 
-| Export                                        | What                                                                                                                                                                                                                                                                                                                 |
-| --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `base(tsconfigRootDir, allowDefaultProject?)` | `@eslint/js` recommended + `typescript-eslint` `strictTypeChecked` (type-aware through the project service). `*.cjs`, `*.mjs`, `*.js` files get Node globals and no type checking. `allowDefaultProject` lists extra files outside every tsconfig that should still be type-checked (root `*.config.ts` always are). |
-| `svelte()`                                    | `eslint-plugin-svelte` recommended for `.svelte` and `.svelte.ts`, with browser globals and the TypeScript parser                                                                                                                                                                                                    |
-| `globals`, `ts`                               | re-exports of `globals` and `typescript-eslint`, so workspaces don't depend on them directly                                                                                                                                                                                                                         |
+| Export                                        | What                                                                                                                                                                                                                                                                                                                                                                                     |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `base(tsconfigRootDir, allowDefaultProject?)` | `@eslint/js` recommended + `typescript-eslint` `strictTypeChecked` (type-aware through the project service). `eslint-plugin-turbo` recommended (`turbo/no-undeclared-env-vars`). `*.cjs`, `*.mjs`, `*.js` files get Node globals and no type checking. `allowDefaultProject` lists extra files outside every tsconfig that should still be type-checked (root `*.config.ts` always are). |
+| `svelte()`                                    | `eslint-plugin-svelte` recommended for `.svelte` and `.svelte.ts`, with browser globals and the TypeScript parser                                                                                                                                                                                                                                                                        |
+| `globals`, `ts`                               | re-exports of `globals` and `typescript-eslint`, so workspaces don't depend on them directly                                                                                                                                                                                                                                                                                             |
 
 ## House rules on top of the presets
 
@@ -16,11 +16,12 @@ The lint rules every workspace shares ([index.js](index.js)). Each workspace has
 - Empty `catch {}` is allowed (best-effort cleanup is common in the hosts); other empty blocks are not.
 - `@typescript-eslint/no-dynamic-delete` is off: settings and status tables are dictionaries keyed by app key.
 - Numbers are allowed in template expressions.
+- Every env var the code reads must be declared in [turbo.json](../../turbo.json) (`env`, `passThroughEnv` or `globalEnv`), or the cache would ignore it (`turbo/no-undeclared-env-vars`).
 
 ## A workspace config
 
 ```js
-// apps/ui/eslint.config.js
+// apps/app-store/svelte-app/eslint.config.js
 import { base, globals, svelte, ts } from '@agoldenhub/eslint-config';
 
 export default ts.config(

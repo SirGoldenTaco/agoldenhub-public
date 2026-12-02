@@ -23,13 +23,13 @@ Add `"@agoldenhub/svelte-components": "*"` to `dependencies`. Import the theme o
 <Button variant="gold" onclick={() => (on = !on)}>Toggle</Button>
 ```
 
-There is no build step: `exports` point at the `.svelte` / `.ts` sources ([src/index.ts](src/index.ts)) and the consuming app's Svelte/Vite setup compiles them. The theme is chosen with `<html data-agtheme="dark|light|amoled">` ([apps/ui](../../apps/ui/docs/state.md) sets it).
+There is no build step: `exports` point at the `.svelte` / `.ts` sources ([src/index.ts](src/index.ts)) and the consuming app's Svelte/Vite setup compiles them. The theme is chosen with `<html data-agtheme="dark|light|amoled">` ([apps/app-store/svelte-app](../../apps/app-store/svelte-app/docs/state.md) sets it).
 
 Every component, its props and snippets, and the CSS variables: [docs/components.md](docs/components.md).
 
 ## What belongs here
 
-Generic UI with no knowledge of aGoldenHub's data or hosts: no imports from `apps/*`, no `window.HUBW`, no app state. A component that needs the app list or a host call stays in [apps/ui/src/lib/components](../../apps/ui/src/lib/components/).
+Generic UI with no knowledge of aGoldenHub's data or hosts: no imports from `apps/*`, no `window.HUBW`, no app state. A component that needs the app list or a host call stays in [apps/app-store/svelte-app/src/lib/components](../../apps/app-store/svelte-app/src/lib/components/).
 
 ## Commands
 
