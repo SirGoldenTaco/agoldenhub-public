@@ -13,8 +13,8 @@ export default defineConfig({
 		browser: {
 			enabled: true,
 			headless: true,
-			// the same window every time, or the images differ
-			viewport: { width: 420, height: 800 },
+			// the same window every time, or the images differ; tall, as the iframe the test runs in cuts off what is below it
+			viewport: { width: 420, height: 1600 },
 			provider: playwright({
 				// the installed Google Chrome: no separate browser download
 				launchOptions: { channel: 'chrome' }

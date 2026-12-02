@@ -46,5 +46,7 @@ test.each(['dark', 'light', 'amoled'] as const)('apps tab, %s theme', async (nam
 	theme.set(name);
 	const screen = await render(Hub);
 	await expect.element(screen.getByText('⬆️ 1 update ready')).toBeVisible();
+	// let the theme's colour transitions finish: a shot taken in the middle blends two themes
+	await new Promise((resolve) => setTimeout(resolve, 500));
 	await expect(document.body).toMatchScreenshot(`hub-apps-${name}`);
 });
