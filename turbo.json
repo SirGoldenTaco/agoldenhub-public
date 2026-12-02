@@ -37,8 +37,16 @@
 		"sync": {
 			"cache": false
 		},
+		"deps": {
+			"cache": false,
+			"passThroughEnv": ["JAVA_HOME", "ANDROID_*", "GRADLE_*"]
+		},
 		"//#vitest:run": {
 			"outputs": [],
+			"dependsOn": ["@agoldenhub/types#build", "@agoldenhub/app-store-svelte-app#sync"]
+		},
+		"//#vitest:coverage": {
+			"outputs": ["coverage/**"],
 			"dependsOn": ["@agoldenhub/types#build", "@agoldenhub/app-store-svelte-app#sync"]
 		},
 		"//#vitest:watch": {

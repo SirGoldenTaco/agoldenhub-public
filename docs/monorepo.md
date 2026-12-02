@@ -24,22 +24,26 @@ Every third-party version is declared once, in the root [package.json](../packag
 
 - Bump a version: edit it in the root `package.json`, then `npm install`.
 - Use a new package in a workspace: add it with its version to the root `devDependencies` and `overrides`, and with `"*"` to the workspace.
+- `@vitest/coverage-v8`: exact (`5.1.2`), because it requires the same `vitest` version (an exact peer dependency). Bump the two together.
 - Electron: the version is exact (`45.5.0`). electron-builder reads it from the installed `electron`, so `"*"` in an app's `package.json` is enough.
+- Install scripts: npm 12 blocks every dependency's install script unless the root `allowScripts` lists it. `esbuild@0.28.2` is approved (pinned: re-approve after a bump with `npm install-scripts approve esbuild`); `electron-winstaller` is denied (Squirrel installer, unused: we ship a portable `.exe` and an AppImage). When `npm install` warns about blocked scripts, review with `npm install-scripts ls`, then `approve` or `deny`. The root [.npmrc](../.npmrc) sets `fund=false` and `audit=false` to keep install output short; run `npm audit` yourself.
 
 ## Tasks
 
-| Task                               | `dependsOn`                                |       Cached        | Notes                                                                                                                                                                                                            |
-| ---------------------------------- | ------------------------------------------ | :-----------------: | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `build`                            | `^build`                                   |         yes         | outputs `build/**`, `out/**`, `page/**`, `dist/**` are restored on a cache hit                                                                                                                                   |
-| `dev`                              | `^build`                                   |         no          | persistent (the Vite dev server); the root `npm run dev` filters it to `@agoldenhub/app-store-svelte-app`                                                                                                        |
-| `dist`                             | `build`                                    |         no          | the same workspace's `build` first; passes `CSC_*` (electron-builder code signing) through. The root `dist` / `dist:linux` filter it to `@agoldenhub/app-store-windows` / `@agoldenhub/app-store-linux-appimage` |
-| `start`                            | `build`                                    |         no          | persistent (`electron .`); the root `npm start` (`agoldenhub-start app-store`, a bin of [@agoldenhub/desktop](../packages/desktop/README.md#commands)) filters it to this system's desktop app                   |
-| `apk`                              | `^build`                                   |         no          | `GITHUB_RUN_NUMBER` and `UPDATE_TOKEN` are hashed inputs; `JAVA_HOME`, `ANDROID_*`, `GRADLE_*`, `KS_*` are passed through                                                                                        |
-| `test`, `typecheck`, `lint`        | `^build`                                   |         yes         | no outputs (only logs are cached); `^build` so imports of `@agoldenhub/types` resolve to a built `dist/`                                                                                                         |
-| `sync`                             | none                                       |         no          | `@agoldenhub/app-store-svelte-app` only: `svelte-kit sync`, which generates the `$app/tsconfig` its tsconfig extends                                                                                             |
-| `//#vitest:run`, `//#vitest:watch` | `types#build`, `app-store-svelte-app#sync` | run: yes, watch: no | root tasks behind `npm run test` / `test:watch`: [Vitest projects](#vitest-projects)                                                                                                                             |
+| Task                               | `dependsOn`                                |       Cached        | Notes                                                                                                                                                                                                                                             |
+| ---------------------------------- | ------------------------------------------ | :-----------------: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `build`                            | `^build`                                   |         yes         | outputs `build/**`, `out/**`, `page/**`, `dist/**` are restored on a cache hit                                                                                                                                                                    |
+| `dev`                              | `^build`                                   |         no          | persistent (the Vite dev server); the root `npm run dev` filters it to `@agoldenhub/app-store-svelte-app`                                                                                                                                         |
+| `dist`                             | `build`                                    |         no          | the same workspace's `build` first; passes `CSC_*` (electron-builder code signing) through. The root `dist` / `dist:linux` filter it to `@agoldenhub/app-store-windows` / `@agoldenhub/app-store-linux-appimage`                                  |
+| `start`                            | `build`                                    |         no          | persistent (`electron .`); the root `npm start` (`agoldenhub-start app-store`, a bin of [@agoldenhub/desktop](../packages/desktop/README.md#commands)) filters it to this system's desktop app                                                    |
+| `apk`                              | `^build`                                   |         no          | `GITHUB_RUN_NUMBER` and `UPDATE_TOKEN` are hashed inputs; `JAVA_HOME`, `ANDROID_*`, `GRADLE_*`, `KS_*` are passed through                                                                                                                         |
+| `test`, `typecheck`, `lint`        | `^build`                                   |         yes         | no outputs (only logs are cached); `^build` so imports of `@agoldenhub/types` resolve to a built `dist/`                                                                                                                                          |
+| `deps`                             | none                                       |         no          | non-npm dependencies a workspace needs before its build (npm ones come from the root `npm install`): `android` fetches Gradle plugins and resolves its dependency graph. Passes `JAVA_HOME`, `ANDROID_*`, `GRADLE_*` through. Root `npm run deps` |
+| `sync`                             | none                                       |         no          | `@agoldenhub/app-store-svelte-app` only: `svelte-kit sync`, which generates the `$app/tsconfig` its tsconfig extends                                                                                                                              |
+| `//#vitest:run`, `//#vitest:watch` | `types#build`, `app-store-svelte-app#sync` | run: yes, watch: no | root tasks behind `npm run test` / `test:watch`: [Vitest projects](#vitest-projects)                                                                                                                                                              |
+| `//#vitest:coverage`               | `types#build`, `app-store-svelte-app#sync` |         yes         | root task behind `npm run coverage`; output `coverage/**` is restored on a cache hit: [Coverage](#coverage)                                                                                                                                       |
 
-A workspace without a script for a task is skipped for it (for example `svelte-components` has no `build`, `android` only has `apk`).
+A workspace without a script for a task is skipped for it (for example `svelte-components` has no `build`, `android` only has `apk` and `deps`).
 
 `npm run dist` therefore runs: `types#build` → `ui#build` → `desktop#build` (tsc + copy-page) → `windows#build` (tsc) → `windows#dist`. What happens inside the desktop steps: [packaging.md](../packages/desktop/docs/packaging.md).
 
@@ -51,6 +55,18 @@ Two ways to run the tests, following Turborepo's [hybrid approach](https://turbo
 - `npm run test:workspaces` (`turbo run test`): turbo runs each workspace's own `test` script. It is cached per workspace, so a change only re-runs the workspaces it touches. CI and the pre-commit hook use this.
 
 The root scripts go through turbo root tasks (`//#vitest:run`, `//#vitest:watch`) so `@agoldenhub/types` is built and `svelte-kit sync` has run first. A root task's inputs are the whole repository, so `//#vitest:run` misses the cache on any change. A new workspace with a `vitest.config.ts` under `apps/*/*` or `packages/*` is picked up without changing the root config.
+
+## Coverage
+
+`npm run coverage` (`turbo run vitest:coverage`, the root script `vitest run --coverage`) runs the same single Vitest process as `npm run test` with V8 coverage ([@vitest/coverage-v8](https://vitest.dev/guide/coverage)) and writes the report to the root `coverage/` (git- and Prettier-ignored):
+
+- `coverage/index.html`: the browsable report, per folder and file, with uncovered lines marked.
+- `coverage/coverage-summary.json`: statements, branches, functions and lines per file and in total, for scripts and CI.
+- the terminal prints the totals (`text-summary`).
+
+The settings are in the root [vitest.config.mjs](../vitest.config.mjs), not in the workspaces' `vitest.config.ts`: with Vitest projects only the root config's `coverage` options apply. It counts every `.ts` and `.svelte` file under `packages/*/src/` and `apps/*/*/src/` (without `*.d.ts`), so a file no test imports shows at 0%. Barrels and type-only files have no statements and don't change the numbers. The report is written even when a test fails; the run still fails.
+
+There are no thresholds yet: once the baseline is known, `coverage.thresholds` in the root config will make the run fail when coverage drops.
 
 ## Pre-commit hook
 
