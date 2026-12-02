@@ -1,0 +1,26 @@
+{
+	"name": "@agoldenhub/types",
+	"private": true,
+	"description": "Types both hosts and the page share: the status contract and the catalog.json entries. No runtime code",
+	"type": "module",
+	"sideEffects": false,
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts"
+		}
+	},
+	"files": [
+		"dist"
+	],
+	"scripts": {
+		"build": "tsc -p tsconfig.json",
+		"typecheck": "tsc -p tsconfig.json --noEmit",
+		"lint": "eslint ."
+	},
+	"devDependencies": {
+		"@agoldenhub/eslint-config": "*",
+		"@agoldenhub/tsconfig": "*",
+		"eslint": "^10.16.0",
+		"typescript": "^6.0.3"
+	}
+}

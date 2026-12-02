@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { asNumber, asString, asStrings, errorMessage, isRecord } from '../src/guards.js';
+import { asNumber, asString, asStrings, errorMessage, isRecord } from '../../src/utils/guards.js';
 
 describe('isRecord', () => {
 	test.each([{}, { a: 1 }, Object.create(null) as object, new Date()])(

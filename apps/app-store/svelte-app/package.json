@@ -31,7 +31,7 @@
 		"#lib/*": "./src/lib/*"
 	},
 	"dependencies": {
-		"@agoldenhub/shared": "*",
-		"@agoldenhub/svelte-components": "*"
+		"@agoldenhub/svelte-components": "*",
+		"@agoldenhub/types": "*"
 	}
 }

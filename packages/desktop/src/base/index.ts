@@ -8,7 +8,7 @@ import { pathToFileURL } from 'node:url';
 import type { RunResult, SharedState } from './types.js';
 
 export type * from './types.js';
-export { errorMessage, isRecord, sleep } from '@agoldenhub/shared';
+export { errorMessage, isRecord, sleep } from '@agoldenhub/svelte-components/utils';
 export {
 	argBool,
 	argStr,

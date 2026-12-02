@@ -1,6 +1,6 @@
 # Status contract
 
-What both hosts answer to the page's `status` call, and how the page reads it. The types and the parser are in [src/contract.ts](../src/contract.ts). How the call travels (desktop IPC, Android `HUBA`) is in [host-bridge.md](../../../apps/app-store/svelte-app/docs/host-bridge.md).
+What both hosts answer to the page's `status` call, and how the page reads it. The types are in [src/contract.ts](../src/contract.ts); the parser (`emptyHubInfo`, `parseHubInfo`) is in [svelte-components/src/utils/hub-info.ts](../../svelte-components/src/utils/hub-info.ts). How the call travels (desktop IPC, Android `HUBA`) is in [host-bridge.md](../../../apps/app-store/svelte-app/docs/host-bridge.md).
 
 | Side    | Builds the answer                                                                                                  |
 | ------- | ------------------------------------------------------------------------------------------------------------------ |
@@ -53,7 +53,7 @@ The page saves the last parsed answer in `localStorage` (`hub.last`) and shows i
 
 The host decides; the page never compares versions. It only reads `app.updatable` (for the "Update available" status, the update count and "Update all").
 
-- Desktop: `needsUpdate(entry)` from [src/versions.ts](../src/versions.ts): `here && installed && !selfUpdates && latest && version && compareVersions(latest, version) > 0`.
+- Desktop: `needsUpdate(entry)` from [svelte-components/src/utils/versions.ts](../../svelte-components/src/utils/versions.ts): `here && installed && !selfUpdates && latest && version && compareVersions(latest, version) > 0`.
 - Android: `installed && latest !== '' && Hub.cmp(latest, version) > 0` (Android apps never update themselves and are always `here`).
 
 Both compare the same way: a leading `v` is ignored, parts are compared as numbers, missing parts count as `0` (`1.2` equals `1.2.0`).
@@ -67,7 +67,7 @@ Both compare the same way: a leading `v` is ignored, parts are compared as numbe
 
 One change touches all of these, in the same commit:
 
-1. the types and `parseApp` / `parseHubInfo` in [src/contract.ts](../src/contract.ts);
+1. the types in [src/contract.ts](../src/contract.ts) and `parseApp` / `parseHubInfo` / `emptyHubInfo` in [svelte-components/src/utils/hub-info.ts](../../svelte-components/src/utils/hub-info.ts);
 2. the desktop answer in [core/status.ts](../../desktop/src/core/status.ts);
 3. the Android answer in `Hub.status` ([Hub.java](../../../apps/app-store/android/app/src/main/java/com/agolden/hub/Hub.java)), or a note in the tables above that Android leaves it out;
 4. this file.

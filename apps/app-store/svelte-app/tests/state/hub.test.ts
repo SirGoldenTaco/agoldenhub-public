@@ -1,4 +1,5 @@
-import { emptyHubInfo, type HubInfo } from '@agoldenhub/shared';
+import type { HubInfo } from '@agoldenhub/types';
+import { emptyHubInfo } from '@agoldenhub/svelte-components/utils';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { app } from '../fixtures.js';
 

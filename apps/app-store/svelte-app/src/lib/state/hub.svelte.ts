@@ -1,12 +1,7 @@
 // The list of apps and everything the Apps tab (and the app rows of Settings) shows about it.
 import { read, write } from '#lib/storage.js';
-import {
-	type AppEntry,
-	emptyHubInfo,
-	type HubInfo,
-	type InstallProgress,
-	tidyVersion
-} from '@agoldenhub/shared';
+import type { AppEntry, HubInfo, InstallProgress } from '@agoldenhub/types';
+import { emptyHubInfo, tidyVersion } from '@agoldenhub/svelte-components/utils';
 import type { MdBlock } from '#lib/claude/agc.js';
 import {
 	VIEWS,

@@ -1,13 +1,8 @@
 // Installing, "Update all", checking for updates, and the log of what they did.
 import { checkButton, checkScreen, hub, overlays, toast, updates } from '#lib/state/index.js';
 import type { AppsLine } from '#lib/state/hub-overlays.svelte.js';
-import {
-	type AppEntry,
-	asString,
-	errorMessage,
-	type InstallResult,
-	sleep
-} from '@agoldenhub/shared';
+import type { AppEntry, InstallResult } from '@agoldenhub/types';
+import { asString, errorMessage, sleep } from '@agoldenhub/svelte-components/utils';
 import { writeJson } from '#lib/storage.js';
 import { hold, load } from './actions.js';
 import { call, callRecord } from './bridge.js';

@@ -42,9 +42,9 @@ packages
 - [packages/desktop/README.md](packages/desktop/README.md): the Electron main process both desktop apps run, commands, generated folders.
 - [packages/desktop/docs/architecture.md](packages/desktop/docs/architecture.md): folders, layer rules, start-up, IPC and security, data on disk, the Windows helper protocol.
 - [packages/desktop/docs/packaging.md](packages/desktop/docs/packaging.md): build → copy-page → electron-builder (shared base + per-app config), asar contents, native helper build, versions, the CI release workflow.
-- [packages/shared/README.md](packages/shared/README.md): what `@agoldenhub/shared` exports, its runtime rules, commands.
-- [packages/shared/docs/contract.md](packages/shared/docs/contract.md): the `status` answer both hosts send (`HubInfo`, `AppEntry`, `updatable`) and how to change it.
-- [packages/shared/docs/catalog.md](packages/shared/docs/catalog.md): `catalog.json` and `admin-can.json`, who reads them, adding an app.
+- [packages/types/README.md](packages/types/README.md): what `@agoldenhub/shared` exports, its runtime rules, commands.
+- [packages/types/docs/contract.md](packages/types/docs/contract.md): the `status` answer both hosts send (`HubInfo`, `AppEntry`, `updatable`) and how to change it.
+- [packages/types/docs/catalog.md](packages/types/docs/catalog.md): `catalog.json` and `admin-can.json`, who reads them, adding an app.
 - [packages/svelte-components/README.md](packages/svelte-components/README.md): using the component library, what belongs in it, commands.
 - [packages/svelte-components/docs/components.md](packages/svelte-components/docs/components.md): each component's props and snippets, the theme CSS variables.
 - [packages/tsconfig/README.md](packages/tsconfig/README.md): the TypeScript presets and which tsconfig extends which.
@@ -114,8 +114,8 @@ npx turbo run start --filter=@agoldenhub/golden-notes-linux-appimage # see the w
 | Something the page asks the machine to do                                   | a call: [host-bridge.md → Adding a call](apps/app-store/svelte-app/docs/host-bridge.md#adding-a-call)                                                         |
 | Desktop main-process code                                                   | the right layer of `packages/desktop/src/` ([architecture.md](packages/desktop/docs/architecture.md#layer-rules))                                             |
 | Android behaviour                                                           | Java in `apps/app-store/android/app/src/main/java/com/agolden/hub/` ([architecture.md](apps/app-store/android/docs/architecture.md))                          |
-| A field in the `status` answer                                              | [contract.md → Changing the contract](packages/shared/docs/contract.md#changing-the-contract)                                                                 |
-| A new aGolden app in the list                                               | data, not code: [catalog.md → Adding an app](packages/shared/docs/catalog.md#adding-an-app)                                                                   |
+| A field in the `status` answer                                              | [contract.md → Changing the contract](packages/types/docs/contract.md#changing-the-contract)                                                                 |
+| A new aGolden app in the list                                               | data, not code: [catalog.md → Adding an app](packages/types/docs/catalog.md#adding-an-app)                                                                   |
 | A new app (its svelte-app page and windows, linux-appimage, android shells) | `npx turbo gen app` ([Starting a new app](#starting-a-new-app))                                                                                               |
 | A new workspace                                                             | [monorepo.md → Adding a workspace](docs/monorepo.md#adding-a-workspace)                                                                                       |
 

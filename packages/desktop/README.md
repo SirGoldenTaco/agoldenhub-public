@@ -34,4 +34,4 @@ Generated, git-ignored: `out/`, `page/`.
 - [docs/architecture.md](docs/architecture.md): folders and layer rules, start-up, IPC and security, data on disk
 - [docs/packaging.md](docs/packaging.md): build → copy-page → electron-builder (shared base, per-app config), what goes into the asar, the native helper, CI releases
 - The page's side of the bridge (call names, `trayOpt`, page functions): [apps/app-store/svelte-app/docs/host-bridge.md](../../apps/app-store/svelte-app/docs/host-bridge.md)
-- What `status` returns: [packages/shared/docs/contract.md](../shared/docs/contract.md)
+- What `status` returns: [packages/types/docs/contract.md](../types/docs/contract.md)

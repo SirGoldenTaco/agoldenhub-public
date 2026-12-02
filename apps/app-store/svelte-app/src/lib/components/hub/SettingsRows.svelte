@@ -2,7 +2,7 @@
 	// The app rows at the top of the Settings card.
 	import { Button, SettingRow, Switch } from '@agoldenhub/svelte-components';
 	import { hub } from '#lib/state/index.js';
-	import type { BooleanSetting } from '@agoldenhub/shared';
+	import type { BooleanSetting } from '@agoldenhub/types';
 	import { changeSetting, setInstallDir } from './actions.js';
 	import { isDesktop } from './model.js';
 	import { clearUpdateLog, showUpdateLog } from './updating.js';
