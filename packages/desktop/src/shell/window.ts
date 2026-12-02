@@ -1,13 +1,15 @@
 // The window: made once, brought forward on demand, and told when to hide instead of quit.
-import { refreshPage } from '../core/index.js';
+import { refreshPage, saveNow, ulog } from '../core/index.js';
 import {
+	errorMessage,
 	ICON,
 	isInternalNavigation,
 	isWebUrl,
 	PRELOAD,
 	START_HIDDEN,
 	state,
-	UI_INDEX
+	UI_INDEX,
+	UI_URL
 } from '../base/index.js';
 import { BrowserWindow, shell } from 'electron';
 import { attach as trayAttach, close as trayWantsClose, okToQuit } from './tray.js';
@@ -42,13 +44,18 @@ function createWindow() {
 	});
 	state.win = win;
 	win.webContents.setWindowOpenHandler(({ url }) => {
-		if (isWebUrl(url)) void shell.openExternal(url);
+		if (isWebUrl(url))
+			shell.openExternal(url).catch((e: unknown) => {
+				ulog(`open ${url}: ${errorMessage(e)}`);
+			});
 		return { action: 'deny' };
 	});
 	win.webContents.on('will-navigate', (e, url) => {
-		if (!isInternalNavigation(url, win.webContents.getURL())) e.preventDefault();
+		if (!isInternalNavigation(url, UI_URL)) e.preventDefault();
 	});
-	void win.loadFile(UI_INDEX);
+	win.loadFile(UI_INDEX).catch((e: unknown) => {
+		ulog(`the page didn't load: ${errorMessage(e)}`);
+	});
 	trayAttach(win, {
 		name: 'aGoldenHub',
 		tray: () => state.tray
@@ -60,6 +67,9 @@ function createWindow() {
 			win.hide();
 		} else if (!state.quitting && !okToQuit()) e.preventDefault();
 	});
+	// Windows is shutting down or signing out: 'before-quit' never comes, so what is only in memory (use tracking since
+	// its last save) is written now
+	win.on('session-end', saveNow);
 	// coming back to the window looks at what's installed again, but not more than once a minute (it asks for versions and searches folders)
 	let focusAt = 0;
 	win.on('focus', () => {

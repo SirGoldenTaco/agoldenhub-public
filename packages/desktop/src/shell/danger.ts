@@ -16,7 +16,7 @@ import crypto from 'node:crypto';
 import type { Stats } from 'node:fs';
 import { app, BrowserWindow, dialog, shell } from 'electron';
 
-import { fill as t, isDir, isFile, isRecord, LNX, readJson } from '../base/index.js';
+import { fill as t, isDir, isFile, isRecord, LNX, readJson, sys32 } from '../base/index.js';
 import type { Extension } from './tray.js'; // type only: tray.ts imports this file
 import { self } from '../platform/index.js'; // this app's own file, checked (never one inherited from the app that opened it)
 const exe = async (): Promise<string> =>
@@ -307,7 +307,7 @@ function afterQuit(
 	}
 	if (restart) parts.push(`start "" ${q(restart)}`);
 	if (done) parts.push('echo.', `echo ${done}`, 'timeout /t 4 >nul');
-	cp.spawn(process.env.ComSpec || 'cmd.exe', ['/c', parts.join(' & ')], {
+	cp.spawn(process.env.ComSpec || sys32('cmd.exe'), ['/c', parts.join(' & ')], {
 		detached: true,
 		stdio: 'ignore',
 		windowsHide: false,

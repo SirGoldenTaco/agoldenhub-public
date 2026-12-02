@@ -38,6 +38,15 @@ describe('fileVersions', () => {
 		fs.writeFileSync(f, 'changed file');
 		expect(await P.fileVersions([f])).toEqual({});
 	});
+	test('nothing new read: hub.json is not written', async () => {
+		const hubJson = path.join(root, 'userData', 'hub.json');
+		await saved();
+		fs.rmSync(hubJson, { force: true });
+		fs.writeFileSync(f, 'no version here');
+		expect(await P.fileVersions([f])).toEqual({});
+		await saved();
+		expect(fs.existsSync(hubJson)).toBe(false);
+	});
 	test('files that are not there are left out', async () => {
 		expect(await P.fileVersions([path.join(root, 'missing.AppImage')])).toEqual({});
 	});

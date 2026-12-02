@@ -74,6 +74,20 @@ test('navigation: a new hash or another app page is fine, the web is not', () =>
 	assert.strictEqual(s.isInternalNavigation('javascript:alert(1)', here), false);
 });
 
+test('navigation: a local file outside the page folder is refused, however it is written', () => {
+	const page = 'file:///app/page/index.html';
+	assert.isTrue(s.isInternalNavigation('file:///app/page/index.html?lang=fr', page));
+	for (const url of [
+		'file:///etc/passwd',
+		'file:///app/page-evil/index.html',
+		'file:///app/page/../secret.html',
+		'file:///app/page/%2e%2e/secret.html',
+		'file://otherhost/app/page/index.html',
+		'not a url'
+	])
+		assert.strictEqual(s.isInternalNavigation(url, page), false, url);
+});
+
 test('arguments are narrowed: wrong types become empty', () => {
 	const args = { key: 'timer', n: 5, on: true, off: 'true', obj: { a: 1 } };
 	assert.strictEqual(s.argStr(args, 'key'), 'timer');

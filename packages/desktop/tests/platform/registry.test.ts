@@ -1,5 +1,5 @@
 import { assert, test } from 'vitest';
-import { parseRegQuery } from '../../src/platform/registry.js';
+import { parseRegQuery, runEntryExe } from '../../src/platform/registry.js';
 
 test('reg query rows keep their key, names with spaces, and data', () => {
 	const out =
@@ -44,4 +44,12 @@ test('reg query: values before any key have an empty key; non-text input gives n
 	]);
 	assert.deepStrictEqual(parseRegQuery(null), []);
 	assert.deepStrictEqual(parseRegQuery(undefined), []);
+});
+
+test('a Run entry gives the exe it starts, never one whose name only contains it', () => {
+	assert.strictEqual(runEntryExe('"C:\\Program Files\\X\\FlipFuse.exe" --hidden'), 'flipfuse.exe');
+	assert.strictEqual(runEntryExe('C:\\Users\\me\\aGolden\\FlipFuse.exe --hidden'), 'flipfuse.exe');
+	assert.strictEqual(runEntryExe('C:\\a b\\FlipFuse.exe'), 'flipfuse.exe');
+	assert.strictEqual(runEntryExe('"C:\\x\\myflipfuse.exe"'), 'myflipfuse.exe');
+	assert.strictEqual(runEntryExe('  '), '');
 });

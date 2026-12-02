@@ -77,10 +77,10 @@ const calls: CallTable = {
 	},
 	uninstall: (a) => uninstall(argStr(a, 'key')),
 	open: async (a) => {
-		noteOpened(argStr(a, 'key'));
 		const x = findApp(argStr(a, 'key'));
 		const p = isHere(x) ? await findExe(x) : '';
 		if (!isHere(x) || !p) throw new Error(`It isn't installed on this ${THIS_MACHINE}.`);
+		noteOpened(x.key); // only a catalog key, once it is known to be installed here
 		if (x.key === 'hub') return {};
 		// already open: bring its window to the front instead of starting a second copy (which would only ask what to do)
 		if (LNX) {
@@ -198,22 +198,22 @@ const calls: CallTable = {
 		return {};
 	},
 	settings: async (a) => {
-		if ('notify' in a) D.notify = !!a['notify'];
-		if ('startup' in a) {
-			D.startup = !!a['startup'];
+		if (typeof a['notify'] === 'boolean') D.notify = a['notify'];
+		if (typeof a['startup'] === 'boolean') {
+			D.startup = a['startup'];
 			await applyStartup();
 		}
-		if ('shortcut' in a) D.shortcut = !!a['shortcut'];
-		if ('useTrack' in a) {
-			D.useTrack = !!a['useTrack'];
+		if (typeof a['shortcut'] === 'boolean') D.shortcut = a['shortcut'];
+		if (typeof a['useTrack'] === 'boolean') {
+			D.useTrack = a['useTrack'];
 			if (D.useTrack) trackUse();
 			else {
 				stopTracking();
 				forgetUsage();
 			}
 		}
-		if ('menu' in a && LNX) {
-			D.menu = !!a['menu'];
+		if (typeof a['menu'] === 'boolean' && LNX) {
+			D.menu = a['menu'];
 			await save();
 			await applyMenu();
 		}

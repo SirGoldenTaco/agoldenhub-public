@@ -26,7 +26,7 @@ import {
 } from '../core/index.js';
 import { createWindow, showWindow } from './window.js';
 import { createTray } from './tray-menu.js';
-import { prepare as prepareTray } from './tray.js';
+import { prepare as prepareTray, trayWritten } from './tray.js';
 import { tidyVersion } from '@agoldenhub/shared';
 
 // no spelling dictionary downloaded from Google when the app opens
@@ -118,7 +118,7 @@ async function onReady(): Promise<void> {
 }
 
 /** app 'before-quit': stop the watchers and keep what use tracking noted since the last save. The first time, the quit
- * is held back until the settings and log writes still on their way are done, then asked for again. */
+ * is held back until the settings, tray.json and log writes still on their way are done, then asked for again. */
 let flushed = false;
 function quit(e: Electron.Event) {
 	state.quitting = true;
@@ -129,7 +129,7 @@ function quit(e: Electron.Event) {
 		stopTracking();
 		stopHelper();
 	} catch {}
-	void Promise.all([saveUsage().then(saved), logged()]).finally(() => {
+	void Promise.all([saveUsage().then(saved), logged(), trayWritten()]).finally(() => {
 		flushed = true;
 		app.quit();
 	});

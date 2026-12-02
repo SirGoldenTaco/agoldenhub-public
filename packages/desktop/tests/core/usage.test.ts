@@ -59,6 +59,15 @@ describe('noteOpened', () => {
 	});
 });
 
+describe('use keys', () => {
+	test("a key like __proto__ is kept as the app's own entry and never reaches other objects", () => {
+		D.useTrack = true;
+		U.noteOpened('__proto__');
+		expect(Object.hasOwn(D.use ?? {}, '__proto__')).toBe(true);
+		expect(({} as Record<string, unknown>)[today]).toBeUndefined();
+	});
+});
+
 describe('useScore', () => {
 	test('minutes plus 5 per open, over the last 60 days; older days are dropped', () => {
 		D.use = {

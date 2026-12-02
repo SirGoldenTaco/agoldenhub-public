@@ -57,7 +57,10 @@ async function statusNow(fresh: boolean): Promise<Status> {
 	const sigs: Record<string, string> = {},
 		last: Record<string, number> = {};
 	const [vers, runList] = await Promise.all([
-		fileVersions(Object.values(found).filter(Boolean)),
+		// an AppImage has no version stamped in it (the one aGoldenHub installed is used): nothing to read on Linux
+		LNX
+			? Promise.resolve<Record<string, string>>({})
+			: fileVersions(Object.values(found).filter(Boolean)),
 		running,
 		gitHub,
 		exeKeys(found),

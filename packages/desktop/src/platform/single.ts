@@ -14,6 +14,7 @@ import {
 	run,
 	serial,
 	START_HIDDEN,
+	sys32,
 	writeFileAtomic
 } from '../base/index.js';
 import { file as ownFile } from './self.js';
@@ -38,9 +39,13 @@ async function nameOf(pid: number): Promise<string> {
 			return '';
 		}
 	}
-	const { ok, out } = await run('tasklist.exe', ['/FI', `PID eq ${pid}`, '/FO', 'CSV', '/NH'], {
-		timeout: 8000
-	});
+	const { ok, out } = await run(
+		sys32('tasklist.exe'),
+		['/FI', `PID eq ${pid}`, '/FO', 'CSV', '/NH'],
+		{
+			timeout: 8000
+		}
+	);
 	const m = ok ? /^"([^"]+)"/.exec(out.trim()) : null;
 	return m?.[1]?.toLowerCase() ?? '';
 }
@@ -132,7 +137,7 @@ export function claim(app: App, name: string): boolean {
 						killed = false;
 					}
 				} else {
-					killed = (await run('taskkill.exe', ['/PID', String(pid), '/T', '/F'])).ok;
+					killed = (await run(sys32('taskkill.exe'), ['/PID', String(pid), '/T', '/F'])).ok;
 				}
 				for (let i = 0; i < 50 && alive(pid); i++)
 					await new Promise<void>((res) => setTimeout(res, 100));

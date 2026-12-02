@@ -1,11 +1,10 @@
 import { notifyApps } from './events.js';
 import { APPS, findApp, isHere } from './catalog.js';
-import { bucket, D } from './settings.js';
+import { bucket, D, save } from './settings.js';
 import { aghelper as AH } from '../platform/index.js';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { app } from 'electron';
-import { save } from '../core/settings.js';
 import { findExe } from './locations.js';
 import { state } from '../base/index.js';
 import type { UseDay } from '../base/index.js';
@@ -58,11 +57,27 @@ function noteOpened(key: string): void {
 	}
 	notifyApps();
 }
+/** r[k] when r has it as its own key, else a new one made and kept there (never an inherited one: `__proto__`, …) */
+function ownOr<T>(r: Record<string, T>, k: string, make: () => T): T {
+	const v = Object.hasOwn(r, k) ? r[k] : undefined;
+	if (v !== undefined) return v;
+	const made = make();
+	Object.defineProperty(r, k, {
+		value: made,
+		enumerable: true,
+		writable: true,
+		configurable: true
+	});
+	return made;
+}
+/** today's use of an app (a catalog key) */
 const useOf = (key: string): UseDay => {
-	const use = bucket('use');
-	const day = new Date().toISOString().slice(0, 10),
-		u = use[key] ?? (use[key] = {});
-	return u[day] ?? (u[day] = { min: 0, opens: 0 });
+	const day = new Date().toISOString().slice(0, 10);
+	return ownOr(
+		ownOr(bucket('use'), key, () => ({})),
+		day,
+		() => ({ min: 0, opens: 0 })
+	);
 };
 function useScore(key: string): number {
 	const u = (D.use || {})[key];
@@ -110,7 +125,10 @@ function trackUse(): void {
 			return;
 		}
 		const name = ans.trim().toLowerCase();
-		const key = (state.exeMap || (await exeKeys()))[name];
+		const map = state.exeMap || (await exeKeys());
+		// tracking may have been turned off while this tick waited: nothing more is noted (forgetUsage already ran)
+		if (!state.fgProc || !D.useTrack) return;
+		const key = Object.hasOwn(map, name) ? map[name] : undefined;
 		if (!key) {
 			fgLast = '';
 			return;

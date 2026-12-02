@@ -1,9 +1,8 @@
 import { APPS } from './catalog.js';
-import { bucket } from './settings.js';
-import { LNX, run } from '../base/index.js';
+import { bucket, save } from './settings.js';
+import { LNX, run, sys32 } from '../base/index.js';
 import fs from 'node:fs/promises';
 import { aghelper as AH, lnx } from '../platform/index.js';
-import { save } from '../core/settings.js';
 const helperStart = (): void => {
 	void AH.start(); // never rejects; ask() waits for it when it needs the answer
 };
@@ -32,7 +31,7 @@ async function readProcNames(): Promise<Set<string>> {
 					.filter(Boolean)
 			);
 		if (!set || !set.size) {
-			const { ok, out } = await run('tasklist.exe', ['/FO', 'CSV', '/NH'], {
+			const { ok, out } = await run(sys32('tasklist.exe'), ['/FO', 'CSV', '/NH'], {
 				maxBuffer: 8 * 1024 * 1024
 			});
 			set = ok
@@ -52,9 +51,8 @@ async function readProcNames(): Promise<Set<string>> {
 	}
 	return set || new Set<string>();
 }
-// what an app can do only as administrator
-const NOT_ELECTRON = new Set(['flipfuse']);
 // these don't answer a second launch by showing themselves
+const NOT_ELECTRON = new Set(['flipfuse']);
 const exeBase = (exeName: string | null | undefined): string =>
 	(exeName ?? '').toLowerCase().replace(/\.(exe|appimage)$/, '');
 async function fileVersions(paths: string[]): Promise<Record<string, string>> {
@@ -77,12 +75,15 @@ async function fileVersions(paths: string[]): Promise<Record<string, string>> {
 	);
 	if (todo.length) {
 		const got = await psVersions(todo);
+		let added = false;
 		for (const p of todo)
 			if (got[p]) {
 				out[p] = got[p];
 				verCache[p] = { sig: sig[p] ?? '', v: got[p] };
+				added = true;
 			}
-		await save();
+		// only a newly read version is worth a write (a file without one is asked again next time, as before)
+		if (added) void save();
 	}
 	return out;
 }

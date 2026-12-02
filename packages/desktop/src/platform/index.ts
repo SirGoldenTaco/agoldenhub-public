@@ -6,5 +6,5 @@ export * as lnx from './lnx.js';
 export * as self from './self.js';
 export { stop } from './aghelper.js';
 export { clean, file } from './self.js';
-export { parseRegQuery } from './registry.js';
+export { parseRegQuery, runEntryExe } from './registry.js';
 export { claim } from './single.js';

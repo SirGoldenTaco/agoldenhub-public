@@ -14,7 +14,17 @@ import {
 	ulog,
 	ulogFile
 } from '../core/index.js';
-import { errorCode, errorMessage, exists, LNX, OSN, run, sleep, state } from '../base/index.js';
+import {
+	errorCode,
+	errorMessage,
+	exists,
+	LNX,
+	OSN,
+	run,
+	sleep,
+	state,
+	sys32
+} from '../base/index.js';
 import path from 'node:path';
 import os from 'node:os';
 import fs from 'node:fs/promises';
@@ -69,38 +79,46 @@ async function installCore(key: string): Promise<InstallResult> {
 		);
 	const zipped = !LNX && !!a.win.zip;
 	if (!LNX) await installRoot(true); // C:\Users\<you>\aGolden made now, if it's the place and isn't there yet
-	// a zipped app's file is downloaded beside where it goes (the install folder), not into Temp
-	const tmp = zipped
-		? path.join(path.dirname(path.dirname(await defaultPath(a))), `.${a.win.folder}-update.zip`)
-		: path.join(os.tmpdir(), `aGoldenHub-${a.win.exe}`);
 	if (zipped && !L.sha)
 		throw new Error(
 			"GitHub didn't give this file's SHA-256, so it isn't installed. Click Check for updates and try again."
 		);
-	await fs.mkdir(path.dirname(tmp), { recursive: true });
-	await download(key, L.url, tmp);
+	// a zipped app's file is downloaded beside where it goes (the install folder), not into Temp. Anything else goes into
+	// a new folder only this user can write to: a fixed name in a shared /tmp could be made first by someone else.
+	const tmpDir = zipped ? '' : await fs.mkdtemp(path.join(os.tmpdir(), 'aGoldenHub-'));
+	const tmp = zipped
+		? path.join(path.dirname(path.dirname(await defaultPath(a))), `.${a.win.folder}-update.zip`)
+		: path.join(tmpDir, a.win.exe);
+	/** the downloaded file is gone (and its own folder, when it has one) */
+	const dropTmp = (): Promise<void> =>
+		(tmpDir ? fs.rm(tmpDir, { recursive: true, force: true }) : fs.unlink(tmp)).catch(() => {});
 	try {
-		ulog(`${key}: downloaded ${path.basename(tmp)} (${(await fs.stat(tmp)).size} bytes)`);
-	} catch {}
-	// it must be exactly the file GitHub lists for that release (its SHA-256), or it isn't used
-	if (L.sha) {
-		const got = await new Promise<string>((r) => {
-			const h = createHash('sha256');
-			createReadStream(tmp)
-				.on('data', (d: string | Buffer) => h.update(d))
-				.on('end', () => {
-					r(h.digest('hex'));
-				})
-				.on('error', () => {
-					r('');
-				});
-		});
-		if (got !== L.sha) {
-			await fs.unlink(tmp).catch(() => {});
-			throw new Error(
-				"The download didn't match the SHA-256 GitHub lists for it, so it wasn't used. Try again."
-			);
+		await fs.mkdir(path.dirname(tmp), { recursive: true });
+		await download(key, L.url, tmp);
+		try {
+			ulog(`${key}: downloaded ${path.basename(tmp)} (${(await fs.stat(tmp)).size} bytes)`);
+		} catch {}
+		// it must be exactly the file GitHub lists for that release (its SHA-256), or it isn't used
+		if (L.sha) {
+			const got = await new Promise<string>((r) => {
+				const h = createHash('sha256');
+				createReadStream(tmp)
+					.on('data', (d: string | Buffer) => h.update(d))
+					.on('end', () => {
+						r(h.digest('hex'));
+					})
+					.on('error', () => {
+						r('');
+					});
+			});
+			if (got !== L.sha)
+				throw new Error(
+					"The download didn't match the SHA-256 GitHub lists for it, so it wasn't used. Try again."
+				);
 		}
+	} catch (e) {
+		await dropTmp();
+		throw e;
 	}
 	if (key === 'hub') {
 		if (!selfExe)
@@ -113,7 +131,7 @@ async function installCore(key: string): Promise<InstallResult> {
 			try {
 				await lnx.place(tmp, selfExe);
 			} finally {
-				await fs.unlink(tmp).catch(() => {});
+				await dropTmp();
 			}
 			await lnx.restartInto(selfExe);
 			quitSoon();
@@ -139,11 +157,11 @@ async function installCore(key: string): Promise<InstallResult> {
 				':run',
 				`>>"${lg}" echo %date% %time%  hub: replaced after %tries% tries, starting it`,
 				`start "" "${selfExe}"`,
-				`del "${tmp}"`,
+				`rmdir /s /q "${tmpDir}"`,
 				'del "%~f0"'
 			].join('\r\n')
 		);
-		spawn('cmd.exe', ['/c', script], {
+		spawn(process.env['ComSpec'] || sys32('cmd.exe'), ['/c', script], {
 			detached: true,
 			stdio: 'ignore',
 			windowsHide: true
@@ -183,11 +201,7 @@ async function installCore(key: string): Promise<InstallResult> {
 			unz = path.join(path.dirname(path.dirname(target)), `.${a.win.folder}-new`);
 			await fs.rm(unz, { recursive: true, force: true });
 			await fs.mkdir(unz, { recursive: true });
-			const tar = path.join(
-				process.env.SystemRoot || process.env.WINDIR || 'C:\\Windows',
-				'System32',
-				'tar.exe'
-			);
+			const tar = sys32('tar.exe');
 			const { ok } = await run(tar, ['-xf', tmp, '-C', unz], { timeout: 300000 });
 			const top = path.join(unz, a.win.folder);
 			if (!ok || !(await exists(path.join(top, a.win.exe)))) {
@@ -225,7 +239,7 @@ async function installCore(key: string): Promise<InstallResult> {
 			);
 	} finally {
 		await Promise.all([
-			fs.unlink(tmp).catch(() => {}),
+			dropTmp(),
 			zipped &&
 				fs
 					.rm(path.join(path.dirname(path.dirname(target)), `.${a.win.folder}-new`), {

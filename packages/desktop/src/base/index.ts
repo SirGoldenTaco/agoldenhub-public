@@ -130,6 +130,22 @@ export async function writeFileAtomic(file: string, data: string): Promise<void>
 }
 
 /**
+ * writeFileAtomic for the moments nothing async can finish (a window closing, Windows shutting down). Its own temporary
+ * name, so it never shares one with an async write still on its way.
+ */
+export function writeFileAtomicSync(file: string, data: string): void {
+	fsSync.mkdirSync(path.dirname(file), { recursive: true });
+	const tmp = `${file}.sync.tmp`;
+	fsSync.writeFileSync(tmp, data);
+	try {
+		fsSync.renameSync(tmp, file);
+	} catch {
+		fsSync.writeFileSync(file, data);
+		fsSync.rmSync(tmp, { force: true });
+	}
+}
+
+/**
  * fn over every item, at most `limit` at a time, the answers in the items' order. For many small file reads at once
  * (each open file holds a handle until it is read, and a process may only hold so many).
  */
@@ -175,6 +191,13 @@ export function serial(job: () => Promise<void>): Serial {
 	};
 	return Object.assign(run, { idle: () => tail });
 }
+
+/**
+ * A program in Windows' own System32 folder, by its full path. A bare name ("reg.exe") is looked for in the current
+ * folder before PATH, so a file of that name planted there would run instead.
+ */
+export const sys32 = (exe: string): string =>
+	path.join(process.env['SystemRoot'] || process.env['WINDIR'] || 'C:\\Windows', 'System32', exe);
 
 /** Runs a program without a window. Never rejects: `ok` is false when it failed or ran out of time (15 s unless told). */
 export function run(

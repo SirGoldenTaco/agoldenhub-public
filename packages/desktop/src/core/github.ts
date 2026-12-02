@@ -3,9 +3,8 @@ import { net } from 'electron';
 import { isRecord, OSN, sleep, state } from '../base/index.js';
 import type { Latest } from '../base/index.js';
 import { APPS } from './catalog.js';
-import { D } from './settings.js';
+import { D, save } from './settings.js';
 import { assetOf } from './locations.js';
-import { save } from '../core/settings.js';
 const OWNER = 'SirGoldenTaco';
 /** how old GitHub's answers may get before a background check asks again */
 export const CHECK_EVERY = 3 * 3600 * 1000;

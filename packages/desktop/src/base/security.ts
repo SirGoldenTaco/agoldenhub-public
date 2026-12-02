@@ -1,5 +1,5 @@
 // The trust boundary between the page and the machine. Nothing here touches Electron or the disk, so it is testable
-// alone (tests/security.test.ts). Everything the page sends is untrusted input until it passed through here.
+// alone (tests/base/security.test.ts). Everything the page sends is untrusted input until it passed through here.
 import { isRecord } from '@agoldenhub/shared';
 
 /** Only http(s) goes to the user's browser; no file:, javascript:, custom protocol handlers, or malformed URLs. */
@@ -12,10 +12,23 @@ function isWebUrl(url: unknown): boolean {
 	}
 }
 
-/** The page may reload itself (a new language) but never leave the app's own file:// pages. */
-function isInternalNavigation(url: string, currentUrl: string): boolean {
-	const bare = (u: string) => u.split('#')[0];
-	return bare(url) === bare(currentUrl) || url.startsWith('file://');
+/**
+ * The page may reload itself (a new language) or go to another file of its own folder, never anywhere else: no other
+ * file:// path (a local file elsewhere would run with the window's preload), no web page.
+ * @param url where the window is asked to go
+ * @param pageUrl file:// URL of the built page
+ */
+function isInternalNavigation(url: string, pageUrl: string): boolean {
+	try {
+		const to = new URL(url),
+			page = new URL(pageUrl);
+		if (to.protocol !== 'file:' || page.protocol !== 'file:' || to.host !== page.host) return false;
+		// URL() has already resolved "..", also written as %2e%2e
+		const dir = page.pathname.slice(0, page.pathname.lastIndexOf('/') + 1);
+		return to.pathname.startsWith(dir);
+	} catch {
+		return false;
+	}
 }
 
 /**

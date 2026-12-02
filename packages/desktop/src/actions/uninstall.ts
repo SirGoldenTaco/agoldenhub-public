@@ -7,13 +7,14 @@ import {
 	LNX,
 	run,
 	state,
+	sys32,
 	THIS_MACHINE,
 	type HereApp
 } from '../base/index.js';
 import path from 'node:path';
 import fs from 'node:fs/promises';
 import { app } from 'electron';
-import { lnx, parseRegQuery } from '../platform/index.js';
+import { lnx, parseRegQuery, runEntryExe } from '../platform/index.js';
 import { progress } from './download.js';
 import { closeApp, closeGently } from './processes.js';
 import { shortcutPath } from './system.js';
@@ -43,12 +44,12 @@ async function removeWindows(a: HereApp, exe: string): Promise<void> {
 	// "start with Windows": Run entries that point at this exe
 	{
 		const RUN_KEY = 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run';
-		const { out } = await run('reg.exe', ['query', RUN_KEY]);
+		const { out } = await run(sys32('reg.exe'), ['query', RUN_KEY]);
 		const want = exeName.toLowerCase();
 		const names = parseRegQuery(out)
-			.filter((r) => r.data.toLowerCase().includes(want))
+			.filter((r) => runEntryExe(r.data) === want) // the same exe, not one whose name only contains it
 			.map((r) => r.name);
-		await Promise.all(names.map((n) => run('reg.exe', ['delete', RUN_KEY, '/v', n, '/f'])));
+		await Promise.all(names.map((n) => run(sys32('reg.exe'), ['delete', RUN_KEY, '/v', n, '/f'])));
 	}
 	// the Start menu shortcut
 	await fs.unlink(shortcutPath(a)).catch(() => {});

@@ -33,7 +33,7 @@ The folders are layers, bottom to top: **base → platform → core → actions 
 
 1. Turn off the spell-check dictionary download; route Ctrl + / − / 0 to the page's `agTextSize` instead of Electron's zoom.
 2. `claim()` the single-instance lock ([platform/single.ts](../src/platform/single.ts)). A second copy offers to show or force-close the first, then exits.
-3. `registerCalls()`: the `hub` IPC channel. `second-instance` shows the window; `before-quit` stops use tracking and the helper, and holds the quit until pending settings and log writes are done.
+3. `registerCalls()`: the `hub` IPC channel. `second-instance` shows the window; `before-quit` stops use tracking and the helper, and holds the quit until pending `hub.json`, `tray.json` and log writes are done. Windows shutdown and sign-out skip `before-quit`: the window's `session-end` writes `hub.json` synchronously instead.
 
 `onReady()`, once Electron is ready:
 
@@ -47,10 +47,12 @@ The folders are layers, bottom to top: **base → platform → core → actions 
 
 The page is untrusted input. Its window ([shell/window.ts](../src/shell/window.ts)) runs with `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`, and only [preload.cjs](../preload.cjs) exposes anything.
 
-- **Navigation**: `will-navigate` is blocked unless it stays on the app's own `file://` page; `window.open` is always denied, and http(s) URLs go to the system browser instead.
+- **Navigation**: `will-navigate` is blocked unless it stays inside the built page's own folder (`isInternalNavigation(url, UI_URL)`: no other `file://` path, no web page); `window.open` is always denied, and http(s) URLs go to the system browser instead.
 - **Trusted sender**: both IPC handlers first check `isTrustedSender(event, UI_URL)`: the sender's main frame must be the built `page/index.html` (hash and query ignored).
 - **Router**: `hub` calls go through `createRouter(calls)` ([base/security.ts](../src/base/security.ts)): only own properties of the call table are reachable (never `constructor`, `__proto__`), arguments are always a plain object, and a thrown error becomes `{ error: message }` instead of a stack.
-- **Arguments**: handlers read arguments only with `argStr(args, name)` (non-strings become `''`) and `argBool(args, name)` (only `true` is true). Paths and URLs are re-checked before use (`isWebUrl` for `link`).
+- **Arguments**: handlers read arguments only with `argStr(args, name)` (non-strings become `''`) and `argBool(args, name)` (only `true` is true). Switches in `settings` change only for a real `true` / `false`. App keys are looked up in the catalog before anything is done or saved with them. Paths and URLs are re-checked before use (`isWebUrl` for `link`).
+- **Windows tools** (`reg`, `tasklist`, `taskkill`, `tar`, `cmd`) are started by their full System32 path (`sys32()` in [base/index.ts](../src/base/index.ts), `ComSpec` for cmd), never by bare name, which would be looked for in the current folder first.
+- **Downloads** go into a new `mkdtemp` folder (only this user can write there), never a fixed name in the shared temp folder; a zipped Windows app downloads beside its install folder.
 - **Destructive actions** (uninstall an app, force close, reset or uninstall the hub) ask once more in a native dialog ([core/confirm.ts](../src/core/confirm.ts), [shell/danger.ts](../src/shell/danger.ts)), so nothing on the page can do them alone.
 
 | Channel    | Registered in                                                 | Carries                                                                                                                       |
@@ -67,7 +69,8 @@ Call names, arguments and answers: [host-bridge.md](../../../apps/ui/docs/host-b
 | Where                                                                                                                    | What                                                                                                                                                                                         |
 | ------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `userData/hub.json`                                                                                                      | `D`: switches, install folder, found app paths, GitHub answers (`latest`, with ETags), installed versions, notified versions, admin switches, usage. Written through a temp file and rename. |
-| `userData/tray.json`                                                                                                     | `{ min, close, ask }`: the window/tray options                                                                                                                                               |
+| `userData/tray.json`                                                                                                     | `{ min, close, ask }`: the window/tray options. Written through a temp file and rename.                                                                                                      |
+| `userData/window.json`                                                                                                   | the window's place, size and monitor. Written through a temp file and rename, also by the synchronous write when the window closes (its own temp name).                                      |
 | `userData/update-log.txt`                                                                                                | install / update log (last 500 lines), shown in Settings                                                                                                                                     |
 | `update-config.json` (the app's own folder, `app.getAppPath()`: `apps/windows`, `apps/linux-appimage`, or the asar root) | `{ token }` for the GitHub API, written by CI                                                                                                                                                |
 | `page/catalog.json`, `page/admin-can.json` (this package's `page/`)                                                      | the app list ([catalog.md](../../shared/docs/catalog.md))                                                                                                                                    |

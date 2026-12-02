@@ -5,7 +5,6 @@
  * Ask before quitting: the X (when it doesn't close to the tray) and Quit (from the tray icon) ask "Quit <app>?" first.
  * The choice is kept in tray.json beside the app's other data. The hub makes its own tray icon (tray-menu.ts) and passes
  * it in, so one is only made here as a last resort, when the window is about to be hidden with no icon to bring it back. */
-import fs from 'node:fs';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { trayIcon } from './tray-icon.js';
@@ -16,8 +15,10 @@ import {
 	isTrustedSender,
 	readJson,
 	serial,
+	sys32,
 	UI_URL,
-	writeFileAtomic
+	writeFileAtomic,
+	writeFileAtomicSync
 } from '../base/index.js';
 import { parseRegQuery, self } from '../platform/index.js';
 import { wire as wireDanger } from './danger.js';
@@ -45,6 +46,8 @@ async function load(): Promise<void> {
 const saveOptions = serial(() =>
 	writeFileAtomic(file(), JSON.stringify({ min: on, close: closeOn, ask }))
 );
+/** resolves once the tray.json writes asked for so far are done (the quit waits for it) */
+export const trayWritten = (): Promise<void> => saveOptions.idle();
 /* "Quit <app>?" when Ask before quitting is on: true to go on. Asked once per quit (the rest of the quit doesn't ask again). */
 function okToQuit() {
 	if (!ask || asked) return true;
@@ -181,7 +184,7 @@ function placement(w: BrowserWindow) {
 		const at = closed ? null : now();
 		if (!at) return;
 		savedPlace = at;
-		await fs.promises.writeFile(file, JSON.stringify(at));
+		await writeFileAtomic(file, JSON.stringify(at));
 	});
 	const later = () => {
 		clearTimeout(t);
@@ -197,12 +200,13 @@ function placement(w: BrowserWindow) {
 		clearTimeout(t);
 		closed = true;
 		// synchronous on purpose: closing the window can be the last thing before the app quits, and an async write
-		// still on its way then would be lost
+		// still on its way then would be lost. Both writes replace the file whole (each its own temporary file), so
+		// one still on its way can't leave it half-written
 		try {
 			const at = now();
 			if (!at) return;
 			savedPlace = at;
-			fs.writeFileSync(file, JSON.stringify(at));
+			writeFileAtomicSync(file, JSON.stringify(at));
 		} catch {}
 	});
 }
@@ -266,7 +270,7 @@ function keepIconShown() {
 	)}`.toLowerCase();
 	const root = 'HKCU\\Control Panel\\NotifyIconSettings';
 	execFile(
-		'reg.exe',
+		sys32('reg.exe'),
 		['query', root, '/s'],
 		{ windowsHide: true, maxBuffer: 8 * 1024 * 1024 },
 		(err, out) => {
@@ -281,7 +285,7 @@ function keepIconShown() {
 			for (const [key, { exe = '', promoted }] of entries)
 				if (exe.toLowerCase().endsWith(tail) && promoted !== 1)
 					execFile(
-						'reg.exe',
+						sys32('reg.exe'),
 						['add', key, '/v', 'IsPromoted', '/t', 'REG_DWORD', '/d', '1', '/f'],
 						{ windowsHide: true },
 						() => {}

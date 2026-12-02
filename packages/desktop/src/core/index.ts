@@ -21,6 +21,6 @@ export {
 export { clearLog, logged, readLog, ulog, ulogFile } from './log.js';
 export { pageRun, refreshPage } from './page.js';
 export { NOT_ELECTRON, exeBase, helperAsk, helperStart, isRunning, runningKeys } from './procs.js';
-export { D, bucket, loadData, save, saved } from './settings.js';
+export { D, bucket, loadData, save, saved, saveNow } from './settings.js';
 export { status } from './status.js';
 export { forgetUsage, lastUsed, noteOpened, saveUsage, stopTracking, trackUse } from './usage.js';

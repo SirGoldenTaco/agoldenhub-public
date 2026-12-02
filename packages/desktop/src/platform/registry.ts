@@ -17,3 +17,14 @@ export function parseRegQuery(out: unknown): RegRow[] {
 	}
 	return rows;
 }
+
+/**
+ * The program file a Run entry starts, lower case and without its folder: `"C:\x\App.exe" --hidden` and
+ * `C:\x\App.exe --hidden` both give `app.exe`. '' when there is no command.
+ */
+export function runEntryExe(data: string): string {
+	const d = data.trim();
+	const quoted = /^"([^"]*)"/.exec(d);
+	const file = quoted ? quoted[1] : (/^(.*?\.exe)(?=\s|$)/i.exec(d)?.[1] ?? d);
+	return (file ?? '').split(/[\\/]/).pop()?.toLowerCase() ?? '';
+}
