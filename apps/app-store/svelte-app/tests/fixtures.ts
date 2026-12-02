@@ -1,4 +1,5 @@
 // Test data shared by the ui tests
+import { claudeKey } from '#lib/claude/key.svelte.js';
 import { type AppEntry, emptyHubInfo, type HubInfo } from '#lib/contract/index.js';
 
 /** an installed, up-to-date app here, with whatever is changed */
@@ -82,4 +83,11 @@ export function deferred<T = unknown>(): {
 		reject = rej;
 	});
 	return { promise, resolve, reject };
+}
+
+/** No Claude key, without asking a host (claudeKey.save would call `claudeKey` under the desktop app). */
+export function forgetClaudeKey(): void {
+	claudeKey.value = '';
+	claudeKey.has = false;
+	claudeKey.message = '';
 }

@@ -10,8 +10,9 @@ export default defineConfig({
 		include: ['tests/**/*.test.ts'],
 		benchmark: { include: ['tests/**/*.bench.ts'] },
 		environment: 'jsdom',
-		// one jsdom per worker, still a fresh context per file: about a third faster than a jsdom per file (forks)
-		pool: 'vmThreads',
+		// worker threads: faster than forks here. Not vmThreads: under it a component misses a state change made after an
+		// awaited host call (AppCard's "Stop says…" test)
+		pool: 'threads',
 		setupFiles: ['tests/setup.ts']
 	}
 });

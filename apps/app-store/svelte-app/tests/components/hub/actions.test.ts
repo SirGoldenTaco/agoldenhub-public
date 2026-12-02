@@ -17,7 +17,14 @@ import {
 import { claudeKey } from '#lib/claude/key.svelte.js';
 import type { HubInfo } from '#lib/contract/index.js';
 import { checkScreen, hub, overlays, toastState } from '#lib/state/index.js';
-import { app, deferred, type FakeHost, fakeDesktopHost, hubInfo } from '../../fixtures.js';
+import {
+	app,
+	deferred,
+	type FakeHost,
+	fakeDesktopHost,
+	forgetClaudeKey,
+	hubInfo
+} from '../../fixtures.js';
 
 let host: FakeHost;
 /** what the host answers to `status` */
@@ -40,7 +47,7 @@ beforeEach(() => {
 	for (const record of [hub.starting, hub.held, hub.progress, hub.whatsNew, hub.adminSwitch])
 		for (const key of Object.keys(record)) Reflect.deleteProperty(record, key);
 	overlays.adminQuestion = null;
-	claudeKey.save('');
+	forgetClaudeKey();
 });
 afterEach(() => {
 	vi.useRealTimers();
@@ -531,14 +538,15 @@ describe('setAdmin', () => {
 describe("whatsNew (✨ What's new)", () => {
 	const gif = () =>
 		app({ key: 'gif', name: 'aGoldenGif', repo: 'agoldengif', version: 'v1.2.0', latest: '1.3' });
+	/** the desktop app holds a key and answers `claude` with this text (status 200) */
 	const claudeAnswers = (text: string) => {
-		const fetchMock = vi.fn<typeof fetch>(() =>
-			Promise.resolve(
-				new Response(JSON.stringify({ content: [{ type: 'text', text }] }), { status: 200 })
-			)
-		);
-		vi.stubGlobal('fetch', fetchMock);
-		return fetchMock;
+		claudeKey.has = true;
+		const claude = vi.fn(() => ({
+			status: 200,
+			answer: { content: [{ type: 'text', text }] }
+		}));
+		host.handlers.claude = claude;
+		return claude;
 	};
 
 	beforeEach(() => {
@@ -552,12 +560,11 @@ describe("whatsNew (✨ What's new)", () => {
 	});
 
 	test('asks the app for the changes between the two versions, then Claude for the summary', async () => {
-		claudeKey.save('sk-ant-test');
 		host.handlers.changes = () => ({ commits: ['Faster start', 'Fix crash'] });
-		const fetchMock = claudeAnswers('- **Faster** start\n- No more crash');
+		claudeAnswers('- **Faster** start\n- No more crash');
 		await whatsNew('gif');
 		expect(host.argsOf('changes')).toEqual([{ repo: 'agoldengif', from: '1.2', to: '1.3' }]);
-		expect(fetchMock.mock.calls[0]?.[1]?.body).toEqual(
+		expect(JSON.stringify(host.argsOf('claude')[0])).toEqual(
 			expect.stringContaining('Faster start\\n---\\nFix crash')
 		);
 		expect(hub.whatsNew.gif).toEqual({
@@ -580,7 +587,7 @@ describe("whatsNew (✨ What's new)", () => {
 	});
 
 	test('shows "reading" while it waits', async () => {
-		claudeKey.save('sk-ant-test');
+		claudeKey.has = true;
 		const changes = deferred();
 		host.handlers.changes = () => changes.promise;
 		const pending = whatsNew('gif');
@@ -590,16 +597,15 @@ describe("whatsNew (✨ What's new)", () => {
 	});
 
 	test('no changes listed: says so, without asking Claude', async () => {
-		claudeKey.save('sk-ant-test');
-		const fetchMock = claudeAnswers('');
+		const claude = claudeAnswers('');
 		host.handlers.changes = () => ({ commits: [] });
 		await whatsNew('gif');
 		expect(hub.whatsNew.gif?.kind).toBe('none');
-		expect(fetchMock).not.toHaveBeenCalled();
+		expect(claude).not.toHaveBeenCalled();
 	});
 
 	test('a failure (app or Claude) shows its reason in the card', async () => {
-		claudeKey.save('sk-ant-test');
+		claudeKey.has = true;
 		host.handlers.changes = () => {
 			throw new Error('GitHub limit reached');
 		};
@@ -610,10 +616,7 @@ describe("whatsNew (✨ What's new)", () => {
 			atEnd: true
 		});
 		host.handlers.changes = () => ({ commits: ['x'] });
-		vi.stubGlobal(
-			'fetch',
-			vi.fn(() => Promise.resolve(new Response('{}', { status: 401 })))
-		);
+		host.handlers.claude = () => ({ status: 401, answer: {} });
 		await whatsNew('gif');
 		expect(hub.whatsNew.gif).toMatchObject({
 			kind: 'error',

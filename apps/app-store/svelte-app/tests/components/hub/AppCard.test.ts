@@ -2,10 +2,16 @@ import { render, screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import AppCard from '#lib/components/hub/AppCard.svelte';
-import { claudeKey } from '#lib/claude/key.svelte.js';
 import type { AppEntry, Platform } from '#lib/contract/index.js';
 import { checkScreen, hub, overlays, toastState } from '#lib/state/index.js';
-import { app, deferred, type FakeHost, fakeDesktopHost, hubInfo } from '../../fixtures.js';
+import {
+	app,
+	deferred,
+	type FakeHost,
+	fakeDesktopHost,
+	forgetClaudeKey,
+	hubInfo
+} from '../../fixtures.js';
 
 let host: FakeHost;
 
@@ -43,7 +49,7 @@ beforeEach(() => {
 	overlays.adminQuestion = null;
 	toastState.close();
 	checkScreen.hide();
-	claudeKey.save('');
+	forgetClaudeKey();
 	localStorage.clear();
 });
 afterEach(() => {

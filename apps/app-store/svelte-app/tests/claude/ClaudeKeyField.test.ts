@@ -6,14 +6,14 @@ import { claudeKey } from '#lib/claude/key.svelte.js';
 
 const field = (): HTMLElement => screen.getByPlaceholderText('Claude API key (sk-ant-…)');
 
-beforeEach(() => {
-	claudeKey.save('');
+beforeEach(async () => {
+	await claudeKey.save('');
 	claudeKey.message = '';
 	localStorage.clear();
 });
 
-test('a password field, holding the saved key', () => {
-	claudeKey.save('sk-ant-saved');
+test('a password field, holding the saved key', async () => {
+	await claudeKey.save('sk-ant-saved');
 	render(ClaudeKeyField);
 	expect(field()).toHaveAttribute('type', 'password');
 	expect(field()).toHaveValue('sk-ant-saved');
@@ -30,7 +30,7 @@ test('a key typed in is saved trimmed when the field is left, and says so', asyn
 });
 
 test('emptying the field removes the key', async () => {
-	claudeKey.save('sk-ant-old');
+	await claudeKey.save('sk-ant-old');
 	render(ClaudeKeyField);
 	await userEvent.clear(field());
 	await userEvent.tab();
