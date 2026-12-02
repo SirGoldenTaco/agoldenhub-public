@@ -1,10 +1,8 @@
 node_modules/
+.turbo/
+.svelte-kit/
 dist/
-desktop/update-config.json
-desktop/native/
-android/.gradle/
-android/app/build/
-android/build/
-local.properties
 *.apk
 *.exe
+.envrc
+.claude/skills/create-agolden-app/evals

@@ -1,0 +1,56 @@
+{
+	"$schema": "https://turborepo.dev/schema.json",
+	"globalPassThroughEnv": ["WINDIR"],
+	"tasks": {
+		"build": {
+			"dependsOn": ["^build"],
+			"outputs": ["build/**", "out/**", "page/**", "dist/**"]
+		},
+		"dev": {
+			"cache": false,
+			"persistent": true,
+			"dependsOn": ["^build"]
+		},
+		"dist": {
+			"dependsOn": ["build"],
+			"cache": false,
+			"passThroughEnv": ["CSC_*"]
+		},
+		"apk": {
+			"dependsOn": ["^build"],
+			"cache": false,
+			"env": ["GITHUB_RUN_NUMBER", "UPDATE_TOKEN"],
+			"passThroughEnv": ["JAVA_HOME", "ANDROID_*", "GRADLE_*", "KS_*"]
+		},
+		"test": {
+			"outputs": [],
+			"dependsOn": ["^build"]
+		},
+		"typecheck": {
+			"outputs": [],
+			"dependsOn": ["^build"]
+		},
+		"lint": {
+			"outputs": [],
+			"dependsOn": ["^build"]
+		},
+		"sync": {
+			"cache": false
+		},
+		"//#vitest:run": {
+			"outputs": [],
+			"dependsOn": ["@agoldenhub/types#build", "@agoldenhub/app-store-svelte-app#sync"]
+		},
+		"//#vitest:watch": {
+			"cache": false,
+			"persistent": true,
+			"interactive": true,
+			"dependsOn": ["@agoldenhub/types#build", "@agoldenhub/app-store-svelte-app#sync"]
+		},
+		"start": {
+			"cache": false,
+			"persistent": true,
+			"dependsOn": ["build"]
+		}
+	}
+}

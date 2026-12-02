@@ -1,0 +1,19 @@
+{
+	"name": "@agoldenhub/eslint-config",
+	"private": true,
+	"description": "The lint rules every workspace shares; each app's own eslint.config.js adds what is particular to it",
+	"type": "module",
+	"exports": {
+		".": "./index.js"
+	},
+	"dependencies": {
+		"@eslint/js": "^10.0.1",
+		"eslint-plugin-svelte": "^3.24.1",
+		"eslint-plugin-turbo": "^2.11.13",
+		"globals": "^17.15.0",
+		"typescript-eslint": "^8.74.0"
+	},
+	"peerDependencies": {
+		"eslint": "^10.16.0"
+	}
+}
