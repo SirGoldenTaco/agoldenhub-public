@@ -20,7 +20,7 @@ The lint rules every workspace shares ([index.js](index.js)). Each workspace has
 ## A workspace config
 
 ```js
-// apps/ui/eslint.config.js
+// apps/app-store/svelte-app/eslint.config.js
 import { base, globals, svelte, ts } from '@agoldenhub/eslint-config';
 
 export default ts.config(

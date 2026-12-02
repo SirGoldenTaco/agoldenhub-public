@@ -1,11 +1,12 @@
 # {{ title }} (apps/{{ name }})
 
-{{ title }} on three platforms, scaffolded by `turbo gen run app` ([CLAUDE.md](../../CLAUDE.md#starting-a-new-app)). This folder only groups them; each is its own workspace.
+{{ title }}: one SvelteKit page and three platform shells that show it, scaffolded by `turbo gen app` ([CLAUDE.md](../../CLAUDE.md#starting-a-new-app)) in the same layout as [aGoldenHub](../app-store/README.md). This folder only groups them; each is its own workspace.
 
-| Folder                             | Package                                  | What                                                     |
-| ---------------------------------- | ---------------------------------------- | -------------------------------------------------------- |
-| [windows](windows/README.md)               | `@agoldenhub/{{ name }}-windows`        | Electron, portable `{{ title }}.exe`                     |
-| [linux-appimage](linux-appimage/README.md) | `@agoldenhub/{{ name }}-linux-appimage` | Electron, `{{ title }}.AppImage`                         |
-| [android](android/README.md)               | `@agoldenhub/{{ name }}-android`        | a WebView, the APK                                       |
+| Folder                                     | Package                                 | What                                                         |
+| ------------------------------------------ | --------------------------------------- | ------------------------------------------------------------ |
+| [svelte-app](svelte-app/README.md)         | `@agoldenhub/{{ name }}-svelte-app`     | the page: SvelteKit, built into one `build/index.html`       |
+| [windows](windows/README.md)               | `@agoldenhub/{{ name }}-windows`        | Electron, portable `{{ title }}.exe`, showing the page       |
+| [linux-appimage](linux-appimage/README.md) | `@agoldenhub/{{ name }}-linux-appimage` | Electron, `{{ title }}.AppImage`, showing the page           |
+| [android](android/README.md)               | `@agoldenhub/{{ name }}-android`        | a WebView with the page as its assets, the APK               |
 
-Each shows a placeholder page: `page/index.html` in the desktop folders, `app/src/main/assets/index.html` on Android. Once the app has a real page, build it in one workspace and copy it in, as aGoldenHub does with apps/ui ([packaging](../../packages/desktop/docs/packaging.md)).
+The shells depend on the svelte-app, so turbo builds the page before any of them.

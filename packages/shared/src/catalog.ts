@@ -1,4 +1,4 @@
-// The shape of apps/ui/static/catalog.json: the list of aGolden apps the desktop app (core/catalog.ts) and the Android
+// The shape of apps/app-store/svelte-app/static/catalog.json: the list of aGolden apps the desktop app (core/catalog.ts) and the Android
 // app (Hub.java) both read.
 
 /** the file an app ships for Windows ("win"; on Linux the desktop app makes one from "linux") */

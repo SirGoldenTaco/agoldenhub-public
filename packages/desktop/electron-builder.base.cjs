@@ -17,7 +17,7 @@ const FILES = [
 ];
 
 /**
- * What every desktop app shares, given its own names. Apps made by `turbo gen run app` use this directly; they list
+ * What every desktop app shares, given its own names. Apps made by `turbo gen app` use this directly; they list
  * @agoldenhub/desktop as a devDependency, so none of the hub's code goes into their asar.
  * @param {{ appId: string, productName: string, name: string, files?: string[] }} app
  *   name: the plain name of the packaged app. The apps' package names are scoped (@agoldenhub/app-store-windows…),

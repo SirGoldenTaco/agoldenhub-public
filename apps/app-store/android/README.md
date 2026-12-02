@@ -1,8 +1,8 @@
 # @agoldenhub/app-store-android
 
-The Android app: one Activity with a WebView that shows the page from [apps/ui](../../ui/README.md), plus the Java side of its buttons (installed versions, GitHub releases, APK installs, root installs, update notifications). Plain Java, no AndroidX, no Gradle wrapper. Package `com.agolden.hub.public`, min SDK 29, target SDK 34.
+The Android app: one Activity with a WebView that shows the page from [apps/app-store/svelte-app](../svelte-app/README.md), plus the Java side of its buttons (installed versions, GitHub releases, APK installs, root installs, update notifications). Plain Java, no AndroidX, no Gradle wrapper. Package `com.agolden.hub.public`, min SDK 29, target SDK 34.
 
-The npm workspace exists so turbo builds `@agoldenhub/ui` before the APK (it is a `devDependency`); Gradle reads `../../ui/build` as the APK's assets.
+The npm workspace exists so turbo builds `@agoldenhub/app-store-svelte-app` before the APK (it is a `devDependency`); Gradle reads `../../svelte-app/build` (from `app/`) as the APK's assets.
 
 ## Build
 

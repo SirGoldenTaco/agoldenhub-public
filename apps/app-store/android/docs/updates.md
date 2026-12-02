@@ -1,6 +1,6 @@
 # Android installs and updates
 
-How the Android app installs APKs, uses root, and checks for updates in the background. The bridge calls that start these are in [host-bridge.md](../../../ui/docs/host-bridge.md).
+How the Android app installs APKs, uses root, and checks for updates in the background. The bridge calls that start these are in [host-bridge.md](../../svelte-app/docs/host-bridge.md).
 
 ## Seeing installed apps
 

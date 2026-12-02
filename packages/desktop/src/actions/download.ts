@@ -2,7 +2,7 @@ import { gh, pageRun } from '../core/index.js';
 import fs from 'node:fs';
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
-/** tells the page how far an install is (window.hubProgress, see apps/ui/src/lib/components/hub/start.ts) */
+/** tells the page how far an install is (window.hubProgress, see apps/app-store/svelte-app/src/lib/components/hub/start.ts) */
 function progress(key: string, pct: number, text: string): void {
 	void pageRun(
 		`window.hubProgress&&window.hubProgress(${JSON.stringify(key)},${pct},${JSON.stringify(text)})`

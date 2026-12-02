@@ -1,6 +1,6 @@
 # @agoldenhub/desktop (packages/desktop)
 
-The Windows and Linux app's code: an Electron main process around the page from [apps/ui](../../apps/ui/README.md) (the same page the Android app shows). It finds the aGolden apps installed on this computer, asks GitHub for their newest releases, installs, updates, opens and uninstalls them, and adds a tray icon and update notifications. ES modules; the only runtime dependency besides Electron is [@agoldenhub/shared](../shared/README.md).
+The Windows and Linux app's code: an Electron main process around the page from [apps/app-store/svelte-app](../../apps/app-store/svelte-app/README.md) (the same page the Android app shows). It finds the aGolden apps installed on this computer, asks GitHub for their newest releases, installs, updates, opens and uninstalls them, and adds a tray icon and update notifications. ES modules; the only runtime dependency besides Electron is [@agoldenhub/shared](../shared/README.md).
 
 It doesn't run or package on its own. Two apps do, each with a three-line `main.ts` that calls `clean()` then `start()` from here, and their own electron-builder target:
 
@@ -18,12 +18,12 @@ The code still checks `process.platform` where Windows and Linux differ ([archit
 
 ## Commands
 
-| Command                                            | What                                                                                                                                                                               |
-| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npx turbo run build --filter=@agoldenhub/desktop` | `tsc` (`src/` → `out/`, with `.d.ts`), then [scripts/copy-page.mjs](scripts/copy-page.mjs) copies the ui build into `page/`. Needs `@agoldenhub/ui` built first, which turbo does. |
-| `npm run typecheck -w @agoldenhub/desktop`         | `src/`, `tests/`, and the CommonJS / script files ([tsconfig.cjs.json](tsconfig.cjs.json))                                                                                         |
-| `npm run lint -w @agoldenhub/desktop`              | ESLint                                                                                                                                                                             |
-| `npm run test -w @agoldenhub/desktop`              | Vitest in Node (no Electron); tests live in `tests/`                                                                                                                               |
+| Command                                            | What                                                                                                                                                                                                 |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npx turbo run build --filter=@agoldenhub/desktop` | `tsc` (`src/` → `out/`, with `.d.ts`), then [scripts/copy-page.mjs](scripts/copy-page.mjs) copies the ui build into `page/`. Needs `@agoldenhub/app-store-svelte-app` built first, which turbo does. |
+| `npm run typecheck -w @agoldenhub/desktop`         | `src/`, `tests/`, and the CommonJS / script files ([tsconfig.cjs.json](tsconfig.cjs.json))                                                                                                           |
+| `npm run lint -w @agoldenhub/desktop`              | ESLint                                                                                                                                                                                               |
+| `npm run test -w @agoldenhub/desktop`              | Vitest in Node (no Electron); tests live in `tests/`                                                                                                                                                 |
 
 Running and packaging: `npm start`, `npm run dist`, `npm run dist:linux` at the root ([CLAUDE.md](../../CLAUDE.md#using-the-monorepo)).
 
@@ -33,5 +33,5 @@ Generated, git-ignored: `out/`, `page/`.
 
 - [docs/architecture.md](docs/architecture.md): folders and layer rules, start-up, IPC and security, data on disk
 - [docs/packaging.md](docs/packaging.md): build → copy-page → electron-builder (shared base, per-app config), what goes into the asar, the native helper, CI releases
-- The page's side of the bridge (call names, `trayOpt`, page functions): [apps/ui/docs/host-bridge.md](../../apps/ui/docs/host-bridge.md)
+- The page's side of the bridge (call names, `trayOpt`, page functions): [apps/app-store/svelte-app/docs/host-bridge.md](../../apps/app-store/svelte-app/docs/host-bridge.md)
 - What `status` returns: [packages/shared/docs/contract.md](../shared/docs/contract.md)

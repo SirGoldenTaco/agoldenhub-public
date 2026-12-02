@@ -7,6 +7,6 @@ export function pageRun(js: string): Promise<unknown> {
 	return win.webContents.executeJavaScript(js).catch(() => {});
 }
 
-/** Tells the page the list of apps may have changed (window.hubRefresh, see apps/ui/src/lib/host.ts). */
+/** Tells the page the list of apps may have changed (window.hubRefresh, see apps/app-store/svelte-app/src/lib/host.ts). */
 export const refreshPage = (): Promise<unknown> =>
 	pageRun('window.hubRefresh&&window.hubRefresh()');

@@ -10,7 +10,7 @@
 	],
 	"scripts": {
 		"build": "turbo run build",
-		"dev": "turbo run dev --filter=@agoldenhub/ui",
+		"dev": "turbo run dev --filter=@agoldenhub/app-store-svelte-app",
 		"start": "node scripts/start.mjs",
 		"dist": "turbo run dist --filter=@agoldenhub/app-store-windows",
 		"dist:linux": "turbo run dist --filter=@agoldenhub/app-store-linux-appimage",

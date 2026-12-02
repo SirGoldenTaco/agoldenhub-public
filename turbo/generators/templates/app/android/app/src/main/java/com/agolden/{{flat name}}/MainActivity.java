@@ -4,7 +4,7 @@ import android.app.Activity;
 import android.os.Bundle;
 import android.webkit.WebView;
 
-/** {{ title }} for Android: one WebView showing assets/index.html. Scaffolded by `turbo gen run app`; grow it from here. */
+/** {{ title }} for Android: one WebView showing the svelte-app build (assets/index.html). Scaffolded by `turbo gen app`; grow it from here. */
 public class MainActivity extends Activity {
     private WebView web;
 

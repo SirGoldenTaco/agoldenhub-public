@@ -9,7 +9,8 @@ module.exports = {
 		appId: 'ca.sirgoldentaco.{{flat name}}',
 		productName: '{{ title }}',
 		name: '{{ name }}',
-		files: ['page/**']
+		// the svelte-app build (scripts/copy-page.mjs); _app/ holds only its version file
+		files: ['page/**', '!page/_app']
 	}),
 	win: { target: [{ target: 'portable', arch: ['x64'] }] },
 	portable: { artifactName: '{{ title }}.exe', unpackDirName: '{{ title }}' }

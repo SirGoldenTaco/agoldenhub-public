@@ -1,12 +1,12 @@
 # Status contract
 
-What both hosts answer to the page's `status` call, and how the page reads it. The types and the parser are in [src/contract.ts](../src/contract.ts). How the call travels (desktop IPC, Android `HUBA`) is in [host-bridge.md](../../../apps/ui/docs/host-bridge.md).
+What both hosts answer to the page's `status` call, and how the page reads it. The types and the parser are in [src/contract.ts](../src/contract.ts). How the call travels (desktop IPC, Android `HUBA`) is in [host-bridge.md](../../../apps/app-store/svelte-app/docs/host-bridge.md).
 
 | Side    | Builds the answer                                                                                                  |
 | ------- | ------------------------------------------------------------------------------------------------------------------ |
 | Desktop | [packages/desktop/src/core/status.ts](../../desktop/src/core/status.ts), typed as `DesktopStatus`                  |
 | Android | `Hub.status` in [Hub.java](../../../apps/app-store/android/app/src/main/java/com/agolden/hub/Hub.java), plain JSON |
-| Page    | `parseHubInfo` → `HubInfo`, stored by `hub.receive` ([state.md](../../../apps/ui/docs/state.md))                   |
+| Page    | `parseHubInfo` → `HubInfo`, stored by `hub.receive` ([state.md](../../../apps/app-store/svelte-app/docs/state.md)) |
 
 ## Parsing
 

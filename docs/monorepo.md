@@ -10,7 +10,7 @@ npm workspaces (`apps/*`, `packages/*`) with [Turborepo](https://turborepo.com) 
 | `@agoldenhub/eslint-config`            | [packages/eslint-config](../packages/eslint-config/README.md)               | none                                      | nothing (JS config)                                   |
 | `@agoldenhub/shared`                   | [packages/shared](../packages/shared/README.md)                             | tsconfig, eslint-config                   | `dist/` (`build`)                                     |
 | `@agoldenhub/svelte-components`        | [packages/svelte-components](../packages/svelte-components/README.md)       | tsconfig, eslint-config                   | nothing: consumed as source                           |
-| `@agoldenhub/ui`                       | [apps/ui](../apps/ui/README.md)                                             | shared, svelte-components                 | `build/` (`build`)                                    |
+| `@agoldenhub/app-store-svelte-app`     | [apps/app-store/svelte-app](../apps/app-store/svelte-app/README.md)         | shared, svelte-components                 | `build/` (`build`)                                    |
 | `@agoldenhub/desktop`                  | [packages/desktop](../packages/desktop/README.md)                           | shared; ui (devDependency, for its build) | `out/`, `page/` (`build`)                             |
 | `@agoldenhub/app-store-windows`        | [apps/app-store/windows](../apps/app-store/windows/README.md)               | desktop                                   | `out/` (`build`); `dist/aGoldenHub.exe` (`dist`)      |
 | `@agoldenhub/app-store-linux-appimage` | [apps/app-store/linux-appimage](../apps/app-store/linux-appimage/README.md) | desktop                                   | `out/` (`build`); `dist/aGoldenHub.AppImage` (`dist`) |
@@ -23,13 +23,13 @@ A `devDependency` on a workspace exists only to order the builds: `^build` means
 | Task                        | `dependsOn` | Cached | Notes                                                                                                                                                                                                            |
 | --------------------------- | ----------- | :----: | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `build`                     | `^build`    |  yes   | outputs `build/**`, `out/**`, `page/**`, `dist/**` are restored on a cache hit                                                                                                                                   |
-| `dev`                       | `^build`    |   no   | persistent (the Vite dev server); the root `npm run dev` filters it to `@agoldenhub/ui`                                                                                                                          |
+| `dev`                       | `^build`    |   no   | persistent (the Vite dev server); the root `npm run dev` filters it to `@agoldenhub/app-store-svelte-app`                                                                                                        |
 | `dist`                      | `build`     |   no   | the same workspace's `build` first; passes `CSC_*` (electron-builder code signing) through. The root `dist` / `dist:linux` filter it to `@agoldenhub/app-store-windows` / `@agoldenhub/app-store-linux-appimage` |
 | `start`                     | `build`     |   no   | persistent (`electron .`); the root `npm start` ([scripts/start.mjs](../scripts/start.mjs)) filters it to this system's desktop app                                                                              |
 | `apk`                       | `^build`    |   no   | `GITHUB_RUN_NUMBER` and `UPDATE_TOKEN` are hashed inputs; `JAVA_HOME`, `ANDROID_*`, `GRADLE_*`, `KS_*` are passed through                                                                                        |
 | `test`, `typecheck`, `lint` | `^build`    |  yes   | no outputs (only logs are cached); `^build` so imports of `@agoldenhub/shared` resolve to a built `dist/`                                                                                                        |
 
-| `sync` | none | no | `@agoldenhub/ui` only: `svelte-kit sync`, which generates the `$app/tsconfig` its tsconfig extends |
+| `sync` | none | no | `@agoldenhub/app-store-svelte-app` only: `svelte-kit sync`, which generates the `$app/tsconfig` its tsconfig extends |
 | `//#vitest:run`, `//#vitest:watch` | `shared#build`, `ui#sync` | run: yes, watch: no | root tasks behind `npm run test:projects` / `test:watch`: [Vitest projects](#vitest-projects) |
 
 A workspace without a script for a task is skipped for it (for example `svelte-components` has no `build`, `android` only has `apk`).
@@ -53,11 +53,11 @@ Turbo 2 runs tasks in strict environment mode: a task sees only the variables li
 
 The cache is local (`.turbo/` in each workspace and the root, git-ignored). A task re-runs when its workspace's files, its dependencies' outputs, or its hashed `env` change. If a build output looks stale, `npx turbo run build --force` ignores the cache.
 
-The root `npm run typecheck` also runs `tsc -p tsconfig.json` at the root, outside turbo, for the root `*.mjs` and `scripts/*.mjs` files and `apps/ui/vite.config.mjs`.
+The root `npm run typecheck` also runs `tsc -p tsconfig.json` at the root, outside turbo, for the root `*.mjs` and `scripts/*.mjs` files and `apps/app-store/svelte-app/vite.config.mjs`.
 
 ## Adding a workspace
 
-A new app (windows, linux-appimage and android shells) comes from `turbo gen run app`: [CLAUDE.md → Starting a new app](../CLAUDE.md#starting-a-new-app). By hand:
+A new app (windows, linux-appimage and android shells) comes from `turbo gen app`: [CLAUDE.md → Starting a new app](../CLAUDE.md#starting-a-new-app). By hand:
 
 1. A folder under `apps/` (something that runs or ships) or `packages/` (something other workspaces import), with a `package.json` whose scripts use the task names above.
 2. `devDependencies` on `@agoldenhub/tsconfig` and `@agoldenhub/eslint-config`; a `tsconfig.json` extending a preset; an `eslint.config.js` built from the shared config.

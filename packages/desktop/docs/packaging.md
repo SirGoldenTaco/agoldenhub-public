@@ -7,14 +7,17 @@ How the desktop apps go from source to `aGoldenHub.exe` / `aGoldenHub.AppImage`,
 `npm run dist` (or `dist:linux`) at the root runs, in order:
 
 1. `@agoldenhub/shared` build: `tsc` → `packages/shared/dist/`.
-2. `@agoldenhub/ui` build: `vite build` → `apps/ui/build/index.html` plus `static/` files.
-3. `@agoldenhub/desktop` build: `tsc` → `packages/desktop/out/` (with `.d.ts`, for the apps), then [scripts/copy-page.mjs](../scripts/copy-page.mjs): empties `page/`, copies `apps/ui/build/` into it, and copies the app icons (`apps/ui/src/lib/assets/apps/*.png`) to `page/apps/` (the page has them inlined; the tray menu and Linux app menu need files). It fails if the ui build is missing.
+2. `@agoldenhub/app-store-svelte-app` build: `vite build` → `apps/app-store/svelte-app/build/index.html` plus `static/` files.
+3. `@agoldenhub/desktop` build: `tsc` → `packages/desktop/out/` (with `.d.ts`, for the apps), then [scripts/copy-page.mjs](../scripts/copy-page.mjs): empties `page/`, copies `apps/app-store/svelte-app/build/` into it, and copies the app icons (`apps/app-store/svelte-app/src/lib/assets/apps/*.png`) to `page/apps/` (the page has them inlined; the tray menu and Linux app menu need files). It fails if the ui build is missing.
 4. The app's build: `tsc` → `apps/app-store/windows/out/main.js` (or `apps/app-store/linux-appimage/out/main.js`).
 5. The app's `dist`: `electron-builder --win` in [apps/app-store/windows](../../../apps/app-store/windows/README.md) (portable x64 → `apps/app-store/windows/dist/aGoldenHub.exe`) or `--linux` in [apps/app-store/linux-appimage](../../../apps/app-store/linux-appimage/README.md) (AppImage x64 → `apps/app-store/linux-appimage/dist/aGoldenHub.AppImage`).
 
 ## electron-builder settings
 
-The shared settings are `base` in [electron-builder.base.cjs](../electron-builder.base.cjs) (exported as `@agoldenhub/desktop/electron-builder`): `appId`, `productName`, `files`, `directories`, `publish: null` (electron-builder never uploads; CI does), and `extraMetadata.name: 'agoldenhub'`, so the packaged `package.json` keeps the plain name (the apps' own names are scoped, which electron-builder can't use for the Linux program or snap names).
+[electron-builder.base.cjs](../electron-builder.base.cjs) (exported as `@agoldenhub/desktop/electron-builder`) has two layers:
+
+- `desktopBase({ appId, productName, name, files? })`: what every desktop app shares: its ids, `files` (the app's `out/**/*.js`, minus sources, maps and types of any `@agoldenhub/*` package it ships), `directories`, `publish: null` (electron-builder never uploads; CI does), and `extraMetadata.name`, the plain name of the packaged app (package names are scoped, which electron-builder can't use for the Linux program or snap names). `files` adds patterns. Apps made by [`turbo gen app`](../../../CLAUDE.md#starting-a-new-app) use it directly, with `files: ['page/**']`; they list `@agoldenhub/desktop` as a devDependency, so none of the hub's code is packed.
+- `base`: aGoldenHub's, `desktopBase()` with the hub's names (`name: 'agoldenhub'`), plus `update-config.json` and this package's page (without `page/_app` and `page/icon.ico`). `pageFile(name)` gives the path of an icon in `page/`.
 
 Each app's `electron-builder.config.cjs` spreads `base` and adds its target. Its `dist` script passes it with `--config` (electron-builder didn't pick the file up on its own):
 

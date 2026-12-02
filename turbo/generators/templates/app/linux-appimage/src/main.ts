@@ -1,8 +1,8 @@
-// {{ title }} for Linux: one window showing page/index.html. Scaffolded by `turbo gen run app`; grow it from here.
+// {{ title }} for Linux: one window showing page/index.html. Scaffolded by `turbo gen app`; grow it from here.
 import path from 'node:path';
 import { app, BrowserWindow, shell } from 'electron';
 
-/** the page, next to out/ in this app's folder (in the asar when packaged) */
+/** the svelte-app build, copied next to out/ by scripts/copy-page.mjs (in the asar when packaged) */
 const PAGE = path.join(app.getAppPath(), 'page', 'index.html');
 
 function createWindow(): void {

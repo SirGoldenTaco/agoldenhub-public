@@ -1,6 +1,6 @@
-// `turbo gen run app`: scaffolds a new app as apps/<name>/{android,linux-appimage,windows}, the same three platform
-// folders apps/app-store has, each a minimal shell that builds and runs on its own (a window / WebView showing a
-// placeholder page). Templates: templates/app/. How to use it: CLAUDE.md#starting-a-new-app.
+// `turbo gen app`: scaffolds a new app as apps/<name>/{svelte-app,android,linux-appimage,windows}, the same four
+// folders apps/app-store has: a SvelteKit page, and three minimal shells (a window / WebView) that show its build.
+// Templates: templates/app/. How to use it: CLAUDE.md#starting-a-new-app.
 import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -12,36 +12,39 @@ interface TurboData {
 }
 const rootOf = (data: unknown): string => (data as TurboData).turbo.paths.root;
 
-/** the versions the shells' devDependencies use: the same as packages/desktop's, so a new app never drifts */
+/** where the versions of a new app's devDependencies come from, so a new app never drifts from aGoldenHub's */
+const VERSION_SOURCES = ['packages/desktop/package.json', 'apps/app-store/svelte-app/package.json'];
 function versionsAt(root: string): Record<string, string> {
-	const pkg: unknown = JSON.parse(
-		fs.readFileSync(path.join(root, 'packages', 'desktop', 'package.json'), 'utf8')
-	);
-	const dev = (pkg as { devDependencies?: Record<string, string> }).devDependencies ?? {};
-	return dev;
+	const all: Record<string, string> = {};
+	for (const file of VERSION_SOURCES) {
+		const pkg: unknown = JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
+		Object.assign(all, (pkg as { devDependencies?: Record<string, string> }).devDependencies ?? {});
+	}
+	return all;
 }
 
 export default function generator(plop: PlopTypes.NodePlopAPI): void {
 	// "golden-notes" -> "goldennotes": Java package and app id segments allow no dashes
 	plop.setHelper('flat', (s: string) => s.replace(/[^a-z0-9]/g, ''));
-	// {{ver "electron"}}: that devDependency's version in packages/desktop/package.json
+	// {{ver "electron"}}: that devDependency's version in packages/desktop or apps/app-store/svelte-app
 	plop.setHelper('ver', (name: string, options: { data: { root: unknown } }) => {
 		const v = versionsAt(rootOf(options.data.root))[name];
-		if (!v) throw new Error(`turbo gen app: packages/desktop has no devDependency ${name}`);
+		if (!v)
+			throw new Error(`turbo gen app: no devDependency ${name} in ${VERSION_SOURCES.join(', ')}`);
 		return v;
 	});
 
 	plop.setGenerator('app', {
-		description: 'A new app: apps/<name>/{android,linux-appimage,windows}, each a minimal shell',
+		description: 'A new app: apps/<name>/{svelte-app,android,linux-appimage,windows}',
 		prompts: [
 			{
 				type: 'input',
 				name: 'name',
 				message: 'Folder and package name (kebab-case, e.g. golden-notes):',
 				validate: (input: string) =>
-					/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(input) && input !== 'ui'
+					/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(input)
 						? true
-						: 'lowercase letters, digits and single dashes, starting with a letter (not "ui")'
+						: 'lowercase letters, digits and single dashes, starting with a letter'
 			},
 			{
 				type: 'input',
@@ -67,10 +70,18 @@ export default function generator(plop: PlopTypes.NodePlopAPI): void {
 				globOptions: { dot: true },
 				abortOnFail: true
 			},
-			// links the three new workspaces (they're found by the "apps/*/*" workspace glob)
+			// links the four new workspaces (they're found by the "apps/*/*" workspace glob), then formats what was written
 			(answers) => {
-				execSync('npm install --no-audit --no-fund', { cwd: rootOf(answers), stdio: 'inherit' });
-				return 'npm install: the new workspaces are linked';
+				const root = rootOf(answers);
+				execSync('npm install --no-audit --no-fund', { cwd: root, stdio: 'inherit' });
+				execSync(
+					`npx prettier --write --log-level warn apps/${(answers as { name: string }).name}`,
+					{
+						cwd: root,
+						stdio: 'inherit'
+					}
+				);
+				return 'npm install and prettier: the new workspaces are linked and formatted';
 			}
 		]
 	});

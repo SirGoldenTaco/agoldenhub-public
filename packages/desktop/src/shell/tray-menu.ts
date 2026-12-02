@@ -23,7 +23,7 @@ let trayIcons: Promise<Record<string, NativeImage>> | null = null;
 function iconsFor(): Promise<Record<string, NativeImage>> {
 	return (trayIcons ||= (async () => {
 		const icons: Record<string, NativeImage> = {};
-		// the same apps/ui/src/lib/assets/apps/<key>.png the page shows (copied to page/apps) (the page has them inlined, so there is nothing to scrape there)
+		// the same apps/app-store/svelte-app/src/lib/assets/apps/<key>.png the page shows (copied to page/apps) (the page has them inlined, so there is nothing to scrape there)
 		await Promise.all(
 			APPS.map(async (x) => {
 				const png = await iconPng(x.key);

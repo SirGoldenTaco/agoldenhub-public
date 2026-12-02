@@ -6,11 +6,11 @@ bun.lock
 bun.lockb
 
 # Miscellaneous
-/apps/ui/static/
+/apps/app-store/svelte-app/static/
 /apps/*/android/
 
 # Build output
-/apps/ui/build/
+/apps/app-store/svelte-app/build/
 /packages/desktop/out/
 /packages/desktop/page/
 /apps/*/windows/out/

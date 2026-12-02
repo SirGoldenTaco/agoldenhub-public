@@ -1,4 +1,4 @@
-// The public aGolden apps (apps/ui/static/catalog.json) and what each can do as administrator (apps/ui/static/admin-can.json).
+// The public aGolden apps (apps/app-store/svelte-app/static/catalog.json) and what each can do as administrator (apps/app-store/svelte-app/static/admin-can.json).
 // Both are Vite assets: the ui build copies static/ next to the page, which both shells load (desktop: page/), so they can
 // be read from there (the Android app reads the same catalog.json from its assets).
 //   win: the release file for Windows, and the folder it lives in under C:\Users\<you>\aGolden

@@ -21,5 +21,7 @@ android {
     buildTypes {
         release { minifyEnabled false; signingConfig signingConfigs.release }
     }
+    // the APK's assets are the svelte-app build itself (index.html at file:///android_asset/index.html)
+    sourceSets { main { assets.srcDirs = ['../../svelte-app/build'] } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }

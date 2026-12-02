@@ -1,6 +1,6 @@
 # @agoldenhub/{{ name }}-android (apps/{{ name }}/android)
 
-{{ title }} for Android: [MainActivity.java](app/src/main/java/com/agolden/{{flat name}}/MainActivity.java) shows [assets/index.html](app/src/main/assets/index.html) in a WebView. Package and application id: `com.agolden.{{flat name}}`.
+{{ title }} for Android: [MainActivity.java](app/src/main/java/com/agolden/{{flat name}}/MainActivity.java) shows the [svelte-app](../svelte-app/README.md) build in a WebView: [app/build.gradle](app/build.gradle) reads `../../svelte-app/build` as the APK's assets, and the npm workspace depends on the svelte-app so turbo builds it first. Package and application id: `com.agolden.{{flat name}}`.
 
 Build needs JDK 17, Gradle and the Android SDK, as for [aGoldenHub's Android app](../../app-store/android/README.md), and a signing key: `KS_PATH` (default `app/release.jks`), `KS_PASS`, `KS_ALIAS` (default `{{flat name}}`).
 

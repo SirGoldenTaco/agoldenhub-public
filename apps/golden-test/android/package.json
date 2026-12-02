@@ -1,8 +1,0 @@
-{
-	"name": "@agoldenhub/golden-test-android",
-	"private": true,
-	"description": "aGoldenTest for Android: a WebView showing app/src/main/assets/index.html",
-	"scripts": {
-		"apk": "gradle :app:assembleRelease --no-daemon"
-	}
-}

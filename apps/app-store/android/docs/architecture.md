@@ -2,14 +2,14 @@
 
 ## Loading the page
 
-- [app/build.gradle](../app/build.gradle) sets `sourceSets.main.assets.srcDirs = ['../../ui/build']`: the APK's assets are the ui build itself (`index.html`, `catalog.json`, …). Build the ui first; `npm run apk` does.
+- [app/build.gradle](../app/build.gradle) sets `sourceSets.main.assets.srcDirs = ['../../svelte-app/build']`: the APK's assets are the svelte-app build itself (`index.html`, `catalog.json`, …). Build the ui first; `npm run apk` does.
 - `androidResources.ignoreAssetsPattern` extends AGP's default list to keep the desktop-only files (`admin-can.json`, `icon.png`, `*.ico`) out of the APK. Keep it in step when the ui build gains desktop-only files.
 - [MainActivity](../app/src/main/java/com/agolden/hub/MainActivity.java) creates a WebView with JavaScript and DOM storage on and loads `file:///android_asset/index.html`. Any link that isn't `file:` opens in the system browser instead of the WebView.
 - Calls into the page before `onPageFinished` are queued and run once it has loaded (except `hubDone`).
 
 ## Bridges
 
-The names, arguments and answers are in [host-bridge.md](../../../ui/docs/host-bridge.md); this is how Android implements them.
+The names, arguments and answers are in [host-bridge.md](../../svelte-app/docs/host-bridge.md); this is how Android implements them.
 
 | Interface   | Class                                                           | Notes                                                                                                                                                                                                    |
 | ----------- | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -28,6 +28,6 @@ The Activity calls the page's functions with `evaluateJavascript`: `hubRefresh()
 
 ## Settings and stored state
 
-Everything lives in the `hub` SharedPreferences: `notify` ("Tell me about updates"), `root` (installs through `su`; turning it on runs `su id` first and fails if root is refused), `auto` (update automatically; needs `root`, cleared when `root` goes off), `latest` / `checkedAt` (GitHub cache), `told_<key>` (versions already announced). The page's own preferences live in the WebView's `localStorage` ([state.md](../../../ui/docs/state.md)).
+Everything lives in the `hub` SharedPreferences: `notify` ("Tell me about updates"), `root` (installs through `su`; turning it on runs `su id` first and fails if root is refused), `auto` (update automatically; needs `root`, cleared when `root` goes off), `latest` / `checkedAt` (GitHub cache), `told_<key>` (versions already announced). The page's own preferences live in the WebView's `localStorage` ([state.md](../../svelte-app/docs/state.md)).
 
 How installs, background checks and auto-update work: [updates.md](updates.md).

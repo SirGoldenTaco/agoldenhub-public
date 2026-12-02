@@ -34,7 +34,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # the page (SvelteKit, apps/ui -> apps/ui/build/index.html) comes first: the APK and the .exe both ship it
+      # the page (SvelteKit, apps/app-store/svelte-app -> apps/app-store/svelte-app/build/index.html) comes first: the APK and the .exe both ship it
       - uses: actions/setup-node@v4
         with:
           node-version: '22'

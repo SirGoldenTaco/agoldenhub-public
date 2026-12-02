@@ -1,6 +1,6 @@
 # Desktop architecture
 
-The Electron main process in [src/](../src/), compiled to `out/`. The window shows `page/index.html` (the [ui](../../../apps/ui/README.md) build); everything with access to the machine is here. The two desktop apps, [apps/app-store/windows](../../../apps/app-store/windows/README.md) and [apps/app-store/linux-appimage](../../../apps/app-store/linux-appimage/README.md), only start it and package it.
+The Electron main process in [src/](../src/), compiled to `out/`. The window shows `page/index.html` (the [ui](../../../apps/app-store/svelte-app/README.md) build); everything with access to the machine is here. The two desktop apps, [apps/app-store/windows](../../../apps/app-store/windows/README.md) and [apps/app-store/linux-appimage](../../../apps/app-store/linux-appimage/README.md), only start it and package it.
 
 ## Folders
 
@@ -62,7 +62,7 @@ The page is untrusted input. Its window ([shell/window.ts](../src/shell/window.t
 
 Main → page goes through `pageRun(js)` ([core/page.ts](../src/core/page.ts)), which runs one line in the page if the window exists and never throws (`hubRefresh`, `hubProgress`, the tray menu's `updateAll()` / `install(key)`).
 
-Call names, arguments and answers: [host-bridge.md](../../../apps/ui/docs/host-bridge.md). The `status` answer: [contract.md](../../shared/docs/contract.md).
+Call names, arguments and answers: [host-bridge.md](../../../apps/app-store/svelte-app/docs/host-bridge.md). The `status` answer: [contract.md](../../shared/docs/contract.md).
 
 ## Data on disk
 

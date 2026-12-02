@@ -20,19 +20,19 @@ export {
 export type { CallArgs, CallTable } from './security.js';
 
 // Where the files the app loads from itself live, relative to this package's root folder (packages/desktop, or
-// node_modules/@agoldenhub/desktop in the asar when packaged). page/ is the SvelteKit page from apps/ui, copied in by
+// node_modules/@agoldenhub/desktop in the asar when packaged). page/ is the SvelteKit page from apps/app-store/svelte-app, copied in by
 // scripts/copy-page.mjs (npm run build). What belongs to one desktop app (update-config.json, the Windows helper) is
 // found from app.getAppPath() instead: apps/app-store/windows or apps/app-store/linux-appimage.
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 
-/** the page, what Vite copies next to it from apps/ui/static/ (shared with the Android app), and the app icons */
+/** the page, what Vite copies next to it from apps/app-store/svelte-app/static/ (shared with the Android app), and the app icons */
 export const UI_BUILD = path.join(ROOT, 'page');
 export const UI_INDEX = path.join(UI_BUILD, 'index.html');
 /** the same page as a URL: the only sender the page's IPC channels trust */
 export const UI_URL = pathToFileURL(UI_INDEX).href;
 export const ICON = path.join(UI_BUILD, 'icon.png');
-/** the app icons the page shows (apps/ui/src/lib/assets/apps/<key>.png), also used for the tray menu and Linux app menu */
+/** the app icons the page shows (apps/app-store/svelte-app/src/lib/assets/apps/<key>.png), also used for the tray menu and Linux app menu */
 export const APP_ICONS = path.join(UI_BUILD, 'apps');
 export const PRELOAD = path.join(ROOT, 'preload.cjs');
 
