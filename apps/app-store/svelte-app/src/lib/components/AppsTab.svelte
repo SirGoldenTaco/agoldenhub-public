@@ -26,7 +26,7 @@
 		</div>
 	</Card>
 {/if}
-<p class="small bad" hidden={hub.error === null}>{hub.error}</p>
+{#if hub.error !== null}<p class="small bad">{hub.error}</p>{/if}
 <div class="appbar">
 	<input
 		type="search"
@@ -45,13 +45,13 @@
 		}}
 	/>
 </div>
-<p class="small muted hint" hidden={!hub.nothingAsked}>
-	{#if hub.nothingAsked}
+{#if hub.nothingAsked}
+	<p class="small muted hint">
 		{hub.status.platform === 'android'
 			? 'Pull down to see what you can install.'
 			: 'Press Check for updates to see what you can install.'}
-	{/if}
-</p>
+	</p>
+{/if}
 <AppList />
 
 <style>

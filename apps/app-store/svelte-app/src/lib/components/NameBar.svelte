@@ -25,7 +25,7 @@
 <div id="name-bar">
 	<img alt="" width="24" height="24" src={ICON} />
 	<span>a<span class="golden">Golden</span>Hub</span>
-	<span class="version" hidden={!hub.version}>{hub.version && `v${hub.version}`}</span>
+	{#if hub.version}<span class="version">v{hub.version}</span>{/if}
 	<span class="platform">{platform}</span>
 	<span class="right">
 		<button
