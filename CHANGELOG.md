@@ -2,6 +2,18 @@
 
 Newest first. Each release on GitHub also lists the files changed since the one before.
 
+## 1.11
+
+- **Settings: search, Expand all, Collapse all.** Under the Settings title, a search box keeps only the groups of settings that hold the words you type (what you type stays in the app: nothing is saved or sent), and two buttons open or fold every group at once. While you search, a matching group is shown open even if it was folded.
+- **Fixed: the aGoldenHub bar sat over the start setup.** With the bar turned on, it covered the setup's own buttons at the bottom. The bar now stays hidden until the start setup is closed.
+- **Fixed: on a wide window, a start-setup step could squeeze into a narrow column,** with a second "Settings" title above it. In the start setup there is one column now, and no extra title or search row.
+- **Fixed: on a wide window, Settings could leave a column almost empty.** A group of cards that the page keeps together counted as one block, so it all went to one column. Each card is placed by itself now.
+- **Fixed: clicking an app that is already open didn't bring its window to the front** on Windows. The Hub looked for the window under the app's file name, while a portable app runs under its product name, which can be written differently; names are compared without spaces now. For an app in the tray, or one that runs as administrator (Windows doesn't let another program raise those), the Hub leaves a small note file, `raise.txt` (a time stamp and nothing else), in that app's own settings folder, and the app raises itself and deletes the note; if the app hasn't taken it after about a second, the Hub deletes it. An app of an older version that doesn't read notes is still asked the old way.
+- **The helper program tries two more ways to raise a window** when Windows refuses the first: the call Alt+Tab itself uses, and putting the window on top of the others for an instant (not moved, not resized). Same helper, built from `desktop/helper/AgHelper.cs` as before.
+- **Fixed: the row of installed apps was no longer in last-used order** on Windows. The app in front wasn't recognised (same name difference), and an app's own "window last moved" file was looked for in the old settings place.
+
+No new internet connections, and every setting stays off.
+
 ## 1.10
 
 - **The app uses the window's whole width** and adapts when you resize it, on every tab. Settings shows its cards in two or three columns on a wide window and in one on a narrow one.

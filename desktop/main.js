@@ -307,6 +307,8 @@ function lastUsedNow(x) {
     if (!n) continue;
     for (const f of ["window.json", "tray.json"]) { try { t = Math.max(t, fs.statSync(path.join(app.getPath("appData"), n, f)).mtimeMs); } catch {} }
   }
+  // the app's settings now live next to its file (…\aGolden\<app>\Settings); the old place above only held them before the move
+  try { const p = a && a.win ? findExe(a) : ""; if (p) for (const f of ["window.json", "tray.json"]) { try { t = Math.max(t, fs.statSync(path.join(path.dirname(p), "Settings", f)).mtimeMs); } catch {} } } catch {}
   return t;
 }
 function noteOpened(key) {
@@ -331,7 +333,7 @@ let fgProc = null, fgSince = {}, fgLast = "", fgDirty = 0;
 let exeMap = null;
 function exeKeys(found) {
   const m = {};
-  for (const a of APPS) { if (!a.win || a.key === "hub") continue; const p = found ? found[a.key] : findExe(a); if (p) m[path.basename(p).replace(/\.exe$/i, "").toLowerCase()] = a.key; }
+  for (const a of APPS) { if (!a.win || a.key === "hub") continue; const p = found ? found[a.key] : findExe(a); if (p) m[path.basename(p).replace(/\.exe$/i, "").toLowerCase().replace(/ /g, "")] = a.key; }
   return (exeMap = m);
 }
 function trackUse() {
@@ -340,7 +342,8 @@ function trackUse() {
   fgProc = setInterval(async () => {
     const ans = await helperAsk("fg", 3000);
     if (ans === null) { if (!AH.available()) clearInterval(fgProc); return; }
-    const name = ans.trim().toLowerCase();
+    // a portable app runs under its product name, which can have a space: compared without spaces
+    const name = ans.trim().toLowerCase().replace(/ /g, "");
     const key = (exeMap || exeKeys())[name]; if (!key) { fgLast = ""; return; }
     const u = useOf(key); u.min += 0.5;
     if (fgLast !== key && Date.now() - (fgSince[key] || 0) > 10 * 60000) u.opens++;
@@ -734,6 +737,14 @@ const calls = {
       const front = () => helperAsk("front|" + exeBase(path.basename(p)), 3000).catch(() => null);
       const first = await front();
       if (first === "1") return { front: true };                       // it had a window: raised, nothing else to do
+      // Not raised (it sits in the tray, or Windows refused: an app run as administrator can't be raised from here).
+      // A note file in the app's own settings folder asks it to raise itself; an app that knows the note takes it
+      // within half a second. No second copy is started for this.
+      let noted = false;
+      try { const sd = path.join(path.dirname(p), "Settings"); if (fs.existsSync(path.join(sd, "running.json"))) { fs.writeFileSync(path.join(sd, "raise.txt"), String(Date.now())); noted = true; } } catch {}
+      const taken = async () => { if (!noted) return false; await new Promise((r) => setTimeout(r, 1300)); try { return !fs.existsSync(path.join(path.dirname(p), "Settings", "raise.txt")); } catch { return false; } };
+      if (await taken()) return { front: true };
+      if (noted) { try { fs.unlinkSync(path.join(path.dirname(p), "Settings", "raise.txt")); } catch {} }      // an older version that doesn't read notes
       if (!NOT_ELECTRON.has(x.key)) {
         // In the tray: a second copy knocks ("--hidden" makes that copy leave quietly) and the open one shows its window.
         // The knock takes a moment (the .exe unpacks first), and the window it shows can't take the front by itself,

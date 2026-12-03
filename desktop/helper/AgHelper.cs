@@ -51,6 +51,8 @@ static class W {
     [DllImport("kernel32.dll")] public static extern uint GetCurrentThreadId();
     [DllImport("user32.dll")] public static extern bool BringWindowToTop(IntPtr h);
     [DllImport("user32.dll")] public static extern void keybd_event(byte k, byte s, uint f, UIntPtr e);
+    [DllImport("user32.dll")] public static extern void SwitchToThisWindow(IntPtr h, bool alt);
+    [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int cx, int cy, uint flags);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr SendMessageTimeoutW(IntPtr h, uint msg, UIntPtr w, string l, uint flags, uint ms, out UIntPtr res);
     [DllImport("dwmapi.dll")] public static extern int DwmGetWindowAttribute(IntPtr h, int a, out RECT r, int size);
     [DllImport("dwmapi.dll")] public static extern int DwmGetWindowAttribute(IntPtr h, int a, out int v, int size);
@@ -93,13 +95,24 @@ static class AgHelper {
         if (W.GetForegroundWindow() == h) return true;
         W.keybd_event(0x12, 0, 0, UIntPtr.Zero); W.keybd_event(0x12, 0, 2, UIntPtr.Zero);      // an Alt tap: Windows then lets the window come forward
         W.SetForegroundWindow(h); Thread.Sleep(60);
+        if (W.GetForegroundWindow() == h) return true;
+        W.SwitchToThisWindow(h, true); Thread.Sleep(60);                                       // what Alt+Tab itself uses
+        if (W.GetForegroundWindow() == h) return true;
+        // still refused: at least put it on top of the other windows (always-on-top for an instant, then normal again; not moved, not resized, not given the keyboard)
+        W.SetWindowPos(h, new IntPtr(-1), 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010 | 0x0040);
+        W.SetWindowPos(h, new IntPtr(-2), 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010 | 0x0040);
         return W.GetForegroundWindow() == h;
     }
     static string FrontByName(string name) {
-        foreach (var p in Process.GetProcessesByName(name)) {
-            try { IntPtr h = p.MainWindowHandle; if (h != IntPtr.Zero) return Front(h) ? "1" : "2"; } catch { } finally { p.Dispose(); }
+        // The name is the app's file name, but a portable app runs under its product name, which can have spaces
+        //: names are compared without spaces, whatever the case.
+        string want = name.Replace(" ", "").ToLowerInvariant(), r = "0";
+        foreach (var p in Process.GetProcesses()) {
+            try {
+                if (r == "0" && p.ProcessName.Replace(" ", "").ToLowerInvariant() == want) { IntPtr h = p.MainWindowHandle; if (h != IntPtr.Zero) r = Front(h) ? "1" : "2"; }
+            } catch { } finally { p.Dispose(); }
         }
-        return "0";
+        return r;
     }
     static string Ver(string file) {
         try { var v = FileVersionInfo.GetVersionInfo(file); return v.FileMajorPart + "." + v.FileMinorPart + "." + v.FileBuildPart; } catch { return ""; }
