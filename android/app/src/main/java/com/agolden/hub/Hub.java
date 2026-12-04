@@ -84,6 +84,26 @@ final class Hub {
 
     interface Progress { void at(int pct); }
 
+    /** GitHub's hourly limit (403 or 429 with "X-RateLimit-Remaining: 0" or "Retry-After"): the sentence to show, or null. */
+    static String limitNote(HttpURLConnection h, int code) {
+        if (code != 403 && code != 429) return null;
+        String left = h.getHeaderField("X-RateLimit-Remaining"), ra = h.getHeaderField("Retry-After");
+        if (!"0".equals(left) && ra == null) return null;
+        long at = 0;
+        try { at = Long.parseLong(h.getHeaderField("X-RateLimit-Reset")) * 1000L; } catch (Exception ignored) { }
+        try { if (ra != null) at = Math.max(at, System.currentTimeMillis() + Long.parseLong(ra.trim()) * 1000L); } catch (Exception ignored) { }
+        if (at < System.currentTimeMillis()) at = System.currentTimeMillis() + 3600 * 1000L;
+        return "GitHub's hourly limit for update checks from this network is reached. Try again at " + new java.text.SimpleDateFormat("HH:mm", java.util.Locale.US).format(new java.util.Date(at)) + ".";
+    }
+
+    /** The file's plain release link (not counted by GitHub's hourly limit; only public releases answer on it). */
+    static HttpURLConnection plainLink(String link) throws Exception {
+        HttpURLConnection h = (HttpURLConnection) new URL(link).openConnection();
+        h.setInstanceFollowRedirects(true);
+        h.setConnectTimeout(15000); h.setReadTimeout(30000);
+        return h;
+    }
+
     /** Downloads the newest APK of an app into a file. */
     static java.io.File download(Context c, String key, Progress pr) throws Exception {
         String[] app = find(key);
@@ -93,7 +113,7 @@ final class Hub {
         HttpURLConnection h = (HttpURLConnection) new URL(url).openConnection();
         h.setInstanceFollowRedirects(false);
         h.setConnectTimeout(15000); h.setReadTimeout(30000);
-        if (!BuildConfig.UPDATE_TOKEN.isEmpty()) h.setRequestProperty("Authorization", "Bearer " + BuildConfig.UPDATE_TOKEN);
+        
         h.setRequestProperty("Accept", "application/octet-stream");
         int code = h.getResponseCode();
         if (code >= 300 && code < 400) {       // GitHub sends the file from another host, which must not get the token
@@ -102,6 +122,11 @@ final class Hub {
             h = (HttpURLConnection) new URL(loc).openConnection();
             h.setConnectTimeout(15000); h.setReadTimeout(30000);
             code = h.getResponseCode();
+        }
+        if (code == 403 || code == 429) {      // refused (the hourly limit): the plain release link, when the release has one
+            String lim = limitNote(h, code), dl = l.optString("dl");
+            if (!dl.isEmpty()) { h.disconnect(); h = plainLink(dl); code = h.getResponseCode(); }
+            if (code != 200 && lim != null) throw new Exception(lim);
         }
         if (code != 200) throw new Exception("The download failed (" + code + ").");
         long total = h.getContentLengthLong(), done = 0;
@@ -178,7 +203,7 @@ final class Hub {
         try { return new JSONObject(prefs(c).getString("latest", "{}")); } catch (Exception e) { return new JSONObject(); }
     }
 
-    /** Ask GitHub for the newest release of every app (needs the read-only token built into this app).
+    /** Ask GitHub for the newest release of every app.
      *  All at once with short timeouts, so the background check finishes well inside Android's time limit. */
     static void fetchLatest(Context c) { fetchLatest(c, false); }
 
@@ -213,22 +238,26 @@ final class Hub {
     private static boolean fetchInto(JSONObject o, String[] a, int timeout) {
         try {
             HttpURLConnection h = (HttpURLConnection) new URL("https://api.github.com/repos/" + OWNER + "/" + a[4] + "/releases/latest").openConnection();
-            if (!BuildConfig.UPDATE_TOKEN.isEmpty()) h.setRequestProperty("Authorization", "Bearer " + BuildConfig.UPDATE_TOKEN);
+            
             h.setRequestProperty("Accept", "application/vnd.github+json");
             // unchanged since last time: GitHub answers 304 with nothing to download (faster, and saves the hourly limit)
             if (!o.optString("etag").isEmpty() && !o.optString("version").isEmpty()) h.setRequestProperty("If-None-Match", o.optString("etag"));
             h.setConnectTimeout(timeout); h.setReadTimeout(timeout);
             int code = h.getResponseCode();
             if (code == 304) { o.remove("error"); return true; }
+            String lim = limitNote(h, code);
+            if (lim != null) { o.put("error", lim); return true; }
             if (code != 200) {
-                o.put("error", code == 404 || code == 401 || code == 403 ? "The update token can't see this repo (add it to the \"app updates\" token)." : "GitHub answered " + code);
+                o.put("error", "GitHub answered " + code);
                 return code < 500 && code != 429;
             } else {
                 JSONObject rel = new JSONObject(readAll(h.getInputStream()));
                 String url = "";
                 JSONArray assets = rel.getJSONArray("assets");
                 for (int i = 0; i < assets.length(); i++) if (a[6].equals(assets.getJSONObject(i).getString("name"))) url = assets.getJSONObject(i).getString("url");
-                o.put("version", rel.getString("tag_name").replaceFirst("^v", "")).put("url", url);
+                String dl = "";
+                for (int i = 0; i < assets.length(); i++) if (a[6].equals(assets.getJSONObject(i).getString("name"))) dl = assets.getJSONObject(i).optString("browser_download_url");
+                o.put("version", rel.getString("tag_name").replaceFirst("^v", "")).put("url", url).put("dl", dl);
                 String tag = h.getHeaderField("ETag");
                 if (tag != null) o.put("etag", tag);
                 o.remove("error");
@@ -306,7 +335,7 @@ final class Hub {
                     .put("use", use.containsKey(a[5]) ? use.get(a[5]) : 0).put("running", run.contains(a[0])));
         }
         JSONArray extras = new JSONArray();
-        return new JSONObject().put("platform", "android").put("version", BuildConfig.VERSION_NAME).put("hasToken", !BuildConfig.UPDATE_TOKEN.isEmpty())
+        return new JSONObject().put("platform", "android").put("version", BuildConfig.VERSION_NAME)
                 .put("notify", prefs(c).getBoolean("notify", false)).put("root", useRoot(c)).put("auto", prefs(c).getBoolean("auto", false)).put("checkedAt", prefs(c).getLong("checkedAt", 0)).put("extras", extras).put("apps", apps);
     }
     private static JSONObject extra(String name, String icon, String desc, String l1, String u1, String l2, String u2) throws Exception {

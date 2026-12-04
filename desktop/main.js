@@ -37,8 +37,6 @@ for (const a of APPS) {
 
 const OWNER = "SirGoldenTaco";
 const CHECK_EVERY = 3 * 3600 * 1000;
-let token = "";
-try { token = JSON.parse(fs.readFileSync(path.join(__dirname, "update-config.json"), "utf8")).token || ""; } catch {}
 
 // started by "Move to its own folder" from the copy it replaces: wait (20 s at most) until that copy has closed, so it
 // isn't found "already open"; that copy's .exe is deleted once this one runs (cleanAfterMove)
@@ -209,26 +207,57 @@ async function psVersions(paths) {
 
 
 /* ------------------------------------------------------------------ GitHub: newest version of each app */
-const gh = (accept) => ({ Accept: accept, ...(token ? { Authorization: "Bearer " + token } : {}), "User-Agent": "aGoldenHub-" + OSN, "X-GitHub-Api-Version": "2022-11-28" });
+const gh = (accept) => ({ Accept: accept, "User-Agent": "aGoldenHub-" + OSN, "X-GitHub-Api-Version": "2022-11-28" });
+/* GitHub allows a set number of requests an hour (far fewer without a key). Past it, it answers 403 or 429 with
+ * "x-ratelimit-remaining: 0" (or "retry-after"): that is said as it is, with the time it starts answering again, and
+ * nothing more is asked until then. */
+function limitUntil(res) {
+  if (res.status !== 403 && res.status !== 429) return 0;
+  const ra = Number(res.headers.get("retry-after")) || 0, left = res.headers.get("x-ratelimit-remaining"), reset = Number(res.headers.get("x-ratelimit-reset")) || 0;
+  if (left !== "0" && !ra) return 0;
+  return Math.max(reset * 1000, Date.now() + ra * 1000, Date.now() + 60000);
+}
+const limitText = (until) => "GitHub's hourly limit for update checks from this network is reached. Try again at " + new Date(until).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + ".";
+/* The newest version's number is read from the release page's own address (the "newest release"
+ * link answers with the address of that release; GitHub doesn't count it). The counted question is then asked only for
+ * an app whose version changed, or that isn't known yet (it gives the file's link, size and SHA-256). */
+/* The plain release link of an app's newest file: the one GitHub gave, or built from what is known (the version and the
+ * file's name), for answers saved before that link was kept. */
+function plainUrl(key) {
+  const l = D.latest[key] || {}, a = APPS.find((x) => x.key === key);
+  return l.dl || (a && l.version && l.asset ? `https://github.com/${OWNER}/${a.repo}/releases/download/v${l.version}/${encodeURIComponent(l.asset)}` : "");
+}
+async function plainLatest(a) {
+  try {
+    const r = await fetch(`https://github.com/${OWNER}/${a.repo}/releases/latest`, { headers: { "User-Agent": "aGoldenHub-" + OSN }, redirect: "manual", signal: AbortSignal.timeout(15000) });
+    const m = /\/releases\/tag\/v?([^/?#]+)$/.exec(r.headers.get("location") || "");
+    return m ? decodeURIComponent(m[1]) : "";
+  } catch { return ""; }
+}
 let latestBusy = null;
 function fetchLatest() { return latestBusy || (latestBusy = fetchLatestNow().finally(() => { latestBusy = null; })); }
 async function fetchLatestNow() {
   await Promise.all(APPS.filter((a) => a.source !== "self").map(async (a) => {
     try {
       // a slow or dropped answer is asked for once more before this app is marked "couldn't reach GitHub"
-      // "If-None-Match": when nothing changed GitHub answers 304 with no body (faster, and doesn't use up the hourly limit)
+      // "If-None-Match": when nothing changed GitHub answers 304 with no body (faster, but still counted against GitHub's
+      // hourly limit: that is why the version is read from the plain address first)
       const prev = D.latest[a.key] || {};
+      if (prev.version && prev.asset === assetOf(a) && prev.sha !== undefined && (await plainLatest(a)) === prev.version) { D.latest[a.key] = Object.assign({}, prev, { at: Date.now() }); delete D.latest[a.key].error; return; }
+      // still inside GitHub's hourly limit: the counted question isn't asked (what was known stays); the app says when to try again
+      if (D.limitUntil && Date.now() < D.limitUntil) throw new Error(limitText(D.limitUntil));
       const ask = () => fetch(`https://api.github.com/repos/${OWNER}/${a.repo}/releases/latest`, { headers: Object.assign(gh("application/vnd.github+json"), prev.etag && prev.version && prev.url && a.win && prev.asset === assetOf(a) && prev.sha !== undefined ? { "If-None-Match": prev.etag } : {}), signal: AbortSignal.timeout(15000) });
       let res;
       try { res = await ask(); if (res.status >= 500 || res.status === 429) throw new TypeError("retry"); }
       catch (e) { if (e.name !== "TimeoutError" && e.name !== "TypeError") throw e; await new Promise((r) => setTimeout(r, 1200)); res = await ask(); }
       if (res.status === 304) { D.latest[a.key] = Object.assign({}, prev, { at: Date.now() }); delete D.latest[a.key].error; return; }
+      { const lim = limitUntil(res); if (lim) { D.limitUntil = lim; throw new Error(limitText(lim)); } }
       if (!res.ok) throw new Error(res.status === 404 || res.status === 401 || res.status === 403 ? "GitHub couldn't find this app's releases." : "GitHub answered " + res.status);
       const rel = await res.json();
       const asset = a.win && (rel.assets || []).find((x) => x.name === assetOf(a));
       // asset: which file name this answer was for. The answer GitHub said was unchanged ("304") was reused even after the
       // apps' Windows file names changed, so it kept "no Windows file" for the new names: it's only reused for the same name now.
-      D.latest[a.key] = { version: String(rel.tag_name || "").replace(/^v/, ""), url: asset ? asset.url : "", size: asset ? asset.size : 0, sha: asset && asset.digest ? String(asset.digest).replace(/^sha256:/, "").toLowerCase() : "", at: Date.now(), etag: res.headers.get("etag") || "", asset: assetOf(a) };
+      D.latest[a.key] = { version: String(rel.tag_name || "").replace(/^v/, ""), url: asset ? asset.url : "", dl: asset ? asset.browser_download_url || "" : "", size: asset ? asset.size : 0, sha: asset && asset.digest ? String(asset.digest).replace(/^sha256:/, "").toLowerCase() : "", at: Date.now(), etag: res.headers.get("etag") || "", asset: assetOf(a) };
     } catch (e) {
       D.latest[a.key] = Object.assign({}, D.latest[a.key], { error: e.name === "TimeoutError" || e.name === "TypeError" ? "Couldn't reach GitHub." : e.message });
       return;
@@ -281,7 +310,7 @@ async function statusNow(fresh) {
       selfUpdates: a.source === "self", installUrl: a.installUrl || "", installHint: a.installHint || "", fixedPlace: !!(a.win && a.win.service) || a.key === "hub", homeDir: !LNX && a.win && !a.win.service && (a.key !== "hub" || selfExe) ? path.dirname(defaultPath(a)) : "", service: !!(a.win && a.win.service), use: useScore(a.key), last: a.win && a.key !== "hub" ? Math.round(lastUsed(a)) : 0, running: run.has(a.key), admin: !LNX && !!(D.admin && D.admin[a.key]) && adminCan(a.key).length > 0, adminCan: LNX ? [] : adminCan(a.key) };
   });
   lastApps = apps; setImmediate(() => { try { trayMenu(); } catch {} });
-  return { platform: LNX ? "linux" : "windows", menu: !!D.menu, installDir: LNX ? "" : installRoot(), installCustom: !!D.installDir, installDefault: DEFAULT_ROOT(), version: app.getVersion(), hasToken: !!token, notify: D.notify, useTrack: D.useTrack, shortcut: D.shortcut, startup: D.startup, checkedAt: D.checkedAt, extras: EXTRAS, apps };
+  return { platform: LNX ? "linux" : "windows", menu: !!D.menu, installDir: LNX ? "" : installRoot(), installCustom: !!D.installDir, installDefault: DEFAULT_ROOT(), version: app.getVersion(), notify: D.notify, useTrack: D.useTrack, shortcut: D.shortcut, startup: D.startup, checkedAt: D.checkedAt, extras: EXTRAS, apps };
 }
 /* ------------------------------------------------------------------ the tray icon's right-click menu */
 // Check for updates, update (one app or all), and every app installed on this PC to open in one click, with its icon.
@@ -405,9 +434,13 @@ async function download(key, url, dest) {
   let out = null;
   try {
     alive();
-    let res = await fetch(url, { headers: gh("application/octet-stream"), redirect: "manual", signal: stop.signal });
-    if (res.status >= 300 && res.status < 400) { alive(); res = await fetch(res.headers.get("location"), { signal: stop.signal }); }
-    if (!res.ok) throw new Error("The download failed (" + res.status + ").");
+    // The file's plain release link isn't counted by GitHub's hourly limit: it is used first, the counted link after it.
+    const plain = plainUrl(key);
+    const viaApi = async () => { let r = await fetch(url, { headers: gh("application/octet-stream"), redirect: "manual", signal: stop.signal }); if (r.status >= 300 && r.status < 400) { alive(); r = await fetch(r.headers.get("location"), { signal: stop.signal }); } return r; };
+    const viaPlain = () => fetch(plain, { headers: { "User-Agent": "aGoldenHub-" + OSN }, signal: stop.signal });
+    let res = plain ? await viaPlain() : await viaApi();
+    if (!res.ok && plain) { alive(); const again = await viaApi(); if (again.ok) res = again; else { const lim = limitUntil(res) || limitUntil(again); if (lim) throw new Error(limitText(lim)); } }
+    if (!res.ok) { const lim = limitUntil(res); throw new Error(lim ? limitText(lim) : "The download failed (" + res.status + ")."); }
     const total = Number(res.headers.get("content-length")) || 0;
     fs.mkdirSync(path.dirname(dest), { recursive: true });
     out = fs.createWriteStream(dest);

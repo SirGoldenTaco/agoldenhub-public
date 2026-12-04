@@ -47,8 +47,6 @@ jobs:
           echo "KS_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
       - name: Build aGoldenHub.apk
         working-directory: android
-        env:
-          UPDATE_TOKEN: ''
         run: gradle :app:assembleRelease --no-daemon
       - run: cp android/app/build/outputs/apk/release/app-release.apk aGoldenHub.apk
 
@@ -57,11 +55,8 @@ jobs:
           node-version: "22"
       - name: Build aGoldenHub.exe
         working-directory: desktop
-        env:
-          UPDATE_TOKEN: ''
         run: |
           rm -rf web && mkdir web && cp ../ui/index.html web/index.html
-          node -e "require('fs').writeFileSync('update-config.json', JSON.stringify({token: process.env.UPDATE_TOKEN || ''}))"
           npm pkg set version="1.${{ github.run_number }}.0"
           npm install --no-audit --no-fund
           if [ -f helper/AgHelper.cs ]; then node helper/build.js; fi      # the helper program, built here from its source with the C# compiler that comes with Windows
@@ -138,7 +133,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "v1.${{ github.run_number }}" aGoldenHub.apk aGoldenHub.exe -R "${{ github.repository }}" \
-            --title "aGoldenHub 1.${{ github.run_number }}" --latest --notes-file release-body.md
+            --title "aGoldenHub 1.${{ github.run_number }}" --draft --notes-file release-body.md
       - name: Keep only the 3 newest versions
         if: success()
         env:
@@ -159,11 +154,8 @@ jobs:
           node-version: "22"
       - name: Build aGoldenHub.AppImage
         working-directory: desktop
-        env:
-          UPDATE_TOKEN: ''
         run: |
           rm -rf web && mkdir web && cp ../ui/index.html web/index.html
-          node -e "require('fs').writeFileSync('update-config.json', JSON.stringify({token: process.env.UPDATE_TOKEN || ''}))"
           npm pkg set version="1.${{ github.run_number }}.0"
           npm install --no-audit --no-fund
           npm run dist:linux

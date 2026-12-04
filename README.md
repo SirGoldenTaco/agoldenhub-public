@@ -82,7 +82,7 @@ its own folder (see [Where it keeps things](#where-it-keeps-things)), never next
 ## Where it keeps things
 
 - **Windows:** everything the app keeps is in one folder of your own Windows account, `C:\Users\<you>\aGolden\aGoldenHub`:
-  `Settings` (its list, settings, update log, the apps you set to *Run as administrator*, your install-folder and desktop-shortcut choices, your Claude key if you add one, and usage data only with usage sorting on) and, if the app needs a helper program, `bin` (checked against its
+  `Settings` (its list, settings, update log, what GitHub last answered for each app (newest version, download links), the time GitHub's hourly limit ends if it was reached, the apps you set to *Run as administrator*, your install-folder and desktop-shortcut choices, your Claude key if you add one, and usage data only with usage sorting on) and, if the app needs a helper program, `bin` (checked against its
   SHA-256 before every start; nothing is run from a temporary folder). Only your account can open it, so each account
   on a shared PC has its own.
 - **Linux:** the same, in `~/aGolden/aGoldenHub`.
@@ -131,8 +131,8 @@ its own folder (see [Where it keeps things](#where-it-keeps-things)), never next
 
 Everything else happens only when you use the feature:
 
-- **Update checks:** `api.github.com`: which release is newest for each aGolden public repo (the `agolden…-public` repos, and `agoldendiagnose-app` on Windows). No account, no token.
-- **Install / Update / Update all:** downloads that app's `.exe`, `.AppImage` or `.apk` from its GitHub release, only when you press it (or right after a check you started, if *Install right away* is on). Its SHA-256 is checked against GitHub's before it's used.
+- **Update checks:** on Windows and Linux, it reads each app's newest version from that app's release page on `github.com` (the "newest release" address), and asks `api.github.com` only for an app whose version changed, for the file's link, size and SHA-256. On Android it asks `api.github.com` each time. The apps are the aGolden public repos (the `agolden…-public` repos, and `agoldendiagnose-app` on Windows). No account, no token. GitHub limits requests made without an account (60 an hour per network address); when that is reached, the Hub says so, with the time to try again.
+- **Install / Update / Update all:** downloads that app's `.exe`, `.AppImage` or `.apk` from its GitHub release (the release's own download link on `github.com`, or the one `api.github.com` gives; GitHub then sends the file from its file host, a `githubusercontent.com` address), only when you press it (or right after a check you started, if *Install right away* is on). Its SHA-256 is checked against GitHub's before it's used.
 - **✨ What's new (optional):** gets the list of changes (commit messages) between your version and the newest from GitHub, and sends it to `api.anthropic.com` with your own Claude API key.
 
 - **The aGoldenHub card and bar** (Settings → aGoldenHub): the card shows one of the other public aGolden apps, with a link to

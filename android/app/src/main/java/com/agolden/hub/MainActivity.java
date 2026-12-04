@@ -183,7 +183,7 @@ public class MainActivity extends Activity {
             case "changes": {         // ✨ What's new: the commit messages between two versions
                 String repo = a.optString("repo").replaceAll("[^\\w.-]", ""), from = a.optString("from").replaceAll("[^\\w.]", ""), to = a.optString("to").replaceAll("[^\\w.]", "");
                 java.net.HttpURLConnection h = (java.net.HttpURLConnection) new java.net.URL("https://api.github.com/repos/" + Hub.OWNER + "/" + repo + "/compare/v" + from + "...v" + to).openConnection();
-                if (!BuildConfig.UPDATE_TOKEN.isEmpty()) h.setRequestProperty("Authorization", "Bearer " + BuildConfig.UPDATE_TOKEN); h.setRequestProperty("Accept", "application/vnd.github+json");
+                h.setRequestProperty("Accept", "application/vnd.github+json");
                 h.setConnectTimeout(15000); h.setReadTimeout(20000);
                 if (h.getResponseCode() != 200) throw new Exception("GitHub answered " + h.getResponseCode());
                 org.json.JSONArray cs = new JSONObject(Hub.readAll(h.getInputStream())).optJSONArray("commits"), out = new org.json.JSONArray();
@@ -259,7 +259,7 @@ public class MainActivity extends Activity {
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
         c.setInstanceFollowRedirects(false);
         c.setConnectTimeout(15000); c.setReadTimeout(30000);     // a stalled download fails instead of hanging forever
-        if (!BuildConfig.UPDATE_TOKEN.isEmpty()) c.setRequestProperty("Authorization", "Bearer " + BuildConfig.UPDATE_TOKEN);
+        
         c.setRequestProperty("Accept", "application/octet-stream");
         int code = c.getResponseCode();
         if (code >= 300 && code < 400) {       // GitHub sends the file from another host, which must not get the token
@@ -268,6 +268,11 @@ public class MainActivity extends Activity {
             c = (HttpURLConnection) new URL(loc).openConnection();
             c.setConnectTimeout(15000); c.setReadTimeout(30000);
             code = c.getResponseCode();
+        }
+        if (code == 403 || code == 429) {      // refused (the hourly limit): the plain release link, when the release has one
+            String lim = Hub.limitNote(c, code), dl = l.optString("dl");
+            if (!dl.isEmpty()) { c.disconnect(); c = Hub.plainLink(dl); code = c.getResponseCode(); }
+            if (code != 200 && lim != null) throw new Exception(lim);
         }
         if (code != 200) throw new Exception("The download failed (" + code + ").");
         long total = c.getContentLengthLong();

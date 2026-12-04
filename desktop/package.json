@@ -33,7 +33,6 @@
       "catalog.js",
       "admincan.js",
       "icon.png",
-      "update-config.json",
       "web/**/*",
       "lnx.js"
     ],
