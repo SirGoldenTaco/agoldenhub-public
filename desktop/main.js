@@ -205,7 +205,6 @@ async function psVersions(paths) {
   return res;
 }
 
-
 /* ------------------------------------------------------------------ GitHub: newest version of each app */
 const gh = (accept) => ({ Accept: accept, "User-Agent": "aGoldenHub-" + OSN, "X-GitHub-Api-Version": "2022-11-28" });
 /* GitHub allows a set number of requests an hour (far fewer without a key). Past it, it answers 403 or 429 with
@@ -422,7 +421,7 @@ async function trayCheck() {
   } catch (e) { }
   checkingTray = false; trayMenu();
 }
-const alogSafe = (m) => { try { alog(m); } catch {} };
+const alogSafe = (m) => { try { } catch {} };
 const needsUpdate = (x) => x.here && x.installed && !x.selfUpdates && x.latest && x.version && cmp(x.latest, x.version) > 0;
 
 /* ------------------------------------------------------------------ install / update */
@@ -502,6 +501,45 @@ function closeGently(exeName) {           // asks it to close the normal way (so
     if (await isRunning(exeName)) await closeApp(exeName);
     resolve(!err);
   }));
+}
+/** Asks an open app to quit by itself, through a note file in its settings folder (quit.txt, read by the app's own
+ *  single.js). It is the only way that works when the app runs as administrator and the hub doesn't, or when the app
+ *  brings itself back after being ended: it quits the normal way. True when it was open and is closed now. Apps that
+ *  don't read the note yet are left as they are (the caller then closes them the usual way). */
+async function quitByNote(exePath) {
+  const sd = path.join(path.dirname(exePath), "Settings"), note = path.join(sd, "quit.txt"), exe = path.basename(exePath);
+  try { if (!fs.existsSync(path.join(sd, "running.json")) || !(await isRunning(exe))) return false; fs.writeFileSync(note, String(Date.now())); } catch { return false; }
+  let closed = false;
+  for (let i = 0; i < 24 && !closed; i++) { await new Promise((r) => setTimeout(r, 500)); closed = !(await isRunning(exe)); if (!closed && i === 5 && fs.existsSync(note)) break; }      // 3 s and the note is still there: nobody reads it
+  try { fs.unlinkSync(note); } catch {}
+  ulog(exe + ": asked to close by itself · " + (closed ? "closed" : "still open"));
+  return closed;
+}
+/** Opens an app again after its update, the way it was opened: as administrator when its card says so (Windows asks),
+ *  the plain way otherwise, and through Windows itself when the plain way is refused. */
+async function reopen(a, target) {
+  try {
+    if (LNX) { lnx.launch(target); return; }
+    if (D.admin && D.admin[a.key] && adminCan(a.key).length && a.key !== "hub" && !(a.win && a.win.service)) { const r = await helperAsk("runas|" + target, 120000).catch(() => "0"); ulog(a.key + ": reopened as administrator · " + (r === "1" ? "ok" : "not opened (prompt refused?)")); if (r === "1") return; }
+    try { const c = spawn(target, [], { cwd: path.dirname(target), detached: true, stdio: "ignore" }); c.on("error", () => { shell.openPath(target).catch(() => {}); }); c.unref(); }
+    catch { await shell.openPath(target); }
+  } catch (e) { ulog(a.key + ": couldn't be reopened · " + (e.message || e)); }
+}
+/** Ends an app that runs as administrator: the same force close, started with administrator rights (one Windows
+ *  prompt). Windows refuses the plain one when the hub itself doesn't run as administrator. True when it is gone. */
+function closeElevated(exeName) {
+  if (LNX || !/^[\w.+-]+\.exe$/i.test(exeName)) return Promise.resolve(false);
+  return new Promise((res) => execFile("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", "Start-Process -FilePath taskkill.exe -ArgumentList '/F','/T','/IM','" + exeName + "' -Verb RunAs -WindowStyle Hidden -Wait"], { windowsHide: true, timeout: 90000 },
+    async () => { await new Promise((r) => setTimeout(r, 700)); const gone = !(await isRunning(exeName)); ulog(exeName + ": closed with administrator rights · " + (gone ? "closed" : "still open (the prompt was refused, or it came back)")); res(gone); }));
+}
+/** Closes an app for sure, the gentlest way first: its own note, the force close, then the one with administrator
+ *  rights. exePath may be empty (then no note). True when it isn't running any more. */
+async function closeFully(exePath, exeName) {
+  if (!(await isRunning(exeName))) return true;
+  if (exePath) await quitByNote(exePath);
+  if (await isRunning(exeName)) { await closeApp(exeName); await new Promise((r) => setTimeout(r, 600)); }
+  if (await isRunning(exeName)) return closeElevated(exeName);
+  return true;
 }
 /** Is the app open right now? (tasklist's CSV lists the exe name in quotes; the "nothing found" text is translated) */
 async function isRunning(exeName) { return (await procNames(true)).has(exeBase(exeName)); }
@@ -596,7 +634,9 @@ async function installCore(key, all) {
   const target = existing || (picked && picked.target) || defaultPath(a);
   // close the app if it's open (force, so it can't hold the file), and reopen it afterwards
   const running = found ? path.basename(found) : a.win.exe;
-  const wasRunning = (found ? await closeApp(running) : false) || gentlyClosed;
+  const wasOpen = found ? await isRunning(running).catch(() => false) : false;      // noted before anything is closed: an app the plain close can't end (it runs as administrator) is still reopened afterwards
+  const byNote = found ? await quitByNote(found) : false;
+  const wasRunning = (found ? await closeApp(running) : false) || gentlyClosed || byNote || wasOpen;
   if (wasRunning) progress(key, 100, "Closed " + a.name + ", replacing it…");
   ulog(key + ": " + (wasRunning ? "was open (closed) · " : "") + "replacing " + target + (found && found !== target ? " (found at " + found + ")" : ""));
   try {
@@ -619,15 +659,15 @@ async function installCore(key, all) {
       catch (e) {
         lastErr = e;
         if (!["EBUSY", "EPERM", "EACCES"].includes(e.code)) throw e;
-        if (i === 4) await closeApp(a.win.exe);
+        if (i === 4) await closeFully(found || target, running);
         await new Promise((r) => setTimeout(r, 500));
       }
     }
-    if (lastErr) throw new Error(LNX ? `Couldn't replace ${a.name} (${lastErr.code || lastErr.message}). Close it and click Update again.` : `Couldn't replace ${a.name}: Windows still has it open. Restart the PC and click Update again.`);
+    if (lastErr) throw new Error(LNX ? `Couldn't replace ${a.name} (${lastErr.code || lastErr.message}). Close it and click Update again.` : `Couldn't replace ${a.name}: Windows still has it open. Close ${a.name} (or update it from inside the app), then click Update again.`);
   } finally { try { fs.unlinkSync(tmp); } catch {} if (zipped) { try { fs.rmSync(path.join(path.dirname(path.dirname(target)), "." + a.win.folder + "-new"), { recursive: true, force: true }); } catch {} } }
   D.paths[key] = target; D.installedVer[key] = { version: L.version, path: target, sig: LNX ? fileSig(target) : undefined }; delete D.notified[key]; save(); exeMap = null;
   try { const st = fs.statSync(target); ulog(key + ": " + target + " is now " + st.size + " bytes, changed " + new Date(st.mtimeMs).toISOString()); } catch (e) { ulog(key + ": can't read the new file: " + e.message); }
-  if (wasRunning) { try { if (LNX) lnx.launch(target); else spawn(target, [], { cwd: path.dirname(target), detached: true, stdio: "ignore" }).unref(); } catch {} }
+  if (wasRunning) await reopen(a, target);
   if ((!existing && D.shortcut) || LNX) startMenuShortcut(a, target);          // Windows: only when "Add a Start-menu shortcut when installing an app" is on (Linux: only when "Add apps to the app menu" is on, checked inside)
   if (!existing && picked && picked.desktop) desktopShortcut(a, target);
   return { note: existing ? `${a.name} is updated to ${tidy(L.version)}.` + (wasRunning ? " It was open, so it was closed and reopened." : "")
@@ -690,9 +730,9 @@ async function uninstall(key) {
   // the exe (Windows can take a moment to let go of a closed one)
   let gone = false;
   for (let i = 0; i < 20 && !gone; i++) {
-    try { fs.unlinkSync(exe); gone = true; } catch (e) { if (e.code === "ENOENT") gone = true; else { if (i === 4) await closeApp(exeName); await new Promise((res) => setTimeout(res, 500)); } }
+    try { fs.unlinkSync(exe); gone = true; } catch (e) { if (e.code === "ENOENT") gone = true; else { if (i === 4) await closeFully(exe, exeName); await new Promise((res) => setTimeout(res, 500)); } }
   }
-  if (!gone) throw new Error("Windows still has " + exeName + " open, so it couldn't be deleted. Restart the PC and try again.");
+  if (!gone) throw new Error("Windows still has " + exeName + " open, so it couldn't be deleted. Close it from its own window or its icon next to the clock (Quit), then try again.");
   // its own folder (only the app's usual folder, never Desktop / Downloads where you may have put it yourself), but
   // never its Files folder: what you saved with the app stays (<install folder>\<app>\Files), and so does the folder then
   const dir = path.dirname(exe);
@@ -893,7 +933,7 @@ calls.stop = async (a) => {
     detail: "It didn't close by itself (it may have only gone to the tray, next to the clock: quit it from there to close it the normal way). " + forceNote(x),
     buttons: ["Force close", "Leave it running"] });
   if (r.response !== 0) return { cancelled: true, note: x.name + " is still running." };
-  await closeApp(exeOf(x));
+  await closeFully(findExe(x) || "", exeOf(x));
   return { note: (await isRunning(exeOf(x))) ? OSN + " couldn't stop " + x.name + " (it may need admin)." : x.name + " was force closed." };
 };
 /* Force close: ends every copy of an app (and what it started) right away, for when it's stuck or won't close */
@@ -907,7 +947,8 @@ calls.forceClose = async (a) => {
     detail: forceNote(x),
     buttons: ["Force close", "Cancel"] });
   if (r.response !== 0) return { cancelled: true };
-  const ok = await closeApp(exeOf(x));
+  await closeApp(exeOf(x)); await new Promise((r) => setTimeout(r, 600));
+  const ok = !(await isRunning(exeOf(x))) || await closeElevated(exeOf(x));
   return { note: ok ? x.name + " was force closed." : OSN + " couldn't close " + x.name + " (it may need admin)." };
 };
 

@@ -72,7 +72,7 @@ public final class Danger {
     /* ---------------------------------------------------------------- the files the app saved (Documents/aGoldenApps/<App>) */
     static final String HOME = "Documents/aGoldenApps/";
     /** The app's folder name: its plain name, the same for your own copy and any other copy. */
-    static String folder(String label) { return label.replaceAll(" (Private|Test)$", ""); }
+    static String folder(String label) { return label.replaceAll(" Test$", ""); }
     private android.database.Cursor mine(String name) {
         String f = folder(name);
         String[] tops = {"Documents/aGoldenApps", "Documents", "Download", "Pictures", "Movies", "Music"};

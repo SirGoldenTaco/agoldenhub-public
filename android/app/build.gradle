@@ -7,7 +7,7 @@ android {
         minSdk 29
         targetSdk 34
         versionCode Integer.parseInt(System.getenv('GITHUB_RUN_NUMBER') ?: '1')
-        versionName "1.${System.getenv('GITHUB_RUN_NUMBER') ?: '0'}"
+        versionName(System.getenv('APP_VERSION') ?: "1.${System.getenv('GITHUB_RUN_NUMBER') ?: '0'}")
     }
     signingConfigs {
         release {
