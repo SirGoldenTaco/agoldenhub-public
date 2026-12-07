@@ -999,3 +999,5 @@ app.whenReady().then(async () => {
 });
 app.on("window-all-closed", () => app.quit());
 app.on("before-quit", () => { ulog("aGoldenHub quits");  quitting = true; try { clearInterval(fgProc); AH.stop(); } catch {} if (fgDirty) save(); });
+// the PC's name for the page, only to blank it in update problem reports (never sent anywhere)
+try { require("electron").ipcMain.on("ag-pcname", (e) => { try { e.returnValue = os.hostname(); } catch (x) { e.returnValue = ""; } }); } catch (e) {}

@@ -1,5 +1,18 @@
 <!-- The public changelog entries as published, newest first, kept here so the next release carries them. Entries before 1.12 are on the public repo only. -->
 
+## 2.1
+
+- **Check for updates is now a window over the app** (the app stays visible, dimmed, behind it), with the app's name, icon and version at the top and an **Esc** button (or press Esc). It always fits the screen, also with bigger text: only a long list of steps scrolls inside it, newest step on top. The mouse wheel no longer scrolls the app behind it.
+- **Update in the background:** while updates download and install, this button (or Esc) closes the window and the updates go on; a small box in the bottom-right corner shows how far they are, and the window comes back by itself if something goes wrong.
+- **New: What went wrong.** When an update fails, the window lists each app that failed with an error code (for example AG-UPD-NET, AG-UPD-DISK) and what happened. **Copy the details** and **Save as a file…** let you send them to whoever helps you; your user name (also a folder name with spaces), the PC's name, e-mail, keys and IP addresses are blanked first (shown as <you>, <pc>, <email>, <key>, <ip>), Save writes only where you choose, and nothing is sent by the app itself.
+- **Last check moved:** the time of the last check for updates is now in the left menu, under the list filters, so the app list gets the full width.
+- **Languages:** the app now shows itself in 15 languages. It opens in your device's language when it has it, in English otherwise; Settings → Language changes it. Translated with a local AI model and checked; nothing is translated online.
+- **Force close asks first:** if you open a second copy and choose Force close while the open copy runs as administrator, a pop-up now says Windows PowerShell would be started once, without a window, to ask Windows for administrator rights, and does it only after **Yes**. Since version 2.0 this step ran without that pop-up (Windows' own administrator prompt still asked first), and the page didn't mention it; the page now does.
+- **Top row:** a thin line now sits after the platform name (Windows, Linux…), so the platform isn't taken for a tab. It stays halfway between the name and the first tab, also with bigger text.
+- **Fixed: Settings could flicker.** Settings kept redrawing itself: the app rewrote its name and version in the top-left corner after every change on the page, and the rolling aGoldenHub line woke the Settings sections every few seconds. Both now happen only when something really changes, so Settings stays still.
+
+No new internet connections, and every setting stays off.
+
 ## 2.0
 
 **Version 2.0: a new look for the whole Hub, and apps that were open are reopened after an update.**

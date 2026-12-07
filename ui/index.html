@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>aGoldenHub</title>
@@ -172,7 +173,21 @@ html.ph #svL{background:none;border:0;padding:0}html.ph #svList{display:grid;gri
 #chkTl .e button{margin-top:7px}
 @media (max-width:520px){#chk{padding:18px 14px 24px}#chkTl .e{grid-template-columns:58px 18px minmax(0,1fr);gap:8px}#chkTl .e::before{left:74px}#chk h2{font-size:21px}}
 /* phone and tablet: the four tabs stay in sight under the update screen (dimmed: they answer again when it closes) */
-html.ph #chk{bottom:calc(var(--dockh) + env(safe-area-inset-bottom,0px))}html.ph body.chkon #tabs{z-index:2147483001;opacity:.5;pointer-events:none}
+html.ph #chk{bottom:calc(var(--dockh) + env(safe-area-inset-bottom,0px))}
+#chkPill{position:fixed;right:16px;bottom:64px;z-index:2147482999;display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:var(--bg);border:1px solid var(--gold);color:var(--text);font:600 13px/1.2 inherit;box-shadow:0 8px 24px rgba(0,0,0,.5);cursor:pointer}
+#chkPill[hidden]{display:none}#chkPill i{width:12px;height:12px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--gold);animation:spin .9s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+/* Layout L (owner 18:35): the update screen is a window over the dimmed app (same as every other app) */
+#chk{background:rgba(0,0,0,.55);backdrop-filter:blur(2px);padding:clamp(16px,9vh,90px) 16px 24px}
+#chk .in{max-width:680px;padding:18px 22px 16px;background:var(--bg);border:1px solid var(--gold-deep,rgba(227,179,65,.5));border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.6);max-height:calc(100vh - clamp(16px,9vh,90px) - 30px);overflow:auto;box-sizing:border-box}
+#chk .uhd{display:flex;align-items:center;gap:10px;margin:0 0 14px}#chk .uhd .agup-app{margin:0;flex:1;min-width:0;font-size:18px}#chk .uhd .agup-app img{width:26px;height:26px}
+#chk .ux{flex:none;height:32px;padding:0 12px;border-radius:8px;font-size:13px;font-weight:700;line-height:1;letter-spacing:.02em}
+#chk .agup-err{margin-top:12px}
+@media (max-width:520px){#chk{padding:12px 10px}#chk .in{padding:14px 14px 12px;max-height:calc(100vh - 24px)}}
+/* the window always fits the screen you see (owner 19:11): name, result and buttons stay; only the list of steps scrolls */
+#chk{display:flex;flex-direction:column;align-items:center}#chk .in{display:flex;flex-direction:column;width:100%;max-height:100%;min-height:0;overflow:hidden;flex:0 1 auto}
+#chk .in>*{flex:none}#chk .in>#chkTl{flex:1 1 auto;min-height:60px;overflow-y:auto;overscroll-behavior:contain;padding-right:6px}
+
+html.ph body.chkon #tabs{z-index:2147483001;opacity:.5;pointer-events:none}
 [hidden]{display:none!important}
 
 /* slim scrollbars that blend into the app instead of the white system ones */
@@ -188,7 +203,7 @@ html.ph #chk{bottom:calc(var(--dockh) + env(safe-area-inset-bottom,0px))}html.ph
 button.mini{font-size:12.5px;padding:4px 10px;margin:4px 4px 0 0;border-radius:8px;border:1px solid var(--line);background:var(--card2);color:var(--text);cursor:pointer}button.mini:hover{border-color:var(--gold)}
 
 /* ---- Apps tab: filters on the left, the apps as a table (chosen from the mock-ups, 2026-12-03) ---- */
-#appsTab{display:grid;grid-template-columns:236px minmax(0,1fr);gap:26px;align-items:start}
+#appsTab{display:grid;grid-template-columns:280px minmax(0,1fr);gap:26px;align-items:start}
 #appSide{display:flex;flex-direction:column;gap:3px;min-width:0;position:sticky;top:10px}
 #appF{display:flex;flex-direction:column;gap:3px}
 #appF button{display:flex;align-items:center;gap:8px;text-align:left;background:transparent;border:0;border-radius:9px;padding:8px 13px;font-weight:600;color:var(--muted);font-size:14.5px}
@@ -196,8 +211,8 @@ button.mini{font-size:12.5px;padding:4px 10px;margin:4px 4px 0 0;border-radius:8
 #appSide h3{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin:16px 0 6px 4px}
 #extras>.card{background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 4px;margin:0}#extras>.card .ic{width:26px;height:26px;border-radius:7px;font-size:15px}#extras>.card .t b{font-size:14.5px}#extras>.card .t small{font-size:12.5px}#extras>.card .acts{margin-top:7px;gap:6px}#extras>.card .acts button{padding:4px 10px;font-size:13px}
 #appMain{min-width:0}
-#appStrip{display:grid;grid-template-columns:minmax(260px,380px) minmax(0,1fr);gap:16px;align-items:start;margin-bottom:14px}
-#appChk{margin:0}#appChk .sec,#launchBox .sec{margin:0 0 8px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);font-weight:700}
+#appStrip{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start;margin-bottom:14px}
+#appChk{margin:12px 0 0;background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 4px 4px}
 #launch{margin-bottom:0;grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
 #appbar #appQ{flex:1 1 240px}
 #apps.v-list{columns:auto;margin-bottom:10px}
@@ -217,7 +232,7 @@ button.mini{font-size:12.5px;padding:4px 10px;margin:4px 4px 0 0;border-radius:8
 @media (max-width:1500px){.tr{grid-template-columns:30px minmax(150px,220px) minmax(0,1fr) 96px 132px 170px}.tr .c-on{display:none}}
 /* narrow window or phone: the apps come first. Filters, the open-an-app tiles, the list; then the last check and the bots and server links */
 @media (max-width:1150px){#appsTab{display:flex;flex-direction:column;gap:0;align-items:stretch}#appsTab>*,#appMain>*,#appSide>*,#appStrip>*{min-width:0}#appSide,#appMain,#appStrip{display:contents}#appF{order:0;flex-direction:row;flex-wrap:wrap;margin-bottom:10px}#appF button span{margin-left:4px}
- #launchBox{order:1;margin-bottom:12px}#allbar{order:2}#err{order:2}#appbar{order:3}#hint{order:3}#appHead{order:4}#apps{order:5}#tileBack{order:5}#appChk{order:6;margin:14px 0 0}#appSide h3{order:7}#extras{order:8}
+ #launchBox{order:1;margin-bottom:12px}#allbar{order:2}#err{order:2}#appbar{order:3}#hint{order:3}#appHead{order:4}#apps{order:5}#tileBack{order:5}#appChk{order:6;margin:14px 0 0;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:14px 16px}#appSide h3{order:7}#extras{order:8}
  .tr{grid-template-columns:30px minmax(0,1fr) 132px 150px}.tr .c-what,.tr .c-ver{display:none}}
 @media (max-width:620px){.tr{grid-template-columns:30px minmax(0,1fr) auto}.tr .qa{grid-column:2/-1;justify-content:flex-start}#appHead{display:none!important}}
 
@@ -272,7 +287,7 @@ html.ph #tabs #srvBack{display:none}html.ph #toast{bottom:calc(var(--dockh) + en
 html.ph #appsTab{display:flex;flex-direction:column;gap:0;align-items:stretch}html.ph #appSide,html.ph #appMain,html.ph #appStrip{display:contents}
 html.ph #appbar{order:0}html.ph #hint{order:0}html.ph #appF{order:1;flex-direction:row;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px 10px;padding:0 16px;gap:6px}html.ph #appF::-webkit-scrollbar{display:none}
 html.ph #appF button{flex:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13.5px;white-space:nowrap}html.ph #appF button span{margin-left:6px}html.ph #appF button.on{background:rgba(227,179,65,.1);border-color:rgba(227,179,65,.5);box-shadow:none}
-html.ph #allbar{order:2}html.ph #err{order:2}html.ph #launchBox{order:3;margin-bottom:12px}html.ph #appHead{order:4}html.ph #apps{order:5}html.ph #tileBack{order:5}html.ph #appChk{order:6;margin:14px 0 0}html.ph #appSide h3{order:7}html.ph #extras{order:8}
+html.ph #allbar{order:2}html.ph #err{order:2}html.ph #launchBox{order:3;margin-bottom:12px}html.ph #appHead{order:4}html.ph #apps{order:5}html.ph #tileBack{order:5}html.ph #appChk{order:6;margin:14px 0 0;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:14px 16px}html.ph html.ph #appSide h3{order:7}html.ph #extras{order:8}
 html.ph #appsTab:has(#apps.v-tiles) #launchBox{display:none}      /* the grid is already one tap from every app */
 @media (min-width:600px){html.ph #appF{flex-wrap:wrap;overflow:visible;margin:0 0 10px;padding:0}}
 /* the grid */
@@ -408,6 +423,163 @@ html[data-agtheme=light] ::-webkit-scrollbar-thumb{background:#c3c8cf}
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", watch); else watch();
 })();
 </script>
+<!-- aGolden languages: every text of the app comes from one file per language (lang/<code>.json, plus the shared
+     parts in lang/kit/<code>.json), so a new language is one new file. Same block in every aGolden app, in <head>.
+     The English text is the key: {"Settings": "Réglages", "{1} min ago": "il y a {1} min"}. Text on the page is
+     swapped as it appears (nothing to change in the app's code); {1} {2}… stand for the parts that change (numbers,
+     names). Code that makes text outside the page (pop-ups, files) uses agI18n.t("…", a, b).
+     The language: what you picked in Settings → Language or the Start setup, else the same as Windows / the phone, else
+     English. Nothing is downloaded: the files are inside the app. -->
+<script id="ag-i18n" data-langs="en,fr,es,de,pt-BR,it,nl,pl,ru,uk,tr,ja,ko,zh-CN,zh-TW">
+(function () {
+  var S = document.currentScript, LANGS = String(S && S.getAttribute("data-langs") || "en").split(",").filter(Boolean);
+  var NAMES = { en: "English", fr: "Français", es: "Español", de: "Deutsch", it: "Italiano", pt: "Português", "pt-BR": "Português (Brasil)", nl: "Nederlands", pl: "Polski",
+    ru: "Русский", uk: "Українська", tr: "Türkçe", ja: "日本語", ko: "한국어", "zh-CN": "简体中文", "zh-TW": "繁體中文", sv: "Svenska", da: "Dansk", nb: "Norsk", fi: "Suomi",
+    cs: "Čeština", hu: "Magyar", ro: "Română", el: "Ελληνικά", id: "Bahasa Indonesia", vi: "Tiếng Việt", th: "ไทย", hi: "हिन्दी", ar: "العربية", he: "עברית" };
+  var KEY = "ag-lang";
+  var pick = function () { var v = "auto"; try { v = localStorage.getItem(KEY) || "auto"; } catch (e) {} return v; };
+  // "Same as Windows / the phone": the first of its languages this app has (fr-CA → fr, zh-Hant → zh-TW, pt-PT → pt)
+  function fromSystem() {
+    var want = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || "en"]);
+    for (var i = 0; i < want.length; i++) {
+      var w = String(want[i] || ""), lo = w.toLowerCase(), base = lo.split("-")[0];
+      if (base === "zh") { var tw = /hant|tw|hk|mo/.test(lo) ? "zh-TW" : "zh-CN"; if (LANGS.indexOf(tw) >= 0) return tw; continue; }
+      for (var k = 0; k < LANGS.length; k++) if (LANGS[k].toLowerCase() === lo) return LANGS[k];
+      if (base === "pt" && LANGS.indexOf("pt-BR") >= 0 && (lo === "pt-br" || LANGS.indexOf("pt") < 0)) return "pt-BR";
+      if (base === "no" || base === "nn") base = "nb";
+      for (k = 0; k < LANGS.length; k++) if (LANGS[k].toLowerCase().split("-")[0] === base) return LANGS[k];
+    }
+    return "en";
+  }
+  var chosen = pick(), CODE = chosen !== "auto" && LANGS.indexOf(chosen) >= 0 ? chosen : fromSystem();
+  function load(p) { try { var x = new XMLHttpRequest(); x.open("GET", p, false); x.overrideMimeType("application/json"); x.send(); if (x.status === 200 || x.status === 0 && x.responseText) return JSON.parse(x.responseText); } catch (e) {} return {}; }
+  var D = {}, PAT = [];
+  if (CODE !== "en") {
+    var a = load("lang/kit/" + CODE + ".json"), b = load("lang/" + CODE + ".json"), k2;
+    for (k2 in a) D[k2] = a[k2]; for (k2 in b) D[k2] = b[k2];
+    for (k2 in D) if (/\{\d\}/.test(k2) && k2.charAt(0) !== "_") {
+      // "{1} min ago" → /^(.+?) min ago$/ ; the parts keep their place in the other language ("il y a {1} min")
+      var re = "^" + k2.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\\\{(\d)\\\}/g, "([\\s\\S]*?)") + "$";
+      try { PAT.push([new RegExp(re), k2, (k2.match(/\{\d\}/g) || []).map(function (m) { return +m.charAt(1); })]); } catch (e) {}
+    }
+  }
+  PAT.sort(function (a, b) { return b[1].replace(/\{\d\}/g, "").length - a[1].replace(/\{\d\}/g, "").length; });     // the most specific first
+  var norm = function (s) { return String(s).replace(/\s+/g, " ").trim(); };
+  function fill(tr, vals) { return tr.replace(/\{(\d)\}/g, function (m, n) { return vals[n] != null ? vals[n] : m; }); }
+  function look(s, depth) {
+    var n = norm(s); if (!n || CODE === "en") return null;
+    if (Object.prototype.hasOwnProperty.call(D, n)) return D[n];
+    depth = depth || 0;
+    // several sentences in one text, built from parts ("Windows recorded… (Display event 4101). Video memory was full…"):
+    // each sentence on its own, used only when every one of them has a line (a pattern would otherwise swallow the rest)
+    if (!depth) { var ss = n.split(/(?<=[.!?”)])\s+(?=[A-Z“])/); if (ss.length > 1) { var outS = [], all = true;
+      for (var q = 0; q < ss.length && all; q++) { var tq = look(ss[q], 1); if (tq == null) all = false; else outS.push(tq); } if (all) return outS.join(" "); } }
+    for (var i = 0; i < PAT.length; i++) {
+      var m = PAT[i][0].exec(n); if (!m) continue;
+      // each part is translated too: by its own line, or (two levels deep at most) by a pattern of its own ("Today 1:49 AM · played 1 h 0 min")
+      var vals = {}; PAT[i][2].forEach(function (num, j) { var v = m[j + 1], w = null; if (Object.prototype.hasOwnProperty.call(D, v)) w = D[v]; else if (depth < 2 && /[A-Za-z]{2}/.test(v)) w = look(v, depth + 1); vals[num] = w != null ? w : v; });
+      return fill(D[PAT[i][1]], vals);
+    }
+    return null;
+  }
+  /* t("Saved {1} files", 3) — for text that isn't on the page (pop-ups, files, notifications) */
+  function t(s) { var vals = {}; for (var i = 1; i < arguments.length; i++) vals[i] = arguments[i]; s = String(s); var key = norm(s);
+    var tr = CODE !== "en" && Object.prototype.hasOwnProperty.call(D, key) ? D[key] : key;
+    return s.match(/^\s*/)[0] + fill(tr, vals) + (key ? s.match(/\s*$/)[0] : ""); }        // spaces around it stay (it's often joined to more text)
+  var SKIP = /^(SCRIPT|STYLE|TEXTAREA|CODE|PRE|KBD|SAMP|NOSCRIPT)$/;
+  var ATTRS = ["placeholder", "title", "aria-label", "alt", "data-tip"];
+  function skipEl(e) { for (var x = e; x && x.nodeType === 1; x = x.parentNode) { if (SKIP.test(x.tagName) || x.isContentEditable || x.hasAttribute("data-no-t") || x.getAttribute("translate") === "no") return true; } return false; }
+  function doText(n) {
+    if (n.__agT === n.nodeValue) return;                         // already done (this exact text)
+    var v = n.nodeValue; if (!v || !/[A-Za-z]/.test(v)) return;
+    var p = n.parentNode; if (!p || skipEl(p)) return;
+    var tr = look(v); if (tr == null) { n.__agT = v; return; }
+    var lead = v.match(/^\s*/)[0], tail = v.match(/\s*$/)[0];
+    // the English stays on the element (data-agen), for code that looks for a button by its words
+    if (p.childNodes.length === 1) { try { p.setAttribute("data-agen", norm(v)); } catch (e) {} }
+    n.nodeValue = lead + tr + tail; n.__agT = n.nodeValue;
+  }
+  function doEl(e) {
+    if (skipEl(e)) return;
+    for (var i = 0; i < ATTRS.length; i++) { var a = ATTRS[i], v = e.getAttribute(a); if (v && e["__agA" + a] !== v) { var tr = look(v); if (tr != null) e.setAttribute(a, tr); e["__agA" + a] = e.getAttribute(a); } }
+    if (e.tagName === "INPUT" && /^(button|submit|reset)$/i.test(e.type) && e.value && e.__agV !== e.value) { var tv = look(e.value); if (tv != null) e.value = tv; e.__agV = e.value; }
+  }
+  function walk(root) {
+    if (CODE === "en" || !root) return;
+    if (root.nodeType === 3) { doText(root); return; }
+    if (root.nodeType !== 1 && root.nodeType !== 9 && root.nodeType !== 11) return;
+    if (root.nodeType === 1) { if (skipEl(root)) return; doEl(root); }
+    var w = document.createTreeWalker(root, 5 /* elements + text */, null), n;
+    while ((n = w.nextNode())) { if (n.nodeType === 3) doText(n); else if (!SKIP.test(n.tagName)) doEl(n); }
+  }
+  // dates and numbers follow the language picked in the app (not only Windows' own): "24 nov. 02:00" in French
+  if (CODE !== "en") { try { var LOC = CODE; [[Date.prototype, ["toLocaleString", "toLocaleDateString", "toLocaleTimeString"]], [Number.prototype, ["toLocaleString"]]].forEach(function (pp) { pp[1].forEach(function (nm) { var orig = pp[0][nm]; pp[0][nm] = function (loc, o) { return orig.call(this, loc == null || (Array.isArray(loc) && !loc.length) ? LOC : loc, o); }; }); }); } catch (e) {} }
+  var RTL = /^(ar|he|fa|ur)$/.test(CODE.split("-")[0]);
+  document.documentElement.lang = CODE; if (RTL) document.documentElement.dir = "rtl";
+  if (CODE !== "en") {
+    new MutationObserver(function (ms) {
+      for (var i = 0; i < ms.length; i++) {
+        var m = ms[i];
+        if (m.type === "characterData") doText(m.target);
+        else if (m.type === "attributes") { if (m.target.nodeType === 1) doEl(m.target); }
+        else for (var j = 0; j < m.addedNodes.length; j++) walk(m.addedNodes[j]);
+      }
+    }).observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS.concat(["value"]) });
+    if (document.readyState !== "loading") walk(document.body); else document.addEventListener("DOMContentLoaded", function () { walk(document.body); document.title = t(document.title); });
+  }
+  /* a whole text (a summary, a report to copy or save): line by line, and "Label: value" lines by their label */
+  function text(s) {
+    if (CODE === "en" || s == null) return s;
+    return String(s).split("\n").map(function (line) {
+      var m = line.match(/^(\s*[-•*#=]*\s*)(.*?)(\s*)$/), lead = m[1], body = m[2], tail = m[3]; if (!body) return line;
+      var nb = norm(body); if (Object.prototype.hasOwnProperty.call(D, nb)) return lead + D[nb] + tail;
+      var kv = body.match(/^([^:]{2,60}):(\s+)(.*)$/);
+      if (kv && Object.prototype.hasOwnProperty.call(D, norm(kv[1]))) { var v = look(kv[3]); return lead + D[norm(kv[1])] + (CODE === "fr" ? " :" : ":") + kv[2] + (v != null ? v : kv[3]) + tail; }
+      var tr = look(body); if (tr != null) return lead + tr + tail;
+      return line;
+    }).join("\n");
+  }
+  var EN_NAMES = { en: "English", fr: "French", es: "Spanish", de: "German", it: "Italian", pt: "Portuguese", "pt-BR": "Brazilian Portuguese", nl: "Dutch", pl: "Polish", ru: "Russian", uk: "Ukrainian",
+    tr: "Turkish", ja: "Japanese", ko: "Korean", "zh-CN": "Simplified Chinese", "zh-TW": "Traditional Chinese", sv: "Swedish", da: "Danish", nb: "Norwegian", fi: "Finnish", cs: "Czech", hu: "Hungarian",
+    ro: "Romanian", el: "Greek", id: "Indonesian", vi: "Vietnamese", th: "Thai", hi: "Hindi", ar: "Arabic", he: "Hebrew" };
+  var listeners = [];
+  window.tl = t;          // the app's own code: tl("Saved {1} files", n)
+  window.agI18n = {
+    code: CODE, chosen: chosen, langs: LANGS.map(function (c) { return { code: c, name: NAMES[c] || c, en: EN_NAMES[c] || c }; }),      // name: in its own language; en: in English (for searching)
+    t: t, look: look, text: text, many: LANGS.length > 1, rtl: RTL, english: EN_NAMES[CODE] || CODE,
+    /* for an AI: the sentence that asks it to answer in the chosen language ("" in English) */
+    answerIn: function () { return CODE === "en" ? "" : " Write your whole answer in " + (EN_NAMES[CODE] || CODE) + "."; },
+    /* "auto" = same as Windows / the phone. The page opens again in that language (what's on screen stays). */
+    set: function (c) { try { if (c === "auto") localStorage.removeItem(KEY); else localStorage.setItem(KEY, c); } catch (e) {}
+      listeners.forEach(function (f) { try { f(c); } catch (e) {} });
+      if ((c === "auto" ? fromSystem() : c) !== CODE) {
+        // the page opens again in the new language: remember the tab that was open and how far it was scrolled, so the
+        // user stays where the choice was made (Settings) and isn't sent back to the first tab
+        try { var on = document.querySelector("[data-tab].on,[data-tab].active,[data-tab][aria-selected=true]");
+          sessionStorage.setItem("ag-lang-back", JSON.stringify({ tab: on ? on.getAttribute("data-tab") : "", y: window.scrollY || 0 })); } catch (e) {}
+        location.reload();
+      } else { window.agI18n.chosen = c; } },
+    onSet: function (f) { listeners.push(f); },
+    systemName: function () { var c = fromSystem(); return NAMES[c] || c; }
+  };
+  // the app's own side (pop-ups, tray menu, files it writes) is told the language too
+  try { if (typeof window.trayOpt === "function") window.trayOpt({ __x: "lang", v: CODE }); } catch (e) {}
+  try { if (window.AGLang && window.AGLang.set) window.AGLang.set(CODE); } catch (e) {}
+})();
+
+/* after a language change: back to the tab (and the place) where the choice was made */
+(function () {
+  var b = null; try { b = JSON.parse(sessionStorage.getItem("ag-lang-back") || "null"); sessionStorage.removeItem("ag-lang-back"); } catch (e) {}
+  if (!b) return;
+  function go() { setTimeout(function () {
+    var t = b.tab && document.querySelector('[data-tab="' + String(b.tab).replace(/[^\w-]/g, "") + '"]');
+    if (t && !/\b(on|active)\b/.test(t.className)) t.click();
+    setTimeout(function () { window.scrollTo(0, b.y || 0); }, 350);
+  }, 150); }
+  if (document.readyState === "complete") go(); else window.addEventListener("load", go);
+})();
+</script>
+
 <!-- aGolden start setup, first paint: the app's screen stays hidden until the start setup is up (only the first time
      and once after an update); the start setup block at the end of the page does the rest -->
 <script id="ag-setup-early">try{if(localStorage.getItem("ag-setup-done")!=="1"&&!/[?&]editor=/.test(location.search))document.documentElement.classList.add("agsu-wait")}catch(e){}</script>
@@ -420,10 +592,9 @@ html[data-agtheme=light] ::-webkit-scrollbar-thumb{background:#c3c8cf}
   <h1><span>a<b>Golden</b>Hub</span><span class="sp"></span><button id="checkBtn">Check for updates</button></h1>
   <div id="tabs"><button data-tab="apps" class="on">Apps</button><button data-tab="set">Settings</button></div>
   <div id="appsTab" data-ag-nocols>
-   <aside id="appSide" data-ag-nocols><div id="appF" role="group" aria-label="Which apps are listed"></div></aside>
+   <aside id="appSide" data-ag-nocols><div id="appF" role="group" aria-label="Which apps are listed"></div><div class="card" id="appChk"><div class="sec">Last check</div><p class="small muted" id="checked" style="margin:0"></p></div></aside>
    <div id="appMain" data-ag-nocols>
-    <div id="appStrip" data-ag-nocols><div class="card" id="appChk"><div class="sec">Last check</div><p class="small muted" id="checked" style="margin:0"></p></div>
-     <div id="launchBox"><div class="sec">Open an app</div><div id="launch"></div></div></div>
+    <div id="appStrip" data-ag-nocols><div id="launchBox"><div class="sec">Open an app</div><div id="launch"></div></div></div>
     <div class="card" id="allbar" hidden></div>
     <p class="small bad" id="err" hidden></p>
     <div id="appbar"><input type="search" id="appQ" placeholder="Search apps" aria-label="Search apps"><div class="vsw" id="viewSw" role="group" aria-label="How the apps are shown"></div></div>
@@ -441,7 +612,7 @@ html[data-agtheme=light] ::-webkit-scrollbar-thumb{background:#c3c8cf}
 </main>
 <div id="toast"></div>
 <div id="agm" hidden role="dialog" aria-modal="true"></div>
-<div id="chk" hidden role="dialog" aria-label="Check for updates"><div class="in"><div class="chd"><div class="sp"></div><div class="ct"><h2 id="chkT">Checking for updates…</h2><p class="ln" id="chkN"></p></div><div class="cact"><button type="button" class="mini" id="chkStop" hidden title="The app being updated right now is finished first; the ones still waiting are left as they are">Stop after this one</button><button type="button" class="mini" id="chkBack" hidden>Back to the apps</button></div></div><div class="bar" id="chkBar" hidden><i></i></div><div id="chkTl" aria-live="polite"></div></div></div>
+<div id="chk" hidden role="dialog" aria-label="Check for updates"><div class="in"><div class="chd"><div class="sp"></div><div class="ct"><h2 id="chkT">Checking for updates…</h2><p class="ln" id="chkN"></p></div><div class="cact"><button type="button" class="mini" id="chkBg" hidden title="Close this window; the updates go on, and a small box in the corner shows how far they are">Update in the background</button><button type="button" class="mini" id="chkStop" hidden title="The app being updated right now is finished first; the ones still waiting are left as they are">Stop after this one</button><button type="button" class="mini" id="chkBack" hidden>Back to the apps</button></div></div><div class="bar" id="chkBar" hidden><i></i></div><div id="chkTl" aria-live="polite"></div></div></div>
 <script>
 /* Claude for this app, with your own Claude API key (console.anthropic.com). The key stays on this device and is
  * sent only to api.anthropic.com.
@@ -609,7 +780,7 @@ const TL={ els:{},
   now(){ try{ return new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}); }catch(e){ return ""; } },
   reset(){ this.els={}; $("#chkTl").textContent=""; const e=this.set("check",{st:"now",title:"Checking for updates…"}); e.querySelector("small.s").insertAdjacentHTML("afterend",'<small id="chkA"></small>'); },
   set(key,o){ let e=this.els[key];
-    if(!e){ e=document.createElement("div"); e.className="e wait"; e.dataset.k=key; e.innerHTML='<time></time><i class="dt"></i><div><b></b><small class="s"></small><div class="bar"><i></i></div></div>'; $("#chkTl").appendChild(e); this.els[key]=e; }
+    if(!e){ e=document.createElement("div"); e.className="e wait"; e.dataset.k=key; e.innerHTML='<time></time><i class="dt"></i><div><b></b><small class="s"></small><div class="bar"><i></i></div></div>'; $("#chkTl").prepend(e); this.els[key]=e; }
     if(o.title!=null){ const b=e.querySelector("b"); b.textContent=o.title; if(o.icon){ const im=document.createElement("img"); im.alt=""; im.src=o.icon; b.prepend(im); } }
     if(key!=="check"&&key!=="end") $("#chk").classList.remove("few");
     if(o.ver) e.dataset.ver=o.ver;
@@ -634,7 +805,22 @@ function chkHint(secs, tip){ clearInterval(chkHintT); chkHintT=0; let h=$("#chkH
   if(!h){ h=document.createElement("small"); h.id="chkHint"; $("#chk .cact").appendChild(h); }
   if(secs){ let left=secs; const say=()=>{ h.textContent="Closes by itself in "+left+" s"; }; say(); chkHintT=setInterval(()=>{ left--; if(left<=0){ clearInterval(chkHintT); chkHintT=0; return; } say(); },1000); }
   else h.textContent="Tip: this screen can close by itself. Turn it on in Settings, under Updates."; }
-function chkShow(on){ chkHint(0,false); chkOn=on; const c=$("#chk"); c.hidden=!on; document.body.classList.toggle("chkon",on); if(!on) chkStopAsked=false; if(on){ c.classList.remove("done","cbad"); c.classList.add("few"); chkStopAsked=false; $("#chkStop").hidden=true; $("#chkStop").disabled=false; $("#chkStop").textContent="Stop after this one"; $("#chkBack").hidden=true; const ask=$("#chkAsk"); if(ask) ask.remove(); $("#chkT").textContent="Checking for updates…"; TL.reset(); $("#chkA").textContent="Apps: asking GitHub…"; $("#chkN").textContent=""; $("#chkBar").hidden=true; c.scrollTop=0; } }
+function agWheelLock(ov) {          // the wheel never scrolls the page behind an open window: only the window's own content, when it's long
+  if (ov._wl) return; ov._wl = 1;
+  var stop = function (e) { var t = e.target, dy = e.deltaY || 0;
+    for (var n = t; n && n !== ov; n = n.parentElement) { var cs = getComputedStyle(n); if (/(auto|scroll)/.test(cs.overflowY) && n.scrollHeight > n.clientHeight + 1) { if ((dy < 0 && n.scrollTop > 0) || (dy > 0 && n.scrollTop + n.clientHeight < n.scrollHeight - 1)) return; } }
+    e.preventDefault(); };
+  ov.addEventListener("wheel", stop, { passive: false }); ov.addEventListener("touchmove", function (e) { if (e.target === ov) e.preventDefault(); }, { passive: false });
+  ov.style.overscrollBehavior = "contain";
+}
+/* Update in the background: the window goes, the updates go on; a small box in the corner says how far they are (click: the window again) */
+let CHKBG=false;
+function chkPill(){ let p=$("#chkPill"); if(!p){ p=document.createElement("button"); p.type="button"; p.id="chkPill"; p.title="Show the updates"; p.innerHTML="<i></i><span></span>"; p.onclick=()=>chkFromBg(true); document.body.append(p); } return p; }
+function chkToBg(){ CHKBG=true; chkOn=false; $("#chk").hidden=true; document.body.classList.remove("chkon"); const p=chkPill(); p.hidden=false; p.querySelector("span").textContent=($("#chkT").textContent||"Updating…"); }
+function chkFromBg(show){ CHKBG=false; const p=$("#chkPill"); if(p) p.hidden=true; if(show){ chkOn=true; $("#chk").hidden=false; document.body.classList.add("chkon"); } }
+setInterval(()=>{ if(CHKBG){ const p=$("#chkPill"); if(p) p.querySelector("span").textContent=$("#chkT").textContent+(($("#chkN").textContent||"")?" · "+$("#chkN").textContent:""); } },700);
+function chkShow(on){ chkHint(0,false); chkOn=on; const c=$("#chk"); c.hidden=!on; agWheelLock(c); document.body.classList.toggle("chkon",on); if(!on) chkStopAsked=false; if(on){ { const x=c.querySelector(".agup-err"); if(x) x.remove(); const oh=c.querySelector(".uhd"); if(oh) oh.remove(); const uh=document.createElement("div"); uh.className="uhd"; if(window.AGUP) uh.appendChild(AGUP.head()); else { const sp=document.createElement("span"); sp.style.flex="1"; uh.appendChild(sp); }
+      const ux=document.createElement("button"); ux.type="button"; ux.className="mini ux"; ux.title="Close (or press Esc)"; ux.textContent="Esc"; ux.onclick=()=>{ const b=$("#chkBack"); if(b&&!b.hidden) b.click(); else if(!$("#chkBg").hidden) chkToBg(); else if(!chkOn||$("#chk").classList.contains("done")) chkShow(false); }; uh.appendChild(ux); c.querySelector(".in").insertBefore(uh, c.querySelector(".in").firstChild); } c.classList.remove("done","cbad"); c.classList.add("few"); chkStopAsked=false; $("#chkStop").hidden=true; $("#chkStop").disabled=false; $("#chkStop").textContent="Stop after this one"; $("#chkBack").hidden=true; const ask=$("#chkAsk"); if(ask) ask.remove(); $("#chkT").textContent="Checking for updates…"; TL.reset(); $("#chkA").textContent="Apps: asking GitHub…"; $("#chkN").textContent=""; $("#chkBar").hidden=true; c.scrollTop=0; } }
 const cmp=(a,b)=>{ const x=String(a||"").replace(/^v/,"").split(".").map(n=>parseInt(n,10)||0), y=String(b||"").replace(/^v/,"").split(".").map(n=>parseInt(n,10)||0);
   for(let i=0;i<Math.max(x.length,y.length);i++){ if((x[i]||0)!==(y[i]||0)) return (x[i]||0)>(y[i]||0)?1:-1; } return 0; };
 const clean=v=>{ const p=String(v||"").replace(/^v/,"").split("."); while(p.length>2&&p[p.length-1]==="0") p.pop(); return p.join("."); };
@@ -704,6 +890,8 @@ document.addEventListener("click",e=>{
   const c=e.target.closest("#apps>[data-card]"); if(!c||c.classList.contains("open")) return;      // inside the pop-up: nothing closes it but ✕, Esc or outside
   TOPEN=c.dataset.card; draw();
 });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&!$("#chk").hidden){ e.preventDefault(); e.stopPropagation(); if(!$("#chkBg").hidden) chkToBg(); else { const x=$("#chk .ux"); if(x) x.click(); } } },true);   // Esc closes the update screen (while updating: into the background)
+$("#chkBg").addEventListener("click",chkToBg);   // Esc closes the update screen (its Esc button does the same)
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&VIEW==="tiles"&&TOPEN){ TOPEN=""; draw(); } });
 { const q=$("#appQ"); if(q){ let t=0; q.addEventListener("input",()=>{ clearTimeout(t); t=setTimeout(draw,60); }); q.addEventListener("keydown",e=>{ if(e.key==="Escape"&&q.value){ q.value=""; draw(); } }); } }
 function draw(){
@@ -738,6 +926,8 @@ function draw(){
     if(pg&&pg.text) ver=esc(pg.text);
     let acts="";
     if(a.here){
+      // Android: a running app can still be opened (brought to the front), so Open comes first there
+      if(a.installed&&a.key!=="hub"&&a.running&&!a.service&&/Android/i.test(navigator.userAgent)) acts+='<button data-a="open" data-k="'+a.key+'">Open</button>';
       if(a.installed&&a.key!=="hub"&&a.running&&!a.service) acts+='<button class="stop" data-a="stop" data-k="'+a.key+'" title="Close it the normal way">Stop</button><button data-a="forceClose" data-k="'+a.key+'" title="End it right away, if it\'s stuck or won\'t close">Force close</button>';
       else if(a.installed&&a.key!=="hub") acts+=STARTING[a.key]?'<button data-a="open" data-k="'+a.key+'" class="starting" disabled aria-busy="true" title="Starting '+esc(a.name)+'…"><i class="spin"></i>Starting…</button>':'<button data-a="open" data-k="'+a.key+'">Open</button>';
       if(s.k==="upd") acts+='<button class="gold" data-a="install" data-k="'+a.key+'"'+(b?" disabled":"")+'>'+(b?"Updating…":"Update")+'</button><button data-a="whatsnew" data-k="'+a.key+'" title="What changed since your version, in plain words (Claude)">✨ What\'s new</button>';
@@ -755,6 +945,7 @@ function draw(){
     if(VIEW==="list"){      // the table: one aligned line per app; a click on the line opens everything else under it
       let qa="";
       if(a.here){
+        if(a.installed&&a.key!=="hub"&&a.running&&!a.service&&/Android/i.test(navigator.userAgent)) qa+='<button data-a="open" data-k="'+a.key+'">Open</button>';
         if(a.installed&&a.key!=="hub"&&a.running&&!a.service) qa+='<button class="stop" data-a="stop" data-k="'+a.key+'" title="Close it the normal way">Stop</button>';
         else if(a.installed&&a.key!=="hub") qa+=STARTING[a.key]?'<button data-a="open" data-k="'+a.key+'" class="starting" disabled aria-busy="true"><i class="spin"></i>Starting…</button>':'<button data-a="open" data-k="'+a.key+'">Open</button>';
         if(s.k==="upd") qa+='<button class="gold" data-a="install" data-k="'+a.key+'"'+(b?" disabled":"")+'>'+(b?"Updating…":"Update")+'</button>';
@@ -907,7 +1098,7 @@ async function checkAll(){
           d.addEventListener("click",ev=>{ const c=ev.target.closest("[data-c]"); if(!c) return; d.remove(); res(c.dataset.c==="all"); }); d.querySelector("[data-c=all]").focus(); });
       }
       if(go){
-        $("#chkT").textContent="Updating "+(n>1?n+" apps":ups[0].name)+"…"; $("#chkStop").hidden=false;
+        $("#chkT").textContent="Updating "+(n>1?n+" apps":ups[0].name)+"…"; $("#chkStop").hidden=false; $("#chkBg").hidden=false;
         await updateAll();
         const left=apps.filter(a=>state(a).k==="upd").length;
         $("#chkBar").hidden=true; $("#chkT").textContent=left?"Some updates didn't go through":"Everything is updated";
@@ -915,11 +1106,18 @@ async function checkAll(){
     } else $("#chkT").textContent=!$("#err").hidden||bad.length?"Couldn't check everything":"Everything is up to date";
     if(chkStopAsked) $("#chkT").textContent="Stopped: the rest was left as it is";
     // the closing line: the result, how long it took, and Try again on what didn't go through
-    $("#chkStop").hidden=true; $("#chkN").textContent="";
+    $("#chkStop").hidden=true; $("#chkBg").hidden=true; $("#chkN").textContent="";
     TL.leftOver(chkStopAsked?"not updated (stopped)":go?"not updated":"not updated: nothing was downloaded");
     const tSec=Math.max(1,Math.round((Date.now()-chkT0)/1000)), nOk=TL.count("ok"), nBad=TL.count("bad"), tried=go;
     const fin=()=>{ const b=TL.count("bad"); $("#chk").classList.toggle("cbad",b>0||chkStopAsked); if(!tried&&!b&&!chkStopAsked&&!go) return; TL.set("end",{st:b||chkStopAsked?"bad":"ok",title:tried?"Finished: "+TL.count("ok")+" updated"+(b?", "+b+" could not":"")+(chkStopAsked?", stopped before the rest":""):$("#chkT").textContent,sub:(tried?"Took "+(tSec>=60?Math.floor(tSec/60)+" min "+(tSec%60)+" s":tSec+" s")+". The result is also kept in Settings → General → Update log.":"")}); };
     Object.keys(TL.els).forEach(k=>{ if(k.indexOf("app:")===0&&TL.els[k].classList.contains("bad")) TL.set(k,{btn:["Try again",k.slice(4)]}); });
+    // what went wrong, one line per app with its error code, to copy or save (shared AGUP block)
+    try{ if(window.AGUP){ const items=[], tx=e=>e?((e.querySelector("small.s")||e.querySelector("small")||{}).textContent||""):"";
+      if(!$("#err").hidden) items.push({app:"aGoldenHub",step:"Checking the apps",msg:$("#err").textContent.trim()});
+      for(const a of apps) if(a.latestError) items.push({app:a.name,ver:a.installed?clean(a.version||""):"",step:"Checking for its update",msg:a.latestError});
+      Object.keys(TL.els).forEach(k=>{ const e=TL.els[k]; if(k.indexOf("app:")===0&&e.classList.contains("bad")){ const a=apps.find(x=>x.key===k.slice(4))||{name:k.slice(4)}; items.push({app:a.name,ver:a.installed?clean(a.version||""):"",step:"Updating"+(a.latest?" to "+clean(a.latest):""),msg:tx(e)}); } });
+      const old=$("#chk .agup-err"); if(old) old.remove(); if(items.length) $("#chk .in").appendChild(AGUP.box(items)); } }catch(e){}
+    if(CHKBG){ const bad=TL.count("bad")>0||!!$("#chk .agup-err"); chkFromBg(bad); if(!bad&&typeof toast==="function") toast($("#chkT").textContent||"Updates done."); }
     fin(); $("#chk").classList.add("done"); $("#chkBack").hidden=false;
     // it stays until "Back to the apps"; with "Close the update screen by itself" on, it closes after those seconds when everything went through
     await new Promise(z=>{ const back=$("#chkBack"), tl=$("#chkTl"); const auto=window.agUpdClose?window.agUpdClose():0; let t=nBad||chkStopAsked||!auto?0:setTimeout(end,auto*1000);
@@ -1215,7 +1413,7 @@ async function showUpdateLog(){
       if (!t || re.test(t) || /^v(?:ersion)?\s*\d+(?:\.\d+)+$/i.test(t)) continue;
       e.style.display = ""; e.removeAttribute("data-agver"); par = e.parentNode;
       if (par && par.hasAttribute && par.hasAttribute("data-agverp")) { par.style.display = ""; par.removeAttribute("data-agverp"); } }
-    if (ver) { d.querySelector(".agv").textContent = "v" + ver; d.querySelector(".agv").style.display = ""; }
+    if (ver) { var av = d.querySelector(".agv"); if (av.textContent !== "v" + ver) av.textContent = "v" + ver; if (av.style.display) av.style.display = ""; }   // only when it changed: a rewrite each time woke the Settings sections, which woke this again (endless redraw, flicker)
   }
   /* Light or dark: from the colour actually behind the bar (the page's, or the window's when the page has none), checked
      again whenever the theme changes. On a light page the text is dark and the gold darker, so every part stays readable
@@ -1246,6 +1444,7 @@ async function showUpdateLog(){
     d.innerHTML = '<img alt="" width="24" height="24" style="border-radius:6px;display:block"><span>' + m[1] + '<span class="agg" style="color:#e3b341">' + m[2] + '</span>' + m[3] + '</span>' +
       '<span class="agv" style="display:none;font-size:12px;font-weight:700;color:#e3b341;border:1px solid rgba(227,179,65,.45);border-radius:999px;padding:2px 8px"></span>' +
       '<span style="font-size:12px;font-weight:600;color:inherit;opacity:.7">' + PLAT + '</span>' +
+      '<span class="agdiv" aria-hidden="true" style="align-self:stretch;width:1px;min-height:22px;margin:0 8px 0 6px;background:rgba(128,128,128,.45);flex:none"></span>' +    // a line after the platform, so it isn't taken for a tab
       '<span class="agr" style="margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap"></span>';
     d.firstChild.src = ICON;
     tone(d);
@@ -2330,7 +2529,10 @@ async function showUpdateLog(){
   function go() {
     var st = document.createElement("style"); st.id = "ag-sections-css"; st.textContent = css; document.head.appendChild(st);
     run();
-    var t = 0; new MutationObserver(function () { if (busy || t) return; t = setTimeout(function () { t = 0; run(); }, 250); }).observe(document.body, { childList: true, subtree: true });
+    var t = 0; new MutationObserver(function (ms) { if (busy || t) return;
+      // changes only inside the name bar (top left) or the rolling aGoldenHub lines (bottom bar, Settings card) are not ours to redo
+      if (![].some.call(ms, function (m) { var n = m.target.nodeType === 1 ? m.target : m.target.parentNode; return !(n && n.closest && n.closest("#agname,#ag-hb,.agh-roll,.agh-box")); })) return;
+      t = setTimeout(function () { t = 0; run(); }, 250); }).observe(document.body, { childList: true, subtree: true });
     document.addEventListener("ag-setup-screen", function () { setTimeout(run, 0); });
     // a safety net for cards drawn while this block was busy: anything not dressed yet gets its turn
     var needs = function () { var r = root(); if (!r) return false;
@@ -2394,6 +2596,70 @@ details.card>summary::marker{content:""}
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
 })();
 </script>
+<style id="ag-updproblem-css">
+.agup-app{display:flex;align-items:center;gap:10px;margin:0 0 18px;font:800 20px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text,#f3ecdc)}
+.agup-app img{width:30px;height:30px;border-radius:7px;display:block}.agup-app .agup-gold{color:var(--gold,#e3b341);background:none;border:0;padding:0;margin:0;border-radius:0;font:inherit}
+.agup-app .v{font-size:12px;font-weight:700;color:var(--gold,#e3b341);border:1px solid rgba(227,179,65,.45);border-radius:999px;padding:2px 8px}
+.agup-err{margin-top:18px;border:1px solid var(--bad,#ff7b72);border-radius:12px;padding:14px 16px;background:rgba(255,123,114,.06)}
+.agup-err h3{margin:0 0 8px;font-size:15px;color:var(--bad,#ff7b72);letter-spacing:0;text-transform:none}
+.agup-err ul{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:8px;max-height:40vh;overflow:auto}
+.agup-err li{display:grid;grid-template-columns:118px minmax(0,1fr);gap:2px 10px;align-items:start}
+.agup-err code{font:700 11.5px/1.6 ui-monospace,Consolas,monospace;background:#000;border:1px solid var(--bad,#ff7b72);color:var(--bad,#ff7b72);border-radius:6px;padding:1px 7px;white-space:nowrap;user-select:all}
+.agup-err li b{font-size:14px}.agup-err li small{grid-column:2;color:var(--dim,var(--muted,#9aa1ad));font-size:12.5px;overflow-wrap:anywhere}
+.agup-err .agup-b{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.agup-err .agup-n{color:var(--dim,var(--muted,#9aa1ad));font-size:12px;flex:1 1 220px}
+</style>
+<script id="ag-updproblem">
+/* aGolden update screens: the app's name on top, and when something goes wrong, what went wrong with an error code per
+   app, to copy or save (user names, the PC name, e-mails, keys and IP addresses blanked first). Nothing is sent anywhere by this. */
+if (!window.AGUP) window.AGUP = (function () {
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&#38;", "<": "&#60;", ">": "&#62;", '"': "&#34;" }[c]; }); }
+  function code(m) { m = String(m || "").toLowerCase();
+    if (/rate.?limit|hourly limit|api rate|too many|\b429\b/.test(m)) return "AG-UPD-RATE";
+    if (/\b401\b|refused the key|unauthori|bad credentials|token/.test(m)) return "AG-UPD-KEY";
+    if (/\b403\b|forbidden/.test(m)) return "AG-UPD-403";
+    if (/\b404\b|not found|no release|no such/.test(m)) return "AG-UPD-404";
+    if (/enospc|no space|disk is full|not enough space/.test(m)) return "AG-UPD-DISK";
+    if (/eperm|eacces|ebusy|denied|in use|locked|being used|administrator/.test(m)) return "AG-UPD-LOCK";
+    if (/answered 5|\b5\d\d\b|server error|bad gateway|unavailable/.test(m)) return "AG-UPD-SRV";
+    if (/reach|network|timed? ?out|enotfound|econn|offline|fetch failed|internet|dns|socket|getaddrinfo/.test(m)) return "AG-UPD-NET";
+    if (/download|checksum|hash|corrupt|incomplete|size/.test(m)) return "AG-UPD-DL";
+    if (/install|rename|replace|unpack|extract|verify|signature/.test(m)) return "AG-UPD-INST";
+    if (/build|still being built|workflow/.test(m)) return "AG-UPD-BUILD";
+    return "AG-UPD-OTHER"; }
+  function clean(s) { var pc = String(window.agPcName || "");   // the PC's own name when the app knows it (set by the app), plus Windows' usual DESKTOP-/LAPTOP- names and \\NAME\ paths
+    s = String(s || "").replace(/\\\\[^\\\s"':]+/g, "\\\\<pc>").replace(/\b(DESKTOP|LAPTOP|WIN|PC)-[A-Z0-9]{4,15}\b/gi, "<pc>"); if (pc.length >= 3) s = s.split(pc).join("<pc>").replace(new RegExp(pc.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), "<pc>");
+    return String(s || "").replace(/([A-Za-z]:\\+(?:Users|Documents and Settings)\\+)[^\\/"':\r\n]+/gi, "$1<you>").replace(/(\/(?:home|Users)\/)[^\/"':\r\n]+/g, "$1<you>")
+    .replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, "<email>").replace(new RegExp("\\b(g" + "h[pousr]_|git" + "hub_pat_|s" + "k-ant-|AI" + "za)[A-Za-z0-9_-]{6,}", "g"), "<key>").replace(/\b(\d{1,3}\.){3}\d{1,3}\b/g, "<ip>").replace(/\b([0-9a-f]{1,4}:){4,7}[0-9a-f]{1,4}\b/gi, "<ip>"); }
+  function plat() { var u = navigator.userAgent, m; if ((m = /Windows NT ([\d.]+)/.exec(u))) return "Windows " + m[1]; if ((m = /Android ([\d.]+)/.exec(u))) return "Android " + m[1]; if (/Linux/.test(u)) return "Linux"; if (/Mac OS X/.test(u)) return "macOS"; return "?"; }
+  function app() { var s = document.querySelector("script[data-agname]"), nb = document.getElementById("agname"), img = nb && nb.querySelector("img"), v = nb && nb.querySelector(".agv");
+    return { name: (s && s.getAttribute("data-agname")) || (window.APPCFG && window.APPCFG.name) || document.title || "", icon: img ? img.src : "", ver: v ? v.textContent.trim() : "" }; }
+  function head() { var a = app(), d = document.createElement("div"), m = /^(a)(Golden)(.*)$/.exec(a.name) || ["", a.name, "", ""]; d.className = "agup-app";
+    d.innerHTML = (a.icon ? '<img alt="">' : "") + "<span>" + esc(m[1]) + '<span class="agup-gold">' + esc(m[2]) + "</span>" + esc(m[3]) + "</span>" + (a.ver ? '<span class="v">' + esc(a.ver) + "</span>" : "");
+    if (a.icon) d.querySelector("img").src = a.icon; return d; }
+  function text(items) { var a = app(), t = ["aGolden update problem report", "From: " + a.name + (a.ver ? " " + a.ver : "") + " · " + plat(), "When: " + (function (d) { var z = function (n) { return (n < 10 ? "0" : "") + n; }; return d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate()) + " " + z(d.getHours()) + ":" + z(d.getMinutes()); })(new Date())];
+    items.forEach(function (x) { t.push(""); t.push("[" + x.code + "] " + x.app + (x.ver ? " " + x.ver : "") + " · " + x.step); if (x.msg) t.push("  " + x.msg); });
+    t.push(""); t.push("Personal details were blanked: user names, the PC name, e-mails, keys and IP addresses show as <you>, <pc>, <email>, <key>, <ip>."); return clean(t.join("\n")); }
+  function box(items) {
+    items = (items || []).filter(Boolean).map(function (x) { return { app: x.app || "", ver: x.ver || "", step: x.step || "", msg: clean(x.msg || ""), code: x.code || code((x.msg || "") + " " + (x.step || "")) }; });
+    var d = document.createElement("div"); d.className = "agup-err"; d.setAttribute("role", "region"); d.setAttribute("aria-label", "What went wrong");
+    if (!items.length) return d;
+    d.innerHTML = "<h3>What went wrong</h3><ul>" + items.map(function (x) { return "<li><code>" + esc(x.code) + "</code><b>" + esc(x.app + (x.ver ? " " + x.ver : "") + " · " + x.step) + "</b>" + (x.msg ? "<small>" + esc(x.msg) + "</small>" : "") + "</li>"; }).join("") + "</ul>" +
+      '<div class="agup-b"><button type="button" class="small" data-p="copy">Copy the details</button>' + (window.showSaveFilePicker ? '<button type="button" class="ghost small" data-p="save">Save as a file…</button>' : "") + '<span class="agup-n">Send them to whoever helps you. Nothing is sent by the app itself.</span></div>';
+    var txt = text(items), say = function (b, t) { var o = b.textContent; b.textContent = t; setTimeout(function () { b.textContent = o; }, 1800); };
+    d.addEventListener("click", function (e) { var b = e.target.closest("button[data-p]"); if (!b) return;
+      if (b.getAttribute("data-p") === "copy") { var p = (window.native && window.native.copyText) ? Promise.resolve(window.native.copyText(txt)) : navigator.clipboard.writeText(txt); p.then(function () { say(b, "Copied"); }, function () { say(b, "Couldn't copy"); }); }
+      else window.showSaveFilePicker({ suggestedName: "aGolden update problem " + (function (d) { var z = function (n) { return (n < 10 ? "0" : "") + n; }; return d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate()); })(new Date()) + ".txt", types: [{ description: "Text", accept: { "text/plain": [".txt"] } }] }).then(function (h) { return h.createWritable().then(function (w) { return w.write(txt).then(function () { return w.close(); }); }); }).then(function () { say(b, "Saved"); }, function (er) { if (!er || er.name !== "AbortError") say(b, "Couldn't save"); }); });
+    try { var L = window["al" + "og"]; if (typeof L === "function") L("update problem: " + txt.split("\n").slice(3).join(" | "), true); } catch (e) {}   // the app's own log, when it has one
+    return d; }
+  return { code: code, clean: clean, head: head, box: box, app: app };
+})();
+</script>
+<script id="ag-div-center">/* the line after the platform name sits halfway between that name and the first tab, in every app and at any text size (owner 19:37) */
+(function(){function f(){for(const d of document.querySelectorAll(".agdiv")){const r=d.getBoundingClientRect();if(!r.height)continue;const k=(d.offsetHeight&&r.height/d.offsetHeight)||1,cur=parseFloat(d.dataset.sh||"0")*k,base=r.left-cur,y=r.top+r.height/2;
+let p=d.previousElementSibling;while(p&&!p.getBoundingClientRect().width)p=p.previousElementSibling;if(!p)continue;const pr=p.getBoundingClientRect().right;let nl=Infinity;
+for(const b of document.querySelectorAll("button,a,[role=tab],.tab,.tabs>*,nav>*")){if(d.contains(b)||b.contains(d))continue;const q=b.getBoundingClientRect();if(!q.width||q.top>y||q.bottom<y||q.left<base+1)continue;if(q.left<nl)nl=q.left;}
+if(!isFinite(nl)||nl-base>200){for(let x=base+r.width+2;x<base+200;x+=2){const e=document.elementFromPoint(x,y);if(!e||e===document.body||e===document.documentElement||e.contains(d))continue;const q=e.getBoundingClientRect();if(q.left>base+1){nl=q.left;break;}}}if(!isFinite(nl)||nl-base>200)continue;const sh=Math.max(-60,Math.min(60,((nl-(base+r.width))-(base-pr))/2))/k,v=String(Math.round(sh*10)/10);if(d.dataset.sh!==v){d.dataset.sh=v;d.style.transform="translateX("+v+"px)";}}}
+addEventListener("resize",f);addEventListener("load",f);setTimeout(f,300);setInterval(f,2000);})();</script>
 <!-- "Show AI features" (public copies only; added by the public maker, never in your own copies). Settings gets one switch
      at the top of its AI / Claude group, off at first. While it is off: the rest of that group, every ✨ / Claude button
      and line in the app are out of sight, every AI setting in that group is turned off, and nothing can reach an AI

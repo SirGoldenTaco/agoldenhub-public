@@ -58,7 +58,7 @@ jobs:
       - name: Build aGoldenHub.exe
         working-directory: desktop
         run: |
-          rm -rf web && mkdir web && cp ../ui/index.html web/index.html
+          rm -rf web && mkdir web && cp ../ui/index.html web/index.html && if [ -d ../ui/lang ]; then cp -r ../ui/lang web/lang; fi
           npm pkg set version="${{ env.APP_VERSION }}.0"
           npm install --no-audit --no-fund
           if [ -f helper/AgHelper.cs ]; then node helper/build.js; fi      # the helper program, built here from its source with the C# compiler that comes with Windows
@@ -159,7 +159,7 @@ jobs:
       - name: Build aGoldenHub.AppImage
         working-directory: desktop
         run: |
-          rm -rf web && mkdir web && cp ../ui/index.html web/index.html
+          rm -rf web && mkdir web && cp ../ui/index.html web/index.html && if [ -d ../ui/lang ]; then cp -r ../ui/lang web/lang; fi
           npm pkg set version="${{ env.APP_VERSION }}.0"
           npm install --no-audit --no-fund
           npm run dist:linux
