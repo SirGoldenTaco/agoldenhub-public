@@ -300,5 +300,20 @@
  "Being updated": "正在更新",
  "Waiting": "等待中",
  "waiting": "等待中",
- "✗ failed": "✗ 失敗"
+ "✗ failed": "✗ 失敗",
+ "A small black command window titled \"Resetting {1}…\" will open for a few seconds after the app closes. It's Windows' own command prompt, started by the app: it waits for the app to close, deletes the Settings folder (the app can't delete it while it's using it), opens the app again, and closes by itself.": "應用程式關閉後，一個標題為\"正在重置 {1}…\"的黑色小命令視窗會開啟幾秒鐘。這是由應用程式啟動的 Windows 內建命令提示字元：它會等待應用程式關閉，刪除 Settings 資料夾（應用程式在使用時無法刪除它），重新開啟應用程式，然後自行關閉。",
+ "A small black command window titled \"Removing {1}…\" will open for a few seconds after the app closes. It's Windows' own command prompt, started by the app: it waits for the app to close, deletes the folders listed above (the app can't delete them while it's running), says it's done, and closes by itself.": "應用程式關閉後，一個標題為\"正在移除 {1}…\"的黑色小命令視窗會開啟幾秒鐘。這是由應用程式啟動的 Windows 內建命令提示字元：它會等待應用程式關閉，刪除上方列出的資料夾（應用程式在執行時無法刪除它們），提示已完成，然後自行關閉。",
+ "its settings": "其設定",
+ "its helpers": "其輔助程式",
+ "{1} closes, and these are deleted:": "{1} 會關閉，以下內容將被刪除：",
+ "These stay:": "以下內容會保留：",
+ "{1} saved files, {2}; tick the box below to delete them too": "{1} 個已儲存的檔案，{2}；勾選下方的方塊即可一併刪除",
+ "A folder you picked yourself for its files.": "你自己為其檔案選擇的資料夾。",
+ "Its .exe is in the app's folder, so it goes too.": "其 .exe 位於應用程式資料夾中，因此也會被刪除。",
+ "The app itself stays where you put it; you can delete it yourself afterwards:": "應用程式本身會留在你放置的位置；之後你可以自行刪除：",
+ "Also delete my saved files ({1} files, {2})": "同時刪除我儲存的檔案（{1} 個檔案，{2}）",
+ "{1} is uninstalled.": "{1} 已解除安裝。",
+ "Your saved files stay in {1}": "你儲存的檔案會保留在 {1}",
+ "Its .exe is still here, delete it when you like: {1}": "其 .exe 仍在這裡，可隨時刪除：{1}",
+ "Backup's copies; delete them yourself if you want them gone": "備份的副本；如不需要，請自行刪除"
 }

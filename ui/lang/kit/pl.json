@@ -300,5 +300,20 @@
  "Being updated": "W trakcie aktualizacji",
  "Waiting": "Oczekujące",
  "waiting": "czeka",
- "✗ failed": "✗ nieudane"
+ "✗ failed": "✗ nieudane",
+ "A small black command window titled \"Resetting {1}…\" will open for a few seconds after the app closes. It's Windows' own command prompt, started by the app: it waits for the app to close, deletes the Settings folder (the app can't delete it while it's using it), opens the app again, and closes by itself.": "Po zamknięciu aplikacji na kilka sekund otworzy się małe czarne okno wiersza poleceń o tytule \"Resetowanie {1}…\". To wiersz poleceń samego Windowsa, uruchomiony przez aplikację: czeka, aż aplikacja się zamknie, usuwa folder Settings (aplikacja nie może go usunąć, gdy go używa), ponownie otwiera aplikację i sam się zamyka.",
+ "A small black command window titled \"Removing {1}…\" will open for a few seconds after the app closes. It's Windows' own command prompt, started by the app: it waits for the app to close, deletes the folders listed above (the app can't delete them while it's running), says it's done, and closes by itself.": "Po zamknięciu aplikacji na kilka sekund otworzy się małe czarne okno wiersza poleceń o tytule \"Usuwanie {1}…\". To wiersz poleceń samego Windowsa, uruchomiony przez aplikację: czeka, aż aplikacja się zamknie, usuwa foldery wymienione powyżej (aplikacja nie może ich usunąć, gdy działa), informuje o zakończeniu i sam się zamyka.",
+ "its settings": "jej ustawienia",
+ "its helpers": "jej programy pomocnicze",
+ "{1} closes, and these are deleted:": "Aplikacja {1} zamyka się i usuwane są:",
+ "These stay:": "Zostają:",
+ "{1} saved files, {2}; tick the box below to delete them too": "Zapisane pliki: {1}, {2}; zaznacz pole poniżej, aby je też usunąć",
+ "A folder you picked yourself for its files.": "Folder wybrany przez Ciebie na jej pliki.",
+ "Its .exe is in the app's folder, so it goes too.": "Jej plik .exe jest w folderze aplikacji, więc też zostanie usunięty.",
+ "The app itself stays where you put it; you can delete it yourself afterwards:": "Sama aplikacja zostaje tam, gdzie ją umieszczono; możesz ją później usunąć samodzielnie:",
+ "Also delete my saved files ({1} files, {2})": "Usuń też moje zapisane pliki (plików: {1}, {2})",
+ "{1} is uninstalled.": "{1} zostało odinstalowane.",
+ "Your saved files stay in {1}": "Twoje zapisane pliki zostają w {1}",
+ "Its .exe is still here, delete it when you like: {1}": "Jej plik .exe nadal tu jest, usuń go, kiedy chcesz: {1}",
+ "Backup's copies; delete them yourself if you want them gone": "Kopie funkcji Kopia zapasowa; usuń je samodzielnie, jeśli ich nie potrzebujesz"
 }

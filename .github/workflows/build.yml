@@ -19,6 +19,8 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0       # the whole history, for the release's list of changed files
       - name: Version 2.x (build number minus 13)
         run: echo "APP_VERSION=2.$(( ${{ github.run_number }} - 13 ))" >> "$GITHUB_ENV"
 
@@ -93,7 +95,7 @@ jobs:
             if [ -n "$PREV" ]; then
               echo "**Files changed since ${PREV#v} (from the code itself):**"
               echo '```'
-              gh api "repos/$R/compare/$PREV...${{ github.sha }}" --jq '.files[] | "\(.filename) | +\(.additions) -\(.deletions)"' || echo "(couldn't list them)"
+              if git diff --numstat "$PREV" "${{ github.sha }}" > numstat.txt 2>/dev/null; then awk -F'\t' '{ if ($1 == "-") print $3 " | binary file"; else print $3 " | +" $1 " -" $2 }' numstat.txt; else echo "(couldn't list them)"; fi
               echo '```'
               echo "Line by line: ${{ github.server_url }}/$R/compare/$PREV...$NEW"
               echo

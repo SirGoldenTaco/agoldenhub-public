@@ -300,5 +300,20 @@
  "Being updated": "En cours de mise à jour",
  "Waiting": "En attente",
  "waiting": "en attente",
- "✗ failed": "✗ échec"
+ "✗ failed": "✗ échec",
+ "A small black command window titled \"Resetting {1}…\" will open for a few seconds after the app closes. It's Windows' own command prompt, started by the app: it waits for the app to close, deletes the Settings folder (the app can't delete it while it's using it), opens the app again, and closes by itself.": "Une petite fenêtre de commande noire intitulée \"Réinitialisation de {1}…\" s'ouvre quelques secondes après la fermeture de l'app. C'est l'invite de commandes de Windows, lancée par l'app : elle attend que l'app se ferme, supprime le dossier Settings (l'app ne peut pas le supprimer tant qu'elle l'utilise), rouvre l'app et se ferme toute seule.",
+ "A small black command window titled \"Removing {1}…\" will open for a few seconds after the app closes. It's Windows' own command prompt, started by the app: it waits for the app to close, deletes the folders listed above (the app can't delete them while it's running), says it's done, and closes by itself.": "Une petite fenêtre de commande noire intitulée \"Suppression de {1}…\" s'ouvre quelques secondes après la fermeture de l'app. C'est l'invite de commandes de Windows, lancée par l'app : elle attend que l'app se ferme, supprime les dossiers listés ci-dessus (l'app ne peut pas les supprimer tant qu'elle tourne), indique que c'est terminé et se ferme toute seule.",
+ "its settings": "ses réglages",
+ "its helpers": "ses programmes auxiliaires",
+ "{1} closes, and these are deleted:": "{1} se ferme, et ceci est supprimé :",
+ "These stay:": "Ceci reste :",
+ "{1} saved files, {2}; tick the box below to delete them too": "{1} fichiers enregistrés, {2} ; cochez la case ci-dessous pour les supprimer aussi",
+ "A folder you picked yourself for its files.": "Un dossier que vous avez choisi vous-même pour ses fichiers.",
+ "Its .exe is in the app's folder, so it goes too.": "Son .exe est dans le dossier de l'app, il est donc supprimé aussi.",
+ "The app itself stays where you put it; you can delete it yourself afterwards:": "L'app elle-même reste là où vous l'avez mise ; vous pourrez la supprimer vous-même ensuite :",
+ "Also delete my saved files ({1} files, {2})": "Supprimer aussi mes fichiers enregistrés ({1} fichiers, {2})",
+ "{1} is uninstalled.": "{1} est désinstallé.",
+ "Your saved files stay in {1}": "Vos fichiers enregistrés restent dans {1}",
+ "Its .exe is still here, delete it when you like: {1}": "Son .exe est toujours là, supprimez-le quand vous voulez : {1}",
+ "Backup's copies; delete them yourself if you want them gone": "Copies faites par Sauvegarde ; supprimez-les vous-même si vous n'en voulez plus"
 }

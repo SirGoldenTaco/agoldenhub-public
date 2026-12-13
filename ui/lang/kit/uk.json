@@ -300,5 +300,20 @@
  "Being updated": "Оновлюються",
  "Waiting": "Очікують",
  "waiting": "очікує",
- "✗ failed": "✗ помилка"
+ "✗ failed": "✗ помилка",
+ "A small black command window titled \"Resetting {1}…\" will open for a few seconds after the app closes. It's Windows' own command prompt, started by the app: it waits for the app to close, deletes the Settings folder (the app can't delete it while it's using it), opens the app again, and closes by itself.": "Після закриття додатка на кілька секунд відкриється маленьке чорне вікно командного рядка із заголовком \"Скидання {1}…\". Це командний рядок самої Windows, запущений додатком: він чекає, поки додаток закриється, видаляє папку Settings (додаток не може видалити її, поки використовує), знову відкриває додаток і закривається сам.",
+ "A small black command window titled \"Removing {1}…\" will open for a few seconds after the app closes. It's Windows' own command prompt, started by the app: it waits for the app to close, deletes the folders listed above (the app can't delete them while it's running), says it's done, and closes by itself.": "Після закриття додатка на кілька секунд відкриється маленьке чорне вікно командного рядка із заголовком \"Видалення {1}…\". Це командний рядок самої Windows, запущений додатком: він чекає, поки додаток закриється, видаляє перелічені вище папки (додаток не може видалити їх, поки працює), повідомляє про завершення і закривається сам.",
+ "its settings": "його налаштування",
+ "its helpers": "його допоміжні програми",
+ "{1} closes, and these are deleted:": "{1} закривається, і видаляється таке:",
+ "These stay:": "Залишається:",
+ "{1} saved files, {2}; tick the box below to delete them too": "Збережені файли: {1}, {2}; позначте поле нижче, щоб видалити і їх",
+ "A folder you picked yourself for its files.": "Папка, яку ви самі вибрали для його файлів.",
+ "Its .exe is in the app's folder, so it goes too.": "Його .exe лежить у папці додатка, тому теж видаляється.",
+ "The app itself stays where you put it; you can delete it yourself afterwards:": "Сам додаток залишається там, куди ви його поклали; потім можете видалити його самі:",
+ "Also delete my saved files ({1} files, {2})": "Також видалити мої збережені файли (файлів: {1}, {2})",
+ "{1} is uninstalled.": "{1} видалено.",
+ "Your saved files stay in {1}": "Ваші збережені файли залишаються в {1}",
+ "Its .exe is still here, delete it when you like: {1}": "Його .exe досі тут, видаліть його, коли захочете: {1}",
+ "Backup's copies; delete them yourself if you want them gone": "Копії функції Резервне копіювання; видаліть їх самі, якщо вони більше не потрібні"
 }
