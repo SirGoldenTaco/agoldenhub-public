@@ -1,4 +1,4 @@
-<!-- source-sha256: 66eae1098439c5fa3e4eb4fae24c1d3c72f6d059d5704e0c77a5b0fd94239985 -->
+<!-- source-sha256: c6639bd1fed3334726553f7f1bc035daccb0f00bff683d349afbfc9ed78928ca -->
 > 本頁面為機器翻譯，可能有錯誤。以英文頁面為準：[README.md](README.md)
 
 # aGoldenHub
@@ -26,24 +26,24 @@
 ## 預覽
 
 <table>
-<tr><td align="center" valign="top"><a href="docs/screenshots/hub-apps-dark.png"><img src="docs/screenshots/hub-apps-dark.png" width="420" alt="您的應用程式"></a><br><b>您的應用程式</b></td><td align="center" valign="top"><a href="docs/screenshots/hub-apps-light.png"><img src="docs/screenshots/hub-apps-light.png" width="420" alt="淺色主題"></a><br><b>淺色主題</b></td></tr>
+<tr><td align="center" valign="top"><a href="docs/screenshots/hub-apps-dark.png"><img src="docs/screenshots/hub-apps-dark.png" width="420" alt="您的應用程式（右側開啟了一個）"></a><br><b>您的應用程式（右側開啟了一個）</b></td><td align="center" valign="top"><a href="docs/screenshots/hub-apps-light.png"><img src="docs/screenshots/hub-apps-light.png" width="420" alt="淺色主題"></a><br><b>淺色主題</b></td></tr>
 <tr><td align="center" valign="top"><a href="docs/screenshots/hub-settings-dark.png"><img src="docs/screenshots/hub-settings-dark.png" width="420" alt="設定"></a><br><b>設定</b></td><td align="center" valign="top"><a href="docs/screenshots/hub-phone-amoled.png"><img src="docs/screenshots/hub-phone-amoled.png" width="220" alt="在 Android (AMOLED) 上"></a><br><b>在 Android (AMOLED) 上</b></td></tr>
-<tr><td align="center" valign="top"><a href="docs/screenshots/hub-tiles-dark.png"><img src="docs/screenshots/hub-tiles-dark.png" width="420" alt="磁貼視圖 (金色和灰色管理員標記)"></a><br><b>磁貼視圖 (金色和灰色管理員標記)</b></td></tr>
+<tr><td align="center" valign="top" colspan="2"><a href="docs/screenshots/hub-update-dark.png"><img src="docs/screenshots/hub-update-dark.png" width="420" alt="Check for updates"></a><br><b>檢查更新</b></td></tr>
 </table>
 
-<sub>這些螢幕截圖是使用此程式碼製作的應用程式本身介面（其名稱旁邊的小 *Web* / *Android* 標籤是截圖時所處的預覽模式）。 螢幕截圖中顯示的應用程式、版本和路徑都是虛構的 (`C:\Users\You\…`)。</sub>
+<sub>這些螢幕截圖就是應用程式本身，由此程式碼製作，並以一份虛構的應用程式清單啟動（哪些已安裝、它們的版本、最新消息）：其中沒有任何內容來自真實的電腦，路徑顯示為 `C:\Users\You\…`。手機圖片是同一頁面在手機尺寸下的 Android 外觀。</sub>
 
 ## 初次啟動
 
-您第一次開啟 (以及更新後的一次)，一個簡短的 **開始設定** 會逐一瀏覽每個設定。除非您更改，否則不會有任何變更；**略過開始設定** 會保持一切不變，而「設定」→「開始設定」→ **重新執行開始設定** 會再次顯示它。**退出前詢問** (設定，關閉) 會先詢問關閉和退出。
+您第一次開啟 (以及更新後的一次)，一個簡短的 **開始設定** 會每次幾個地瀏覽每個設定。除非您更改，否則不會有任何變更；**略過開始設定** 會保持一切不變，而「設定」→「開始設定」→ **重新執行開始設定** 會再次顯示它。**退出前詢問** (設定，關閉) 會先詢問關閉和退出。
 
 ## 它的作用
 
 - **所有 aGolden 應用程式都在此列表：** [aGoldenTimer](https://github.com/SirGoldenTaco/agoldentimer-public)、[aGoldenSpecs](https://github.com/SirGoldenTaco/agoldenspecs-public)、[aGoldenNoise](https://github.com/SirGoldenTaco/agoldennoise-public) 和 [aGoldenMeme](https://github.com/SirGoldenTaco/agoldenmeme-public)，以及 [aGoldenDiagnose](https://github.com/SirGoldenTaco/agoldendiagnose-app)、[aGoldenFinder](https://github.com/SirGoldenTaco/agoldenfinder-public)、[aGoldenReaction](https://github.com/SirGoldenTaco/agoldenreaction-public)、[aGoldenEditor](https://github.com/SirGoldenTaco/agoldeneditor-public)、[aGoldenConverter](https://github.com/SirGoldenTaco/agoldenconverter-public)、[aGoldenGIF](https://github.com/SirGoldenTaco/agoldengif-public)、[aGoldenCapture](https://github.com/SirGoldenTaco/agoldencapture-public) 和 [aGoldenStorage](https://github.com/SirGoldenTaco/agoldenstorage-public)，適用於 Windows 和 Linux，顯示您擁有的版本和最新版本。
 - **一鍵操作：** 安裝、開啟、更新、解除安裝，以及連結至每個應用程式的 GitHub 頁面。在 Windows 和 Linux 上，**開啟資料夾**和**檔案**會在已安裝應用程式的卡片上開啟其安裝資料夾和檔案資料夾。
-- **搜尋和檢視：** 搜尋框（名稱和描述；**Esc** 清除），以及四種檢視模式：**卡片**、**網格**、**列表**和**磁貼**（也在設定 → 顯示中；保存在此裝置上）。在 **磁貼** 檢視中，點擊會以彈出視窗開啟應用程式的詳細資訊（**✕**、**Esc** 或點擊外部可關閉）。
+- **以磁貼顯示您的應用程式：** 搜尋框（名稱和描述；**Esc** 清除）和篩選：**所有應用程式**、**更新**、**執行中**、**已安裝**、**未安裝**。綠點表示應用程式正在執行，**↑** 表示應用程式有更新。點擊磁貼會顯示該應用程式的詳細資訊和按鈕（在電腦上顯示在右側；**✕** 或 **Esc** 可關閉）；按兩下會開啟已安裝的應用程式。
 - **首次啟動：** 在 aGoldenHub 向 GitHub 請求一次之前，會顯示一行文字 *請檢查更新以查看您可以安裝的內容*（Android：*向下滑動…*）。不會自行要求任何操作。
-- **頂部的磁貼**（點擊開啟已安裝的應用程式）：首先顯示目前執行的應用程式（金色輪廓），然後是最近使用的應用程式，最後是其餘應用程式；您開啟的應用程式會立即移至正在執行的應用程式之後。“最近使用”僅指此電腦已顯示的內容：每個應用程式上次儲存其視窗位置的日期（其自身的 `window.json` / `tray.json`，僅供讀取）、自 aGoldenHub 啟動以來開啟的應用程式（保存在記憶體中，未儲存），以及僅在開啟 *根據使用頻率排序我的應用程式* 時，之前從這裡開啟的應用程式和最後在前台的視窗。
+- **磁貼的順序：** 首先是 aGoldenHub，然後是目前正在執行的應用程式，然後是您其他已安裝的應用程式（最後使用的排在前面），然後是未安裝的應用程式，最後是無法在此裝置上安裝的應用程式。“最後使用”僅指此電腦已顯示的內容：每個應用程式上次儲存其視窗位置的日期（其自身的 `window.json` / `tray.json`，僅供讀取）、自 aGoldenHub 啟動以來開啟的應用程式（保存在記憶體中，未儲存），以及僅在開啟 *根據使用頻率排序我的應用程式* 時，之前從這裡開啟的應用程式和最後在前台的視窗。
 - **開啟應用程式：** 其磁貼或按鈕會閃爍金色，並顯示 **aGoldenX 正在開啟！**，直到它運行（如果應用程式已經運行，則會移至前台並顯示 **aGoldenX 已開啟**）。如果 15 秒後未運行，或在 Windows 的管理員提示中選擇“否”：它會顯示相應訊息（*未啟動*、*在 Windows 提示中取消*）。只有此電腦會詢問哪些程式可以運行；不會將任何內容發送到線上。
 - **檢查更新：** 一次檢查所有應用程式（Windows：頂部的按鈕；Android：向下滑動），並顯示找到的內容，以及 **全部更新** 和 **稍後**。除非您按下 **全部更新** 或應用程式自身的 **更新**，否則不會下載任何內容，除非您開啟 *按下檢查更新時立即安裝*（設定 → 更新，關閉）。
 - **更新畫面：** 在應用程式更新時，時間軸會顯示檢查的內容以及每個應用程式的下載和安裝過程，包括 **在此停止**、**重試**（針對未更新的應用程式），以及 **返回應用程式**。 *自動關閉更新畫面*（設定 → 更新，關閉）會在您設定的秒數後關閉它，僅在一切順利完成時。
@@ -55,8 +55,11 @@
 - **[aGoldenDiagnose](https://github.com/SirGoldenTaco/agoldendiagnose-app)** 在 Windows 上是一個 .exe 檔案，就像其他應用程式一樣。
 - **在 Linux 上：** 應用程式會安裝到 `~/Applications`（您自己的資料夾，無需管理員權限）。 可選（關閉）：*將應用程式新增到應用程式選單*（每個應用程式在 `~/.local/share/applications` 中有一個小 `.desktop` 檔案）。
 - **更新通知（可選）：** 關閉，直到您開啟 *通知我有關更新*；每天檢查幾次，在 Windows 上來自系統匣。
-- **✨ 有什麼新功能（可選）：** 使用您自己的 Claude API 金鑰：以通俗易懂的方式說明更新的內容。
-- **AI 保持隱藏，直到您需要它。** 設定 → **顯示 AI 功能** 預設關閉：直到您開啟它，應用程式中的任何地方都不會顯示有關 AI 的資訊，每個 AI 設定都關閉，並且任何內容都不會發送到 AI。
+- **網際網路預設關閉。** 第一次開啟 Hub 時，設定 → AI/網際網路 → **網際網路** 是關閉的：它會顯示此裝置上已安裝的內容，而檢查、安裝和更新會顯示 *此應用程式中的網際網路已關閉*，直到您開啟它。再次關閉它時，會先列出它將停止的所有內容。不受它影響的：*通知我有關更新*（設定 → 一般，獨立的開關，關閉）。
+- **✨ 有什麼新功能（可選）：** 由您選擇的 AI 以通俗易懂的方式說明更新的內容。
+- **AI 預設為關閉。** 設定 → AI/網際網路 → **由誰回答 ✨** 預設為 **關閉**：所有 ✨ 按鈕都不會顯示，並且任何內容都不會發送到 AI。選項：**Claude**（您自己的 Claude API 金鑰）、**OpenRouter**（您自己的 OpenRouter 金鑰；免費或付費模型）、**其他服務**（您輸入的任何 OpenAI 相容位址和金鑰）以及 **在此電腦上 (Ollama)**（此電腦上的模型：不會有任何內容離開它）。網際網路關閉時，只有 Ollama 可以回答。
+- **備份（可選，關閉，Windows 和 Linux）：** 設定旁邊的儲存圖示。Hub 設定的副本（其設定檔和頁面自身的設定；您的金鑰只包含在以密碼鎖定的副本中）會存放到您選擇的位置：**資料夾**（OneDrive、Google Drive 或 Dropbox 資料夾也可以）、**USB 隨身碟**（插入時複製）或 **WebDAV / Nextcloud**（您輸入的位址；僅在網際網路開啟時）。**每次變更**、**每天一次** 或 **僅在我按下時**；每個位置保留最近 10 個副本，而每個副本也會保存在 `C:\Users\<you>\aGolden\aGoldenHub\Backups` 中。**以密碼鎖定**：副本會被加密（AES-256-GCM，金鑰由 scrypt 從您的密碼產生）；密碼無法找回。**比較** 會顯示副本將變更的內容，**還原** 會將其還原（會先為目前的狀態製作一個副本）。每個副本以虛構的標籤（例如 *PC 4F2A*）命名裝置，絕不使用您電腦的名稱。
+- **觸控螢幕：** 向左或向右滑動可切換分頁。
 - **根據使用頻率排序我的應用程式（可選，關閉）：** 記錄 aGoldenHub 運行時哪個應用程式在前台，以及您從這裡開啟哪些應用程式，僅限此電腦，以便首先顯示您最常用的應用程式（參見 *它觸及的內容*）。 **關閉：不會記錄任何內容**，並且之前記錄的內容會被遺忘；列表將保持字母順序，並且頂部的磁貼將如上所述工作。
 - **以管理員身分運行（可選，Windows，關閉，每個應用程式）：** 僅針對那些從中受益的應用程式；其餘應用程式會顯示 **以管理員身分運行沒有好處！**。首先開啟它會開啟 aGoldenHub 自身的彈出視窗：**以管理員身分，<app> 也可以：** 顯示該應用程式的列表，然後說明其含義（完全存取電腦，Windows 會詢問每次）。只有 **開啟它** 才會開啟它（**取消**、**✕** 和 **Esc** 會使其保持關閉）。然後 aGoldenHub 會使用 Windows 的 *以管理員身分運行* 提示開啟該應用程式，每次；**否** 會使其關閉。僅當從 aGoldenHub 開啟時。解除安裝應用程式會清除它，並且新的安裝會從不啟用它開始。僅針對真正需要它的應用程式開啟它。在磁貼檢視中，設定為以管理員身分開啟的應用程式會顯示一個金色的 **管理員** 標記；已安裝但未設定為以管理員身分開啟的應用程式會顯示相同的灰色標記。
 
@@ -71,7 +74,7 @@
 - **乾淨卸載：** 移除應用程式的 .exe、其 `Settings` 和輔助程式 (`bin`)、其開始選單和桌面捷徑以及其「開機時啟動」項目。除非您勾選 *同時刪除我的已儲存檔案 (N 個檔案，X MB)* (預設未勾選，僅在有已儲存檔案時顯示)，否則其儲存的 **檔案** 會保留；其儲存在您選擇的資料夾中的檔案始終會保留。⚠️ 卸載無法撤銷：它會刪除應用程式在設定中保留的內容，例如 [aGoldenMeme](https://github.com/SirGoldenTaco/agoldenmeme-public) 的草稿和我的迷因、[aGoldenTimer](https://github.com/SirGoldenTaco/agoldentimer-public) 的計時器和鬧鐘，或 [aGoldenStorage](https://github.com/SirGoldenTaco/agoldenstorage-public) 的已儲存掃描。
 - **您的外觀：** 淺色、深色和 AMOLED 主題、文字大小；最小化/關閉到系統匣和 *開機時啟動* (Linux：*登入時啟動*)，全部關閉。在 Linux 上，系統匣圖示需要 AppIndicator 支援 (在 GNOME 上，需要一個擴充功能)。
 
-**一切都從關閉狀態開始。** 您第一次開啟設定中的每個開關都是關閉的，並且應用程式在您按下任何按鈕之前不會上線。主題會遵循您裝置的淺色/深色設定，直到您選擇一個為止。
+**一切都從關閉狀態開始。** 您第一次開啟設定中的每個開關都是關閉的（網際網路也是，AI 為關閉），並且應用程式在您開啟網際網路並按下任何按鈕之前不會上線。主題會遵循您裝置的淺色/深色設定，直到您選擇一個為止。
 
 ## 下載並執行
 
@@ -95,7 +98,7 @@
 ## 儲存位置
 
 - **Windows:** 應用程式儲存的所有內容都位於您 Windows 帳戶中的一個資料夾內，`C:\Users\<you>\aGolden\aGoldenHub`：
-  `Settings`（其清單、設定、更新日誌、GitHub 對每個應用程式的回覆（最新版本、下載連結）、達到 GitHub 每小時限制的時間、您設定為 *以系統管理員身分執行* 的應用程式、您的安裝資料夾和桌面捷徑選擇、如果您新增了 Claude 金鑰，以及僅在啟用使用量排序時的使用量資料），以及如果應用程式需要輔助程式，`bin`（每次啟動前都會與其
+  `Settings`（其清單、設定、更新日誌、GitHub 對每個應用程式的回覆（最新版本、下載連結）、達到 GitHub 每小時限制的時間、您設定為 *以系統管理員身分執行* 的應用程式、您的安裝資料夾和桌面捷徑選擇、如果您新增了金鑰，以及僅在啟用使用量排序時的使用量資料），`Backups`（僅在您使用備份時），以及如果應用程式需要輔助程式，`bin`（每次啟動前都會與其
   SHA-256 進行比對；不會從臨時資料夾執行任何程式）。只有您的帳戶可以開啟它，因此共享電腦上的每個帳戶都有自己的資料夾。
 - **Linux:** 與 Windows 相同，位於 `~/aGolden/aGoldenHub`。
 - **Android:** 設定和金鑰保留在應用程式內部。
@@ -103,7 +106,7 @@
   自行移動。
 - **從舊版本升級：** 其設定會從 `%APPDATA%\aGoldenHub`（Linux `~/.config/aGoldenHub`）一次性移動到這裡；
   只有在確認複製後才會移除舊資料夾。舊版本使用的仍然包含檔案的檔案資料夾會繼續使用（不會自行移動任何檔案）。
-- **金鑰（您的 Claude API 金鑰）會加密儲存：** 在 Windows 上使用 Windows 對您帳戶的保護（DPAPI），在 Linux 上使用
+- **金鑰和密碼（您的 AI 金鑰，以及 WebDAV 和備份密碼）會加密儲存：** 在 Windows 上使用 Windows 對您帳戶的保護（DPAPI），在 Linux 上使用
   系統金鑰環（沒有金鑰環：僅在應用程式執行期間，因此下次您需要重新輸入它），在 Android 上使用 Android 金鑰庫。
   舊版本以明文儲存的金鑰會在第一次讀取時加密。
 
@@ -113,7 +116,7 @@
 | | |
 |---|---|
 | **讀取** | 只有在啟用 *依使用頻率排序我的應用程式* 時：程式名稱在前方，每 30 秒一次（僅計算 aGolden 應用程式的時間）。正在執行的程式列表（顯示哪些 aGolden 應用程式已開啟）。桌面、下載和文件資料夾，深度僅為一層，僅尋找 aGolden 應用程式的 `.exe` 名稱。這些 `.exe` 檔案中標記的版本號碼。每個 aGolden 應用程式自己的 `window.json` / `tray.json` 的日期（僅日期），用於排列磚塊的順序。 |
-| **寫入** | 在另一個 aGolden 應用程式自己的 `Settings` 資料夾中建立一個小筆記檔案，僅在您對該應用程式採取行動時：`quit.txt`（要求其關閉，用於更新、解除安裝、停止或強制關閉）或 `raise.txt`（要求已開啟的應用程式移到前景）。該應用程式在讀取筆記時會刪除它；Hub 會刪除未處理的筆記。`C:\Users\<you>\aGolden\aGoldenHub\Settings`（其列表、設定、您設定為 *以系統管理員身分執行* 的應用程式、如果您新增一個，則為您的 Claude 金鑰，加密，並且，**僅在啟用使用頻率排序時**，記錄您從這裡開啟的應用程式以及每個 aGolden 應用程式每天的使用分鐘數，為期 60 天；如果關閉，則不會保留任何使用資訊，並且會刪除早期版本保留的資訊）。您安裝的應用程式會進入 `C:\Users\<you>\aGolden\<App>`（或 *在新應用程式安裝於* 中的資料夾）；如果開啟該選項，則在 *開始功能表 → aGolden* 中建立捷徑。 |
+| **寫入** | 在另一個 aGolden 應用程式自己的 `Settings` 資料夾中建立一個小筆記檔案，僅在您對該應用程式採取行動時：`quit.txt`（要求其關閉，用於更新、解除安裝、停止或強制關閉）或 `raise.txt`（要求已開啟的應用程式移到前景）。該應用程式在讀取筆記時會刪除它；Hub 會刪除未處理的筆記。`C:\Users\<you>\aGolden\aGoldenHub\Settings`（其列表、設定、您設定為 *以系統管理員身分執行* 的應用程式、如果您新增了金鑰，則為您的金鑰，加密，並且，**僅在啟用使用頻率排序時**，記錄您從這裡開啟的應用程式以及每個 aGolden 應用程式每天的使用分鐘數，為期 60 天；如果關閉，則不會保留任何使用資訊，並且會刪除早期版本保留的資訊）。您安裝的應用程式會進入 `C:\Users\<you>\aGolden\<App>`（或 *在新應用程式安裝於* 中的資料夾）；如果開啟該選項，則在 *開始功能表 → aGolden* 中建立捷徑。僅在備份開啟時：其副本存放在 `C:\Users\<you>\aGolden\aGoldenHub\Backups` 以及您選擇的資料夾或 USB 隨身碟中。 |
 | **對 Windows 的變更** | 僅在您開啟 *隨 Windows 啟動* 時：在您使用者帳戶的啟動列表中新增一項。解除安裝應用程式會移除該應用程式自己的啟動項目和捷徑。如果您在 *在新應用程式安裝於* 中選擇一個驅動器上的全新空資料夾：其權限僅設定給您的帳戶 (`icacls.exe`)。 |
 | **啟動的程式** | 您開啟的應用程式。它自己的輔助程式 `aghelper.exe`（列出正在執行的程式、關閉應用程式，並且，僅在為該應用程式開啟 *以系統管理員身分執行* 時，透過 Windows 的 *以系統管理員身分執行* 提示開啟它）。`icacls.exe`（僅適用於驅動器上的新資料夾，如上所述）。Windows 自己的 `taskkill.exe` 透過 PowerShell 的 *以系統管理員身分執行*，僅當您要更新、解除安裝、停止或強制關閉的應用程式無法以其他方式關閉時（請參閱下文）。 |
 | **系統管理員權限** | aGoldenHub 本身永遠不會以系統管理員身分執行。Windows 提示僅在兩種情況下出現：*以系統管理員身分執行*（關閉，每個應用程式）每次都會透過它開啟該應用程式；當您要更新、解除安裝、停止或強制關閉的應用程式無法透過其筆記或結束它來關閉時，Hub 會要求一次結束它（**否** 會讓它繼續執行並說明）。 |
@@ -122,7 +125,7 @@
 | | |
 |---|---|
 | **讀取** | 只有在開啟 *依照使用頻率排序我的應用程式* 時：程式名稱會顯示在最前方，每 30 秒更新一次。顯示目前執行的應用程式清單（以顯示哪些 aGolden 應用程式已開啟）。搜尋 `~/Applications`、桌面、下載和文件資料夾，深度僅限一層，僅尋找 aGolden 應用程式的 `.AppImage` 檔案名稱。 |
-| **寫入** | `~/aGolden/aGoldenHub/Settings`（其清單、設定、如果您新增的 Claude 金鑰（加密），以及僅在開啟使用頻率排序時，每個 aGolden 應用程式 60 天內的每日使用分鐘數）。安裝的應用程式會放置在 `~/Applications` 中；應用程式選單項目則放置在 `~/.local/share/applications` 中，僅限您開啟此功能時。 |
+| **寫入** | `~/aGolden/aGoldenHub/Settings`（其清單、設定、如果您新增的金鑰（加密），以及僅在開啟使用頻率排序時，每個 aGolden 應用程式 60 天內的每日使用分鐘數）。安裝的應用程式會放置在 `~/Applications` 中；應用程式選單項目則放置在 `~/.local/share/applications` 中，僅限您開啟此功能時。僅在備份開啟時：其副本存放在 `~/aGolden/aGoldenHub/Backups` 以及您選擇的資料夾或 USB 隨身碟中。 |
 | **對您系統的變更** | 只有在開啟 *登入時自動啟動* 時：在 `~/.config/autostart` 中建立一個檔案，關閉時會移除。 |
 | **管理員權限** | 從未要求。 |
 
@@ -136,7 +139,7 @@
 
 ## 它透過網路傳送的內容
 
-**本身而言：** 什麼都不傳送。它僅在您按下 *檢查更新*（Windows 和 Linux）或向下滑動（Android），或在您開啟 *通知我更新* 時每天數次檢查。除了：在您開始檢查後立即，如果 *按下檢查更新時立即安裝* 已開啟；以及在 Android 裝置上具有 root 權限且 *自動更新應用程式* 已開啟的情況下，沒有任何東西會自行安裝。
+**本身而言：** 什麼都不傳送。**網際網路**（設定 → AI/網際網路）預設關閉：在您開啟它之前，下列任何操作都不會發生，除了 *通知我更新*（如果您開啟了它；它有自己的開關）。網際網路開啟後，它僅在您按下 *檢查更新*（Windows 和 Linux）或向下滑動（Android），或在您開啟 *通知我更新* 時每天數次檢查。除了：在您開始檢查後立即，如果 *按下檢查更新時立即安裝* 已開啟；以及在 Android 裝置上具有 root 權限且 *自動更新應用程式* 已開啟的情況下，沒有任何東西會自行安裝。
 
 - **在 Windows 上，**內建拼寫檢查器已關閉，因此應用程式開啟時不會下載任何拼寫字典。
 
@@ -144,13 +147,15 @@
 
 - **更新檢查：**在 Windows 和 Linux 上，它會從 `github.com` 上的該應用程式的發佈頁面讀取每個應用程式的最新版本（「最新發佈」地址），並且僅針對版本已變更的應用程式向 `api.github.com` 請求檔案連結、大小和 SHA-256。在 Android 上，它每次都向 `api.github.com` 請求。這些應用程式是 aGolden 公開儲存庫（`agolden…-public` 儲存庫，以及 Windows 上的 `agoldendiagnose-app`）。無需帳戶或令牌。GitHub 限制未經帳戶發出的請求（每網路地址每小時 60 次）；達到限制時，Hub 會顯示訊息，並告知您再次嘗試的時間。
 - **安裝 / 更新 / 更新全部：**僅在您按下按鈕時（或在您開始檢查後立即，如果 *立即安裝* 已開啟），從其 GitHub 發佈頁面下載該應用程式的 `.exe`、`.AppImage` 或 `.apk`（`github.com` 上的發佈的下載連結，或 `api.github.com` 提供的連結；GitHub 隨後從其檔案主機 `githubusercontent.com` 地址發送檔案）。在使用前會將其 SHA-256 與 GitHub 的 SHA-256 進行比對。
-- **✨ 最新消息（可選）：**從 GitHub 獲取您的版本與最新版本之間變更的列表（提交訊息），並使用您自己的 Claude API 金鑰將其發送到 `api.anthropic.com`。
+- **✨ 最新消息（可選，AI 預設為關閉）：**從 GitHub 獲取您的版本與最新版本之間變更的列表（提交訊息），並將其發送到您選擇的 AI：`api.anthropic.com`（Claude，您的金鑰）、`openrouter.ai`（OpenRouter，您的金鑰）、您輸入的位址（其他服務，您的金鑰）或 `127.0.0.1:11434`（此電腦上的 Ollama：不會有任何內容離開它）。
+- **設定 AI：**模型清單來自 `openrouter.ai`、您輸入的位址（其 `/models`）或此電腦上的 Ollama；**測試連線** 會向您選擇的服務發送一個簡短的問題。
+- **備份到 WebDAV / Nextcloud（可選，關閉）：**每個副本都會使用您的使用者名稱和密碼發送到您輸入的位址，僅在網際網路開啟時。
 
 - **aGoldenHub 卡片和欄位**（設定 → aGoldenHub）：卡片顯示另一個公開的 aGolden 應用程式，並提供指向
   [aGoldenHub](https://github.com/SirGoldenTaco/agoldenhub-public) 的連結；**在應用程式底部顯示 aGoldenHub 欄位**（預設關閉）會新增一個瀏覽這些應用程式的欄位。兩者都是
   純連結：直到您點擊其中一個連結，才不會載入或傳送任何內容。
 
-這是程式碼中完整的地址列表。沒有帳戶、廣告、分析或日誌伺服器。如果您新增一個 Claude API 金鑰，它將保留在您的裝置上，並且僅發送到 `api.anthropic.com`（您自己的 Claude Console 帳戶中的每個答案需要花費幾美分）。
+這是程式碼中完整的地址列表。沒有帳戶、廣告、分析或日誌伺服器。您新增的金鑰會保留在您的裝置上（已加密），並且僅發送到它所屬的服務；該服務的收費記在您在那裡的自己的帳戶上。
 
 ## 彈出視窗和命令視窗
 
@@ -205,7 +210,7 @@ Android (JDK 17、Android SDK、Gradle 8.9)：
 
 ## 移除它
 
-> ⚠️ **重置應用程式** 和 **解除安裝** 無法撤銷：它們會刪除應用程式找到您的應用程式的位置、更新日誌、設定和您的 Claude 金鑰。它安裝的應用程式會保留，直到您解除安裝它們。
+> ⚠️ **重置應用程式** 和 **解除安裝** 無法撤銷：它們會刪除應用程式找到您的應用程式的位置、更新日誌、設定和您的金鑰。它安裝的應用程式會保留，直到您解除安裝它們，備份的副本也是如此（`Backups` 以及您選擇的位置）：如果您想刪除它們，請自行刪除。
 
 **從應用程式內：** 設定 → **危險區域**（深紅色，摺疊直到您展開它）。按下按鈕 3 次，然後應用程式會再次詢問並顯示哪些內容會被刪除以及哪些內容會保留；除非您說「是」，否則不會發生任何情況。
 

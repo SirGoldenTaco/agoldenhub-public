@@ -25,6 +25,7 @@
       "home.js",
       "agdialog.js",
       "main.js",
+      "backup.js",
       "preload.js",
       "tray.js",
       "aghelper.js",

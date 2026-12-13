@@ -7,6 +7,7 @@ require("./self").clean();
 const { app, BrowserWindow, WebContentsView, session, ipcMain, shell, Notification, Tray, Menu, dialog, nativeImage, safeStorage } = require("electron");
 require("electron").app.on("session-created", (s) => { try { s.setSpellCheckerEnabled(false); s.setSpellCheckerLanguages([]); } catch (e) {} });   // no spelling dictionary downloaded from Google when the app opens
 require("./home").setup();      // everything in C:\Users\<you>\aGolden\<app> (Settings, Files, bin), wherever the .exe is; the old settings folder is moved there once
+require("./backup").setup();      // Backup: the save icon next to Settings (kit backup.js)
 
 // Ctrl + / Ctrl - / Ctrl 0 change the text size (each aGolden page handles it), instead of Electron's own zoom
 app.on("web-contents-created", (_e, wc) => {
@@ -476,7 +477,7 @@ function applyMenu() {
 function startMenuShortcut(a, target) {
   if (LNX) { if (D.menu) lnx.menuAdd(a, target, iconPng(a.key)); return; }
   try {
-    const dir = path.join(app.getPath("appData"), "Microsoft", "Windows", "Start Menu", "Programs", "aGolden"); fs.mkdirSync(dir, { recursive: true });
+    const dir = path.join(app.getPath("appData"), "Microsoft", "Windows", "Start Menu", "Programs");
     shell.writeShortcutLink(path.join(dir, a.name.replace(/[<>:"/\\|?*]/g, "") + ".lnk"), "create", { target, cwd: path.dirname(target), description: a.name });
   } catch {}
 }
@@ -725,7 +726,7 @@ async function uninstall(key) {
     for (const n of names) execFile("reg.exe", ["delete", "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run", "/v", n, "/f"], { windowsHide: true, timeout: 15000 }, () => { if (--left === 0) res(); });
   }));
   // the Start menu and desktop shortcuts
-  try { fs.unlinkSync(path.join(app.getPath("appData"), "Microsoft", "Windows", "Start Menu", "Programs", "aGolden", a.name.replace(/[<>:"/\\|?*]/g, "") + ".lnk")); } catch {}
+  try { fs.unlinkSync(path.join(app.getPath("appData"), "Microsoft", "Windows", "Start Menu", "Programs", a.name.replace(/[<>:"/\\|?*]/g, "") + ".lnk")); } catch {}
   try { const l = path.join(app.getPath("desktop"), a.name.replace(/[<>:"/\\|?*]/g, "") + ".lnk"); if (path.resolve(shell.readShortcutLink(l).target).toLowerCase() === path.resolve(exe).toLowerCase()) fs.unlinkSync(l); } catch {}
   // the exe (Windows can take a moment to let go of a closed one)
   let gone = false;

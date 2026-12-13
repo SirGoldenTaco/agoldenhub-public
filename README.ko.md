@@ -1,4 +1,4 @@
-<!-- source-sha256: 66eae1098439c5fa3e4eb4fae24c1d3c72f6d059d5704e0c77a5b0fd94239985 -->
+<!-- source-sha256: c6639bd1fed3334726553f7f1bc035daccb0f00bff683d349afbfc9ed78928ca -->
 > 이 페이지는 기계 번역되었으며 오류가 있을 수 있습니다. 영어 페이지가 기준입니다: [README.md](README.md)
 
 # aGoldenHub
@@ -26,24 +26,24 @@ Windows, Linux, Android에서 모든 aGolden 앱을 한 곳에서 관리하세�
 ## 미리 보기
 
 <table>
-<tr><td align="center" valign="top"><a href="docs/screenshots/hub-apps-dark.png"><img src="docs/screenshots/hub-apps-dark.png" width="420" alt="Your apps"></a><br><b>앱 목록</b></td><td align="center" valign="top"><a href="docs/screenshots/hub-apps-light.png"><img src="docs/screenshots/hub-apps-light.png" width="420" alt="Light theme"></a><br><b>라이트 테마</b></td></tr>
+<tr><td align="center" valign="top"><a href="docs/screenshots/hub-apps-dark.png"><img src="docs/screenshots/hub-apps-dark.png" width="420" alt="Your apps (one opened on the right)"></a><br><b>앱 목록 (오른쪽에 하나 열림)</b></td><td align="center" valign="top"><a href="docs/screenshots/hub-apps-light.png"><img src="docs/screenshots/hub-apps-light.png" width="420" alt="Light theme"></a><br><b>라이트 테마</b></td></tr>
 <tr><td align="center" valign="top"><a href="docs/screenshots/hub-settings-dark.png"><img src="docs/screenshots/hub-settings-dark.png" width="420" alt="Settings"></a><br><b>설정</b></td><td align="center" valign="top"><a href="docs/screenshots/hub-phone-amoled.png"><img src="docs/screenshots/hub-phone-amoled.png" width="220" alt="On Android (AMOLED)"></a><br><b>Android (AMOLED)에서</b></td></tr>
-<tr><td align="center" valign="top"><a href="docs/screenshots/hub-tiles-dark.png"><img src="docs/screenshots/hub-tiles-dark.png" width="420" alt="Tiles view (gold and grey Admin marks)"></a><br><b>타일 보기 (금색 및 회색 관리자 표시)</b></td></tr>
+<tr><td align="center" valign="top" colspan="2"><a href="docs/screenshots/hub-update-dark.png"><img src="docs/screenshots/hub-update-dark.png" width="420" alt="Check for updates"></a><br><b>업데이트 확인</b></td></tr>
 </table>
 
-<sub>스크린샷은 이 코드로 만들어진 앱 자체 인터페이스입니다 (이름 옆의 작은 *Web* / *Android* 레이블은 스크린샷을 찍은 미리 보기 모드입니다). 앱, 버전 및 경로는 가상으로 생성된 것입니다 (`C:\Users\You\…`).</sub>
+<sub>스크린샷은 이 코드로 만들어진 앱 자체이며, 가상의 앱 목록 (설치된 앱, 버전, 새로운 기능)으로 시작되었습니다: 실제 PC에서 가져온 내용은 없으며, 경로는 `C:\Users\You\…`로 표시됩니다. 휴대폰 사진은 같은 페이지를 휴대폰 크기의 Android 모양으로 보여 줍니다.</sub>
 
 ## 처음 실행
 
-처음 실행할 때 (그리고 업데이트 후 한 번), 짧은 **시작 설정**이 모든 설정을 한 번에 한 화면씩 안내합니다. 변경하지 않으면 아무것도 바뀌지 않습니다. **시작 설정 건너뛰기**는 모든 설정을 그대로 두고, 설정 → 시작 설정 → **시작 설정 다시 실행**을 통해 다시 표시할 수 있습니다. **종료 전 확인** (설정, 꺼짐)은 X 버튼 및 종료 시 먼저 확인 메시지를 표시합니다.
+처음 실행할 때 (그리고 업데이트 후 한 번), 짧은 **시작 설정**이 모든 설정을 한 번에 몇 개씩 안내합니다. 변경하지 않으면 아무것도 바뀌지 않습니다. **시작 설정 건너뛰기**는 모든 설정을 그대로 두고, 설정 → 시작 설정 → **시작 설정 다시 실행**을 통해 다시 표시할 수 있습니다. **종료 전 확인** (설정, 꺼짐)은 X 버튼 및 종료 시 먼저 확인 메시지를 표시합니다.
 
 ## 작동 방식
 
 - **aGolden 앱들을 한 곳에:** [aGoldenTimer](https://github.com/SirGoldenTaco/agoldentimer-public), [aGoldenSpecs](https://github.com/SirGoldenTaco/agoldenspecs-public), [aGoldenNoise](https://github.com/SirGoldenTaco/agoldennoise-public) 및 [aGoldenMeme](https://github.com/SirGoldenTaco/agoldenmeme-public), 그리고 [aGoldenDiagnose](https://github.com/SirGoldenTaco/agoldendiagnose-app), [aGoldenFinder](https://github.com/SirGoldenTaco/agoldenfinder-public), [aGoldenReaction](https://github.com/SirGoldenTaco/agoldenreaction-public), [aGoldenEditor](https://github.com/SirGoldenTaco/agoldeneditor-public), [aGoldenConverter](https://github.com/SirGoldenTaco/agoldenconverter-public), [aGoldenGIF](https://github.com/SirGoldenTaco/agoldengif-public), [aGoldenCapture](https://github.com/SirGoldenTaco/agoldencapture-public) 및 [aGoldenStorage](https://github.com/SirGoldenTaco/agoldenstorage-public)를 Windows 및 Linux에서 사용할 수 있으며, 현재 버전과 최신 버전을 확인할 수 있습니다.
 - **원클릭:** 설치, 실행, 업데이트, 제거, 그리고 각 앱의 GitHub 페이지로 이동합니다. Windows 및 Linux에서는 설치된 앱의 카드에서 **폴더 열기** 및 **파일**을 클릭하면 해당 앱이 설치된 폴더와 파일 폴더가 열립니다.
-- **검색 및 보기:** 검색 상자 (이름 및 설명 검색; **Esc** 키로 지우기)와 네 가지 보기 방식: **카드**, **그리드**, **목록** 및 **타일** (설정 → 표시에서도 설정 가능하며, 기기에서 유지됩니다). **타일** 보기에서 클릭하면 앱의 상세 정보가 팝업으로 열립니다 (**✕**, **Esc** 키 또는 외부 클릭으로 닫기).
+- **타일로 보는 앱 목록:** 검색 상자 (이름 및 설명 검색; **Esc** 키로 지우기)와 필터: **모든 앱**, **업데이트**, **실행 중**, **설치됨**, **설치되지 않음**. 초록색 점은 실행 중인 앱을, **↑**는 업데이트가 있는 앱을 표시합니다. 타일을 클릭하면 해당 앱의 상세 정보와 버튼이 표시되고 (컴퓨터에서는 오른쪽에 표시; **✕** 또는 **Esc** 키로 닫기), 더블 클릭하면 설치된 앱이 열립니다.
 - **최초 실행:** aGoldenHub가 GitHub에 업데이트를 확인하기 전까지는 *업데이트 확인을 눌러 설치 가능한 앱을 확인하세요*라는 메시지가 표시됩니다 (Android: *아래로 당기세요…*). 별도로 요청하는 것은 없습니다.
-- **상단 타일:** (클릭 시 설치된 앱 실행) 현재 실행 중인 앱 (금색 테두리), 가장 최근에 사용한 앱, 그리고 나머지 앱 순서로 표시됩니다. 앱을 실행하면 실행 중인 앱 바로 뒤에 위치합니다. "가장 최근에 사용한 앱"은 이 컴퓨터에서 이미 표시되는 정보만 사용합니다: 각 앱이 창 위치를 마지막으로 저장한 날짜 (자체 `window.json` / `tray.json` 파일 읽기), aGoldenHub 시작 이후에 열린 앱 (메모리에 저장, 저장되지 않음), 그리고 *앱 사용량으로 정렬*이 켜져 있는 경우 이전에 여기서 열었던 앱과 마지막으로 전면에 있던 앱입니다.
+- **타일 순서:** aGoldenHub가 먼저, 그다음 현재 실행 중인 앱, 그다음 설치된 다른 앱 (마지막으로 사용한 앱이 먼저), 그다음 설치되지 않은 앱, 마지막으로 이 장치에 설치할 수 없는 앱 순서입니다. "마지막으로 사용한 앱"은 이 컴퓨터에서 이미 표시되는 정보만 사용합니다: 각 앱이 창 위치를 마지막으로 저장한 날짜 (자체 `window.json` / `tray.json` 파일 읽기), aGoldenHub 시작 이후에 열린 앱 (메모리에 저장, 저장되지 않음), 그리고 *앱 사용량으로 정렬*이 켜져 있는 경우 이전에 여기서 열었던 앱과 마지막으로 전면에 있던 앱입니다.
 - **앱 실행:** 해당 타일 또는 버튼이 금색으로 깜빡이며 **aGoldenX가 실행 중입니다!**라는 메시지를 표시합니다 (이미 실행 중인 앱은 전면으로 가져오고 **aGoldenX가 실행되었습니다**라고 표시). 15초 후에 실행되지 않거나 Windows 관리자 프롬프트에서 "아니오"를 선택하면 해당 메시지가 표시됩니다 (*시작되지 않음*, *Windows 프롬프트에서 취소됨*). 이 PC에서만 어떤 프로그램을 실행할지 묻고, 온라인으로 정보를 보내지는 않습니다.
 - **업데이트 확인:** 모든 앱을 한 번에 확인하고 (Windows: 상단 버튼; Android: 아래로 당기기) 결과를 표시하며, **모두 업데이트** 및 **나중에** 옵션을 제공합니다. **모두 업데이트** 또는 앱 자체의 **업데이트** 버튼을 누를 때까지 다운로드는 시작되지 않으며, *업데이트 확인 시 즉시 설치* (설정 → 업데이트, 꺼짐)를 켜면 예외입니다.
 - **업데이트 화면:** 앱 업데이트 중에는 확인된 앱, 다운로드 및 설치되는 각 앱의 진행 상황을 타임라인으로 표시하며, **이 앱까지만 중지**, 업데이트되지 않은 앱에 대한 **다시 시도**, 그리고 **앱 목록으로 돌아가기** 옵션을 제공합니다. *업데이트 화면 자동 닫기* (설정 → 업데이트, 꺼짐)는 모든 업데이트가 완료되면 설정된 시간 후에 화면을 닫습니다.
@@ -55,8 +55,11 @@ Windows, Linux, Android에서 모든 aGolden 앱을 한 곳에서 관리하세�
 - **[aGoldenDiagnose](https://github.com/SirGoldenTaco/agoldendiagnose-app)**는 다른 앱과 마찬가지로 Windows에서 하나의 .exe 파일입니다.
 - **Linux:** 앱은 `~/Applications` (자신의 폴더, 관리자 권한 불필요)에 설치됩니다. 선택 사항 (기본적으로 꺼짐): *앱 메뉴에 앱 추가* (각 앱에 대한 작은 `.desktop` 파일이 `~/.local/share/applications`에 생성됨).
 - **업데이트 알림 (선택 사항):** *업데이트 알림*을 켜기 전까지는 꺼져 있습니다. 하루에 몇 번 확인하며, Windows에서는 트레이에서 알림을 받습니다.
-- **✨ 새로운 기능 (선택 사항):** 자신의 Claude API 키를 사용하여 업데이트 내용을 평이한 언어로 확인할 수 있습니다.
-- **AI는 원할 때까지 숨겨져 있습니다.** 설정 → **AI 기능 표시**를 끄면 앱 내 어디에도 AI 관련 내용이 표시되지 않고, 모든 AI 설정이 꺼지며, 어떤 정보도 AI로 전송되지 않습니다.
+- **인터넷은 꺼진 상태로 시작합니다.** 설정 → AI/인터넷 → **인터넷**은 Hub를 처음 열 때 꺼져 있습니다: 이 장치에 설치된 것만 표시하며, 확인, 설치 및 업데이트는 켜기 전까지 *이 앱에서 인터넷이 꺼져 있습니다*라고 표시합니다. 다시 끄면 먼저 중지되는 모든 항목을 보여 줍니다. 이 설정으로 중지되지 않는 것: *업데이트 알림* (설정 → 일반, 별도 스위치, 꺼짐).
+- **✨ 새로운 기능 (선택 사항):** 선택한 AI가 업데이트 내용을 평이한 언어로 알려 줍니다.
+- **AI는 끔으로 시작합니다.** 설정 → AI/인터넷 → **✨ 응답 제공자**는 **끔**으로 시작합니다: 모든 ✨ 버튼이 숨겨지고 어떤 정보도 AI로 전송되지 않습니다. 선택 항목: **Claude** (자신의 Claude API 키), **OpenRouter** (자신의 OpenRouter 키; 무료 또는 유료 모델), **기타 서비스** (직접 입력한 OpenAI 호환 주소 및 키) 및 **이 PC에서 (Ollama)** (이 컴퓨터의 모델: 아무것도 밖으로 나가지 않음). 인터넷이 꺼져 있으면 Ollama만 응답할 수 있습니다.
+- **백업 (선택 사항, 꺼짐, Windows 및 Linux):** 설정 옆의 저장 아이콘. Hub 설정의 사본 (설정 파일 및 페이지 자체 설정; 키는 비밀번호로 잠긴 사본에만 포함)이 선택한 위치로 저장됩니다: **폴더** (OneDrive, Google Drive 또는 Dropbox 폴더도 가능), **USB 키** (연결될 때 복사) 또는 **WebDAV / Nextcloud** (직접 입력한 주소; 인터넷이 켜져 있을 때만). **변경할 때마다**, **하루에 한 번** 또는 **누를 때만**; 각 위치에 마지막 10개 사본이 보관되며, 모든 사본은 `C:\Users\<you>\aGolden\aGoldenHub\Backups`에도 보관됩니다. **비밀번호로 잠그기**: 사본이 암호화됩니다 (AES-256-GCM, scrypt로 비밀번호에서 만든 키 사용). 비밀번호는 복구할 수 없습니다. **비교**는 사본이 무엇을 바꿀지 보여 주고 **되돌리기**는 사본을 복원합니다 (먼저 현재 상태의 사본을 만듭니다). 각 사본은 PC 이름 대신 가상의 레이블 (예: *PC 4F2A*)로 장치를 표시합니다.
+- **터치스크린:** 왼쪽 또는 오른쪽으로 스와이프하여 탭을 전환합니다.
 - **앱 사용량으로 정렬 (선택 사항, 꺼짐):** aGoldenHub 실행 중인 앱과 여기서 열었던 앱을 기록하여 가장 많이 사용하는 앱을 먼저 표시합니다 (자세한 내용은 *접근하는 정보* 참조). **끄기: 아무것도 기록되지 않으며**, 기록된 정보는 삭제되고, 목록은 알파벳순으로 유지되며, 상단 타일은 위에서 설명한 대로 작동합니다.
 - **관리자 권한으로 실행 (선택 사항, Windows, 꺼짐, 앱별):** 해당 권한으로 이점을 얻을 수 있는 앱에만 적용되며, 그렇지 않은 앱은 **관리자 권한으로 실행해도 이점이 없습니다!** 메시지를 표시합니다. 먼저 켜면 aGoldenHub의 팝업 창이 열립니다: **관리자 권한으로 <앱>을 실행하면:** 해당 앱의 목록과 함께 해당 의미 (PC에 대한 완전한 액세스, Windows에서 매번 묻기)가 표시됩니다. **켜기**를 선택해야 켜지고 (**취소**, **✕** 및 **Esc** 키는 끄기 상태로 유지됩니다). 그런 다음 aGoldenHub는 Windows의 *관리자 권한으로 실행* 프롬프트를 통해 해당 앱을 실행하며, 매번 묻습니다. **아니오**를 선택하면 닫힙니다. aGoldenHub에서 열었을 때만 적용됩니다. 앱을 제거하면 설정이 지워지고, 새 설치는 해당 설정 없이 시작됩니다. 정말 필요한 앱에만 켜세요. 타일 보기에서 관리자 권한으로 실행하도록 설정된 앱은 금색 **관리자** 표시가 나타나고, 설정할 수 있지만 설정되지 않은 앱은 회색으로 표시됩니다.
 
@@ -71,7 +74,7 @@ Windows, Linux, Android에서 모든 aGolden 앱을 한 곳에서 관리하세�
 - **완전 제거:** 앱의 .exe, `Settings` 및 보조 프로그램 (`bin`), 시작 메뉴 및 바탕 화면 바로 가기, "Windows 시작 시 실행" 항목을 제거합니다. 저장된 **파일**은 *저장된 파일도 삭제 (N개 파일, X MB)* (기본적으로 선택 해제, 저장된 파일이 있는 경우에만 표시)를 선택하지 않는 한 유지됩니다. 사용자가 선택한 폴더에 저장된 파일은 항상 유지됩니다. ⚠️ 제거를 되돌릴 수 없습니다. 설정에 저장된 내용(예: [aGoldenMeme](https://github.com/SirGoldenTaco/agoldenmeme-public)의 초안 및 내 밈, [aGoldenTimer](https://github.com/SirGoldenTaco/agoldentimer-public)의 타이머 및 알람 또는 [aGoldenStorage](https://github.com/SirGoldenTaco/agoldenstorage-public)의 저장된 스캔)이 삭제됩니다.
 - **테마 설정:** Light, Dark 및 AMOLED 테마, 텍스트 크기; 시스템 트레이에 최소화/닫기 및 *Windows 시작 시 실행* (Linux: *로그인 시 시작*), 모두 꺼짐. Linux에서는 트레이 아이콘에 AppIndicator 지원이 필요합니다 (GNOME에서는 확장 프로그램).
 
-**모든 기능은 기본적으로 꺼져 있습니다.** 설정의 모든 스위치는 앱을 처음 열 때 꺼져 있으며, 무언가를 누를 때까지 앱이 온라인에 접속하지 않습니다. 테마는 테마를 선택할 때까지 장치의 Light/Dark 설정에 따릅니다.
+**모든 기능은 기본적으로 꺼져 있습니다.** 설정의 모든 스위치는 앱을 처음 열 때 꺼져 있으며 (인터넷도 꺼져 있고 AI는 끔), 인터넷을 켜고 무언가를 누를 때까지 앱이 온라인에 접속하지 않습니다. 테마는 테마를 선택할 때까지 장치의 Light/Dark 설정에 따릅니다.
 
 ## 다운로드 및 실행
 
@@ -96,12 +99,12 @@ Windows, Linux, Android에서 모든 aGolden 앱을 한 곳에서 관리하세�
 ## 어디에 저장하는가
 
 - **Windows:** 앱이 저장하는 모든 것은 Windows 계정의 한 폴더인 `C:\Users\<you>\aGolden\aGoldenHub`에 있습니다:
-  `Settings` (설정 목록, 설정, 업데이트 로그, 각 앱에 대해 GitHub가 마지막으로 응답한 내용 (최신 버전, 다운로드 링크), GitHub 시간 제한이 끝나는 시간 (도달한 경우), *관리자 권한으로 실행*으로 설정한 앱, 설치 폴더 및 데스크톱 바로 가기 선택, Claude 키 (추가한 경우) 및 사용량 정렬이 켜진 경우 사용량 데이터) 및 앱에 헬퍼 프로그램이 필요한 경우 `bin` (시작 전에 SHA-256으로 확인; 임시 폴더에서 실행되는 것은 없음). 계정만 열 수 있으므로 공유 PC의 각 계정은 자체 폴더를 갖습니다.
+  `Settings` (설정 목록, 설정, 업데이트 로그, 각 앱에 대해 GitHub가 마지막으로 응답한 내용 (최신 버전, 다운로드 링크), GitHub 시간 제한이 끝나는 시간 (도달한 경우), *관리자 권한으로 실행*으로 설정한 앱, 설치 폴더 및 데스크톱 바로 가기 선택, 키 (추가한 경우) 및 사용량 정렬이 켜진 경우 사용량 데이터), `Backups` (백업을 사용하는 경우에만) 및 앱에 헬퍼 프로그램이 필요한 경우 `bin` (시작 전에 SHA-256으로 확인; 임시 폴더에서 실행되는 것은 없음). 계정만 열 수 있으므로 공유 PC의 각 계정은 자체 폴더를 갖습니다.
 - **Linux:** `~/aGolden/aGoldenHub`와 동일합니다.
 - **Android:** 설정 및 키는 앱 내부에 저장됩니다.
 - **.exe (또는 AppImage)는 모든 폴더에 위치할 수 있으며** 언제든지 이동할 수 있습니다. 위치에 의존하는 것은 없습니다. 스스로 이동하지 않습니다.
 - **이전 버전에서 전환하는 경우:** 설정이 `%APPDATA%\aGoldenHub` (Linux `~/.config/aGoldenHub`)에서 한 번 이동하며, 이전 폴더는 복사가 확인된 후에만 제거됩니다. 이전 버전에서 사용하던 파일 폴더가 여전히 파일을 포함하고 있는 경우 계속 사용됩니다 (스스로 이동하지 않음).
-- **키 (Claude API 키)는 암호화되어 저장됩니다:** Windows에서는 계정에 대한 Windows 자체 보호 (DPAPI)를 사용하여, Linux에서는 시스템 키링 (키링이 없는 경우: 앱이 실행되는 동안만, 따라서 다음에 다시 입력해야 함), Android에서는 Android Keystore를 사용합니다. 이전 버전에서 일반 텍스트로 저장된 키는 처음 읽을 때 암호화됩니다.
+- **키와 비밀번호 (AI 키, WebDAV 및 백업 비밀번호)는 암호화되어 저장됩니다:** Windows에서는 계정에 대한 Windows 자체 보호 (DPAPI)를 사용하여, Linux에서는 시스템 키링 (키링이 없는 경우: 앱이 실행되는 동안만, 따라서 다음에 다시 입력해야 함), Android에서는 Android Keystore를 사용합니다. 이전 버전에서 일반 텍스트로 저장된 키는 처음 읽을 때 암호화됩니다.
 
 ## PC에서 변경되는 부분
 
@@ -109,7 +112,7 @@ Windows, Linux, Android에서 모든 aGolden 앱을 한 곳에서 관리하세�
 | | |
 |---|---|
 | **읽기** | *앱 사용량으로 정렬*이 켜져 있는 경우에만: 프로그램 이름이 앞에 오고, 30초마다 (aGolden 앱 내 시간만 계산). 실행 중인 프로그램 목록 (어떤 aGolden 앱이 열려 있는지 표시). 바탕 화면, 다운로드 및 문서 폴더, aGolden 앱의 `.exe` 이름만 검색하여 한 단계 깊이까지. 해당 `.exe` 파일에 찍힌 버전 정보. 각 aGolden 앱의 `window.json` / `tray.json` 자체의 날짜 (날짜만), 타일 순서를 위해. |
-| **쓰기** | 앱에서 작업을 수행할 때만 해당 앱의 `Settings` 폴더에 작은 메모 파일 작성: `quit.txt` (업데이트, 제거, 중지 또는 강제 종료를 요청) 또는 `raise.txt` (이미 열려 있는 앱을 앞으로 가져오도록 요청). 앱은 읽으면 메모를 삭제하고, Hub는 가져가지 않은 메모를 삭제합니다. `C:\Users\<you>\aGolden\aGoldenHub\Settings` (목록, 설정, *관리자 권한으로 실행*으로 설정한 앱, Claude 키 (추가한 경우, 암호화됨) 및 **사용량 정렬이 켜져 있는 경우에만** 여기서 열었던 앱과 각 aGolden 앱의 일일 사용 시간 (60일 동안); 끄면 사용 정보는 저장되지 않고 이전 버전에서 저장된 정보는 삭제됩니다). 설치된 앱은 `C:\Users\<you>\aGolden\<App>` (또는 *새 앱 설치 위치* 폴더)에 설치되고, 단축키는 *시작 메뉴 → aGolden*에만 표시되는데, 이를 켜야 합니다. |
+| **쓰기** | 앱에서 작업을 수행할 때만 해당 앱의 `Settings` 폴더에 작은 메모 파일 작성: `quit.txt` (업데이트, 제거, 중지 또는 강제 종료를 요청) 또는 `raise.txt` (이미 열려 있는 앱을 앞으로 가져오도록 요청). 앱은 읽으면 메모를 삭제하고, Hub는 가져가지 않은 메모를 삭제합니다. `C:\Users\<you>\aGolden\aGoldenHub\Settings` (목록, 설정, *관리자 권한으로 실행*으로 설정한 앱, 키 (추가한 경우, 암호화됨) 및 **사용량 정렬이 켜져 있는 경우에만** 여기서 열었던 앱과 각 aGolden 앱의 일일 사용 시간 (60일 동안); 끄면 사용 정보는 저장되지 않고 이전 버전에서 저장된 정보는 삭제됩니다). 설치된 앱은 `C:\Users\<you>\aGolden\<App>` (또는 *새 앱 설치 위치* 폴더)에 설치되고, 단축키는 *시작 메뉴 → aGolden*에만 표시되는데, 이를 켜야 합니다. 백업이 켜져 있을 때만: `C:\Users\<you>\aGolden\aGoldenHub\Backups` 및 선택한 폴더 또는 USB 키에 사본을 저장합니다. |
 | **Windows 변경 사항** | *Windows 시작 시 실행*을 켠 경우에만: 사용자 시작 목록에 항목 하나 추가. 앱 제거 시 해당 앱의 시작 항목 및 단축키도 제거됩니다. *새 앱 설치 위치*에서 드라이브의 빈 새 폴더를 선택한 경우에만: 해당 폴더의 권한이 사용자 계정으로만 설정됩니다 (`icacls.exe`). |
 | **시작하는 프로그램** | 열었던 앱. 자체 헬퍼 `aghelper.exe` (실행 중인 프로그램 목록, 앱 닫기 및 *관리자 권한으로 실행*이 켜져 있는 앱에 대해서만 Windows의 *관리자 권한으로 실행* 프롬프트로 엽니다). `icacls.exe` (위와 같이 드라이브의 새 폴더에 대해서만). 앱 업데이트, 제거, 중지 또는 강제 종료 시 다른 방법으로 닫을 수 없는 경우 PowerShell의 *관리자 권한으로 실행*을 통해 Windows 자체의 `taskkill.exe` (아래 참조). |
 | **관리자 권한** | aGoldenHub 자체는 관리자 권한으로 실행되지 않습니다. Windows 프롬프트는 두 가지 경우에만 나타납니다: *관리자 권한으로 실행* (앱별로 끔)은 매번 해당 앱을 통해 엽니다. 앱 업데이트, 제거, 중지 또는 강제 종료 시 메모 또는 종료로 닫을 수 없는 경우 Hub는 한 번 종료를 요청합니다 (**아니오**를 선택하면 실행 상태로 유지하고 알립니다). |
@@ -118,7 +121,7 @@ Windows, Linux, Android에서 모든 aGolden 앱을 한 곳에서 관리하세�
 | | |
 |---|---|
 | **읽기** | *앱 사용량에 따라 정렬*이 켜져 있을 때만: 프로그램 이름 (앞에 표시), 30초마다. 실행 중인 프로그램 목록 (어떤 aGolden 앱이 열려 있는지 표시). `~/Applications`, 바탕 화면, 다운로드 및 문서, 한 폴더 깊이까지 검색하며 aGolden 앱의 `.AppImage` 이름만 찾습니다. |
-| **쓰기** | `~/aGolden/aGoldenHub/Settings` (목록, 설정, Claude 키 (추가한 경우, 암호화됨) 및 사용량 정렬이 켜져 있을 때 각 aGolden 앱의 60일간의 일일 사용 시간). 설치된 앱은 `~/Applications`에 저장되고, 앱 메뉴 항목은 해당 옵션을 켜면 `~/.local/share/applications`에 저장됩니다. |
+| **쓰기** | `~/aGolden/aGoldenHub/Settings` (목록, 설정, 키 (추가한 경우, 암호화됨) 및 사용량 정렬이 켜져 있을 때 각 aGolden 앱의 60일간의 일일 사용 시간). 설치된 앱은 `~/Applications`에 저장되고, 앱 메뉴 항목은 해당 옵션을 켜면 `~/.local/share/applications`에 저장됩니다. 백업이 켜져 있을 때만: `~/aGolden/aGoldenHub/Backups` 및 선택한 폴더 또는 USB 키에 사본을 저장합니다. |
 | **시스템 변경 사항** | *로그인 시 시작*을 켜면: `~/.config/autostart`에 하나의 파일이 생성되며, 끄면 제거됩니다. |
 | **관리자 권한** | 요청하지 않습니다. |
 
@@ -132,7 +135,7 @@ Windows, Linux, Android에서 모든 aGolden 앱을 한 곳에서 관리하세�
 
 ## 인터넷을 통해 전송되는 정보
 
-**기본적으로:** 아무것도 전송하지 않습니다. *업데이트 확인* (Windows 및 Linux) 또는 아래로 당기기 (Android)를 누르거나, *업데이트 알림*을 켜면 하루에 몇 번 확인합니다. 업데이트 확인을 시작한 직후 *업데이트 확인 시 즉시 설치*가 켜져 있거나, Android에서 루트 권한이 있고 *앱 자동 업데이트*가 켜져 있는 경우를 제외하고는 아무것도 자동으로 설치되지 않습니다.
+**기본적으로:** 아무것도 전송하지 않습니다. **인터넷** (설정 → AI/인터넷)은 꺼진 상태로 시작합니다: 켜기 전까지는 아래 내용이 하나도 일어나지 않으며, 예외는 *업데이트 알림*을 켠 경우입니다 (별도 스위치). 인터넷이 켜져 있으면 *업데이트 확인* (Windows 및 Linux) 또는 아래로 당기기 (Android)를 누르거나, *업데이트 알림*을 켜면 하루에 몇 번 확인합니다. 업데이트 확인을 시작한 직후 *업데이트 확인 시 즉시 설치*가 켜져 있거나, Android에서 루트 권한이 있고 *앱 자동 업데이트*가 켜져 있는 경우를 제외하고는 아무것도 자동으로 설치되지 않습니다.
 
 - **Windows에서는** 기본 철자 검사기가 꺼져 있으므로 앱을 열 때 철자 사전이 다운로드되지 않습니다.
 
@@ -140,13 +143,15 @@ Windows, Linux, Android에서 모든 aGolden 앱을 한 곳에서 관리하세�
 
 - **업데이트 확인:** Windows 및 Linux에서는 해당 앱의 릴리스 페이지에서 각 앱의 최신 버전을 `github.com`에서 읽고, 버전이 변경된 앱에 대해서만 `api.github.com`에 파일 링크, 크기 및 SHA-256을 요청합니다. Android에서는 매번 `api.github.com`에 요청합니다. 앱은 aGolden 공개 저장소(`agolden…-public` 저장소 및 Windows의 `agoldendiagnose-app`)입니다. 계정이나 토큰은 필요하지 않습니다. GitHub는 계정 없이 수행되는 요청 수를 제한합니다 (네트워크 주소당 시간당 60회). 제한에 도달하면 Hub에서 다시 시도할 시간을 알려줍니다.
 - **설치 / 업데이트 / 모두 업데이트:** 업데이트 확인을 누르거나 (또는 업데이트 확인을 시작한 직후 *즉시 설치*가 켜져 있는 경우) 해당 앱의 `.exe`, `.AppImage` 또는 `.apk`를 GitHub 릴리스에서 다운로드합니다 (`github.com`의 릴리스 자체 다운로드 링크 또는 `api.github.com`에서 제공하는 링크. GitHub는 파일을 파일 호스트인 `githubusercontent.com` 주소에서 전송합니다). 사용하기 전에 SHA-256을 GitHub와 비교하여 확인합니다.
-- **✨ 새로운 기능 (선택 사항):** 현재 버전과 GitHub의 최신 버전 간의 변경 목록 (커밋 메시지)을 가져와서 Claude API 키와 함께 `api.anthropic.com`으로 전송합니다.
+- **✨ 새로운 기능 (선택 사항, AI는 끔으로 시작):** 현재 버전과 GitHub의 최신 버전 간의 변경 목록 (커밋 메시지)을 가져와서 선택한 AI로 전송합니다: `api.anthropic.com` (Claude, 자신의 키), `openrouter.ai` (OpenRouter, 자신의 키), 직접 입력한 주소 (기타 서비스, 자신의 키) 또는 `127.0.0.1:11434` (이 컴퓨터의 Ollama: 아무것도 밖으로 나가지 않음).
+- **AI 설정:** 모델 목록은 `openrouter.ai`, 직접 입력한 주소 (해당 `/models`) 또는 이 컴퓨터의 Ollama에서 가져옵니다. **연결 테스트**는 선택한 서비스에 짧은 질문 하나를 보냅니다.
+- **WebDAV / Nextcloud로 백업 (선택 사항, 꺼짐):** 각 사본은 직접 입력한 주소로 사용자 이름 및 비밀번호와 함께 전송되며, 인터넷이 켜져 있을 때만 전송됩니다.
 
 - **aGoldenHub 카드 및 막대** (설정 → aGoldenHub): 카드는 다른 공개 aGolden 앱 중 하나를 표시하며, 다음으로 연결되는 링크가 있습니다.
   [aGoldenHub](https://github.com/SirGoldenTaco/agoldenhub-public); **앱 하단에 aGoldenHub 막대 표시** (기본적으로 꺼짐)는 해당 앱을 탐색하는 막대를 추가합니다. 둘 다
   일반 링크입니다. 클릭할 때까지 아무것도 로드되거나 전송되지 않습니다.
 
-이것이 코드에 포함된 주소의 전체 목록입니다. 계정, 광고, 분석 또는 로그 서버는 없습니다. Claude API 키를 추가하는 경우 장치에 남아 `api.anthropic.com`으로만 전송됩니다 (각 답변은 자체 Claude 콘솔 계정에서 몇 센트가 소요됩니다).
+이것이 코드에 포함된 주소의 전체 목록입니다. 계정, 광고, 분석 또는 로그 서버는 없습니다. 추가한 키는 장치에 (암호화되어) 남아 해당 서비스로만 전송됩니다. 그 서비스의 요금은 해당 서비스의 자신의 계정에 청구됩니다.
 
 ## 팝업 및 명령 창
 
@@ -201,7 +206,7 @@ Android (JDK 17, Android SDK, Gradle 8.9):
 
 ## 제거하기
 
-> ⚠️ **앱 초기화** 및 **제거**는 되돌릴 수 없습니다. 앱이 앱을 찾았던 위치, 업데이트 기록, 설정 및 Claude 키가 삭제됩니다. 앱이 설치한 앱은 제거할 때까지 유지됩니다.
+> ⚠️ **앱 초기화** 및 **제거**는 되돌릴 수 없습니다. 앱이 앱을 찾았던 위치, 업데이트 기록, 설정 및 키가 삭제됩니다. 앱이 설치한 앱은 제거할 때까지 유지되며, 백업 사본 (`Backups` 및 선택한 위치)도 마찬가지입니다: 없애려면 직접 삭제하세요.
 
 **앱 내에서:** 설정 → **위험 구역** (진한 빨간색, 열기 전까지 접혀 있음). 버튼을 3번 누른 다음 앱이 한 번 더 묻고 무엇이 삭제되고 무엇이 유지되는지 정확히 보여줍니다. 예라고 말하지 않으면 아무 일도 일어나지 않습니다.
 

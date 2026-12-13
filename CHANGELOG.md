@@ -1,5 +1,23 @@
 <!-- The public changelog entries as published, newest first, kept here so the next release carries them. Entries before 1.12 are on the public repo only. -->
 
+## 2.2
+
+**Version 2.2: Internet and AI choices, Backup, and a new Apps tab.**
+
+- **New: Settings → AI/Internet.** **Internet** starts off: while it's off, nothing goes online (the Hub shows what's installed on this device); turning it off lists what it stops first. Not stopped by it: *Tell me about updates*, which has its own switch (off). **Who answers ✨** starts at **Off** and replaces *Show AI features*: **Claude**, **OpenRouter**, **Other service** (any OpenAI-compatible address) or **On this PC (Ollama)**. New addresses, each only when you pick it: `openrouter.ai`, the address you type, and `127.0.0.1:11434` (Ollama, on this computer).
+- **New: Backup (off at first, Windows and Linux).** The save icon next to Settings: copies of the Hub's settings in a folder, on a USB key or on WebDAV / Nextcloud (only while Internet is on), locked with a password if you like (your keys go only into a locked copy); **Compare** and **Bring back**. Every copy is also kept in `aGoldenHub\Backups`. A copy names the device with a made-up label, never your PC's name.
+- **New Apps tab:** your apps as tiles with a search and filters, a green dot on the ones running and **↑** on the ones with an update; a click shows an app's details and buttons beside the tiles, a double-click opens it. The Cards, Grid and List views (and their choice in Settings → Display) are gone.
+- **Tile order:** aGoldenHub, then the apps running now, then your other installed apps (the one you used last first), then the ones not installed, then the ones that can't be installed on this device.
+- **Settings on a wide window:** every group is a card, in 2 or 3 columns, with one search on top, and Updates and the Danger zone across the bottom.
+- **Check for updates:** what's happening now stays at the top; a long list scrolls in its own box, with a search and filters.
+- **Start setup:** fewer, fuller pages (small groups share a page, groups with nothing to set are left out); Back and Next always in view.
+- **Touch screens:** swipe left or right to change tabs (on a phone, also along the tab bar at the bottom).
+- **Languages:** the AI/Internet group, Backup and the new Apps tab and update window lines are in all 15 languages (they were in English outside English and French).
+- **Nothing highlights** when you double-click or drag in the app; only typed-in fields and the logs can be selected.
+- **Fixed:** the name bar said Windows on a Linux computer; the General group in Settings could be hidden on a first start.
+
+New internet addresses only for the AI service or WebDAV address you pick, and only with Internet on. Every setting starts off.
+
 ## 2.1
 
 - **Check for updates is now a window over the app** (the app stays visible, dimmed, behind it), with the app's name, icon and version at the top and an **Esc** button (or press Esc). It always fits the screen, also with bigger text: only a long list of steps scrolls inside it, newest step on top. The mouse wheel no longer scrolls the app behind it.
@@ -26,7 +44,7 @@ No new internet connections, and every setting stays off.
 - **New: Settings → Show AI features (off at first).** Until you turn it on, nothing about AI shows in the Hub (no ✨ What's new), its AI settings are off, and nothing is sent to an AI.
 - **Fixed:** which apps are running only refreshed while the Hub was the window in use; it now refreshes every 5 seconds whenever the Hub is on screen.
 - **Android:** an app shows as installed right after you install it from the Hub (before, a few apps only showed after the Hub was reopened).
-- **Removed:** unused code: the error-log calls, and code that handled the names of the developer's own copies of the apps. None of it did anything in this public copy.
+- **Removed:** unused code (the error-log calls that did nothing in this copy).
 
 ## 1.12
 
