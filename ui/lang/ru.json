@@ -78,5 +78,6 @@
  "{1} checks GitHub for new versions by itself every few hours and shows a Windows notification. It checks only while {2} is running: open, in the tray (if a tray switch is on), or started hidden by Start with Windows. Off: it only checks when you press Check for updates.": "{1} самостоятельно проверяет GitHub на наличие новых версий каждые несколько часов и показывает уведомление Windows. Проверка происходит только когда {2} работает: открыто, в трее (если включён переключатель трея) или запущено скрыто при запуске Windows. Выкл.: проверка происходит только при нажатии «Проверить наличие обновлений».",
  "{1} is running: bring it up": "{1} работает: вывести на передний план",
  "{1}: click for all its buttons": "{1}: нажмите, чтобы увидеть все кнопки",
- "⬆️ {1} updates ready": "⬆️ {1} обновлений готово"
+ "⬆️ {1} updates ready": "⬆️ {1} обновлений готово",
+ "Try again": "Повторить"
 }

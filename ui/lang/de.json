@@ -78,5 +78,6 @@
  "{1} checks GitHub for new versions by itself every few hours and shows a Windows notification. It checks only while {2} is running: open, in the tray (if a tray switch is on), or started hidden by Start with Windows. Off: it only checks when you press Check for updates.": "{1} überprüft automatisch alle paar Stunden auf GitHub nach neuen Versionen und zeigt eine Windows-Benachrichtigung an. Es überprüft nur, während {2} ausgeführt wird: geöffnet, im Tray (wenn ein Tray-Schalter aktiviert ist) oder durch Starten mit Windows ausgeblendet gestartet. Aus: Es überprüft nur, wenn Sie auf Updates prüfen klicken.",
  "{1} is running: bring it up": "{1} wird ausgeführt: es aktivieren",
  "{1}: click for all its buttons": "{1}: Klicken für alle Schaltflächen",
- "⬆️ {1} updates ready": "⬆️ {1} Updates verfügbar"
+ "⬆️ {1} updates ready": "⬆️ {1} Updates verfügbar",
+ "Try again": "Erneut versuchen"
 }

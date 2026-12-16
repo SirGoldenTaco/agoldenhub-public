@@ -78,5 +78,6 @@
  "{1} checks GitHub for new versions by itself every few hours and shows a Windows notification. It checks only while {2} is running: open, in the tray (if a tray switch is on), or started hidden by Start with Windows. Off: it only checks when you press Check for updates.": "{1} controleert zelf om de paar uur op GitHub naar nieuwe versies en toont een Windows-melding. Het controleert alleen terwijl {2} actief is: geopend, in het systeemvak (als een systeemvakschakelaar is ingeschakeld) of verborgen gestart door Opstarten met Windows. Uit: het controleert alleen wanneer je op Controleren op updates drukt.",
  "{1} is running: bring it up": "{1} is actief: breng het naar voren",
  "{1}: click for all its buttons": "{1}: klik voor alle knoppen",
- "⬆️ {1} updates ready": "⬆️ {1} updates beschikbaar"
+ "⬆️ {1} updates ready": "⬆️ {1} updates beschikbaar",
+ "Try again": "Opnieuw proberen"
 }

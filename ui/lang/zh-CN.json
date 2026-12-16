@@ -78,5 +78,6 @@
  "{1} checks GitHub for new versions by itself every few hours and shows a Windows notification. It checks only while {2} is running: open, in the tray (if a tray switch is on), or started hidden by Start with Windows. Off: it only checks when you press Check for updates.": "{1} 会每隔几个小时自动检查 GitHub 是否有新版本，并显示 Windows 通知。它仅在 {2} 运行时检查：打开、在托盘中（如果启用托盘开关）、或通过“开机启动”隐藏启动。关闭：它仅在您按下“检查更新”时检查。",
  "{1} is running: bring it up": "{1} 正在运行：将其调出",
  "{1}: click for all its buttons": "{1}：点击查看所有按钮",
- "⬆️ {1} updates ready": "⬆️ {1} 个更新可用"
+ "⬆️ {1} updates ready": "⬆️ {1} 个更新可用",
+ "Try again": "重试"
 }

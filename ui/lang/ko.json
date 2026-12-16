@@ -30,6 +30,7 @@
  "Makes long brown, pink or white noise files that loop seamlessly (for a USB key)": "USB 키용으로 끊김 없이 반복되는 긴 갈색, 분홍색 또는 흰색 노이즈 파일을 만듭니다.",
  "Makes memes from popular templates or your own pictures: text, pictures, drawing": "인기 있는 템플릿 또는 자신의 그림에서 텍스트, 그림, 그림 그리기를 사용하여 밈을 만듭니다.",
  "Not installed": "설치되지 않음",
+ "Notes which app is in front while {1} runs and which apps you open from here, on this PC only, to put the ones you use first. Off: nothing is noted (what was noted is forgotten); the tiles at the top still put running apps first, then the ones opened from here since {2} started.": "{1}이(가) 실행되는 동안 앞에 있는 앱과 여기서 여는 앱을 이 PC에서만 기록해 자주 쓰는 앱을 먼저 보여 줍니다. 끄면: 아무것도 기록하지 않습니다(기록된 내용은 지워집니다). 위쪽 타일은 여전히 실행 중인 앱을 먼저, 그다음 {2}이(가) 시작된 뒤 여기서 연 앱을 보여 줍니다.",
  "Off: nothing about AI shows anywhere in the app, and nothing is ever sent to an AI. On: the AI settings below appear, each one still off until you turn it on.": "끄기: 앱 어디에도 AI 관련 내용이 표시되지 않으며 AI로 전송되는 내용도 없습니다. 켜기: 아래 AI 설정이 나타나며, 각각 켜야 사용할 수 있습니다.",
  "Off: the screen stays until you press Back. On: it closes after the seconds you set, when everything went through (if something failed, it stays).": "끄기: Back 버튼을 누를 때까지 화면이 유지됩니다. 켜기: 모든 작업이 완료되면 설정한 시간 후에 자동으로 닫힙니다(실패하면 화면이 유지됨).",
  "On: each app you install also gets a Start-menu shortcut. Off: no shortcut is made; open your apps from here with Open. Uninstalling still removes a shortcut if there is one.": "켜기: 설치하는 각 앱에 시작 메뉴 바로 가기가 추가됩니다. 끄기: 바로 가기가 생성되지 않습니다. Open을 사용하여 여기서 앱을 엽니다. 제거해도 바로 가기가 있는 경우 제거됩니다.",
@@ -78,5 +79,5 @@
  "{1} is running: bring it up": "{1}이 실행 중입니다. 실행 중인 앱을 띄우세요.",
  "{1}: click for all its buttons": "{1}: 모든 버튼을 클릭하세요.",
  "⬆️ {1} updates ready": "⬆️ {1}개의 업데이트 준비 완료",
- "Notes which app is in front while {1} runs and which apps you open from here, on this PC only, to put the ones you use first. Off: nothing is noted (what was noted is forgotten); the tiles at the top still put running apps first, then the ones opened from here since {2} started.": "{1}이(가) 실행되는 동안 앞에 있는 앱과 여기서 여는 앱을 이 PC에서만 기록해 자주 쓰는 앱을 먼저 보여 줍니다. 끄면: 아무것도 기록하지 않습니다(기록된 내용은 지워집니다). 위쪽 타일은 여전히 실행 중인 앱을 먼저, 그다음 {2}이(가) 시작된 뒤 여기서 연 앱을 보여 줍니다."
+ "Try again": "다시 시도"
 }

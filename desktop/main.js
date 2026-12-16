@@ -676,6 +676,42 @@ async function installCore(key, all) {
                           : `${a.name} is installed.` + (D.shortcut ? " It's in your Start menu." : " Open it from here with Open.") };
 }
 
+/* ------------------------------------------------------------------ Move to its own folder: an app's shortcuts and
+ * "start with Windows" entries follow its .exe to the new place */
+const RUN_KEY = "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run";
+const regRun = (args) => new Promise((res) => execFile("reg.exe", args, { windowsHide: true, timeout: 15000 }, (err, out) => res(err ? "" : String(out || ""))));
+async function retargetRun(oldExe, newExe) {         // "start with Windows" entries that started the old exe now start the new one
+  const out = await regRun(["query", RUN_KEY]), done = [];
+  for (const line of out.split(/\r?\n/)) {
+    const m = /^\s{4}(.+?)\s{4}(REG_\w+)\s{4}(.*)$/.exec(line);
+    if (!m || !m[3].toLowerCase().includes(oldExe.toLowerCase())) continue;
+    const i = m[3].toLowerCase().indexOf(oldExe.toLowerCase()), data = m[3].slice(0, i) + newExe + m[3].slice(i + oldExe.length);
+    const name = m[1];
+    await regRun(["add", RUN_KEY, "/v", name, "/t", m[2], "/d", data, "/f"]);
+    done.push(name);
+  }
+  return done;
+}
+function retargetShortcuts(oldExe, newExe, a) {      // Start menu (all folders), desktop, taskbar pins
+  const dirs = [path.join(app.getPath("appData"), "Microsoft", "Windows", "Start Menu", "Programs"), app.getPath("desktop"),
+    path.join(app.getPath("appData"), "Microsoft", "Internet Explorer", "Quick Launch", "User Pinned", "TaskBar")];
+  let n = 0;
+  const walk = (d, depth) => { let list = []; try { list = fs.readdirSync(d, { withFileTypes: true }); } catch { return; }
+    for (const e of list) {
+      const f = path.join(d, e.name);
+      if (e.isDirectory() && depth < 3) walk(f, depth + 1);
+      else if (/\.lnk$/i.test(e.name)) {
+        try { const l = shell.readShortcutLink(f);
+          if (l.target && path.resolve(l.target).toLowerCase() === path.resolve(oldExe).toLowerCase()) {
+            shell.writeShortcutLink(f, "replace", Object.assign({}, l, { target: newExe, cwd: path.dirname(newExe), icon: newExe, iconIndex: 0 })); n++;
+          }
+        } catch {}
+      }
+    } };
+  for (const d of dirs) walk(d, 0);
+  if (!n) startMenuShortcut(a, newExe);
+  return n;
+}
 /* ------------------------------------------------------------------ uninstall */
 /** Removes an app from this PC: closes it, takes it out of "start with Windows" and the Start menu, deletes the exe
  *  (and its folder when it's the app's own folder), and, if asked, its settings and saved data. */
@@ -977,9 +1013,42 @@ function createWindow() {
   let focusAt = 0;
   win.on("focus", () => { if (Date.now() - focusAt < 60000) return; focusAt = Date.now(); win.webContents.executeJavaScript("window.hubRefresh&&window.hubRefresh()").catch(() => {}); });
 }
+/* aGoldenHub itself, when you press Move to its own folder: it copies its .exe to C:\Users\<you>\aGolden\aGoldenHub\,
+   points its shortcuts and "start with Windows" there, and starts again from there; the new copy deletes the old
+   .exe once it's running (cleanAfterMove). */
+async function moveHubHome(hub) {
+  const to = defaultPath(hub);
+  if (!selfExe || path.resolve(selfExe).toLowerCase() === path.resolve(to).toLowerCase()) return {};
+  const r = await require("./agdialog").box(win, { type: "question", noLink: true, title: "Move aGoldenHub", message: "Move aGoldenHub to its own folder?",
+    detail: "From:\n" + selfExe + "\nTo:\n" + to + "\n\naGoldenHub restarts from there; its shortcuts and \"start with Windows\" follow it, and the old copy is deleted once the new one runs.", buttons: ["Move it", "Cancel"], defaultId: 0, cancelId: 1 });
+  if (r.response !== 0) return {};
+  try { fs.mkdirSync(path.dirname(to), { recursive: true }); fs.copyFileSync(selfExe, to); } catch (e) { throw new Error("Couldn't copy aGoldenHub: " + e.message); }
+  await retargetRun(selfExe, to); retargetShortcuts(selfExe, to, hub);
+  // Electron starts the new copy as this one closes (app.relaunch); the new copy waits for this one to be gone
+  // (--wait-pid), then deletes this .exe (--moved-from). No other program is started.
+  app.relaunch({ execPath: to, args: ["--moved-from=" + selfExe, "--wait-pid=" + process.pid] });
+  alogSafe("hub move (asked): " + selfExe + " -> " + to);
+  quitting = true; setTimeout(() => app.exit(0), 300);
+  return { note: "aGoldenHub restarts from " + path.dirname(to) + "." };
+}
+function cleanAfterMove() {                     // the new copy deletes the old exe once it's running
+  const a = process.argv.find((x) => /^--moved-from=/.test(x)); if (!a) return;
+  const old = a.slice("--moved-from=".length), hub = APPS.find((x) => x.key === "hub");
+  // the old copy: an old-named one, or this same .exe from the folder it was moved out of (Move to its own folder)
+  const same = selfExe && path.basename(old).toLowerCase() === path.basename(selfExe).toLowerCase() && path.resolve(old).toLowerCase() !== path.resolve(selfExe).toLowerCase();
+  if (!old || !hub || !(same)) return;
+  let n = 0;
+  const t = setInterval(() => {
+    try { fs.unlinkSync(old); } catch (e) { if (e.code !== "ENOENT" && ++n < 30) return; }
+    clearInterval(t);
+    try { const dir = path.dirname(old); if (/^agolden/i.test(path.basename(dir)) && !fs.readdirSync(dir).length) fs.rmdirSync(dir); } catch {}
+    if (D.startup) applyStartup();               // "start with Windows" registered again under the new name
+  }, 2000);
+}
 app.on("second-instance", showWindow);
 app.whenReady().then(async () => {
   ulog("aGoldenHub " + app.getVersion() + " starts" + (process.argv.includes("--hidden") ? " (hidden)" : ""));
+  cleanAfterMove();
   helperStart();                               // warm by the time the window asks what's running
   setTimeout(() => { if (D.useTrack) trackUse(); else if (D.use || D.lastOpened || D.lastFront) { delete D.use; delete D.lastOpened; delete D.lastFront; save(); } }, 5000);          // only when "Sort my apps by how much I use them" is on; off: what an earlier version noted is forgotten
   loadData();

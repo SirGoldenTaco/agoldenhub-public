@@ -78,5 +78,6 @@
  "{1} checks GitHub for new versions by itself every few hours and shows a Windows notification. It checks only while {2} is running: open, in the tray (if a tray switch is on), or started hidden by Start with Windows. Off: it only checks when you press Check for updates.": "{1} は数時間ごとにGitHubで新しいバージョンを自動的にチェックし、Windows通知を表示します。{2} が実行されている場合にのみチェックします：開いている、トレイ内（トレイ切り替えがオンの場合）、またはWindows起動時に隠れて開始されている。オフ：アップデートを確認するを押したときにのみチェックします。",
  "{1} is running: bring it up": "{1} が実行中です：起動",
  "{1}: click for all its buttons": "{1}：すべてのボタンをクリック",
- "⬆️ {1} updates ready": "⬆️ {1} 個のアップデートがあります"
+ "⬆️ {1} updates ready": "⬆️ {1} 個のアップデートがあります",
+ "Try again": "もう一度試す"
 }

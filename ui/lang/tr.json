@@ -78,5 +78,6 @@
  "{1} checks GitHub for new versions by itself every few hours and shows a Windows notification. It checks only while {2} is running: open, in the tray (if a tray switch is on), or started hidden by Start with Windows. Off: it only checks when you press Check for updates.": "{1}, birkaç saatte bir GitHub'da yeni sürümleri kontrol eder ve bir Windows bildirimi gösterir. Yalnızca {2} çalışırken kontrol eder: açık, tepside (bir tepsi anahtarı açıksa) veya Windows ile başlatıldığında gizli başlatılmış. Kapalı: yalnızca \"Güncellemeleri kontrol et\"e bastığınızda kontrol eder.",
  "{1} is running: bring it up": "{1} çalışıyor: açın",
  "{1}: click for all its buttons": "{1}: tüm düğmeleri için tıklayın",
- "⬆️ {1} updates ready": "⬆️ {1} güncelleme hazır"
+ "⬆️ {1} updates ready": "⬆️ {1} güncelleme hazır",
+ "Try again": "Yeniden dene"
 }
