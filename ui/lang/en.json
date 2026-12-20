@@ -93,5 +93,13 @@
  "Waiting": "Waiting",
  "Try again": "Try again",
  "waiting": "waiting",
- "✗ failed": "✗ failed"
+ "✗ failed": "✗ failed",
+ "Sort": "Sort",
+ "Sort the apps": "Sort the apps",
+ "Usual order": "Usual order",
+ "Last used": "Last used",
+ "Most used": "Most used",
+ "All": "All",
+ "{1} (the default)": "{1} (the default)",
+ "{1}. Each app gets its own folder there, and keeps what you save with it in its Files folder. Apps already installed stay where they are and are updated there. A new, empty folder right on a drive (like D:\\aGolden) is opened to this Windows account only; another folder you pick keeps its own permissions.": "{1}. Each app gets its own folder there, and keeps what you save with it in its Files folder. Apps already installed stay where they are and are updated there. A new, empty folder right on a drive (like D:\\aGolden) is opened to this Windows account only; another folder you pick keeps its own permissions."
 }

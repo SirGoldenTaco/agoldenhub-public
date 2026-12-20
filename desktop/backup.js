@@ -30,11 +30,15 @@ const vSet = (k, v) => { try { return home().vaultSet(k, v); } catch { return fa
 const netOff = () => vGet("agnet.off") === "1";      // the app's Internet switch is off (written by agclaude.js; an app without it has no switch)
 
 /* ---------------------------------------------------------------- what goes in a copy */
+// a settings file a copy may hold: a plain .json name in Settings, not per-device or secret (also what a restore may write:
+// a copy's names can't reach outside Settings or replace the key store, 12-17 sweep)
+const settingsName = (n) => typeof n === "string" && n.length < 120 && /^[^\\/:*?"<>|\x00-\x1f]+\.json$/i.test(n) && !/^\.|\.\./.test(n) &&
+  !/^(vault|running|backup|Local State|Preferences)\.json$/i.test(n) && !/window|bounds|position/i.test(n);
 function settingsFiles() {
   const d = path.join(home().dir(), "Settings"), out = {};
   let names = []; try { names = fs.readdirSync(d); } catch {}
   for (const n of names) {
-    if (!/\.json$/i.test(n) || /^(vault|running|backup|Local State|Preferences)\.json$/i.test(n) || /window|bounds|position/i.test(n)) continue;   // per-device or secret
+    if (!settingsName(n)) continue;
     try { const t = fs.readFileSync(path.join(d, n), "utf8"); if (t.length < 4e6) out[n] = t; } catch {}
   }
   return out;
@@ -142,9 +146,15 @@ async function compare(id, pass) {      // what would change here: page settings
 async function restore(id, groups, pass) {
   const b = await read(id, pass); await run(null, "now");      // how things are now, first: this can be undone
   const g = groups || { page: true, files: true, keys: true };
-  if (g.files) for (const [n, t] of Object.entries(b.files || {})) { try { fs.writeFileSync(path.join(home().dir(), "Settings", n), t); } catch {} }
+  let failed = 0;
+  if (g.files) for (const [n, t] of Object.entries(b.files || {})) {
+    if (!settingsName(n) || typeof t !== "string") { failed++; continue; }
+    const f = path.join(home().dir(), "Settings", n), tmp = f + ".restore-" + process.pid;
+    try { fs.writeFileSync(tmp, t); fs.renameSync(tmp, f); } catch { failed++; try { fs.rmSync(tmp, { force: true }); } catch {} }      // whole or not at all
+  }
   if (g.keys && b.keys) for (const [k, v] of Object.entries(b.keys)) vSet(k, v);
-  C = null; load(); return { ok: true, page: g.page ? b.page || {} : null };
+  C = null; load(); if (failed) return { ok: false, error: failed + " settings file(s) couldn't be brought back" };
+  return { ok: true, page: g.page ? b.page || {} : null };
 }
 let tellT = 0;
 function tell() { clearTimeout(tellT); tellT = setTimeout(() => { for (const w of BrowserWindow.getAllWindows()) { try { w.webContents.send("ag-backup-change"); } catch {} } }, 200); }

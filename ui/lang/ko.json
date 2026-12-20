@@ -79,5 +79,13 @@
  "{1} is running: bring it up": "{1}이 실행 중입니다. 실행 중인 앱을 띄우세요.",
  "{1}: click for all its buttons": "{1}: 모든 버튼을 클릭하세요.",
  "⬆️ {1} updates ready": "⬆️ {1}개의 업데이트 준비 완료",
- "Try again": "다시 시도"
+ "Try again": "다시 시도",
+ "Sort": "정렬",
+ "Sort the apps": "앱 정렬",
+ "Usual order": "기본 순서",
+ "Last used": "최근 사용",
+ "Most used": "자주 사용",
+ "All": "전체",
+ "{1} (the default)": "{1} (기본값)",
+ "{1}. Each app gets its own folder there, and keeps what you save with it in its Files folder. Apps already installed stay where they are and are updated there. A new, empty folder right on a drive (like D:\\aGolden) is opened to this Windows account only; another folder you pick keeps its own permissions.": "{1}. 각 앱은 그곳에 자체 폴더를 갖고, 앱으로 저장한 것은 Files 폴더에 보관합니다. 이미 설치된 앱은 그 자리에 있고 거기서 업데이트됩니다. 드라이브 바로 아래의 새 빈 폴더(예: D:\\aGolden)는 이 Windows 계정에만 열립니다. 직접 고른 다른 폴더는 기존 권한을 유지합니다."
 }

@@ -30,7 +30,7 @@ button,a.btn{font:inherit;font-weight:600;font-size:14.5px;border:1px solid var(
 button.gold{background:var(--gold);border-color:var(--gold);color:var(--ink)}
 button.danger{color:#ff7b72;border-color:rgba(255,123,114,.35)}
 button.stop{background:#d93a32;border-color:#d93a32;color:#fff;font-weight:700}button.stop:hover{background:#e84b43}
-button:disabled{opacity:.5}
+button:disabled,button[data-svwait]{opacity:.5}button[data-svwait]{cursor:default}
 .bar{height:6px;background:var(--well,#0e1013);border-radius:6px;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;background:var(--gold);width:0;transition:width .2s}
 .muted{color:var(--muted)}.small{font-size:13.5px}.bad{color:var(--bad)}
 .sw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
@@ -65,19 +65,9 @@ button:disabled{opacity:.5}
 /* the Settings tab: only the settings card; elsewhere it is put away */
 html:not(.agsu-on) body:not(.set) [data-ag-settings],html:not(.agsu-on) body:not(.set) #settings,html:not(.agsu-on) body:not(.set) #aiSet,html:not(.agsu-on) body:not(.set) #display,html:not(.agsu-on) body:not(.set) #srvtools{display:none}body.set main>*:not(h1):not(#tabs):not([data-ag-settings]):not(#settings):not(#aiSet):not(#display):not(#srvtools){display:none!important}
 #tabs #srvBack{flex:0 0 auto;border:1px solid var(--gold);color:var(--gold);padding:8px 14px}#tabs #srvBack[hidden]{display:none}
-body:not(.bld) #builds{display:none}body.bld main>*:not(h1):not(#tabs):not(#builds){display:none!important}
-#builds .bhd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}#builds .bhd h3{margin:0;flex:1 1 auto}
-#builds .live{font-size:12.5px;opacity:.75}#builds .live i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#56d364;margin-right:6px;vertical-align:1px;animation:bpulse 1.6s infinite}
-#builds .live.off i{background:#8b919c;animation:none}@keyframes bpulse{50%{opacity:.35}}
-
-
-
-
-#builds .bbar{height:5px;border-radius:5px;background:rgba(255,255,255,.08);margin-top:6px;overflow:hidden}#builds .bbar i{display:block;height:100%;background:var(--gold,#e3b341);transition:width .6s}
-#builds .bbar.busy i{width:30%;animation:bslide 1.3s infinite linear}@keyframes bslide{from{margin-left:-30%}to{margin-left:100%}}
-#builds .ok{color:#56d364}#builds .bad{color:#ff7b72}#builds .warn{color:var(--gold,#e3b341)}
 /* the apps list: a search box and four ways to show it (Cards, Grid, List, Tiles), kept on this device */
 #appbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+#appSortL{display:flex;align-items:center;gap:6px;flex:none;white-space:nowrap}#appSortL[hidden]{display:none}#appSort{width:auto;max-width:100%}
 #appQ{flex:1 1 200px;min-width:0;background:var(--card);color:inherit;border:1px solid var(--line);border-radius:11px;padding:9px 12px;font:inherit}#appQ:focus{outline:none;border-color:var(--gold)}
 .vsw{display:inline-flex;border:1px solid var(--line);border-radius:11px;overflow:hidden;flex:none}.vsw button{border:0;border-radius:0;background:var(--card);color:var(--muted);padding:8px 12px;font-size:13.5px}.vsw button+button{border-left:1px solid var(--line)}.vsw button.on{background:var(--gold);color:var(--ink)}
 #apps .none{padding:18px;text-align:center}
@@ -93,35 +83,11 @@ body:not(.bld) #builds{display:none}body.bld main>*:not(h1):not(#tabs):not(#buil
 #apps.v-tiles>.card.open .acts{justify-content:center}#apps.v-tiles>.card.open .t b{white-space:normal}
 #tileBack{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:59}#tileBack[hidden]{display:none}
 .tclose{position:absolute;top:10px;right:10px;padding:4px 10px;font-size:14px}#apps:not(.v-tiles) .tclose,#apps.v-tiles>.card:not(.open) .tclose{display:none}
-#builds input[type=search]{flex:1 1 180px;min-width:0;background:var(--card,#1b1e24);color:inherit;border:1px solid var(--line,#2a2e36);border-radius:10px;padding:9px 12px;font:inherit}#builds input[type=search]:focus{outline:none;border-color:var(--gold,#e3b341)}
 body.srv{overflow:hidden}body.srv main>*:not(h1):not(#tabs){display:none!important}
 /* phone and tablet: an icon grid, and a sheet from the bottom for the one you tap (the dock stays) */
-/* Builds on a phone or tablet: every build is its app's icon with a coloured dot (a gold ring while it builds);
-   tap one and a sheet slides up with its details (the same family as the Apps and Server grids) */
-html.ph #bNow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 6px}html.ph #bNow>.bgrp,html.ph #bNow>.bnone{grid-column:1/-1}
-@media (min-width:560px){html.ph #bNow{grid-template-columns:repeat(6,minmax(0,1fr))}}
-html.ph .brw:not(.open){border:0;background:none!important;position:relative;cursor:pointer}
-html.ph .brw:not(.open) .btr{display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 2px;text-align:center}
-html.ph .brw:not(.open) .btr>b,html.ph .brw:not(.open) .c-ch,html.ph .brw:not(.open) .c-pc,html.ph .brw:not(.open) .c-when,html.ph .brw:not(.open) .bact,html.ph .brw:not(.open) .bdet,html.ph .brw:not(.open) .bbar{display:none}
-html.ph .brw:not(.open) .bshort{display:block;font-style:normal;font-size:12px;font-weight:600;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-html.ph .brw:not(.open) .btr img{width:58px;height:58px;border-radius:16px}html.ph .brw:not(.open) .btr>span:first-child{width:58px;height:58px;border-radius:16px;background:var(--card2)}
-html.ph .brw:not(.open) .bst{max-width:100%;min-width:0;overflow:hidden}html.ph .brw:not(.open) .bst small{display:block!important;font-size:11px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* Settings on a tablet: one page, every group under its heading (no boxes); on a phone each group keeps its own card */
 @media (min-width:600px){html.ph body.set [data-ag-settings]>.card:not(#ag-danger),html.ph body.set [data-ag-settings]>.ag-seccard{background:none!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;padding-left:6px!important;padding-right:6px!important;margin-bottom:6px!important}
   html.ph body.set [data-ag-settings]>.card>.sec:first-child{font-size:15px}}
-html.ph .brw:not(.open)::after{content:"";position:absolute;top:0;right:calc(50% - 35px);width:13px;height:13px;border-radius:50%;border:2px solid var(--bg);background:var(--muted)}
-html.ph .brw.s-ok:not(.open)::after{background:var(--ok)}html.ph .brw.s-bad:not(.open)::after{background:var(--bad,#ff7b72)}html.ph .brw.s-now:not(.open)::after,html.ph .brw.s-wait:not(.open)::after{background:var(--gold)}
-html.ph .brw.s-now:not(.open) .btr img{box-shadow:0 0 0 3px var(--gold)}
-html.ph .brw.open{position:fixed;left:0;right:0;bottom:calc(var(--dockh) + env(safe-area-inset-bottom,0px));z-index:65;background:var(--card)!important;border:0;border-top:1px solid var(--gold);border-radius:18px 18px 0 0;padding:20px 16px 16px;box-shadow:0 -14px 30px rgba(0,0,0,.7);max-height:70vh;overflow:auto}
-html.ph .brw.open .btr{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:0}
-html.ph .brw.open .btr img{width:42px;height:42px;border-radius:11px}html.ph .brw.open .btr>b{flex:1 1 0;font-size:17px;white-space:normal}
-html.ph .brw.open .bx{display:block;margin:0;flex:none}
-html.ph .brw.open .c-ch{flex:1 1 100%;white-space:normal;font-size:14px}
-html.ph .brw.open .c-pc,html.ph .brw.open .c-when{display:block!important;flex:0 0 auto}html.ph .brw.open .c-pc::before{content:"Built on: "}
-html.ph .brw.open .bst{flex:1 1 100%}html.ph .brw.open .bst small{display:block!important;white-space:normal;font-size:14px}html.ph .brw.open.hasdet .bst small{display:none!important}
-html.ph .brw.open .bact{flex:1 1 100%;justify-content:stretch}html.ph .brw.open .bact button{flex:1;padding:9px 12px;font-size:14px}html.ph .brw.open .bhx{display:none}html.ph .brw.open .bht{display:inline}
-html.ph .brw.open .bdet{display:block;padding:8px 0 0;font-size:14px;white-space:normal}
-html.ph #bSearch{width:100%}
 #allbar{display:flex;align-items:center;gap:10px;border-color:var(--gold);background:#2c2410;background:color-mix(in srgb,var(--gold) 16%,var(--card))}
 #toast{position:fixed;left:16px;right:16px;bottom:20px;max-width:560px;margin:0 auto;background:var(--card2,#2b313b);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px 14px;opacity:0;transform:translateY(10px);transition:.2s;pointer-events:none;z-index:50}
 #toast.show{opacity:1;transform:none}#toast.closable{pointer-events:auto;display:flex;align-items:center;gap:10px;border-color:var(--gold)}#toast.closable>span{flex:1}#toast .tx{padding:2px 9px;font-size:13px;flex:none}
@@ -259,21 +225,6 @@ body{-webkit-user-select:none;user-select:none}input,textarea,[contenteditable],
 @media (max-width:1150px){#appsTab{display:flex;flex-direction:column;gap:0;align-items:stretch}#appsTab>*,#appMain>*,#appSide>*,#appStrip>*{min-width:0}#appSide,#appMain,#appStrip{display:contents}#appF{order:0;flex-direction:row;flex-wrap:wrap;margin-bottom:10px}#appF button span{margin-left:4px}
  #launchBox{order:1;margin-bottom:12px}#allbar{order:2}#err{order:2}#appbar{order:3}#hint{order:3}#apps{order:5}#tileBack{order:5}#appChk{order:6;margin:14px 0 0;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:14px 16px}#appSide h3{order:7}#extras{order:8}
 }
-
-/* ---- Builds tab: every build on one aligned line, the builders of each PC on the right (chosen from the mock-ups, 2026-12-03) ---- */
-#bGrid{display:grid;grid-template-columns:minmax(0,1fr) 430px;gap:26px;align-items:start}#bMain,#bSide{min-width:0}
-.btr{display:grid;grid-template-columns:28px minmax(150px,230px) minmax(0,1fr) 96px 230px 84px 150px;gap:14px;align-items:center;padding:7px 12px;min-width:0}
-.btr>small,.btr .bst small{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
-.btr.bth{color:var(--muted);font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;border-bottom:1px solid var(--line);padding-bottom:9px}
-.brw{border-bottom:1px solid var(--line)}.brw:nth-child(even){background:var(--card)}.brw .bdet{display:block;padding:0 12px 7px 54px;font-size:13px;color:var(--muted)}
-.btr img{width:26px;height:26px;border-radius:7px}.btr b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.btr b i{font-style:normal;font-weight:500;opacity:.6;font-size:13px}
-.bshort,.brw .bx,.bht{display:none}
-.btr .bact{display:flex;justify-content:flex-end}.btr .bact button{padding:3px 10px;font-size:13px}.btr .bbar{margin-top:4px}
-#builds .bgrp{padding:14px 12px 5px;color:var(--gold);font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:700}#builds .bnone{padding:2px 12px 8px;font-size:13px;color:var(--muted)}
-#bRunners .card{margin:0 0 14px}#bRunners h4{margin:0 0 4px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}#bRunners .bsubl{font-size:12.5px;color:var(--muted);margin:0 0 8px}
-.brc{display:flex;gap:8px;align-items:center;padding:6px 9px;border:1px solid var(--line);border-radius:9px;margin-top:5px;font-size:13.5px;min-width:0}.brc img{width:20px;height:20px;border-radius:5px;flex:none}.brc b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.brc small{white-space:nowrap;font-size:12.5px}.brc .dot{width:8px;height:8px;border-radius:50%;background:#56d364;flex:none}.brc .dot.bad{background:#ff7b72}.brc button{padding:2px 8px;font-size:12.5px;flex:none}
-@media (max-width:1500px){#bGrid{grid-template-columns:minmax(0,1fr)}#bRunners{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}#bRunners .card{margin:0}.btr{grid-template-columns:28px minmax(140px,200px) minmax(0,1fr) 220px 150px}.btr .c-pc,.btr .c-when{display:none}}
-@media (max-width:1150px){#bRunners{grid-template-columns:minmax(0,1fr)}.btr.bth{display:none}.btr{grid-template-columns:28px minmax(0,1fr) auto;row-gap:2px}.brw.hasdet .bst small{display:none}.btr .c-ch{grid-column:2/-1;grid-row:2}.btr .bst{grid-column:2/3;grid-row:3}.btr .bact{grid-column:3;grid-row:1}.brw .bdet{padding-left:54px}}
 
 /* ---- Settings tab: the groups listed on the left (the list follows the page and lights up the group in view),
         every group in one column on the right (chosen from the mock-ups, 2026-12-03) ---- */
@@ -621,7 +572,7 @@ html[data-agtheme=light] ::-webkit-scrollbar-thumb{background:#c3c8cf}
     <div id="appStrip" data-ag-nocols><div id="launchBox"><div class="sec">Open an app</div><div id="launch"></div></div></div>
     <div class="card" id="allbar" hidden></div>
     <p class="small bad" id="err" hidden></p>
-    <div id="appbar"><input type="search" id="appQ" placeholder="Search apps" aria-label="Search apps"></div>
+    <div id="appbar"><input type="search" id="appQ" placeholder="Search apps" aria-label="Search apps"><label id="appSortL" class="small muted">Sort <select id="appSort" aria-label="Sort the apps"><option value="usual">Usual order</option><option value="az">A–Z</option><option value="last">Last used</option><option value="most">Most used</option></select></label></div>
     <p class="small muted" id="hint" hidden style="margin:0 2px 10px"></p>
     <div id="apps" data-ag-nocols><p class="muted">Loading…</p></div>
     <div id="tileBack" hidden></div>
@@ -640,12 +591,13 @@ html[data-agtheme=light] ::-webkit-scrollbar-thumb{background:#c3c8cf}
 <div id="chk" hidden role="dialog" aria-label="Check for updates"><div class="in"><div class="chd"><div class="sp"></div><div class="ct"><h2 id="chkT">Checking for updates…</h2><p class="ln" id="chkN"></p></div><div class="cact"><button type="button" class="mini" id="chkBg" hidden title="Close this window; the updates go on, and a small box in the corner shows how far they are">Update in the background</button><button type="button" class="mini" id="chkStop" hidden title="The app being updated right now is finished first; the ones still waiting are left as they are">Stop after this one</button><button type="button" class="mini" id="chkBack" hidden>Back to the apps</button></div></div><div class="bar" id="chkBar" hidden><i></i></div><div id="chkWall"></div><div id="chkPin" aria-live="polite"></div><div id="chkF" hidden><input type="search" id="chkQ" placeholder="Search this update" aria-label="Search this update"><span class="seg" id="chkSeg"><button type="button" data-f="all" class="on">All</button><button type="button" data-f="todo">To do</button><button type="button" data-f="bad">Failed</button></span></div><div id="chkTl" aria-live="polite"></div></div></div>
 <script>
 /* AI for this aGolden app (Settings → AI/Internet). Same file in every aGolden app with ✨ features (kept once in the kit).
- * Who answers is chosen in a list that starts with Off (owner 12-08):
+ * Who answers is ticked in a list that starts with Off (owner 12-08). Several can be ticked at once (owner 12-09, "Ask"):
+ * then every ✨ ask first shows a small chooser with the ticked ones, and the person picks who answers this time.
  *   Off            no AI at all: every ✨ button is out of sight and nothing is ever sent
  *   Claude         your own Claude key (api.anthropic.com)
  *   OpenRouter     your own OpenRouter key (openrouter.ai), free models or paid ones
  *   Other service  any OpenAI-compatible address and key (LM Studio, Groq, your own…)
- *   On this PC     Ollama (127.0.0.1:11434): nothing leaves this PC
+ *   On this PC     Ollama (127.0.0.1:11434): nothing leaves this PC (not listed on phones and tablets: none runs there)
  * Keys are kept encrypted by the app (window.agVault); without it (a browser preview) they live for this run only.
  *   AGC.mount(box)          draws the choice, its key / model / test and "where it goes" into box (a Settings card)
  *   AGC.ready()             a provider is chosen and set up
@@ -655,16 +607,18 @@ html[data-agtheme=light] ::-webkit-scrollbar-thumb{background:#c3c8cf}
  *                           turned into the other services' format and back, so the app doesn't care who answers
  *   AGC.text(answer) / AGC.tool(answer) / AGC.md(text)
  *   AGC.name()              who answers, in words ("Claude", "OpenRouter · Llama 4 Maverick", …)
+ *   AGC.pick(app) / AGC.askAs(who, app, request)   for a talk of several asks (a ✨ workflow): who answers is picked
+ *                           once (the chooser only when several are ticked), then every ask in that talk goes to them
  *   AGC.net()               the app's internet features are on (Settings → AI/Internet → Internet)
  *   AGC.netUses(list)       the app says what it does online, one line each: shown in the pop-up before Internet goes off
  *   AGC.aiUses(list)        the same for its ✨ features: shown in the pop-up before AI is set to Off
  * Internet off (owner 12-08): every element marked data-agnet is out of sight (html.ag-net-off), and only On this PC (Ollama)
  * can still answer ✨. Turning it off first shows a pop-up with everything that stops in this app.
  * The page hides everything marked data-agai while AI is Off (html.ag-ai-off). Changes fire "agclaude-change". */
-"use strict";
 const AGC = (() => {
-  const PUBLIC = true;                      // public copy: AI and Internet start off
+  const PUBLIC = true;                      // public copies: true (the public maker sets it); Off is then the start
   const PKEY = "agc.ai";
+
   const V = (typeof window !== "undefined" && window.agVault) || null;
   const mem = {};
   const vget = (k) => { try { return V ? V.get(k) || "" : mem[k] || ""; } catch (e) { return mem[k] || ""; } };
@@ -676,13 +630,23 @@ const AGC = (() => {
     ["other", "Other service", "Any OpenAI-compatible address and key.", "the address you type"],
     ["ollama", "On this PC (Ollama)", "Free and private: nothing leaves this PC.", "127.0.0.1:11434 (Ollama)"],
   ];
-  let P = { p: "off", net: false, model: {}, base: "", test: "" };
+  // phones and tablets (Android, iPhone, iPad) have no Ollama on 127.0.0.1: the choice is left out there (owner 12-16);
+  // one ticked earlier drops out with the check below
+  const HAS_OLLAMA = !(typeof navigator !== "undefined" && /Android|iPhone|iPad/i.test(navigator.userAgent || ""));
+  if (!HAS_OLLAMA) PROV.splice(PROV.findIndex((x) => x[0] === "ollama"), 1);
+
+  let P = { p: "off", on: null, net: !PUBLIC, model: {}, base: "", test: "" };
+
   try { const s = JSON.parse(localStorage.getItem(PKEY) || "null"); if (s && s.p) P = Object.assign(P, s); } catch (e) {}
   if (!PROV.some((x) => x[0] === P.p)) P.p = "off";
+  // P.p = the one shown for setting up; P.on = the ticked ones (older copies kept only P.p)
+  if (!Array.isArray(P.on)) P.on = P.p !== "off" ? [P.p] : [];
+  P.on = P.on.filter((id, i, a) => id !== "off" && PROV.some((x) => x[0] === id) && a.indexOf(id) === i);
   const saveP = () => { try { localStorage.setItem(PKEY, JSON.stringify(P)); } catch (e) {} };
   const LOCAL = (p) => p === "off" || p === "ollama";
   let USES = [], AIUSES = [];
-  const aiOff = () => P.p === "off" || (!P.net && !LOCAL(P.p));
+  const reach = (p) => P.net || LOCAL(p);
+  const aiOff = () => !P.on.some(reach);
   const fire = () => { vset("agnet.off", P.net ? "" : "1");      // the app's own Windows side reads it too (its logs stop)
     try { document.documentElement.classList.toggle("ag-ai-off", aiOff()); document.documentElement.classList.toggle("ag-net-off", !P.net); window.dispatchEvent(new Event("agclaude-change")); } catch (e) {} };
   let box = null;
@@ -697,14 +661,18 @@ const AGC = (() => {
   const baseOf = (p) => (p === "other" ? String(P.base || "").replace(/\/+$/, "") : BASE[p] || "");
   const needKey = (p) => p === "claude" || p === "openrouter";
   const modelOf = (p) => (P.model && P.model[p]) || "";
-  const ready = () => {
-    const p = P.p; if (aiOff()) return false;
+  const readyP = (p) => {
+    if (!p || p === "off" || !reach(p)) return false;
+
     if (needKey(p) && !vget(keyName(p))) return false;
     if (p === "other" && !baseOf(p)) return false;
     if (p !== "claude" && !modelOf(p)) return false;
     return true;
   };
-  const name = () => { const x = PROV.find((v) => v[0] === P.p); const m = modelOf(P.p); return (x ? x[1] : "") + (m && P.p !== "claude" ? " · " + m : ""); };
+  const usable = () => P.on.filter(readyP);
+  const ready = () => usable().length > 0;
+  let LAST = "";
+  const name = (q) => { const p = q || LAST || (usable()[0]) || P.p; const x = PROV.find((v) => v[0] === p); const m = modelOf(p); return (x ? x[1] : "") + (m && p !== "claude" ? " · " + m : ""); };
 
   /* ---- the list of models (OpenRouter: free ones marked; Other: its /models; Ollama: the ones installed) */
   let MODELS = {}, modelsMsg = "";
@@ -728,20 +696,36 @@ const AGC = (() => {
   function draw() {
     if (!box) return; box.textContent = ""; box.classList.add("agai-box");
     // Internet (owner 12-08): on its own row above the AI list; off = no internet at all from this app's own features
-    const nr = el("div", "agai-net"), nt = el("div", "agai-nt"); nt.append(el("b", null, "Internet"), el("small", null, P.net ? "On: the features listed under \"What turning it off stops\" can go online, only when they say so." : "Off: nothing in this app goes online by itself; only On this PC (Ollama) can still answer ✨. Check for updates has its own switches under Updates."));
+    const nr = el("div", "agai-net"), nt = el("div", "agai-nt"); nt.append(el("b", null, "Internet"), el("small", null, P.net ? "On: the features listed under \"What turning it off stops\" can go online, only when they say so." : "Off: nothing in this app goes online by itself" + (HAS_OLLAMA ? "; only On this PC (Ollama) can still answer ✨" : ", so no ✨ ask can be answered") + ". Check for updates has its own switches under Updates."));
     const sw = el("label", "agai-sw"), cb = el("input"); cb.type = "checkbox"; cb.checked = P.net; cb.setAttribute("aria-label", "Internet");
     cb.onchange = async () => { if (cb.checked) { P.net = true; saveP(); draw(); fire(); return; } cb.checked = true; if (await netOffAsk()) { P.net = false; saveP(); draw(); fire(); } };
     sw.append(cb, el("i")); nr.append(nt, sw); box.appendChild(nr);
     const two = el("div", "agai-two"), left = el("div", "agai-left"), side = el("div", "agai-side");
-    const rad = el("div", "agai-rad"); rad.setAttribute("role", "radiogroup"); rad.setAttribute("aria-label", "Who answers ✨");
+    const rad = el("div", "agai-rad"); rad.setAttribute("role", "group"); rad.setAttribute("aria-label", "Who answers ✨");
+    const turnOn = (id) => { if (!P.on.includes(id)) P.on = P.on.concat([id]); };
     for (const [id, n, d] of PROV) {
-      const b = el("button", "agai-opt" + (P.p === id ? " on" : "") + (!P.net && !LOCAL(id) ? " nonet" : "")); b.type = "button"; if (!P.net && !LOCAL(id)) b.title = "Needs the internet (turned off above)"; b.setAttribute("role", "radio"); b.setAttribute("aria-checked", P.p === id ? "true" : "false");
-      b.append(el("i"), Object.assign(el("span"), { innerHTML: "" })); const t = b.lastChild; t.append(el("b", null, n), el("small", null, d));
-      b.onclick = async () => { if (P.p === id) return; if (id === "off" && !aiOff() && !(await offAsk("Turn AI off in this app?", aiList()))) return; P.p = id; P.test = ""; saveP(); draw(); fire(); if ((id === "openrouter" || id === "ollama" || id === "other") && !MODELS[id] && (id !== "other" || baseOf(id))) loadModels(id); };
+      const isOn = id === "off" ? !P.on.length : P.on.includes(id), shown = P.p === id;
+      const b = el("button", "agai-opt" + (isOn ? " on" : "") + (shown && id !== "off" ? " shown" : "") + (!P.net && !LOCAL(id) ? " nonet" : "")); b.type = "button"; if (!P.net && !LOCAL(id)) b.title = "Needs the internet (turned off above)";
+      b.setAttribute("role", "checkbox"); b.setAttribute("aria-checked", isOn ? "true" : "false");
+      const tick = el("i", id === "off" ? "rd" : "tk"); if (id !== "off") b.title = isOn ? "Click to stop using it" : "Click to use it";
+      b.append(tick, Object.assign(el("span"), { innerHTML: "" })); const t = b.lastChild; t.append(el("b", null, n), el("small", null, d));
+      if (id !== "off" && shown && isOn) t.appendChild(el("em", "agai-ed", "Setting up ↓"));
+      else if (id !== "off" && isOn) { const su = el("em", "agai-ed agai-su", "Set up ↓"); su.title = "Open its settings below (keeps it on)"; t.appendChild(su); }
+      const load = () => { if ((id === "openrouter" || id === "ollama" || id === "other") && !MODELS[id] && (id !== "other" || baseOf(id))) loadModels(id); };
+      b.onclick = async (e) => {
+        if (id === "off") { if (!P.on.length) return; if (!aiOff() && !(await offAsk("Turn AI off in this app?", aiList()))) return; P.on = []; P.p = "off"; P.test = ""; saveP(); draw(); fire(); return; }
+        if (isOn && e.target.closest && e.target.closest(".agai-su")) { P.p = id; P.test = ""; saveP(); draw(); load(); return; }   // "Set up ↓": open it, keep it on
+        if (isOn) {                                            // anywhere else on a ticked card: turn it off
+          if (P.on.length === 1 && !aiOff() && !(await offAsk("Turn AI off in this app?", aiList()))) return;
+          P.on = P.on.filter((x) => x !== id); if (P.p === id) P.p = P.on[0] || "off"; P.test = ""; saveP(); draw(); fire(); return; }
+        turnOn(id); if (P.p !== id) { P.p = id; P.test = ""; } saveP(); draw(); fire(); load();
+      };
       rad.appendChild(b);
     }
+    if (P.on.length > 1) rad.appendChild(kv("✓ " + P.on.length + " ticked: each ✨ asks which one answers. Click one to turn it on or off; Set up ↓ opens its settings."));
     left.appendChild(rad);
     const p = P.p, f = el("div", "agai-f");
+
     if (p === "other") { const a = input("text", "Address (for example http://127.0.0.1:1234/v1)", P.base); a.onchange = () => { P.base = a.value.trim(); saveP(); MODELS.other = null; loadModels("other"); }; f.appendChild(a); }
     if (p === "claude" || p === "openrouter" || p === "other") {
       const row = el("div", "agai-row"), has = !!vget(keyName(p));
@@ -764,7 +748,8 @@ const AGC = (() => {
       const row = el("div", "agai-row agai-testrow"), pill = el("span", "agai-pill" + (P.testOk === true ? " ok" : P.testOk === false ? " bad" : ""), P.test || "Not tested yet");
       const tb = button("", "agai-test", async () => {
         tb.disabled = true; pill.className = "agai-pill busy"; pill.textContent = "Testing…"; const t0 = Date.now();
-        try { const j = await ask("test", { model: "claude-haiku-5-5", max_tokens: 20, messages: [{ role: "user", content: "Answer with the single word: ready" }] }); P.test = "✓ " + name() + " answered in " + ((Date.now() - t0) / 1000).toFixed(1) + " s"; P.testOk = true; }
+        try { const j = await ask("test", { model: "claude-haiku-5-5", max_tokens: 20, messages: [{ role: "user", content: "Answer with the single word: ready" }] }), s = ((Date.now() - t0) / 1000).toFixed(1) + " s";
+           { P.test = "✓ " + name(P.p)  + " answered in " + s; P.testOk = true; } }
         catch (e) { P.test = "✕ " + e.message; P.testOk = false; }
         saveP(); pill.className = "agai-pill " + (P.testOk ? "ok" : "bad"); pill.textContent = P.test; tb.disabled = false;
       });
@@ -774,20 +759,20 @@ const AGC = (() => {
     if (f.childNodes.length) left.appendChild(f);
     // where it goes, what is sent, the warning about free models
     side.appendChild(el("h5", null, "Where it goes"));
-    const tb = el("div", "agai-addr"); for (const [id, n, , a] of PROV) { if (id === "off") continue; const r = el("div", P.p === id ? "on" : ""); r.append(el("span", null, n), el(id === "other" ? "em" : "code", null, a)); tb.appendChild(r); } side.appendChild(tb);
+    const tb = el("div", "agai-addr"); for (const [id, n, , a] of PROV) { if (id === "off") continue; const r = el("div", P.on.includes(id) ? "on" : ""); r.append(el("span", null, n), el(id === "other" ? "em" : "code", null, a)); tb.appendChild(r); } side.appendChild(tb);
     side.appendChild(el("h5", null, "What turning Internet off stops"));
     const ul = el("ul", "agai-uses"); for (const u of netList()) ul.appendChild(el("li", null, u)); side.appendChild(ul);
     if (AIUSES.length) { side.appendChild(el("h5", null, "What AI does in this app")); const ua = el("ul", "agai-uses"); for (const u of AIUSES) ua.appendChild(el("li", null, u)); side.appendChild(ua); }
     side.appendChild(el("h5", null, "AI: what is sent"));
-    side.appendChild(kv(aiOff() ? (P.p === "off" ? "Nothing: AI is off." : "Nothing: this choice needs the internet, which is off.") : "Only what a ✨ button says it sends, and only when you press it (or turn on a setting that asks by itself). Never your key to anyone else."));
-    if (p === "openrouter") side.appendChild(el("div", "agai-warn", "⚠ Free models on OpenRouter are run by providers that may keep or train on what you send. In your OpenRouter account, Settings → Privacy lets you turn off providers that train on your data; with that off, fewer free models are offered."));
+    side.appendChild(kv(aiOff() ? (!P.on.length ? "Nothing: AI is off." : "Nothing: this choice needs the internet, which is off.") : "Only what a ✨ button says it sends, and only when you press it (or turn on a setting that asks by itself). Never your key to anyone else."));
+    if (P.on.includes("openrouter")) side.appendChild(el("div", "agai-warn", "⚠ Free models on OpenRouter are run by providers that may keep or train on what you send. In your OpenRouter account, Settings → Privacy lets you turn off providers that train on your data; with that off, fewer free models are offered."));
     two.append(left, side); box.appendChild(two);
   }
 
   /* ---- what turning Internet off stops in this app: the app's own lines (AGC.netUses), then AI */
   function netList() {
     const ai = PROV.filter((x) => !LOCAL(x[0])).map((x) => x[1]).join(", ");
-    return USES.concat(["✨ AI through " + ai + " (On this PC (Ollama) still works)", "Still works: everything else in the app, and Check for updates (its own switches under Updates)"]);
+    return USES.concat(["✨ AI through " + ai + (HAS_OLLAMA ? " (On this PC (Ollama) still works)" : ""), "Still works: everything else in the app, and Check for updates"]);
   }
   function aiList() { return AIUSES.concat(["Nothing is sent to any AI; the internet features without AI keep working", "Still works: everything else in the app"]); }
   const netOffAsk = () => offAsk("Turn the internet off in this app?", netList());
@@ -806,11 +791,41 @@ const AGC = (() => {
   }
 
   /* ---- asking: Claude's request format in, Claude's answer format out */
+  /* several ticked (owner 12-09 "Ask"): a small chooser before each ✨ ask; "until the app closes" keeps the pick for that feature */
+  const KEEP = {};
+  function choose(app, list) {
+    if (KEEP[app] && list.includes(KEEP[app])) return Promise.resolve(KEEP[app]);
+    return new Promise((res) => {
+      const o = el("div", "agai-pop"); o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", "Which AI answers?");
+      const c = el("div", "agai-popc agai-ch"); c.append(el("h3", null, "✨ Which AI answers?"), el("p", null, "You have " + list.length + " ticked in Settings → AI/Internet. Pick one for this time:"));
+      const g = el("div", "agai-chl"), keep = el("label", "agai-keep"), kb = el("input"); kb.type = "checkbox"; keep.append(kb, el("span", null, "Use it for this feature until the app closes"));
+      const done = (v) => { o.remove(); document.removeEventListener("keydown", k); if (v && kb.checked) KEEP[app] = v; res(v); };
+      const k = (e) => { if (e.key === "Escape") done(""); };
+      for (const id of list) {
+        const x = PROV.find((v) => v[0] === id) || [id, id, "", ""], b = el("button", "agai-cho"); b.type = "button";
+        const t = el("span"); t.append(el("b", null, name(id)), el("small", null, LOCAL(id) ? "Stays on this PC." : "Goes to " + (x[3] || "the service") + "."));
+        b.append(el("i", "agai-cdot" + (LOCAL(id) ? " loc" : "")), t); b.onclick = () => done(id); g.appendChild(b);
+      }
+      const r = el("div", "agai-row"); r.style.justifyContent = "space-between"; r.append(keep, button("Cancel", "ghost", () => done("")));
+      c.append(g, r); o.appendChild(c); o.onclick = (e) => { if (e.target === o) done(""); }; document.addEventListener("keydown", k); document.body.appendChild(o);
+      setTimeout(() => { try { g.firstChild.focus(); } catch (e) {} }, 0);
+    });
+  }
   async function ask(app, request) {
-    const p = P.p;
+    if (app === "test") return askWith(P.p, app, request);
+    if (!P.on.length) throw new Error("AI is off (Settings → AI/Internet).");
+    const list = usable();
+    if (!list.length) return askWith(P.on.find(reach) || P.on[0], app, request);   // says what is missing
+    let p = list[0];
+    if (list.length > 1) { p = await choose(app, list); if (!p) { const e = new Error("Cancelled: no AI was picked."); e.name = "AbortError"; e.cancelled = true; throw e; } }
+    return askWith(p, app, request);
+  }
+  async function askWith(p, app, request) {
+    LAST = p;
     if (p === "off") throw new Error("AI is off (Settings → AI/Internet).");
-    if (!P.net && !LOCAL(p)) throw new Error("Internet is off in this app (Settings → AI/Internet), so " + name() + " can't be reached. On this PC (Ollama) still works.");
-    if (!ready()) throw new Error("Finish setting up AI first (Settings → AI/Internet): " + (needKey(p) && !vget(keyName(p)) ? "the key" : p === "other" && !baseOf(p) ? "the address" : "the model") + " is missing.");
+    if (!P.net && !LOCAL(p)) throw new Error("Internet is off in this app (Settings → AI/Internet), so " + name(p) + " can't be reached." + (HAS_OLLAMA ? " On this PC (Ollama) still works." : ""));
+
+    if (!readyP(p)) throw new Error("Finish setting up " + name(p) + " first (Settings → AI/Internet): " + (needKey(p) && !vget(keyName(p)) ? "the key" : p === "other" && !baseOf(p) ? "the address" : "the model") + " is missing.");
     if (p === "claude") {
       const req = Object.assign({}, request); let r;
       try { r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "content-type": "application/json", "x-api-key": vget(keyName("claude")), "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" }, body: JSON.stringify(req) }); }
@@ -853,9 +868,9 @@ const AGC = (() => {
     if (p === "openrouter") { h["HTTP-Referer"] = "https://github.com/SirGoldenTaco"; h["X-Title"] = "aGolden app"; }
     const call = async (b) => {
       let r; try { r = await fetch(baseOf(p) + "/chat/completions", { method: "POST", headers: h, body: JSON.stringify(b) }); }
-      catch (e) { throw new Error(p === "ollama" ? "Ollama isn't answering on this PC (is it running?)." : "Couldn't reach " + name() + ". Check the internet connection."); }
+      catch (e) { throw new Error(p === "ollama" ? "Ollama isn't answering on this PC (is it running?)." : "Couldn't reach " + name(p) + ". Check the internet connection."); }
       const j = await r.json().catch(() => null);
-      if (!r.ok) { const m = (j && j.error && (j.error.message || j.error)) || "(" + r.status + ")"; const e = new Error(name() + " couldn't answer: " + m); e.status = r.status; throw e; }
+      if (!r.ok) { const m = (j && j.error && (j.error.message || j.error)) || "(" + r.status + ")"; const e = new Error(name(p) + " couldn't answer: " + m); e.status = r.status; throw e; }
       return j;
     };
     let j, viaText = false;
@@ -904,6 +919,10 @@ const AGC = (() => {
       ".agai-opt{display:flex;gap:12px;align-items:flex-start;text-align:left;background:none;border:1px solid transparent;border-radius:10px;padding:10px 12px;color:inherit;font:inherit;cursor:pointer;width:100%}" +
       ".agai-opt:hover{border-color:var(--line,#2a2f37)}.agai-opt.on{border-color:var(--gold,#e3b341);background:color-mix(in srgb,var(--gold,#e3b341) 8%,transparent)}" +
       ".agai-opt i{flex:none;width:16px;height:16px;border-radius:50%;border:2px solid var(--dim,#8b93a1);margin-top:2px;box-sizing:border-box}.agai-opt.on i{border-color:var(--gold,#e3b341);background:radial-gradient(var(--gold,#e3b341) 40%,transparent 46%)}" +
+      ".agai-opt i.tk{border-radius:5px;width:18px;height:18px;margin-top:1px;cursor:pointer;position:relative}.agai-opt.on i.tk{background:var(--gold,#e3b341)}.agai-opt.on i.tk::after{content:'';position:absolute;left:4px;top:0;width:5px;height:10px;border:solid #111;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}" +
+      ".agai-opt.on.shown{box-shadow:inset 3px 0 0 var(--gold,#e3b341)}.agai-ed{font-style:normal;font-size:11.5px;color:var(--gold,#e3b341);margin-top:3px}.agai-su{display:inline-block;text-decoration:underline;cursor:pointer}" +
+      ".agai-chl{display:flex;flex-direction:column;gap:8px;margin:12px 0 14px}.agai-cho{display:flex;gap:12px;align-items:center;text-align:left;background:color-mix(in srgb,var(--gold,#e3b341) 5%,transparent);border:1px solid var(--line,#2a2f37);border-radius:12px;padding:12px 14px;color:inherit;font:inherit;cursor:pointer;width:100%}.agai-cho:hover,.agai-cho:focus-visible{border-color:var(--gold,#e3b341);outline:none}.agai-cho span{display:flex;flex-direction:column;min-width:0}.agai-cho small{color:var(--dim,#8b93a1);font-size:12.5px}" +
+      ".agai-cdot{flex:none;width:12px;height:12px;border-radius:50%;background:var(--gold,#e3b341);box-shadow:0 0 0 4px color-mix(in srgb,var(--gold,#e3b341) 20%,transparent)}.agai-cdot.loc{background:#56d364;box-shadow:0 0 0 4px rgba(86,211,100,.2)}.agai-keep{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--dim,#8b93a1);cursor:pointer}.agai-keep input{flex:none!important;width:auto!important;margin:0}.agai-keep span{flex:1}" +
       ".agai-two>*{min-width:0}.agai-opt,.agai-opt *{white-space:normal!important;overflow-wrap:anywhere;text-overflow:clip!important}.agai-opt{height:auto!important;min-height:0!important;min-width:0!important;max-width:100%;box-sizing:border-box;justify-content:flex-start!important;line-height:1.3!important;text-transform:none!important;letter-spacing:0!important;overflow:hidden}" +
       ".agai-side,.agai-side *{overflow-wrap:anywhere}.agai-addr div>*{min-width:0}.agai-net .agai-nt,.agai-row>*{min-width:0}.agai-test{white-space:normal!important;height:auto!important}" +
       ".agai-opt span{display:flex;flex-direction:column;min-width:0;flex:1}.agai-opt b{font-weight:700}.agai-opt small{color:var(--dim,#8b93a1);font-size:12.5px;margin-top:2px}" +
@@ -915,12 +934,18 @@ const AGC = (() => {
       ".agai-pill{font-size:12.5px;padding:5px 11px;border-radius:999px;border:1px solid var(--line,#2a2f37);color:var(--dim,#8b93a1);min-width:0;overflow-wrap:anywhere}.agai-pill.ok{color:#56d364;border-color:#2c5a36;background:rgba(86,211,100,.08)}.agai-pill.bad{color:#ff7b72;border-color:#6b2c28;background:rgba(255,123,114,.08)}.agai-pill.busy{color:var(--gold,#e3b341)}" +
       ".agai-side{border:1px solid var(--line,#2a2f37);border-radius:12px;padding:12px 14px;min-width:0}.agai-side h5{margin:10px 0 6px;color:var(--gold,#e3b341);font-size:12px;letter-spacing:.08em;text-transform:uppercase}.agai-side h5:first-child{margin-top:0}" +
       ".agai-addr div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:8px;font-size:12.5px;color:var(--dim,#8b93a1);padding:2px 0}.agai-addr div.on{color:var(--text,#ececee)}.agai-addr code{font-size:12px;overflow-wrap:anywhere}" +
+      // a phone at big text (320 px at 180%, 12-19): the test button shrinks and wraps, "Where it goes" stacks
+      ".agai-row .agai-test{flex:0 1 auto;max-width:100%;box-sizing:border-box}.agai-test>span{min-width:0}" +
+      "@container (max-width:300px){.agai-addr div{grid-template-columns:minmax(0,1fr);gap:0;padding:3px 0}}" +
       ".agai-warn{margin-top:8px;padding:9px 11px;border:1px solid color-mix(in srgb,var(--gold,#e3b341) 60%,transparent);border-radius:10px;color:var(--gold,#e3b341);font-size:12.5px}";
     (document.head || document.documentElement).appendChild(st);
     document.documentElement.classList.toggle("ag-ai-off", aiOff()); document.documentElement.classList.toggle("ag-net-off", !P.net);
     vset("agnet.off", P.net ? "" : "1");      // at start too: the app's Windows side (Backup to WebDAV, logs) knows it from the first start
   } catch (e) {}
-  return { mount(b) { box = b; draw(); }, ready, on: () => !aiOff(), net: () => !!P.net, netUses(list) { USES = (list || []).slice(); draw(); }, aiUses(list) { AIUSES = (list || []).slice(); draw(); }, can: (w) => (w === "web" ? P.p === "claude" : false), ask, text, tool, md, name, provider: () => P.p };
+  return { mount(b) { box = b; draw(); }, ready, on: () => !aiOff(), net: () => !!P.net, netUses(list) { USES = (list || []).slice(); draw(); }, aiUses(list) { AIUSES = (list || []).slice(); draw(); }, can: (w) => (w === "web" ? usable().some((p) => p === "claude" ) : false), list: () => usable().slice(), ask,
+    pick: async (app) => { if (!P.on.length) throw new Error("AI is off (Settings → AI/Internet)."); const l = usable(); if (!l.length) return P.on.find(reach) || P.on[0]; if (l.length === 1) return l[0];
+      const p = await choose(app, l); if (!p) { const e = new Error("Cancelled: no AI was picked."); e.name = "AbortError"; e.cancelled = true; throw e; } return p; },
+    askAs: (p, app, request) => askWith(p, app, request), text, tool, md, name, provider: () => P.p };
 })();
 
 </script>
@@ -1156,7 +1181,10 @@ async function whatsNew(k){
   }catch(x){ show('<span class="bad">'+esc(x.message)+'</span>'); }
 }
 // the apps list is shown as tiles only (owner 12-09: the Cards, Grid and List views were removed); click one for its buttons
-let TOPEN="", FILT="all";
+let TOPEN="", FILT="all", APPSORT=(()=>{ try{ return localStorage.getItem("hub-app-sort")||"usual"; }catch(e){ return "usual"; } })();
+const SORTS={ usual:null, az:(a,b)=>a.name.localeCompare(b.name), last:(a,b)=>(b.last||0)-(a.last||0)||a.name.localeCompare(b.name), most:(a,b)=>(b.use||0)-(a.use||0)||(b.last||0)-(a.last||0)||a.name.localeCompare(b.name) };
+{ const so=$("#appSort"); if(so&&SORTS[APPSORT]!==undefined) so.value=APPSORT; }
+document.addEventListener("change",e=>{ if(e.target.id!=="appSort") return; APPSORT=e.target.value; try{ localStorage.setItem("hub-app-sort",APPSORT); }catch(x){} draw(); });
 // the filters on the left of the Apps tab: which apps the list shows
 const FILTS=[["all","All apps",a=>true],["upd","Updates",a=>state(a).k==="upd"],["run","Running",a=>!!(a.running&&a.installed)],["inst","Installed",a=>!!(a.here&&a.installed)],["none","Not installed",a=>state(a).k==="none"],["na","Not for this device",a=>state(a).k==="na"]];
 document.addEventListener("click",e=>{
@@ -1226,9 +1254,12 @@ function draw(){
   // owner's order: aGoldenHub > apps open right now > the other installed apps, last opened first > not installed > can't be installed here (e.g. Android only on a PC)
   const rank=a=>a.key==="hub"?0:state(a).k==="na"?4:state(a).k==="none"?3:a.installed&&a.running?1:a.installed?2:3;
   const q=($("#appQ")&&$("#appQ").value||"").trim().toLowerCase();
-  const sorted=apps.map((a,i)=>[a,i]).sort((x,y)=>rank(x[0])-rank(y[0])||(y[0].last||0)-(x[0].last||0)||(y[0].use||0)-(x[0].use||0)||x[1]-y[1]).map(x=>x[0])
+  // the Sort menu: the usual order above, A–Z, last used or most used (aGoldenHub itself stays first; this device remembers the pick)
+  const how=SORTS[APPSORT]?APPSORT:"usual", by=SORTS[how];
+  const sorted=apps.map((a,i)=>[a,i]).sort((x,y)=>((x[0].key==="hub")?0:1)-((y[0].key==="hub")?0:1)||(by?by(x[0],y[0]):rank(x[0])-rank(y[0])||(y[0].last||0)-(x[0].last||0)||(y[0].use||0)-(x[0].use||0))||x[1]-y[1]).map(x=>x[0])
     .filter(a=>!q||q.split(/\s+/).every(w=>(a.name+" "+(a.desc||"")).toLowerCase().includes(w)));
   if(!FILTS.some(f=>f[0]===FILT)) FILT="all";
+  { const so=$("#appSort"); if(so&&so.value!==how) so.value=how; const sl=$("#appSortL"); if(sl) sl.hidden=I.platform==="android"; }      // the phone has no use data yet (phone work waits for "Phone start")
   put($("#appF"),FILTS.map(([k,l,fn])=>{ const n=apps.filter(fn).length; return k!=="all"&&!n&&FILT!==k?"":'<button type="button" data-filt="'+k+'" class="'+(k===FILT?"on":"")+'" aria-pressed="'+(k===FILT)+'">'+l+'<span'+(k==="upd"&&n?' class="g"':'')+'>'+n+'</span></button>'; }).join(""));
   const shown=sorted.filter(FILTS.find(f=>f[0]===FILT)[2]);
   putCards($("#apps"),(!shown.length&&apps.length?[["__none",'<p class="muted none">'+(q?'No app matches “'+esc(q)+'”'+(FILT!=="all"?" in this filter":"")+'.':"Nothing in this filter.")+'</p>']]:[]).concat(shown.map(a=>{ const s=state(a); const b=busy[a.key];
@@ -1522,7 +1553,9 @@ async function showUpdateLog(){
   try { z = parseFloat(localStorage.getItem(KEY)) || 1; } catch (e) {}
   function idx() { var b = 0; for (var i = 0; i < STEPS.length; i++) if (Math.abs(STEPS[i] - z) < Math.abs(STEPS[b] - z)) b = i; return b; }
   function apply(say) {
-    document.documentElement.style.zoom = z;
+    // the window's real zoom when the app offers it (kit zoom-preload.txt, 12-19), else CSS zoom (phones, pages without it)
+    var real = false; try { real = !!(window.agPageZoom && window.agPageZoom(z)); } catch (e) {}
+    document.documentElement.style.zoom = real ? "" : z;
     try { localStorage.setItem(KEY, z); } catch (e) {}
     var v = document.querySelectorAll(".agts .v");
     for (var i = 0; i < v.length; i++) v[i].textContent = Math.round(z * 100) + "%";
@@ -1598,6 +1631,8 @@ async function showUpdateLog(){
   function place(d) {                       // into the window's corner, whatever column the page itself is laid out in
     // the row is as wide as the window; the app's text size (page zoom) is undone here, or it runs off the right edge
     var z = 1, e; for (e = d.parentNode; e && e.nodeType === 1; e = e.parentNode) z *= parseFloat(getComputedStyle(e).zoom) || 1;
+    // the text size for sizes in vw elsewhere (vw grows with the page zoom: 42vw at 200% text was 84% of the window)
+    var rt = document.documentElement; if (rt.style.getPropertyValue("--agz") !== String(z)) rt.style.setProperty("--agz", String(z));
     // the screen's width, not the page's: a page that grew wider made this wider again, and at 200% text the old 200 px
     // floor alone was wider than a small phone
     var w = Math.max(120, (document.documentElement.clientWidth || window.innerWidth) / z - 20);
@@ -1607,6 +1642,16 @@ async function showUpdateLog(){
     // how far one pixel of margin moves it on screen: not 1 when the text size isn't 100% (the row then slid off to the left)
     d.style.marginLeft = "-100px"; var k = (r.left - d.getBoundingClientRect().left) / 100; if (!(k > 0.2 && k < 5)) k = 1;
     d.style.marginLeft = ((10 - r.left) / k) + "px"; d.style.marginTop = ((14 - top) / k) + "px";
+    lone(d);
+  }
+  /* the line after the platform name only means something with a tab or a button after it on the same line: when the
+     right-hand buttons wrap below (a narrow window, big text) it's left at the end of the name's line, so it goes
+     invisible (it keeps its room, so the row can't jump between the two) */
+  function lone(d) {
+    var v = d.querySelector(".agdiv"); if (!v) return;
+    var n = v.nextElementSibling, vt = v.getBoundingClientRect().top, after = false;
+    for (; n; n = n.nextElementSibling) { var q = n.getBoundingClientRect(); if (!q.width || !q.height) continue; after = q.top < vt + v.getBoundingClientRect().height - 1; break; }
+    var want = after ? "" : "hidden"; if (v.style.visibility !== want) v.style.visibility = want;
   }
   /* the same top row in every app: name and version on the left; Settings and Check for updates on the right.
      The app's own copies are moved here, and what's left of the box they sat in (an empty card, a repeat of the
@@ -1667,7 +1712,7 @@ async function showUpdateLog(){
       if (isUpd) updFeedback(b);
       if (isUpd) {                                   // its status line goes with it
         var st = document.getElementById("updMsg") || document.getElementById("updStatus") || (from && from.querySelector && from.querySelector("span[id]:not(#verbar)"));
-        if (st && !d.contains(st) && !st.querySelector("button,input")) { st.style.cssText += ";font:600 12px/1.3 system-ui,sans-serif;opacity:.75;color:inherit;max-width:42vw"; right.insertBefore(st, b); }
+        if (st && !d.contains(st) && !st.querySelector("button,input")) { st.style.cssText += ";font:600 12px/1.3 system-ui,sans-serif;opacity:.75;color:inherit;max-width:calc(42vw / var(--agz,1))"; right.insertBefore(st, b); }
       }
       if (from) leftovers.push(from);
       moved = true;
@@ -1745,6 +1790,8 @@ async function showUpdateLog(){
     var g = d.querySelector(".agg"), v = d.querySelector(".agv");
     if (g) g.style.color = gold;
     if (v) { v.style.color = gold; v.style.borderColor = light ? "rgba(138,90,0,.5)" : "rgba(227,179,65,.45)"; }
+    var bt = document.documentElement.getAttribute("data-agbuild") || "", b = d.querySelector(".agb");
+    if (b && b.textContent !== bt) { b.textContent = bt; b.style.display = bt ? "" : "none"; }
     var B = d.querySelectorAll(".agr button"); for (var i = 0; i < B.length; i++) { B[i].style.color = "inherit"; B[i].style.borderColor = light ? "rgba(0,0,0,.28)" : "rgba(128,128,128,.45)"; }
   }
   function bar() {
@@ -1756,6 +1803,7 @@ async function showUpdateLog(){
     var m = /^(a)(Golden)(.*)$/.exec(NAME) || ["", NAME, "", ""];
     d.innerHTML = '<img alt="" width="24" height="24" style="border-radius:6px;display:block"><span>' + m[1] + '<span class="agg" style="color:#e3b341">' + m[2] + '</span>' + m[3] + '</span>' +
       '<span class="agv" style="display:none;font-size:12px;font-weight:700;color:#e3b341;border:1px solid rgba(227,179,65,.45);border-radius:999px;padding:2px 8px"></span>' +
+      '<span class="agb" style="display:none;font-size:10.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:inherit;opacity:.6"></span>' +    // the build's tag (home.js), only in the owner's own builds
       '<span style="font-size:12px;font-weight:600;color:inherit;opacity:.7">' + PLAT + '</span>' +
       '<span class="agdiv" aria-hidden="true" style="align-self:stretch;width:1px;min-height:22px;margin:0 8px 0 6px;background:rgba(128,128,128,.45);flex:none"></span>' +    // a line after the platform, so it isn't taken for a tab
       '<span class="agr" style="margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap"></span>';
@@ -1764,15 +1812,26 @@ async function showUpdateLog(){
     document.body.insertBefore(d, document.body.firstChild);
     place(d); scan(d); topRow(d);
     window.addEventListener("resize", function () { place(d); });
-    new MutationObserver(function () { place(d); tone(d); }).observe(document.documentElement, { attributes: true, attributeFilter: ["style", "class", "data-theme", "data-agtheme", "data-mode"] });   // text size or theme changed
+    new MutationObserver(function () { place(d); tone(d); }).observe(document.documentElement, { attributes: true, attributeFilter: ["style", "class", "data-theme", "data-agtheme", "data-mode", "data-agbuild"] });   // text size or theme changed, or the build's tag arrived
     new MutationObserver(function () { tone(d); }).observe(document.body, { attributes: true, attributeFilter: ["style", "class", "data-theme", "data-agtheme", "data-mode"] });
     try { matchMedia("(prefers-color-scheme: light)").addEventListener("change", function () { tone(d); }); } catch (e) {}
     setTimeout(function () { tone(d); }, 300); setTimeout(function () { tone(d); }, 1500);      // a theme applied a moment after the page opened
     var t = 0;
-    new MutationObserver(function (ms) { if (t) return;
-      for (var i = 0, any = false; i < ms.length && !any; i++) any = ms[i].type !== "attributes" || !(d.contains(ms[i].target) || ms[i].target.hasAttribute("data-aghid") || ms[i].target.hasAttribute("data-agver") || ms[i].target.hasAttribute("data-agverp"));
-      if (!any) return; t = setTimeout(function () { t = 0; scan(d); topRow(d); if (document.body.firstChild !== d) document.body.insertBefore(d, document.body.firstChild); place(d); }, 150); })
-      .observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["hidden", "style", "class"] });
+    /* re-checked 150 ms after anything that can show, hide or move things; a change of text only (a ticking clock), or of
+       a style that shows or hides nothing (a progress bar's width), waits up to 2 s; and nothing is re-checked while the
+       window is out of sight (window.agAway, or the page hidden). A page that changes all the time was re-checked 5 times
+       a second, about 1,700 style reads a second (12-17). */
+    var slow = false, textOnly = function (r) { var L = [r.addedNodes, r.removedNodes], j, k; for (j = 0; j < 2; j++) for (k = 0; k < L[j].length; k++) if (L[j][k].nodeType !== 3) return false; return true; };
+    var shows = function (v) { var re = /(?:^|;)\s*(display|visibility)\s*:\s*([^;]*)/g, o = "", x; while ((x = re.exec(v || ""))) o += x[1] + x[2]; return o; };
+    var recheck = function () { if (window.agAway || document.hidden) { t = setTimeout(recheck, 2000); return; }
+      t = 0; slow = false; scan(d); topRow(d); if (document.body.firstChild !== d) document.body.insertBefore(d, document.body.firstChild); place(d); };
+    new MutationObserver(function (ms) {
+      for (var i = 0, any = false, fast = false; i < ms.length && !fast; i++) { var r = ms[i];
+        if (r.type === "attributes") { if (!(d.contains(r.target) || r.target.hasAttribute("data-aghid") || r.target.hasAttribute("data-agver") || r.target.hasAttribute("data-agverp"))) { any = true; if (r.attributeName !== "style" || shows(r.oldValue) !== shows(r.target.getAttribute("style"))) fast = true; } }
+        else if (r.type === "characterData" || textOnly(r)) any = true; else any = fast = true; }
+      if (!any || (t && !(fast && slow))) return; if (t) clearTimeout(t); slow = !fast;
+      t = setTimeout(recheck, fast ? 150 : 2000); })
+      .observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeOldValue: true, attributeFilter: ["hidden", "style", "class"] });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bar); else bar();
 })();
@@ -2018,7 +2077,11 @@ async function showUpdateLog(){
     "#ag-setup-o .agj-panel>*{flex:none}#ag-setup-o .agj-panel>.agl-chg{flex:0 1 auto;min-height:70px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(226,177,60,.45) transparent}#ag-setup-o .agj-panel>.agl-sp{flex:1 1 0;min-height:0}" +      /* a long "What you changed" scrolls by itself: Back and Next stay in view on every step (owner 12-11) */
     "#ag-setup-o .agj-panel .agl-chg{padding-top:4px}#ag-setup-o .agj-panel .agl-nav{flex-wrap:wrap}#ag-setup-o .agj-panel .agl-skip{margin-left:auto;padding:8px 2px}" +
     "#ag-setup-o .agl.agj .agl-mid .card .sw,#ag-setup-o .agl.agj .agl-mid .card .ag-row{padding-top:12px;padding-bottom:12px}" +
-    "@media (max-width:1250px){#ag-setup-o .agl{grid-template-columns:minmax(180px,230px) minmax(0,1fr)}#ag-setup-o .agl-side{grid-column:1/-1;flex-direction:row;overflow:visible}#ag-setup-o .agl-side>.card{flex:1;min-width:0}#ag-setup-o.agsu-l .agsu-body{overflow:auto}#ag-setup-o .agl>*{overflow:visible}#ag-setup-o .agl{height:max-content}#ag-setup-o .agl.agj{grid-template-columns:minmax(240px,300px) minmax(0,1fr)}}";
+    "@media (max-width:1250px){#ag-setup-o .agl{grid-template-columns:minmax(180px,230px) minmax(0,1fr)}#ag-setup-o .agl-side{grid-column:1/-1;flex-direction:row;overflow:visible}#ag-setup-o .agl-side>.card{flex:1;min-width:0}#ag-setup-o.agsu-l .agsu-body{overflow:auto}#ag-setup-o .agl>*{overflow:visible}#ag-setup-o .agl{height:max-content}#ag-setup-o .agl.agj{grid-template-columns:minmax(240px,300px) minmax(0,1fr)}}" +
+    /* narrow after the text size is applied (12-17: 180% text in a 720 px window is 400 px of room, which the window-width
+       rules above can't see, since the text size zooms the page): one column, the step card first, then its settings */
+    "#ag-setup-o .agsu-body{container:agsu/inline-size}" +
+    "@container agsu (max-width:640px){#ag-setup-o .agl.agj{grid-template-columns:minmax(0,1fr)!important;height:max-content;flex:none}#ag-setup-o .agl.agj>*{overflow:visible}#ag-setup-o .agj-panel>.agl-chg{max-height:40vh}#ag-setup-o .agj-ic{display:none}}";
   var open = null;
   function start(manual) {
     if (open) return true;
@@ -2464,7 +2527,7 @@ async function showUpdateLog(){
      a card is moved only when it's really out of place, and changes the blocks make themselves never wake them up again
      (no endless re-placing, no flicker). Same code in the three blocks: whichever loads first defines it. */
   var AGB = window.agBottom || (window.agBottom = (function () {
-    var IDS = ["ag-setup-card", "ag-hubcard", "ag-upd", "ag-danger"], OWN = "#ag-setup-card,#ag-hubcard,#ag-upd,#ag-danger,#ag-lang-card";
+    var IDS = ["ag-setup-card", "ag-hubcard", "ag-logs", "ag-upd", "ag-danger"], OWN = "#ag-setup-card,#ag-hubcard,#ag-logs,#ag-upd,#ag-danger,#ag-lang-card";
     // the app's Display card (text size, theme) comes right above them
     function display(root) {
       var H = ".sec,h3.set-h", d = root.querySelector("#textsize-slot,.agts,#ag-theme"); while (d && d.parentNode !== root) d = d.parentNode;
@@ -2676,7 +2739,7 @@ async function showUpdateLog(){
      a card is moved only when it's really out of place, and changes the blocks make themselves never wake them up again
      (no endless re-placing, no flicker). Same code in the three blocks: whichever loads first defines it. */
   var AGB = window.agBottom || (window.agBottom = (function () {
-    var IDS = ["ag-setup-card", "ag-hubcard", "ag-upd", "ag-danger"], OWN = "#ag-setup-card,#ag-hubcard,#ag-upd,#ag-danger,#ag-lang-card";
+    var IDS = ["ag-setup-card", "ag-hubcard", "ag-logs", "ag-upd", "ag-danger"], OWN = "#ag-setup-card,#ag-hubcard,#ag-logs,#ag-upd,#ag-danger,#ag-lang-card";
     // the app's Display card (text size, theme) comes right above them
     function display(root) {
       var H = ".sec,h3.set-h", d = root.querySelector("#textsize-slot,.agts,#ag-theme"); while (d && d.parentNode !== root) d = d.parentNode;
@@ -2722,6 +2785,105 @@ async function showUpdateLog(){
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
 })();
 </script>
+<!-- aGolden Logs: a card in Settings just above Updates (queue Q044, 12-17), an ordinary card of the app like Updates
+     (its section title, so the section list and the order of Settings find it). The app keeps a short list of its own
+     errors on this computer only; "Export my logs" saves a copy with personal details taken out first, and the card
+     says what was taken out and shows the copy. Nothing is sent. The work is in kit/locallog.js (the Windows / Linux
+     app, the trayOpt channel). Same block in every aGolden app. -->
+<script id="ag-logs-js">
+(function () {
+  var FR = /^fr/i.test(document.documentElement.lang || "");
+  var T = FR ? {
+      h: "Journaux",
+      why: "L'app garde une courte liste de ses propres erreurs sur cet ordinateur, pour aider à trouver ce qui ne va pas. Rien n'est envoyé.",
+      none: "Aucune erreur gardée.", count: function (n, since, last, kb) { return n + (n === 1 ? " erreur" : " erreurs") + " depuis le " + since + (last ? ", la dernière le " + last : "") + " (" + kb + " Ko)."; },
+      exp: "Exporter mes journaux…", copy: "Copier", see: "Voir la copie", hide: "Cacher la copie", del: "Effacer les journaux", delMore: "Encore une fois pour effacer",
+      out: "Retiré avant d'enregistrer : ", nothing: "Rien de personnel trouvé.", saved: "Enregistré : ", show: "Afficher dans le dossier", copied: "Copié (sans les détails personnels).", gone: "Journaux effacés.",
+      kinds: { "your home folder": "votre dossier personnel", "other account names in folder paths": "d'autres noms de compte dans des chemins", "your user name": "votre nom d'utilisateur", "this computer's name": "le nom de cet ordinateur",
+        "email addresses": "des adresses courriel", "the details after ? in web addresses": "les détails après ? dans des adresses web", "sign-ins written into web addresses": "des connexions écrites dans des adresses web",
+        "internet addresses": "des adresses internet", "network card ids": "des identifiants de carte réseau", "Windows account ids": "des identifiants de compte Windows", "keys and passwords": "des clés et mots de passe", "long codes that could be keys": "de longs codes qui pourraient être des clés" }
+    } : {
+      h: "Logs",
+      why: "This app keeps a short list of its own errors on this computer, to help find what went wrong. Nothing is sent anywhere.",
+      none: "No errors kept.", count: function (n, since, last, kb) { return n + (n === 1 ? " error" : " errors") + " since " + since + (last ? ", the last on " + last : "") + " (" + kb + " KB)."; },
+      exp: "Export my logs…", copy: "Copy", see: "See the copy", hide: "Hide the copy", del: "Delete the logs", delMore: "Once more to delete",
+      out: "Taken out before saving: ", nothing: "Nothing personal was found.", saved: "Saved: ", show: "Show in folder", copied: "Copied (without personal details).", gone: "Logs deleted.", kinds: {}
+    };
+  function bridge() {
+    if (typeof window.trayOpt === "function") return function (v) { return Promise.resolve(window.trayOpt({ __x: "logs", v: v })); };
+    return null;
+  }
+  function settingsRoot() {
+    var own = document.querySelector("[data-ag-secroot]"); if (own) return own;
+    var u = document.getElementById("ag-upd"); if (u && u.parentNode) return u.parentNode;
+    var s = document.getElementById("textsize-slot"), e;
+    if (s && s.closest) { e = s.closest("section,[id^=tab-],[id^=page-],[id^=view-],[id$=Settings],[id$=settings],[id=settings],[id=set],.page,.view,.tabpage"); if (e && e !== document.body) return e; }
+    var ids = ["tab-set", "tab-settings", "settings", "page-settings", "view-settings", "viewSettings", "set", "setPage", "pane-settings", "sec-settings"];
+    for (var i = 0; i < ids.length; i++) { e = document.getElementById(ids[i]); if (e) return e; }
+    return null;
+  }
+  function said(list) {
+    if (!list || !list.length) return T.nothing;
+    return T.out + list.map(function (k) { return (T.kinds[k.what] || k.what) + " (" + k.n + ")"; }).join(", ") + ".";
+  }
+  function card() {
+    var B = bridge(), c = document.createElement("div"); c.className = "card"; c.id = "ag-logs"; c.setAttribute("data-ag-nosetup", "");
+    if (!document.getElementById("agl-css")) {
+      var st = document.createElement("style"); st.id = "agl-css";
+      st.textContent = "#ag-logs .agl-p{font-size:13.5px;opacity:.85;margin:0 0 8px;overflow-wrap:anywhere}#ag-logs .agl-n{font-size:14px;margin:0 0 10px;overflow-wrap:anywhere}" +
+        "#ag-logs .agl-row{display:flex;flex-wrap:wrap;gap:8px}#ag-logs .agl-row button{flex:1 1 160px;width:auto;margin:0}#ag-logs .agl-m button{width:auto;margin:6px 0 0}" +
+        "#ag-logs .agl-o,#ag-logs .agl-m{font-size:13px;opacity:.9;margin:8px 0 0;overflow-wrap:anywhere}#ag-logs .agl-o:empty,#ag-logs .agl-m:empty{display:none}" +
+        "#ag-logs .agl-armed{border-color:#e05252!important;color:#e05252!important}" +
+        "#ag-logs textarea{display:block;box-sizing:border-box;width:100%;max-width:100%;min-height:80px;height:240px;max-height:50vh;resize:vertical;margin:8px 0 0;padding:8px;font:12px/1.4 ui-monospace,Consolas,monospace;white-space:pre;overflow:auto}";
+      document.head.appendChild(st);
+    }
+    c.innerHTML = '<div class="sec" style="margin-top:0">' + T.h + '</div><p class="agl-p">' + T.why + '</p><p class="agl-n"></p>' +
+      '<div class="agl-row"><button type="button" class="small agl-x"></button><button type="button" class="ghost small agl-c"></button><button type="button" class="ghost small agl-v"></button><button type="button" class="ghost small agl-d"></button></div>' +
+      '<p class="agl-o"></p><p class="agl-m"></p><textarea readonly hidden spellcheck="false" aria-label="' + T.see + '"></textarea>';
+    var q = function (s) { return c.querySelector(s); }, n = q(".agl-n"), o = q(".agl-o"), m = q(".agl-m"), ta = q("textarea");
+    var bx = q(".agl-x"), bc = q(".agl-c"), bv = q(".agl-v"), bd = q(".agl-d");
+    bx.textContent = T.exp; bc.textContent = T.copy; bv.textContent = T.see; bd.textContent = T.del;
+    function status(r) {
+      r = r || {}; var has = (r.lines || 0) > 0;
+      n.textContent = r.errors ? T.count(r.errors, r.since, r.last, Math.max(1, Math.round((r.size || 0) / 1024))) : T.none;
+      bx.disabled = bc.disabled = bv.disabled = bd.disabled = !has;
+    }
+    function preview() { return B("preview").then(function (r) { if (r && r.ok) { o.textContent = said(r.removed); ta.value = r.text; } }); }
+    function refresh() { B("info").then(function (r) { status(r); if (r && r.lines) preview(); }); }
+    refresh();
+    try { new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) refresh(); }).observe(c); } catch (e) {}      // fresh numbers each time it's seen
+    bx.onclick = function () {
+      bx.disabled = true; m.textContent = "";
+      B("export").then(function (r) {
+        bx.disabled = false; if (!r || !r.ok) return;
+        o.textContent = said(r.removed); m.textContent = T.saved + r.file + " ";
+        var sh = document.createElement("button"); sh.type = "button"; sh.className = "ghost small"; sh.textContent = T.show;
+        sh.onclick = function () { B({ do: "show", file: r.file }); }; m.appendChild(sh);
+      }, function () { bx.disabled = false; });
+    };
+    bc.onclick = function () { B("copy").then(function (r) { if (r && r.ok) { o.textContent = said(r.removed); m.textContent = T.copied; } }); };
+    bv.onclick = function () { var show = ta.hidden; ta.hidden = !show; bv.textContent = show ? T.hide : T.see; if (show) preview(); };
+    var armed = 0;
+    bd.onclick = function () {
+      if (!armed) { bd.textContent = T.delMore; bd.classList.add("agl-armed"); armed = setTimeout(function () { armed = 0; bd.textContent = T.del; bd.classList.remove("agl-armed"); }, 5000); return; }
+      clearTimeout(armed); armed = 0; bd.textContent = T.del; bd.classList.remove("agl-armed");
+      B("clear").then(function (r) { status(r); o.textContent = ""; ta.value = ""; ta.hidden = true; bv.textContent = T.see; m.textContent = T.gone; });
+    };
+    return c;
+  }
+  // just above Updates: the bottom of Settings keeps one order in every block (window.agBottom, defined by the Display /
+  // Updates / Danger zone blocks; "ag-logs" is in its list)
+  function place() {
+    if (window.agSetupOpen || !bridge()) return;
+    var root = settingsRoot(); if (!root) return;
+    var c = document.getElementById("ag-logs") || card();
+    if (c.parentNode !== root) root.appendChild(c);
+    if (window.agBottom) window.agBottom.order(root);
+  }
+  function go() { place(); var t = 0; new MutationObserver(function (ms) { if (t || (window.agBottom && window.agBottom.own(ms))) return; t = setTimeout(function () { t = 0; place(); }, 250); }).observe(document.body, { childList: true, subtree: true }); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
+})();
+</script>
 <!-- aGolden pop-ups: the app's own questions and messages, in its own colours, never the browser's grey boxes.
      agConfirm(text [, yes, no]) -> Promise<true|false>    agAlert(text) -> Promise    agPrompt(text, value) -> Promise<text|null>
      Same block in every aGolden app. -->
@@ -2755,6 +2917,47 @@ async function showUpdateLog(){
   window.agConfirm = function (text, yes, no) { return open(text, "confirm", null, yes, no); };
   window.agAlert = function (text) { return open(text, "alert"); };
   window.agPrompt = function (text, value) { return open(text, "prompt", value); };
+})();
+</script>
+<!-- aGolden picture viewer (kit pop.html, owner 12-06, queue Q031): pressing a picture preview, one shown smaller than it
+     really is, opens it bigger on top of the page; Esc, the X or a click outside closes it. Left alone: pictures that
+     already do something when pressed (in a link, button or label, under an onclick, or with a cursor other than the plain
+     arrow), small
+     icons, and any marked data-ag-nozoom. agZoom(src [, caption]) opens one by hand. Same block in every aGolden app. -->
+<script id="ag-zoom">
+(function () {
+  if (window.agZoom) return;
+  var FR = /^fr/i.test(document.documentElement.lang || "");
+  // sizes in % of the full-window layer, never vh/vw: the text size zooms the page and vh/vw came out twice too big
+  var css = "#agzoom{position:fixed;inset:0;z-index:2147483639;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;padding:48px 16px 16px;box-sizing:border-box;cursor:zoom-out}" +
+    "#agzoom img{width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;max-width:100%!important;max-height:100%!important;margin:0!important;padding:0!important;display:block!important;object-fit:contain;border-radius:4px;box-shadow:0 12px 40px rgba(0,0,0,.6);cursor:default;background:repeating-conic-gradient(#0000 0 25%,#8883 0 50%) 0 0/16px 16px}" +
+    "#agzoom .agz-x{position:absolute;top:8px;right:10px;width:34px!important;height:34px!important;min-width:0!important;padding:0!important;margin:0!important;border-radius:50%;border:1px solid var(--gold,#e3b341);background:var(--panel,var(--card,#1c1f25));color:var(--text,var(--fg,#e8e6df));font-size:17px;line-height:1;cursor:pointer}" +
+    "#agzoom .agz-c{position:absolute;left:16px;right:60px;top:15px;color:#fff;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:default}";
+  function key(e) { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); } }
+  function close() { var o = document.getElementById("agzoom"); if (o) o.remove(); document.removeEventListener("keydown", key, true); }
+  window.agZoom = function (src, caption) {
+    if (!src) return; close();
+    if (!document.getElementById("agzoom-css")) { var st = document.createElement("style"); st.id = "agzoom-css"; st.textContent = css; document.head.appendChild(st); }
+    var o = document.createElement("div"); o.id = "agzoom"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", FR ? "Image en grand" : "Picture, bigger");
+    var im = document.createElement("img"); im.src = src; im.alt = caption || ""; im.onclick = function (e) { e.stopPropagation(); }; o.appendChild(im);
+    if (caption) { var c = document.createElement("div"); c.className = "agz-c"; c.textContent = caption; c.onclick = function (e) { e.stopPropagation(); }; o.appendChild(c); }
+    var x = document.createElement("button"); x.type = "button"; x.className = "agz-x"; x.textContent = "✕"; x.title = FR ? "Fermer (Échap)" : "Close (Esc)"; x.setAttribute("aria-label", x.title); x.onclick = close; o.appendChild(x);
+    o.onclick = close;
+    document.addEventListener("keydown", key, true); document.body.appendChild(o); try { x.focus(); } catch (e) {}
+  };
+  function can(el) {
+    if (!el || el.tagName !== "IMG" || el.hasAttribute("data-agz-no") || !el.complete || !el.naturalWidth) return false;
+    if (el.closest("a,button,label,summary,[data-ag-nozoom],[contenteditable],#agzoom,#agpop")) return false;
+    var r = el.getBoundingClientRect(); if (r.width < 48 || r.height < 48) return false;
+    if (el.naturalWidth < r.width * 1.2 && el.naturalHeight < r.height * 1.2) return false;      // already shown at full size
+    for (var p = el; p && p !== document.body; p = p.parentElement) if (p.onclick || p.onmousedown || p.onpointerdown) return false;      // the app's own click
+    var cur = getComputedStyle(el).cursor; return cur === "auto" || cur === "default" || cur === "zoom-in";      // anything else: the picture already does something
+  }
+  document.addEventListener("mouseover", function (e) { var el = e.target; if (el && el.tagName === "IMG" && !el.style.cursor && can(el)) el.style.cursor = "zoom-in"; }, true);
+  document.addEventListener("click", function (e) {
+    var el = e.target; if (e.defaultPrevented || e.button || !can(el)) return;
+    e.preventDefault(); e.stopPropagation(); window.agZoom(el.currentSrc || el.src, el.alt || el.title || "");
+  });
 })();
 </script>
 <!-- aGolden Updates card: "Check for updates" and "Force update" always at the bottom of Settings, and the switch
@@ -2905,7 +3108,7 @@ async function showUpdateLog(){
      a card is moved only when it's really out of place, and changes the blocks make themselves never wake them up again
      (no endless re-placing, no flicker). Same code in the three blocks: whichever loads first defines it. */
   var AGB = window.agBottom || (window.agBottom = (function () {
-    var IDS = ["ag-setup-card", "ag-hubcard", "ag-upd", "ag-danger"], OWN = "#ag-setup-card,#ag-hubcard,#ag-upd,#ag-danger,#ag-lang-card";
+    var IDS = ["ag-setup-card", "ag-hubcard", "ag-logs", "ag-upd", "ag-danger"], OWN = "#ag-setup-card,#ag-hubcard,#ag-logs,#ag-upd,#ag-danger,#ag-lang-card";
     // the app's Display card (text size, theme) comes right above them
     function display(root) {
       var H = ".sec,h3.set-h", d = root.querySelector("#textsize-slot,.agts,#ag-theme"); while (d && d.parentNode !== root) d = d.parentNode;
@@ -3007,13 +3210,64 @@ async function showUpdateLog(){
   var UNITS = ":scope>.card,:scope>.ag-seccard,:scope>section,:scope>.box,:scope>div:not(.card):not(.ag-seccard):not(.ag-sectools):not(.ag-secnone)>.card,:scope>#ag-danger";
   var norm = function (t) { t = String(t || "").toLowerCase(); try { t = t.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); } catch (e) {} return t.replace(/\s+/g, " ").trim(); };
   function setAll(fold) { heads.forEach(function (h) { var k = keyOf(h); if (!k) return; if (fold) folded[k] = 1; else delete folded[k]; }); save(); heads.forEach(paint); }
+  // near matches (queue Q075): other word forms (themes, starting), related words (theme finds Dark and Look) and small typos (langauge)
+  var agNear = window.agNear || (window.agNear = (function () {
+    var REL = [["theme", "look", "dark", "light", "amoled", "colour", "color", "appearance"], ["start", "startup", "launch", "boot", "autostart"],
+      ["update", "upgrade", "version", "newer", "latest"], ["tray", "minimize", "minimise", "background"], ["delete", "remove", "uninstall", "erase", "clear", "reset", "wipe"],
+      ["hotkey", "shortcut", "key", "keyboard"], ["sound", "audio", "volume", "mute", "speaker"], ["picture", "image", "screenshot", "photo", "icon"],
+      ["folder", "directory", "path", "location", "place", "drive"], ["language", "translation", "translate"], ["size", "zoom", "scale", "bigger", "smaller"],
+      ["notify", "notification", "alert", "popup", "message"], ["backup", "restore", "export", "import"], ["ai", "claude", "internet", "online", "offline", "network"],
+      ["log", "history", "diagnostics"], ["privacy", "private", "tracking", "telemetry"], ["password", "pin", "passcode", "token", "account"],
+      ["window", "screen", "monitor", "display"], ["speed", "fast", "slow", "performance", "gpu", "cpu"], ["download", "save"]];
+    function stem(w) {                     // one form for themes/theme, starting/start, updated/updates/update
+      if (w.length > 4) w = w.replace(/i(es|ed)$/, "y").replace(/(ations?|ings?|ments?|ness|ly)$/, "").replace(/(s|x|z|ch|sh)es$/, "$1").replace(/(ed|ers?)$/, "");
+      if (w.length > 3) w = w.replace(/s$/, "");
+      return w.length > 4 ? w.replace(/e$/, "") : w;
+    }
+    function dist(a, b, max) {             // edit distance, a swap of two letters counts as one; stops early above max
+      if (Math.abs(a.length - b.length) > max) return max + 1;
+      var pp = null, p = [], c, i, j, lo; for (j = 0; j <= b.length; j++) p[j] = j;
+      for (i = 1; i <= a.length; i++) {
+        c = [i]; lo = i;
+        for (j = 1; j <= b.length; j++) {
+          c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+          if (pp && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) c[j] = Math.min(c[j], pp[j - 2] + 1);
+          if (c[j] < lo) lo = c[j];
+        }
+        if (lo > max) return max + 1; pp = p; p = c;
+      }
+      return p[b.length];
+    }
+    var rel = {}; REL.forEach(function (g) { g.forEach(function (x) { var s = stem(x); rel[s] = (rel[s] || []).concat(g.map(stem)); }); });
+    function textOf(el) {                  // a group's words with a space between elements (its own text runs them together), and its hints
+      var out = [], tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), n;
+      while ((n = tw.nextNode())) out.push(n.nodeValue);
+      [].forEach.call(el.querySelectorAll("[placeholder],[title],[aria-label]"), function (e) { out.push(e.getAttribute("placeholder") || "", e.getAttribute("title") || "", e.getAttribute("aria-label") || ""); });
+      var t = out.join(" ").toLowerCase(); try { t = t.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); } catch (e) {}
+      return t;
+    }
+    return function (text, words) {        // text: a group (or its text, lower case); words: the search, lower case -> true when every word is in it or near something in it
+      if (text && text.nodeType) text = textOf(text);
+      var toks = null, stems = null;
+      return words.every(function (w) {
+        if (!w || text.indexOf(w) >= 0) return true;
+        if (!toks) { toks = text.split(/[^a-z0-9\u00c0-\uffff]+/).filter(Boolean); stems = toks.map(stem); }
+        var s = stem(w), near = rel[s] || [], max = w.length >= 8 ? 2 : w.length >= 4 ? 1 : 0;
+        for (var i = 0; i < toks.length; i++) {
+          if (stems[i] === s || near.indexOf(stems[i]) >= 0) return true;
+          if (max && toks[i].length >= 3 && dist(toks[i], w, max) <= max) return true;
+        }
+        return false;
+      });
+    };
+  })());
   function filter(r) {
     var q = norm(query), words = q ? q.split(" ") : [], shown = 0;
     document.documentElement.classList.toggle("ag-sec-q", !!q);               // while searching, every group that matches is shown open
     [].forEach.call(r.querySelectorAll(UNITS), function (c) {
       if (c.classList.contains("ag-sec-empty")) return;
       var t = q ? norm(c.textContent + " " + [].map.call(c.querySelectorAll("input[placeholder],[title]"), function (e) { return (e.getAttribute("placeholder") || "") + " " + (e.getAttribute("title") || ""); }).join(" ")) : "";
-      var hit = !q || words.every(function (w) { return t.indexOf(w) >= 0; });
+      var hit = !q || words.every(function (w) { return t.indexOf(w) >= 0; }) || agNear(c, words);
       c.classList.toggle("ag-sec-nomatch", !hit); if (hit && !c.hidden && c.style.display !== "none") shown++;
     });
     var none = r.querySelector(":scope>.ag-secnone"); if (none) none.hidden = !(q && !shown);
@@ -3187,7 +3441,18 @@ details.card>summary::marker{content:""}
     if (h && !h.closest("#ag-danger")) { e.stopPropagation(); if (e.type === "keydown") e.preventDefault(); }
     else if (s) { e.preventDefault(); } }
   document.addEventListener("click", stop, true); document.addEventListener("keydown", stop, true);
-  function go() { open(); setInterval(open, 400); }
+  /* No more looking through the whole page every 400 ms: open() runs only when something folded turns up (a group or card
+     added to the page, or a class / open switch changed on one) - right away instead of up to 0.4 s later. */
+  var SEL = ".ag-sec-folded,details.card:not([open])";
+  function folded(n) { return n.nodeType === 1 && (n.matches(SEL) || !!n.querySelector(SEL)); }
+  function go() {
+    open();
+    new MutationObserver(function (rs) {
+      for (var i = 0; i < rs.length; i++) { var r = rs[i], j;
+        if (r.type === "attributes") { if (r.target.matches(SEL)) { open(); return; } }
+        else for (j = 0; j < r.addedNodes.length; j++) if (folded(r.addedNodes[j])) { open(); return; } }
+    }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "open"] });
+  }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
 })();
 </script>
@@ -3577,7 +3842,7 @@ body.ag-bk-open :not(#ag-bk):not(#ag-bk *){scrollbar-width:none!important}body.a
       // an app may switch its pages by going through the buttons of its tab row: for the instant of any tab click,
       // Settings is back in that row (so its page gets hidden too), then back on the right
       if (!tabs.__agrow) { tabs.__agrow = 1; tabs.addEventListener("click", function (e) { if (e.target.closest("button") && !tabs.contains(st)) { tabs.appendChild(st); setTimeout(function () { right.appendChild(st); }, 0); } }, true); }
-      if (!st.__agcl) { st.__agcl = 1; st.addEventListener("click", function (e) { if (!tabs.contains(st)) { e.stopPropagation(); tabs.appendChild(st); st.click(); right.appendChild(st); } }, true); } }
+      if (!st.__agcl) { st.__agcl = 1; st.addEventListener("click", function (e) { if (!tabs.contains(st)) { e.stopPropagation(); tabs.appendChild(st); st.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, view: window })); right.appendChild(st); } }, true); } }
   })();
   /* the top row never moves (owner 12-08 11:20): its buttons sit 14 px under the top of the window, in every app and on
      every tab, and the page starts 14 px under them: the same room above and below. Only the gap under the row is set
@@ -3615,7 +3880,7 @@ body.ag-bk-open :not(#ag-bk):not(#ag-bk *){scrollbar-width:none!important}body.a
   var cur = "", t = 0, hold = 0;
   var title = function (c) { var h = c.querySelector(".agd-t,.sec,.ag-sech,h2,h3,b"); return ((h && h.textContent) || c.id || "").replace(/\s+/g, " ").trim(); };
   /* the same order in every app: the list is kit/settings-order.txt (always check it there); this table follows it */
-  var RANK = { "ai/internet": 0, "privacy": 5, "sharing": 50, "saving": 55, "where files are saved": 55, "this app's folder": 58, "window": 60, "display": 70, "language": 75, "start setup": 80, "agoldenhub": 85, "updates": 90, "danger zone": 100 };
+  var RANK = { "ai/internet": 0, "privacy": 5, "sharing": 50, "saving": 55, "where files are saved": 55, "this app's folder": 58, "window": 60, "display": 70, "language": 75, "start setup": 80, "agoldenhub": 85, "logs": 88, "updates": 90, "danger zone": 100 };
   var rank = function (c, i) { if (c.id === "ag-danger") return 100; var k = title(c).replace(/^⚠\s*/, "").toLowerCase(); return k in RANK ? RANK[k] : 10 + Math.min(i, 39); };
   var groups = function () {
     var gs = [].filter.call(root.querySelectorAll(".card,.ag-seccard,#ag-danger"), function (c) { return c.offsetParent !== null && !c.parentNode.closest(".card,.ag-seccard,#ag-danger"); });
@@ -3729,7 +3994,7 @@ body.ag-bk-open :not(#ag-bk):not(#ag-bk *){scrollbar-width:none!important}body.a
   var kind = function (t) { for (var i = 0; i < KIND.length; i++) if (KIND[i][0].test(t)) return KIND[i]; return [0, "other", "#8b93a1"]; };
   var head = function (c) { return c.querySelector(".agd-t,.sec,.ag-sech,h2,h3"); };
   var title = function (c) { var h = head(c) || c.querySelector("b"); return ((h && h.textContent) || c.id || "").replace(/\s+/g, " ").trim(); };
-  var RANK = { "ai/internet": 0, "privacy": 5, "sharing": 50, "saving": 55, "where files are saved": 55, "this app's folder": 58, "window": 60, "display": 70, "language": 75, "start setup": 80, "agoldenhub": 85, "updates": 90, "danger zone": 100 };
+  var RANK = { "ai/internet": 0, "privacy": 5, "sharing": 50, "saving": 55, "where files are saved": 55, "this app's folder": 58, "window": 60, "display": 70, "language": 75, "start setup": 80, "agoldenhub": 85, "logs": 88, "updates": 90, "danger zone": 100 };
   var rank = function (c, i) { if (c.id === "ag-danger") return 100; var k = title(c).replace(/^⚠\s*/, "").toLowerCase(); return k in RANK ? RANK[k] : 10 + Math.min(i, 39); };
   var wide = function (c) { var r = rank(c, 0); return r === 90 || r === 100; };
   // the search: the one Settings already has (ag-sections), or one of its own
@@ -3764,7 +4029,7 @@ body.ag-bk-open :not(#ag-bk):not(#ag-bk *){scrollbar-width:none!important}body.a
   }
   function filter() {
     if (!q) return; var t = q.value.trim().toLowerCase(), gs = groups(), n = 0;
-    gs.forEach(function (c) { var hit = !t || c.textContent.toLowerCase().indexOf(t) >= 0; c.classList.toggle("agBhide", !hit); if (hit) n++; });
+    gs.forEach(function (c) { var hit = !t || c.textContent.toLowerCase().indexOf(t) >= 0 || agNear(c, t.split(/\s+/)); c.classList.toggle("agBhide", !hit); if (hit) n++; });
     if (qn) qn.textContent = t ? (n ? n + " / " + gs.length : tl("Nothing matches")) : "";
   }
   function off() {

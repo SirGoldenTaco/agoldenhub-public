@@ -94,5 +94,13 @@
  "Waiting": "En attente",
  "Try again": "Réessayer",
  "waiting": "en attente",
- "✗ failed": "✗ échec"
+ "✗ failed": "✗ échec",
+ "Sort": "Trier",
+ "Sort the apps": "Trier les apps",
+ "Usual order": "Ordre habituel",
+ "Last used": "Dernière utilisation",
+ "Most used": "Les plus utilisées",
+ "All": "Toutes",
+ "{1} (the default)": "{1} (par défaut)",
+ "{1}. Each app gets its own folder there, and keeps what you save with it in its Files folder. Apps already installed stay where they are and are updated there. A new, empty folder right on a drive (like D:\\aGolden) is opened to this Windows account only; another folder you pick keeps its own permissions.": "{1}. Chaque app y a son propre dossier, et garde ce que vous enregistrez avec elle dans son dossier Files. Les apps déjà installées restent où elles sont et y sont mises à jour. Un nouveau dossier vide directement sur un disque (comme D:\\aGolden) est ouvert à ce seul compte Windows ; un autre dossier choisi garde ses propres autorisations."
 }

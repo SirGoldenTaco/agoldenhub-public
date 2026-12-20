@@ -79,5 +79,13 @@
  "{1} is running: bring it up": "{1} работает: вывести на передний план",
  "{1}: click for all its buttons": "{1}: нажмите, чтобы увидеть все кнопки",
  "⬆️ {1} updates ready": "⬆️ {1} обновлений готово",
- "Try again": "Повторить"
+ "Try again": "Повторить",
+ "Sort": "Сортировка",
+ "Sort the apps": "Сортировать приложения",
+ "Usual order": "Обычный порядок",
+ "Last used": "Недавние",
+ "Most used": "Самые используемые",
+ "All": "Все",
+ "{1} (the default)": "{1} (по умолчанию)",
+ "{1}. Each app gets its own folder there, and keeps what you save with it in its Files folder. Apps already installed stay where they are and are updated there. A new, empty folder right on a drive (like D:\\aGolden) is opened to this Windows account only; another folder you pick keeps its own permissions.": "{1}. Каждое приложение получает там свою папку и хранит сохранённое в нём в своей папке Files. Уже установленные приложения остаются на месте и обновляются там. Новая пустая папка прямо в корне диска (например, D:\\aGolden) открывается только для этой учётной записи Windows; другая выбранная папка сохраняет свои права."
 }

@@ -4,7 +4,7 @@
 // this app's own portable/AppImage settings: kept (checked) in self.js, removed from the environment so nothing it
 // starts (apps it opens, tools, games) takes this app's file for its own
 require("./self").clean();
-const { app, BrowserWindow, WebContentsView, session, ipcMain, shell, Notification, Tray, Menu, dialog, nativeImage, safeStorage } = require("electron");
+const { app, BrowserWindow, WebContentsView, session, ipcMain, shell, Notification, Tray, Menu, dialog, nativeImage, safeStorage, powerMonitor } = require("electron");
 require("electron").app.on("session-created", (s) => { try { s.setSpellCheckerEnabled(false); s.setSpellCheckerLanguages([]); } catch (e) {} });   // no spelling dictionary downloaded from Google when the app opens
 require("./home").setup();      // everything in C:\Users\<you>\aGolden\<app> (Settings, Files, bin), wherever the .exe is; the old settings folder is moved there once
 require("./backup").setup();      // Backup: the save icon next to Settings (kit backup.js)
@@ -454,6 +454,8 @@ async function download(key, url, dest) {
     }
     clearTimeout(idle);
     await new Promise((r, j) => out.end((e) => (e ? j(e) : r())));
+    // the whole file or nothing (12-17 sweep): a connection that ends early must not leave a cut-off app behind
+    if (total && done !== total) { try { fs.rmSync(dest, { force: true }); } catch {} throw new Error("The download stopped early (" + done + " of " + total + " bytes). Try again."); }
   } catch (e) {
     if (out) out.destroy();
     if (stop.signal.aborted) throw new Error("The download stopped (no answer for 30 seconds). Check the connection and try again.");
@@ -618,11 +620,11 @@ async function installCore(key, all) {
       setTimeout(() => app.quit(), 400);
       return { note: "aGoldenHub restarts with the new version in a few seconds." };
     }
-    const script = path.join(os.tmpdir(), "aGoldenHub-update.cmd"), lg = ulogFile();
+    const script = path.join(os.tmpdir(), "aGoldenHub-update.cmd"), lg = ulogFile(), hidden = "";
     ulog("hub: restarting into " + (L.version || "?") + " (" + selfExe + ")");
     fs.writeFileSync(script, ["@echo off", "set tries=0", ":wait", "timeout /t 1 /nobreak >nul", `copy /y "${tmp}" "${selfExe}" >nul 2>&1 && goto run`,
       "set /a tries+=1", "if %tries% lss 60 goto wait", `>>"${lg}" echo %date% %time%  hub: COULDN'T REPLACE the exe after 60 tries (still open?)`, "exit /b 1",
-      ":run", `>>"${lg}" echo %date% %time%  hub: replaced after %tries% tries, starting it`, `start "" "${selfExe}"`, `del "${tmp}"`, 'del "%~f0"'].join("\r\n"));
+      ":run", `>>"${lg}" echo %date% %time%  hub: replaced after %tries% tries, starting it`, `start "" "${selfExe}"${hidden}`, `del "${tmp}"`, 'del "%~f0"'].join("\r\n"));
     spawn("cmd.exe", ["/c", script], { detached: true, stdio: "ignore", windowsHide: true }).unref();
     quitting = true;
     setTimeout(() => app.quit(), 400);

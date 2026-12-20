@@ -79,5 +79,13 @@
  "{1} is running: bring it up": "{1} se está ejecutando: tráelo a primer plano",
  "{1}: click for all its buttons": "{1}: haz clic para ver todos sus botones",
  "⬆️ {1} updates ready": "⬆️ {1} actualizaciones listas",
- "Try again": "Reintentar"
+ "Try again": "Reintentar",
+ "Sort": "Ordenar",
+ "Sort the apps": "Ordenar las apps",
+ "Usual order": "Orden habitual",
+ "Last used": "Usadas por última vez",
+ "Most used": "Más usadas",
+ "All": "Todas",
+ "{1} (the default)": "{1} (predeterminada)",
+ "{1}. Each app gets its own folder there, and keeps what you save with it in its Files folder. Apps already installed stay where they are and are updated there. A new, empty folder right on a drive (like D:\\aGolden) is opened to this Windows account only; another folder you pick keeps its own permissions.": "{1}. Cada app tiene allí su propia carpeta y guarda lo que guardas con ella en su carpeta Files. Las apps ya instaladas se quedan donde están y se actualizan allí. Una carpeta nueva y vacía directamente en una unidad (como D:\\aGolden) se abre solo a esta cuenta de Windows; otra carpeta que elijas mantiene sus propios permisos."
 }

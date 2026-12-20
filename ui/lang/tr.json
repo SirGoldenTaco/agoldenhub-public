@@ -79,5 +79,13 @@
  "{1} is running: bring it up": "{1} çalışıyor: açın",
  "{1}: click for all its buttons": "{1}: tüm düğmeleri için tıklayın",
  "⬆️ {1} updates ready": "⬆️ {1} güncelleme hazır",
- "Try again": "Yeniden dene"
+ "Try again": "Yeniden dene",
+ "Sort": "Sırala",
+ "Sort the apps": "Uygulamaları sırala",
+ "Usual order": "Olağan sıra",
+ "Last used": "Son kullanılan",
+ "Most used": "En çok kullanılan",
+ "All": "Tümü",
+ "{1} (the default)": "{1} (varsayılan)",
+ "{1}. Each app gets its own folder there, and keeps what you save with it in its Files folder. Apps already installed stay where they are and are updated there. A new, empty folder right on a drive (like D:\\aGolden) is opened to this Windows account only; another folder you pick keeps its own permissions.": "{1}. Her uygulama orada kendi klasörünü alır ve onunla kaydettiklerinizi Files klasöründe tutar. Zaten yüklü uygulamalar oldukları yerde kalır ve orada güncellenir. Doğrudan bir sürücüdeki yeni, boş bir klasör (D:\\aGolden gibi) yalnızca bu Windows hesabına açılır; seçtiğiniz başka bir klasör kendi izinlerini korur."
 }

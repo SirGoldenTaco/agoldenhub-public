@@ -79,5 +79,13 @@
  "{1} is running: bring it up": "{1} 正在執行：將其帶到前端",
  "{1}: click for all its buttons": "{1}：點擊以查看所有按鈕",
  "⬆️ {1} updates ready": "⬆️ {1} 個更新可用",
- "Try again": "重試"
+ "Try again": "重試",
+ "Sort": "排序",
+ "Sort the apps": "排序應用程式",
+ "Usual order": "預設順序",
+ "Last used": "最近使用",
+ "Most used": "最常使用",
+ "All": "全部",
+ "{1} (the default)": "{1}（預設）",
+ "{1}. Each app gets its own folder there, and keeps what you save with it in its Files folder. Apps already installed stay where they are and are updated there. A new, empty folder right on a drive (like D:\\aGolden) is opened to this Windows account only; another folder you pick keeps its own permissions.": "{1}。每個應用程式在那裡有自己的資料夾，用它儲存的內容放在其 Files 資料夾中。已安裝的應用程式留在原處並在那裡更新。直接位於磁碟根目錄的新空資料夾（如 D:\\aGolden）只對這個 Windows 帳戶開放；你選擇的其他資料夾保留其原有權限。"
 }
