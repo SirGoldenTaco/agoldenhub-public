@@ -1,4 +1,4 @@
-<!-- source-sha256: 543265c7b4b11bb98e1451dd163df6e114a79ebba35996adc0b353d4ca344c53 -->
+<!-- source-sha256: fb6796a3257b52003f278d78cab11a1b0fc71ae1cccae1575f48facacb830de5 -->
 > Esta página foi traduzida automaticamente e pode conter erros. A página em inglês é a referência: [README.md](README.md).
 
 # aGoldenHub
@@ -18,7 +18,7 @@ O app abre no idioma do seu dispositivo quando disponível, em English caso cont
 
 ## Agradecimentos especiais
 
-- **Leyley** ([@blankedblaze-a11y](https://github.com/blankedblaze-a11y)): cérebro humano, testes e ideias
+- **Leyley** ([@ThatGirlLeyley](https://github.com/ThatGirlLeyley)): cérebro humano, testes e ideias
 - **ryuuko-kryoto** ([@ryuuko-kryoto](https://github.com/ryuuko-kryoto)): cérebro humano, testes e ideias
 - **licorecoil** ([@licorecoil](https://github.com/licorecoil)): cérebro humano, testes e ideias
 - **paranoid.K** ([@ParanoidKryoTo](https://github.com/ParanoidKryoTo)): cérebro humano, testes e ideias

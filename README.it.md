@@ -1,4 +1,4 @@
-<!-- source-sha256: 543265c7b4b11bb98e1451dd163df6e114a79ebba35996adc0b353d4ca344c53 -->
+<!-- source-sha256: fb6796a3257b52003f278d78cab11a1b0fc71ae1cccae1575f48facacb830de5 -->
 > Questa pagina è stata tradotta automaticamente e può contenere errori. La pagina in inglese è il riferimento: [README.md](README.md).
 
 # aGoldenHub
@@ -21,7 +21,7 @@ dell'app stessa (`ui/lang/`): nulla viene tradotto online e nulla viene scaricat
 
 ## Ringraziamenti speciali
 
-- **Leyley** ([@blankedblaze-a11y](https://github.com/blankedblaze-a11y)): mente umana, test e idee
+- **Leyley** ([@ThatGirlLeyley](https://github.com/ThatGirlLeyley)): mente umana, test e idee
 - **ryuuko-kryoto** ([@ryuuko-kryoto](https://github.com/ryuuko-kryoto)): mente umana, test e idee
 - **licorecoil** ([@licorecoil](https://github.com/licorecoil)): mente umana, test e idee
 - **paranoid.K** ([@ParanoidKryoTo](https://github.com/ParanoidKryoTo)): mente umana, test e idee
