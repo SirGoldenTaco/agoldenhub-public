@@ -131,6 +131,7 @@
  "Checking for updates…": "正在檢查更新…",
  "Couldn't check": "檢查失敗",
  "Click the percentage to go back to 100%. On a PC, Ctrl + mouse wheel also changes it.": "點擊百分比回到 100%。在電腦上，Ctrl + 鼠輪也可以更改它。",
+ "Click the percentage to go back to 100%.": "點擊百分比回到 100%。",
  "Search languages (Français, French, fr…)": "搜尋語言 (Français, French, fr…)",
  "No language matches.": "沒有符合的語言。",
  "Search languages": "搜尋語言",
@@ -269,7 +270,7 @@
  "Where it goes": "傳送到哪裡",
  "What turning Internet off stops": "關閉網際網路後會停止的功能",
  "Apps tab: checking your apps for new versions, installing and updating them (the list shows what is already installed)": "應用程式分頁：檢查應用程式的新版本、安裝和更新（清單仍會顯示已安裝的內容）",
- "Not stopped by this: the Windows notices about your apps' updates (Settings → General has their own switch)": "不受此影響：有關應用程式更新的 Windows 通知（設定 → 一般中有專屬開關）",
+ "Not stopped by this: the notices about your apps' updates (Settings → General has their own switch)": "不受此影響：有關應用程式更新的通知（設定 → 一般中有專屬開關）",
  "✨ AI through Claude, OpenRouter, Other service (On this PC (Ollama) still works)": "✨ 透過 Claude、OpenRouter、其他服務使用的 AI（「這台電腦 (Ollama)」仍可使用）",
  "What AI does in this app": "AI 在此應用程式中的作用",
  "✨ What's new on an app with an update: what changed, in plain words": "✨ 新增內容（有更新的應用程式）：以淺白的文字說明變更了什麼",
@@ -376,5 +377,7 @@
  "Picture, bigger": "放大圖片",
  "The download stopped early ({1} of {2} bytes). Try again.": "下載提前中斷（{1} / {2} 位元組）。請重試。",
  "The internet is off in this app (Settings → AI and Internet).": "此應用程式的網際網路已關閉（設定 → AI/網際網路）。",
- "STEP {1} OF {2}": "第 {1} 步，共 {2} 步"
+ "STEP {1} OF {2}": "第 {1} 步，共 {2} 步",
+ "Off: nothing in this app goes online by itself; only On this PC (Ollama) can still answer ✨.": "關閉：此應用程式不會自行連網；只有「這台電腦 (Ollama)」仍可回答 ✨。",
+ "Off: nothing in this app goes online by itself, so no ✨ ask can be answered.": "關閉：此應用程式不會自行連網，因此無法回答任何 ✨ 提問。"
 }

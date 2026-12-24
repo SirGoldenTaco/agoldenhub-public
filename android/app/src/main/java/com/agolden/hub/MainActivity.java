@@ -113,7 +113,11 @@ public class MainActivity extends Activity {
         }
     }
 
+    // the same calls the page itself stops while Internet is off (NETCALLS in index.html); "status" shows what was known last
+    private static final java.util.Set<String> NET_CALLS = new java.util.HashSet<>(java.util.Arrays.asList("install", "changes"));
+
     private JSONObject handle(String name, JSONObject a) throws Exception {
+        if (NET_CALLS.contains(name) && Hub.netOff(this)) throw new Exception(Hub.NET_OFF);
         switch (name) {
             case "status": {
                 JSONObject s = Hub.status(this, a.optBoolean("fresh"));

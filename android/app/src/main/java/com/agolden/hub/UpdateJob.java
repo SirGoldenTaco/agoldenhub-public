@@ -10,6 +10,7 @@ public class UpdateJob extends JobService {
     @Override
     public boolean onStartJob(final JobParameters p) {
         if (!(Hub.useRoot(this) && Hub.prefs(this).getBoolean("auto", false))) return false;   // only with "Update my apps automatically" on
+        if (Hub.netOff(this)) return false;    // switched off after it was planned
         new Thread(() -> {
             try {
                 Hub.fetchLatest(this);

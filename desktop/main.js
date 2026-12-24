@@ -956,6 +956,46 @@ calls.changes = async (a) => {
   const j = await r.json();
   return { commits: (j.commits || []).map((c) => String((c.commit && c.commit.message) || "").split("\n\nCo-Authored-By")[0].split("\nClaude-Session")[0].trim()).filter((m) => m && !/^Merge /.test(m)).slice(-80) };
 };
+/* (12-20) an app's What's new was read by itself after its update: a Windows notice (with the update notices' switch).
+   Reads that finish close together (Update all, several apps updating themselves) make one notice: it waits until no new
+   read came for 20 s (2 minutes at most). With aGoldenHub in front, the page says it itself. Clicking opens the app's tile,
+   or Settings → Updates when there are several. */
+let wnQ = [], wnT = null, wnFirst = 0;
+const wnT_ = (s, ...v) => (global.tl ? global.tl(s, ...v) : s.replace(/\{(\d)\}/g, (m, n) => (v[n - 1] != null ? String(v[n - 1]) : m)));   // in the language picked in the page
+function wnFlush() {
+  clearTimeout(wnT); wnT = null; const q = wnQ; wnQ = []; wnFirst = 0;
+  if (!q.length || !D.notify) return;
+  const one = q.length === 1, total = q.reduce((t, a) => t + a.count, 0);
+  const lab = one ? q[0].name + " " + q[0].to : "", c = one ? q[0].count : total;
+  const title = one ? (c > 1 ? wnT_("{1}: {2} new things", lab, c) : c === 1 ? wnT_("{1}: 1 new thing", lab) : wnT_("{1}: what's new", lab))
+    : (c > 1 ? wnT_("{1} apps updated: {2} new things", q.length, c) : wnT_("{1} apps updated", q.length));
+  const body = one ? (q[0].first ? String(q[0].first).slice(0, 140).replace(/[.!?;:,\s]+$/, "") + (q[0].count > 1 ? wnT_(", and more.") + " " : ". ") : "") + wnT_("Click to read it in aGoldenHub.")
+    : q.map((a) => `${a.name.replace(/^aGolden/, "")} ${a.to} (${a.count || "?"})`).join(", ") + ". " + wnT_("Click to read them in aGoldenHub.");
+  const open = "window.svWnOpen&&svWnOpen(" + JSON.stringify(one ? q[0].key : "") + ")";
+  if (win && !win.isDestroyed() && win.isVisible() && !win.isMinimized() && win.isFocused()) {
+    win.webContents.executeJavaScript("window.svWnToast&&svWnToast(" + JSON.stringify({ one, name: one ? q[0].name : "", to: one ? q[0].to : "", apps: q.length }) + ")").catch(() => {});
+    return;
+  }
+  const note = new Notification({ title, body, icon: path.join(__dirname, "icon.png") });
+  note.on("click", () => { showWindow(); if (win && !win.isDestroyed()) win.webContents.executeJavaScript(open).catch(() => {}); });
+  note.show();
+}
+calls.wnNotice = async (a) => {
+  if (!a || !a.name || !D.notify) return { queued: false };
+  wnQ = wnQ.filter((x) => x.key !== a.key);
+  wnQ.push({ key: String(a.key || ""), name: String(a.name), to: String(a.to || ""), count: Math.max(0, Number(a.count) || 0), first: a.first ? String(a.first) : "" });
+  if (!wnFirst) wnFirst = Date.now();
+  clearTimeout(wnT); wnT = setTimeout(wnFlush, Math.max(0, Math.min(20000, wnFirst + 120000 - Date.now())));
+  return { queued: true, waiting: wnQ.length };
+};
+calls.versionSeen = async () => {
+  const now = app.getVersion(), prev = D.seenVer;
+  if (prev === now) return null;
+  D.seenVer = now; save();
+  if (!prev || cmp(now, prev) <= 0) return null;
+  const hub = APPS.find((x) => x.key === "hub") || {};
+  return { repo: hub.repo || "", from: tidy(prev), to: tidy(now) };
+};
 calls.running = async () => ({ keys: await runningKeys() });
 /* Stop: asks the app to close the normal way (like clicking its X). An app that closes to the tray only hides then,
    so if it's still open after a few seconds you're asked before it's ended (nothing it hasn't saved is kept). */

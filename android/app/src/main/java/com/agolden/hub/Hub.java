@@ -106,6 +106,7 @@ final class Hub {
 
     /** Downloads the newest APK of an app into a file. */
     static java.io.File download(Context c, String key, Progress pr) throws Exception {
+        if (netOff(c)) throw new Exception(NET_OFF);
         String[] app = find(key);
         JSONObject l = latestCache(c).optJSONObject(key);
         String url = l == null ? "" : l.optString("url");
@@ -150,6 +151,11 @@ final class Hub {
         try { return c.getPackageManager().getPackageInfo(pkg, 0).lastUpdateTime; } catch (Exception e) { return 0; }
     }
 
+    /** Settings → AI/Internet → Internet is off. The page keeps it in the vault (agnet.off, there only while it's off), so the
+     *  parts that run without the page know it too: the check every few hours and the automatic updates. */
+    static boolean netOff(Context c) { return c.getSharedPreferences("agvault", 0).contains("agnet.off"); }
+    static final String NET_OFF = "Internet is off in this app (Settings → AI/Internet).";
+
     /** Kept on this device only (nothing is sent anywhere). */
     static void log(final String line) { android.util.Log.i("hub", line); }
 
@@ -190,6 +196,7 @@ final class Hub {
         List<String[]> ups = updates(c);
         ups.sort((x, y) -> Boolean.compare("hub".equals(x[0]), "hub".equals(y[0])));
         for (String[] u : ups) {
+            if (netOff(c)) break;                 // switched off while it was updating
             try {
                 java.io.File f = download(c, u[0], null);
                 if ("hub".equals(u[0])) prefs(c).edit().putString("autoDid", String.join(", ", did)).apply();
@@ -210,6 +217,7 @@ final class Hub {
     /** manual = the person asked (pull down): slower connections get more time and one more try. The background check
      *  keeps the short limits. */
     static void fetchLatest(Context c, boolean manual) {
+        if (netOff(c)) return;      // off: the list shows what was known last
         JSONObject all = latestCache(c);
         ExecutorService pool = Executors.newFixedThreadPool(APPS.length);
         for (String[] a : APPS) {

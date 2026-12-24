@@ -133,6 +133,7 @@
  "Checking for updates…": "Controleren op updates…",
  "Couldn't check": "Kon niet controleren",
  "Click the percentage to go back to 100%. On a PC, Ctrl + mouse wheel also changes it.": "Klik op het percentage om terug te gaan naar 100%. Op een pc verandert Ctrl + muiswiel het ook.",
+ "Click the percentage to go back to 100%.": "Klik op het percentage om terug te gaan naar 100%.",
  "Search languages (Français, French, fr…)": "Zoek talen (Français, French, fr…)",
  "No language matches.": "Geen taal gevonden.",
  "Search languages": "Zoek talen",
@@ -269,7 +270,7 @@
  "Where it goes": "Waar het naartoe gaat",
  "What turning Internet off stops": "Wat stopt als internet uit staat",
  "Apps tab: checking your apps for new versions, installing and updating them (the list shows what is already installed)": "Tabblad Apps: je apps controleren op nieuwe versies, ze installeren en bijwerken (de lijst toont wat al geïnstalleerd is)",
- "Not stopped by this: the Windows notices about your apps' updates (Settings → General has their own switch)": "Niet gestopt: de Windows-meldingen over updates van je apps (Instellingen → Algemeen heeft er een eigen schakelaar voor)",
+ "Not stopped by this: the notices about your apps' updates (Settings → General has their own switch)": "Niet gestopt: de meldingen over updates van je apps (Instellingen → Algemeen heeft er een eigen schakelaar voor)",
  "✨ AI through Claude, OpenRouter, Other service (On this PC (Ollama) still works)": "✨ AI via Claude, OpenRouter, Andere dienst (Op deze pc (Ollama) blijft werken)",
  "What AI does in this app": "Wat AI doet in deze app",
  "✨ What's new on an app with an update: what changed, in plain words": "✨ Wat is nieuw bij een app met een update: wat er is veranderd, in begrijpelijke taal",
@@ -376,5 +377,7 @@
  "Picture, bigger": "Afbeelding, groter",
  "The download stopped early ({1} of {2} bytes). Try again.": "De download stopte te vroeg ({1} van {2} bytes). Probeer het opnieuw.",
  "The internet is off in this app (Settings → AI and Internet).": "Internet staat uit in deze app (Instellingen → AI/Internet).",
- "STEP {1} OF {2}": "STAP {1} VAN {2}"
+ "STEP {1} OF {2}": "STAP {1} VAN {2}",
+ "Off: nothing in this app goes online by itself; only On this PC (Ollama) can still answer ✨.": "Uit: niets in deze app gaat zelf online; alleen Op deze pc (Ollama) kan ✨ nog beantwoorden.",
+ "Off: nothing in this app goes online by itself, so no ✨ ask can be answered.": "Uit: niets in deze app gaat vanzelf online, dus geen enkele ✨-vraag kan beantwoord worden."
 }

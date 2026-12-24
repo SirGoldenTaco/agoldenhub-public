@@ -133,6 +133,7 @@
  "Checking for updates…": "Перевірка наявності оновлень…",
  "Couldn't check": "Не вдалося перевірити",
  "Click the percentage to go back to 100%. On a PC, Ctrl + mouse wheel also changes it.": "Натисніть відсоток, щоб повернутися до 100%. На ПК, Ctrl + колесо миші також змінює його.",
+ "Click the percentage to go back to 100%.": "Натисніть відсоток, щоб повернутися до 100%.",
  "Search languages (Français, French, fr…)": "Пошук мов (Français, French, fr…)",
  "No language matches.": "Не знайдено жодної мови.",
  "Search languages": "Пошук мов",
@@ -269,7 +270,7 @@
  "Where it goes": "Куди надсилається",
  "What turning Internet off stops": "Що зупиняє вимкнення інтернету",
  "Apps tab: checking your apps for new versions, installing and updating them (the list shows what is already installed)": "Вкладка «Програми»: перевірка нових версій ваших застосунків, їх встановлення й оновлення (у списку видно, що вже встановлено)",
- "Not stopped by this: the Windows notices about your apps' updates (Settings → General has their own switch)": "Не зупиняється: сповіщення Windows про оновлення ваших застосунків (у них свій перемикач у Налаштування → Загальні)",
+ "Not stopped by this: the notices about your apps' updates (Settings → General has their own switch)": "Не зупиняється: сповіщення про оновлення ваших застосунків (у них свій перемикач у Налаштування → Загальні)",
  "✨ AI through Claude, OpenRouter, Other service (On this PC (Ollama) still works)": "✨ ШІ через Claude, OpenRouter, Інший сервіс (На цьому ПК (Ollama) працює й далі)",
  "What AI does in this app": "Що робить ШІ в цьому застосунку",
  "✨ What's new on an app with an update: what changed, in plain words": "✨ Що нового у застосунку з оновленням: що змінилося, простими словами",
@@ -376,5 +377,7 @@
  "Picture, bigger": "Зображення більше",
  "The download stopped early ({1} of {2} bytes). Try again.": "Завантаження зупинилося завчасно ({1} з {2} байтів). Спробуйте ще раз.",
  "The internet is off in this app (Settings → AI and Internet).": "Інтернет вимкнено в цьому застосунку (Налаштування → ШІ/Інтернет).",
- "STEP {1} OF {2}": "КРОК {1} З {2}"
+ "STEP {1} OF {2}": "КРОК {1} З {2}",
+ "Off: nothing in this app goes online by itself; only On this PC (Ollama) can still answer ✨.": "Вимк.: ніщо в цьому застосунку не виходить в інтернет самостійно; лише На цьому ПК (Ollama) ще може відповідати на ✨.",
+ "Off: nothing in this app goes online by itself, so no ✨ ask can be answered.": "Вимк.: ніщо в цьому застосунку не виходить у мережу саме, тому жоден запит ✨ не отримає відповіді."
 }

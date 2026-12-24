@@ -132,6 +132,7 @@
  "Checking for updates…": "Checking for updates…",
  "Couldn't check": "Couldn't check",
  "Click the percentage to go back to 100%. On a PC, Ctrl + mouse wheel also changes it.": "Click the percentage to go back to 100%. On a PC, Ctrl + mouse wheel also changes it.",
+ "Click the percentage to go back to 100%.": "Click the percentage to go back to 100%.",
  "Search languages (Français, French, fr…)": "Search languages (Français, French, fr…)",
  "No language matches.": "No language matches.",
  "Search languages": "Search languages",
@@ -268,7 +269,7 @@
  "Where it goes": "Where it goes",
  "What turning Internet off stops": "What turning Internet off stops",
  "Apps tab: checking your apps for new versions, installing and updating them (the list shows what is already installed)": "Apps tab: checking your apps for new versions, installing and updating them (the list shows what is already installed)",
- "Not stopped by this: the Windows notices about your apps' updates (Settings → General has their own switch)": "Not stopped by this: the Windows notices about your apps' updates (Settings → General has their own switch)",
+ "Not stopped by this: the notices about your apps' updates (Settings → General has their own switch)": "Not stopped by this: the notices about your apps' updates (Settings → General has their own switch)",
  "✨ AI through Claude, OpenRouter, Other service (On this PC (Ollama) still works)": "✨ AI through Claude, OpenRouter, Other service (On this PC (Ollama) still works)",
  "What AI does in this app": "What AI does in this app",
  "✨ What's new on an app with an update: what changed, in plain words": "✨ What's new on an app with an update: what changed, in plain words",
@@ -375,5 +376,7 @@
  "Picture, bigger": "Picture, bigger",
  "The download stopped early ({1} of {2} bytes). Try again.": "The download stopped early ({1} of {2} bytes). Try again.",
  "The internet is off in this app (Settings → AI and Internet).": "The internet is off in this app (Settings → AI and Internet).",
- "STEP {1} OF {2}": "STEP {1} OF {2}"
+ "STEP {1} OF {2}": "STEP {1} OF {2}",
+ "Off: nothing in this app goes online by itself; only On this PC (Ollama) can still answer ✨.": "Off: nothing in this app goes online by itself; only On this PC (Ollama) can still answer ✨.",
+ "Off: nothing in this app goes online by itself, so no ✨ ask can be answered.": "Off: nothing in this app goes online by itself, so no ✨ ask can be answered."
 }

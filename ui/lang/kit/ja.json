@@ -131,6 +131,7 @@
  "Checking for updates…": "アップデートを確認中…",
  "Couldn't check": "確認できませんでした",
  "Click the percentage to go back to 100%. On a PC, Ctrl + mouse wheel also changes it.": "パーセンテージをクリックして 100% に戻ります。PC では、Ctrl + マウスホイールでも変更できます。",
+ "Click the percentage to go back to 100%.": "パーセンテージをクリックして 100% に戻ります。",
  "Search languages (Français, French, fr…)": "言語を検索 (Français, French, fr…)",
  "No language matches.": "一致する言語が見つかりませんでした。",
  "Search languages": "言語を検索",
@@ -269,7 +270,7 @@
  "Where it goes": "送信先",
  "What turning Internet off stops": "インターネットをオフにすると止まるもの",
  "Apps tab: checking your apps for new versions, installing and updating them (the list shows what is already installed)": "アプリタブ：アプリの新しいバージョンの確認、インストール、アップデート（一覧には引き続きインストール済みのアプリが表示されます）",
- "Not stopped by this: the Windows notices about your apps' updates (Settings → General has their own switch)": "これでは止まらないもの：アプリのアップデートに関するWindowsの通知（設定 → 全般に専用のスイッチがあります）",
+ "Not stopped by this: the notices about your apps' updates (Settings → General has their own switch)": "これでは止まらないもの：アプリのアップデートに関する通知（設定 → 全般に専用のスイッチがあります）",
  "✨ AI through Claude, OpenRouter, Other service (On this PC (Ollama) still works)": "✨ Claude、OpenRouter、その他のサービス経由のAI（「このPCで (Ollama)」は引き続き使えます）",
  "What AI does in this app": "このアプリでAIがすること",
  "✨ What's new on an app with an update: what changed, in plain words": "✨ 新機能（アップデートのあるアプリ）：変更点をわかりやすく説明",
@@ -376,5 +377,7 @@
  "Picture, bigger": "画像を大きく",
  "The download stopped early ({1} of {2} bytes). Try again.": "ダウンロードが途中で止まりました ({1} / {2} バイト)。もう一度試してください。",
  "The internet is off in this app (Settings → AI and Internet).": "このアプリではインターネットがオフです (設定 → AI/インターネット)。",
- "STEP {1} OF {2}": "ステップ {1} / {2}"
+ "STEP {1} OF {2}": "ステップ {1} / {2}",
+ "Off: nothing in this app goes online by itself; only On this PC (Ollama) can still answer ✨.": "オフ：このアプリは自動でインターネットに接続しません。✨ に答えられるのは「このPCで (Ollama)」だけです。",
+ "Off: nothing in this app goes online by itself, so no ✨ ask can be answered.": "オフ: このアプリのものは自分からオンラインにならないので、✨ の質問には答えられません。"
 }

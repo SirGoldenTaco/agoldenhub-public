@@ -133,6 +133,7 @@
  "Checking for updates…": "Проверка обновлений…",
  "Couldn't check": "Не удалось проверить",
  "Click the percentage to go back to 100%. On a PC, Ctrl + mouse wheel also changes it.": "Нажмите на процент, чтобы вернуться к 100%. На ПК, Ctrl + колесо мыши также изменяет его.",
+ "Click the percentage to go back to 100%.": "Нажмите на процент, чтобы вернуться к 100%.",
  "Search languages (Français, French, fr…)": "Поиск языков (Français, French, fr…)",
  "No language matches.": "Совпадений не найдено.",
  "Search languages": "Поиск языков",
@@ -269,7 +270,7 @@
  "Where it goes": "Куда отправляется",
  "What turning Internet off stops": "Что останавливает выключение интернета",
  "Apps tab: checking your apps for new versions, installing and updating them (the list shows what is already installed)": "Вкладка «Приложения»: проверка новых версий ваших приложений, их установка и обновление (в списке видно, что уже установлено)",
- "Not stopped by this: the Windows notices about your apps' updates (Settings → General has their own switch)": "Не останавливается: уведомления Windows об обновлениях ваших приложений (у них свой переключатель в Настройки → Общие)",
+ "Not stopped by this: the notices about your apps' updates (Settings → General has their own switch)": "Не останавливается: уведомления об обновлениях ваших приложений (у них свой переключатель в Настройки → Общие)",
  "✨ AI through Claude, OpenRouter, Other service (On this PC (Ollama) still works)": "✨ ИИ через Claude, OpenRouter, Другой сервис (На этом ПК (Ollama) по-прежнему работает)",
  "What AI does in this app": "Что делает ИИ в этом приложении",
  "✨ What's new on an app with an update: what changed, in plain words": "✨ Что нового у приложения с обновлением: что изменилось, простыми словами",
@@ -376,5 +377,7 @@
  "Picture, bigger": "Изображение крупнее",
  "The download stopped early ({1} of {2} bytes). Try again.": "Загрузка остановилась раньше времени ({1} из {2} байт). Попробуйте ещё раз.",
  "The internet is off in this app (Settings → AI and Internet).": "Интернет выключен в этом приложении (Настройки → ИИ/Интернет).",
- "STEP {1} OF {2}": "ШАГ {1} ИЗ {2}"
+ "STEP {1} OF {2}": "ШАГ {1} ИЗ {2}",
+ "Off: nothing in this app goes online by itself; only On this PC (Ollama) can still answer ✨.": "Выкл.: ничто в этом приложении не выходит в интернет само; только На этом ПК (Ollama) по-прежнему может отвечать на ✨.",
+ "Off: nothing in this app goes online by itself, so no ✨ ask can be answered.": "Выкл.: ничто в этом приложении не выходит в сеть само, поэтому ни один запрос ✨ не получит ответа."
 }

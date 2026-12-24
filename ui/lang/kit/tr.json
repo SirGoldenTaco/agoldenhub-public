@@ -133,6 +133,7 @@
  "Checking for updates…": "Güncellemeler kontrol ediliyor…",
  "Couldn't check": "Kontrol edilemedi",
  "Click the percentage to go back to 100%. On a PC, Ctrl + mouse wheel also changes it.": "Yüzdeye tıklayarak %100'e geri dönün. Bilgisayarda Ctrl + fare tekerleği de değiştirir.",
+ "Click the percentage to go back to 100%.": "Yüzdeye tıklayarak %100'e geri dönün.",
  "Search languages (Français, French, fr…)": "Dil ara (Français, French, fr…)",
  "No language matches.": "Eşleşen dil bulunamadı.",
  "Search languages": "Dil ara",
@@ -269,7 +270,7 @@
  "Where it goes": "Nereye gider",
  "What turning Internet off stops": "İnterneti kapatmak neleri durdurur",
  "Apps tab: checking your apps for new versions, installing and updating them (the list shows what is already installed)": "Uygulamalar sekmesi: uygulamalarınızın yeni sürümlerini kontrol etmek, onları yüklemek ve güncellemek (liste zaten yüklü olanları gösterir)",
- "Not stopped by this: the Windows notices about your apps' updates (Settings → General has their own switch)": "Bundan etkilenmez: uygulamalarınızın güncellemeleriyle ilgili Windows bildirimleri (Ayarlar → Genel'de kendi açma/kapama düğmeleri var)",
+ "Not stopped by this: the notices about your apps' updates (Settings → General has their own switch)": "Bundan etkilenmez: uygulamalarınızın güncellemeleriyle ilgili bildirimler (Ayarlar → Genel'de kendi açma/kapama düğmeleri var)",
  "✨ AI through Claude, OpenRouter, Other service (On this PC (Ollama) still works)": "✨ Claude, OpenRouter, Diğer hizmet üzerinden AI (Bu PC'de (Ollama) çalışmaya devam eder)",
  "What AI does in this app": "AI bu uygulamada ne yapar",
  "✨ What's new on an app with an update: what changed, in plain words": "✨ Yenilikler (güncellemesi olan bir uygulamada): neyin değiştiği, basit bir dille",
@@ -376,5 +377,7 @@
  "Picture, bigger": "Resim, daha büyük",
  "The download stopped early ({1} of {2} bytes). Try again.": "İndirme erken durdu ({1} / {2} bayt). Tekrar deneyin.",
  "The internet is off in this app (Settings → AI and Internet).": "Bu uygulamada internet kapalı (Ayarlar → AI/İnternet).",
- "STEP {1} OF {2}": "ADIM {1} / {2}"
+ "STEP {1} OF {2}": "ADIM {1} / {2}",
+ "Off: nothing in this app goes online by itself; only On this PC (Ollama) can still answer ✨.": "Kapalı: bu uygulamada hiçbir şey kendiliğinden internete çıkmaz; yalnızca Bu PC'de (Ollama) ✨ için yanıt vermeye devam edebilir.",
+ "Off: nothing in this app goes online by itself, so no ✨ ask can be answered.": "Kapalı: bu uygulamada hiçbir şey kendiliğinden çevrimiçi olmaz, bu yüzden hiçbir ✨ isteği yanıtlanamaz."
 }

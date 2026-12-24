@@ -133,6 +133,7 @@
  "Checking for updates…": "Buscando actualizaciones…",
  "Couldn't check": "No se pudo verificar",
  "Click the percentage to go back to 100%. On a PC, Ctrl + mouse wheel also changes it.": "Haz clic en el porcentaje para volver al 100%. En un PC, Ctrl + rueda del ratón también lo cambia.",
+ "Click the percentage to go back to 100%.": "Haz clic en el porcentaje para volver al 100%.",
  "Search languages (Français, French, fr…)": "Buscar idiomas (Français, French, fr…)",
  "No language matches.": "No se encontraron idiomas que coincidan.",
  "Search languages": "Buscar idiomas",
@@ -269,7 +270,7 @@
  "Where it goes": "Adónde va",
  "What turning Internet off stops": "Qué detiene desactivar Internet",
  "Apps tab: checking your apps for new versions, installing and updating them (the list shows what is already installed)": "Pestaña Apps: buscar nuevas versiones de tus apps, instalarlas y actualizarlas (la lista muestra lo que ya está instalado)",
- "Not stopped by this: the Windows notices about your apps' updates (Settings → General has their own switch)": "Esto no lo detiene: los avisos de Windows sobre las actualizaciones de tus apps (Configuración → General tiene su propio interruptor)",
+ "Not stopped by this: the notices about your apps' updates (Settings → General has their own switch)": "Esto no lo detiene: los avisos sobre las actualizaciones de tus apps (Configuración → General tiene su propio interruptor)",
  "✨ AI through Claude, OpenRouter, Other service (On this PC (Ollama) still works)": "✨ IA mediante Claude, OpenRouter, Otro servicio (En este PC (Ollama) sigue funcionando)",
  "What AI does in this app": "Qué hace la IA en esta app",
  "✨ What's new on an app with an update: what changed, in plain words": "✨ Novedades en una app con una actualización: qué cambió, en palabras sencillas",
@@ -376,5 +377,7 @@
  "Picture, bigger": "Imagen más grande",
  "The download stopped early ({1} of {2} bytes). Try again.": "La descarga se detuvo antes de tiempo ({1} de {2} bytes). Inténtalo de nuevo.",
  "The internet is off in this app (Settings → AI and Internet).": "Internet está desactivado en esta app (Ajustes → IA/Internet).",
- "STEP {1} OF {2}": "PASO {1} DE {2}"
+ "STEP {1} OF {2}": "PASO {1} DE {2}",
+ "Off: nothing in this app goes online by itself; only On this PC (Ollama) can still answer ✨.": "Desactivado: nada en esta app se conecta por sí solo; solo En este PC (Ollama) puede seguir respondiendo a ✨.",
+ "Off: nothing in this app goes online by itself, so no ✨ ask can be answered.": "Desactivado: nada en esta app se conecta por sí solo, así que ninguna petición ✨ puede responderse."
 }

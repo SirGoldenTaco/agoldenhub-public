@@ -28,6 +28,7 @@ public class CheckReceiver extends BroadcastReceiver {
     public void onReceive(Context c, Intent i) {
         if (!Hub.prefs(c).getBoolean("notify", false) && !Hub.prefs(c).getBoolean("auto", false)) return;   // nothing turned on: no wake-ups, no checks
         arm(c);
+        if (Hub.netOff(c)) return;             // Internet is off: only the next wake-up is set, so it goes on once it's back on
         final boolean auto = Hub.useRoot(c) && Hub.prefs(c).getBoolean("auto", false), tellUpdates = !auto && Hub.prefs(c).getBoolean("notify", false);
         // with root and "update automatically" on, a background job downloads and installs the updates (it may take a while)
         if (auto) {

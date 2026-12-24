@@ -138,15 +138,6 @@ jobs:
         run: |
           gh release create "v${{ env.APP_VERSION }}" aGoldenHub.apk aGoldenHub.exe -R "${{ github.repository }}" \
             --title "aGoldenHub ${{ env.APP_VERSION }}" --draft --notes-file release-body.md
-      - name: Keep only the 3 newest versions
-        if: success()
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release list -L 300 --exclude-drafts --json tagName,createdAt -q 'sort_by(.createdAt) | reverse | .[3:] | .[].tagName' -R "$GITHUB_REPOSITORY" |
-          while read -r t; do
-            [ -n "$t" ] && gh release delete "$t" --yes --cleanup-tag -R "$GITHUB_REPOSITORY" || true
-          done
 
   linux:
     needs: build
