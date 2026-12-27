@@ -1,13 +1,14 @@
 ## What changed
 
-- **New: What's new is kept.** What ✨ What's new told you about an update stays: on the app's tile, and under **Settings → Updates** (the last 5 for aGoldenHub, the last 3 for each other app).
-- **New: Settings → General → Read What's new by itself after an update (off).** On: after each update the Hub asks GitHub what changed, once, and keeps it; with an AI picked, that AI puts it in plain words (with your own key, that can cost a little). With *Tell me about updates* on too, one notification says so. Only while Internet is on.
-- **New look on Android.** The page's name on top, flat panels, and Apps and Settings as a bar at the bottom of a phone or down the left side of a tablet. Buttons and filters are bigger to tap, and an app's panel stays readable with very big text. Windows and Linux keep their layout.
-- **Android: Internet off now stops everything.** The update check in the background and *Update my apps automatically* (root) went on with Settings → AI/Internet → **Internet** off. Now they wait until it's on again.
-- **Fixed: what Internet off stops.** The Hub said that *Check for updates* keeps working with Internet off. It doesn't, also not for the Hub itself, and it now says so.
-- **Fixed: an app opened from the Hub while the Hub's Internet was off** kept its own helper programs offline, even with that app's own Internet on (Windows and Linux). Each app now follows only its own switch.
-- **Android:** the start setup's buttons are no longer under the tab bar, and lines that are only about a PC are gone.
-- **Translations:** lines that were still in English (most of them on Android, like *Pull down to check for updates* and *Install without asking*) now show in the language you picked.
-- **Small windows and big text:** the top bar stays on one line (Check for updates and Settings show as icons when there's no room), long pop-ups keep their buttons in view, and the groups in Settings no longer cover the page.
+- **New in the list: aGoldenNovelMaker (Windows).** Makes visual novels for Ren'Py: a story tree, blocks or code, with the scene beside it. Install, open and update it from here like the others.
+- **New on Android: Backup, off.** Copies of the Hub's settings in the app itself, in a folder you pick, or on your own server (WebDAV / Nextcloud). **Compare** shows what's different; **Bring back** puts a copy back.
+- **Backup:** one button per copy; Bring back shows first what would change.
+- **Fixed (Windows): a new version opens as the new version,** also when an older one is still open. Before, it started the old one again; now it asks to close the older one first and says which version is open.
+- **Stop closes more apps the normal way (Windows and Linux).** Stop also really quits an app whose X only hides it next to the clock, so it saves first. You're asked before anything is ended by force.
+- **Android in your language:** pop-ups, notifications and error messages that were still in English now show in the language you picked (14 languages).
+- **Fixed: the version by the name** could show a number from a sentence about another version.
+- **Easier to read:** in the Light theme, the Danger zone and the gold buttons have darker text.
+- **Settings say things once:** doubled lines are gone, and AI/Internet says which AI still answers while Internet is off.
+- **Android:** the ✕ to clear a search box only shows when there is something to clear.
 
-No new internet addresses. Every setting starts off.
+No new internet connections that start by themselves: Backup goes to your own server only when you set one up. Every new setting starts off.

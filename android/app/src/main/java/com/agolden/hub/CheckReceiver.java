@@ -51,11 +51,11 @@ public class CheckReceiver extends BroadcastReceiver {
         if (did.isEmpty()) return;
         NotificationManager nm = c.getSystemService(NotificationManager.class);
         if (nm.getNotificationChannel(CHANNEL) == null)
-            nm.createNotificationChannel(new NotificationChannel(CHANNEL, "App updates", NotificationManager.IMPORTANCE_DEFAULT));
+            nm.createNotificationChannel(new NotificationChannel(CHANNEL, Tl.t(c, "App updates"), NotificationManager.IMPORTANCE_DEFAULT));
         String text = String.join(", ", did);
         try {
             nm.notify(2, new Notification.Builder(c, CHANNEL).setSmallIcon(R.drawable.ic_stat)
-                    .setContentTitle(did.size() == 1 ? "Updated " + did.get(0) : did.size() + " apps were updated")
+                    .setContentTitle(did.size() == 1 ? Tl.t(c, "{1} is updated.", did.get(0)) : Tl.t(c, "{1} apps were updated", did.size()))
                     .setContentText(text).setStyle(new Notification.BigTextStyle().bigText(text))
                     .setContentIntent(PendingIntent.getActivity(c, 0, new Intent(c, MainActivity.class), PendingIntent.FLAG_IMMUTABLE)).setAutoCancel(true).build());
         } catch (Exception ignored) { }
@@ -77,13 +77,13 @@ public class CheckReceiver extends BroadcastReceiver {
         if (ups.isEmpty()) { nm.cancel(1); return; }
         if (fresh.isEmpty()) return;
         if (nm.getNotificationChannel(CHANNEL) == null)
-            nm.createNotificationChannel(new NotificationChannel(CHANNEL, "App updates", NotificationManager.IMPORTANCE_DEFAULT));
+            nm.createNotificationChannel(new NotificationChannel(CHANNEL, Tl.t(c, "App updates"), NotificationManager.IMPORTANCE_DEFAULT));
         PendingIntent open = PendingIntent.getActivity(c, 0, new Intent(c, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
         String text = String.join(", ", fresh);
         try {
             nm.notify(1, new Notification.Builder(c, CHANNEL).setSmallIcon(R.drawable.ic_stat)
-                    .setContentTitle(ups.size() == 1 ? ups.get(0)[1] + " has an update" : ups.size() + " apps have updates")
-                    .setContentText(text).setStyle(new Notification.BigTextStyle().bigText(text + ". Tap to open aGoldenHub."))
+                    .setContentTitle(ups.size() == 1 ? Tl.t(c, "{1} has an update", ups.get(0)[1]) : Tl.t(c, "{1} apps have updates", ups.size()))
+                    .setContentText(text).setStyle(new Notification.BigTextStyle().bigText(text + ". " + Tl.t(c, "Tap to open aGoldenHub.")))
                     .setContentIntent(open).setAutoCancel(true).build());
         } catch (Exception ignored) { }
     }

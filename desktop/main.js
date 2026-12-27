@@ -556,11 +556,15 @@ function ulog(m) {
     const L = fs.readFileSync(ulogFile(), "utf8").split("\n"); if (L.length > 560) fs.writeFileSync(ulogFile(), L.slice(-501).join("\n"));      // only the last 500 lines are kept
   } catch {}
 }
+const installing = new Set();      // one update of an app at a time, whoever asked
 async function install(key, all) {
+  if (installing.has(key)) throw new Error("It is already being updated.");
   const t0 = Date.now(), L = D.latest[key] || {};
   ulog(key + ": " + (all ? "update all" : "update") + " to " + (L.version || "?") + " starts");
+  installing.add(key);
   try { const r = await installCore(key, all); ulog(key + ": done in " + Math.round((Date.now() - t0) / 1000) + " s · " + ((r && r.note) || "")); return r; }
   catch (e) { ulog(key + ": FAILED after " + Math.round((Date.now() - t0) / 1000) + " s · " + (e && e.message || e)); throw e; }
+  finally { installing.delete(key); }
 }
 /* A new install (Windows): asks where the .exe goes, C:\Users\<you>\aGolden\<app>\<app>.exe by default (Choose another
    folder… to put it anywhere else), and offers a shortcut on the desktop (off until you tick it). An app already on
@@ -997,7 +1001,16 @@ calls.versionSeen = async () => {
   return { repo: hub.repo || "", from: tidy(prev), to: tidy(now) };
 };
 calls.running = async () => ({ keys: await runningKeys() });
-/* Stop: asks the app to close the normal way (like clicking its X). An app that closes to the tray only hides then,
+/* Closes an app the normal way, so it saves: first the note it reads by itself (it really quits then, also when its X only
+   hides it in the tray), then like clicking its X. True when it's closed. */
+async function closeNicely(x) {
+  const p = findExe(x); if (p) await quitByNote(p);
+  if (!(await isRunning(exeOf(x)))) return true;
+  await askClose(exeOf(x));
+  for (let i = 0; i < 12; i++) { await new Promise((r) => setTimeout(r, 500)); if (!(await isRunning(exeOf(x)))) return true; }
+  return false;
+}
+/* Stop: asks the app to close the normal way. An app that doesn't read the note and closes to the tray only hides then,
    so if it's still open after a few seconds you're asked before it's ended (nothing it hasn't saved is kept). */
 const forceNote = (x) => "It's ended right away, without saving anything it hasn't saved yet." + (x.key === "flipfuse" ? " A timer that's running on this PC stops." : "");
 calls.stop = async (a) => {
@@ -1005,8 +1018,7 @@ calls.stop = async (a) => {
   if (!x || !x.win || x.key === "hub") throw new Error("That can't be stopped from here.");
   if (x.win.service) throw new Error(x.name + " runs as a Windows service: stop it from its own window.");
   if (!(await isRunning(exeOf(x)))) return { note: x.name + " isn't running." };
-  await askClose(exeOf(x));
-  for (let i = 0; i < 12; i++) { await new Promise((r) => setTimeout(r, 500)); if (!(await isRunning(exeOf(x)))) return { note: x.name + " was stopped." }; }
+  if (await closeNicely(x)) return { note: x.name + " was stopped." };
   const r = await require("./agdialog").box(win, { type: "warning", title: "Stop " + x.name, noLink: true, defaultId: 1, cancelId: 1,
     message: x.name + " is still running. Force close it?",
     detail: "It didn't close by itself (it may have only gone to the tray, next to the clock: quit it from there to close it the normal way). " + forceNote(x),

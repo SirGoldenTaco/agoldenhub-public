@@ -34,7 +34,7 @@ public final class Vault {
     private boolean ownPage() {
         final java.util.concurrent.CountDownLatch got = new java.util.concurrent.CountDownLatch(1);
         a.runOnUiThread(() -> { try { String u = web.getUrl(); url = u == null ? "" : u; } catch (Exception ignored) { } got.countDown(); });
-        try { if (!got.await(2, java.util.concurrent.TimeUnit.SECONDS)) return false; } catch (InterruptedException e) { return false; }
+        try { if (!got.await(10, java.util.concurrent.TimeUnit.SECONDS)) return false; } catch (InterruptedException e) { return false; }      // 2 s was too short on a busy phone: a saved key looked gone (12-24)
         String u = url;
         return u.isEmpty() || u.startsWith("file:///android_asset/") || u.startsWith("https://appassets.androidplatform.net/")
             || u.startsWith("http://127.0.0.1") || u.startsWith("http://localhost") || OWN_SITE != null && u.matches(OWN_SITE);

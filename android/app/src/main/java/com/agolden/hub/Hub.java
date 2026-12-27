@@ -85,7 +85,7 @@ final class Hub {
     interface Progress { void at(int pct); }
 
     /** GitHub's hourly limit (403 or 429 with "X-RateLimit-Remaining: 0" or "Retry-After"): the sentence to show, or null. */
-    static String limitNote(HttpURLConnection h, int code) {
+    static String limitNote(Context c, HttpURLConnection h, int code) {
         if (code != 403 && code != 429) return null;
         String left = h.getHeaderField("X-RateLimit-Remaining"), ra = h.getHeaderField("Retry-After");
         if (!"0".equals(left) && ra == null) return null;
@@ -93,7 +93,7 @@ final class Hub {
         try { at = Long.parseLong(h.getHeaderField("X-RateLimit-Reset")) * 1000L; } catch (Exception ignored) { }
         try { if (ra != null) at = Math.max(at, System.currentTimeMillis() + Long.parseLong(ra.trim()) * 1000L); } catch (Exception ignored) { }
         if (at < System.currentTimeMillis()) at = System.currentTimeMillis() + 3600 * 1000L;
-        return "GitHub's hourly limit for update checks from this network is reached. Try again at " + new java.text.SimpleDateFormat("HH:mm", java.util.Locale.US).format(new java.util.Date(at)) + ".";
+        return Tl.t(c, "GitHub's hourly limit for update checks from this network is reached. Try again at {1}.", new java.text.SimpleDateFormat("HH:mm", java.util.Locale.US).format(new java.util.Date(at)));
     }
 
     /** The file's plain release link (not counted by GitHub's hourly limit; only public releases answer on it). */
@@ -106,11 +106,11 @@ final class Hub {
 
     /** Downloads the newest APK of an app into a file. */
     static java.io.File download(Context c, String key, Progress pr) throws Exception {
-        if (netOff(c)) throw new Exception(NET_OFF);
+        if (netOff(c)) throw new Exception(Tl.t(c, NET_OFF));
         String[] app = find(key);
         JSONObject l = latestCache(c).optJSONObject(key);
         String url = l == null ? "" : l.optString("url");
-        if (app == null || url.isEmpty()) throw new Exception("Couldn't find the Android file in the newest release. Check for updates and try again.");
+        if (app == null || url.isEmpty()) throw new Exception(Tl.t(c, "Couldn't find the Android file in the newest release. Check for updates and try again."));
         HttpURLConnection h = (HttpURLConnection) new URL(url).openConnection();
         h.setInstanceFollowRedirects(false);
         h.setConnectTimeout(15000); h.setReadTimeout(30000);
@@ -125,11 +125,11 @@ final class Hub {
             code = h.getResponseCode();
         }
         if (code == 403 || code == 429) {      // refused (the hourly limit): the plain release link, when the release has one
-            String lim = limitNote(h, code), dl = l.optString("dl");
+            String lim = limitNote(c, h, code), dl = l.optString("dl");
             if (!dl.isEmpty()) { h.disconnect(); h = plainLink(dl); code = h.getResponseCode(); }
             if (code != 200 && lim != null) throw new Exception(lim);
         }
-        if (code != 200) throw new Exception("The download failed (" + code + ").");
+        if (code != 200) throw new Exception(Tl.t(c, "The download failed ({1}).", code));
         long total = h.getContentLengthLong(), done = 0;
         java.io.File f = new java.io.File(c.getCacheDir(), key + ".apk");
         try (InputStream in = h.getInputStream(); java.io.OutputStream out = new java.io.FileOutputStream(f)) {
@@ -142,7 +142,7 @@ final class Hub {
                 if (pct != last && pr != null) { last = pct; pr.at(pct); }
             }
         }
-        if (f.length() < 10000) throw new Exception("The download came back empty.");
+        if (f.length() < 10000) throw new Exception(Tl.t(c, "The download came back empty."));
         return f;
     }
 
@@ -185,9 +185,9 @@ final class Hub {
         boolean changed = updatedAt(c, pkg) != before;
         log("root install " + pkg + ": " + (changed ? "installed" : "NOT installed") + (timedOut ? ", the command hung and was stopped" : "") + ", " + (System.currentTimeMillis() - t0) / 1000 + " s, said: " + (out.length() > 200 ? out.substring(0, 200) : out));
         if (changed || out.contains("Success")) return "";
-        if (timedOut) return "the install didn't answer for 2 minutes and was stopped";
-        if (out.isEmpty()) return "root access was refused (allow aGoldenHub in APatch)";
-        return out.contains("INSTALL_FAILED_UPDATE_INCOMPATIBLE") || out.contains("signatures") ? "the installed copy was signed with a different key. Uninstall it, then install again from here" : out.replace("Failure ", "");
+        if (timedOut) return Tl.t(c, "the install didn't answer for 2 minutes and was stopped");
+        if (out.isEmpty()) return Tl.t(c, "root access was refused (allow aGoldenHub in APatch)");
+        return out.contains("INSTALL_FAILED_UPDATE_INCOMPATIBLE") || out.contains("signatures") ? Tl.t(c, "the installed copy was signed with a different key. Uninstall it, then install again from here") : out.replace("Failure ", "");
     }
 
     /** Updates everything that has a new version, quietly (root). aGoldenHub itself goes last: replacing it ends this run. */
@@ -222,7 +222,7 @@ final class Hub {
         ExecutorService pool = Executors.newFixedThreadPool(APPS.length);
         for (String[] a : APPS) {
             if (a[6].isEmpty()) continue;
-            pool.execute(() -> fetchOne(all, a, manual));
+            pool.execute(() -> fetchOne(c, all, a, manual));
         }
         pool.shutdown();
         try { pool.awaitTermination(manual ? 40 : 8, TimeUnit.SECONDS); } catch (InterruptedException ignored) { }
@@ -232,18 +232,18 @@ final class Hub {
         }
     }
 
-    private static void fetchOne(JSONObject all, String[] a, boolean manual) {
+    private static void fetchOne(Context c, JSONObject all, String[] a, boolean manual) {
         JSONObject o = new JSONObject();       // a copy, so a slow answer can't change what's being saved
         synchronized (all) { JSONObject old = all.optJSONObject(a[0]); if (old != null) try { o = new JSONObject(old.toString()); } catch (Exception ignored) { } }
         for (int attempt = 0; attempt < (manual ? 2 : 1); attempt++) {
-            if (fetchInto(o, a, manual ? 12000 : 6000)) break;
+            if (fetchInto(c, o, a, manual ? 12000 : 6000)) break;
             if (manual && attempt == 0) try { Thread.sleep(1000); } catch (InterruptedException e) { break; }
         }
         synchronized (all) { try { all.put(a[0], o); } catch (Exception ignored) { } }
     }
 
     /** One try. False when GitHub couldn't be reached or had a hiccup (worth another try). */
-    private static boolean fetchInto(JSONObject o, String[] a, int timeout) {
+    private static boolean fetchInto(Context c, JSONObject o, String[] a, int timeout) {
         try {
             HttpURLConnection h = (HttpURLConnection) new URL("https://api.github.com/repos/" + OWNER + "/" + a[4] + "/releases/latest").openConnection();
             
@@ -253,7 +253,7 @@ final class Hub {
             h.setConnectTimeout(timeout); h.setReadTimeout(timeout);
             int code = h.getResponseCode();
             if (code == 304) { o.remove("error"); return true; }
-            String lim = limitNote(h, code);
+            String lim = limitNote(c, h, code);
             if (lim != null) { o.put("error", lim); return true; }
             if (code != 200) {
                 o.put("error", "GitHub answered " + code);

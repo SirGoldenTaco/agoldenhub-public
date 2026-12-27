@@ -27,7 +27,7 @@ public final class Danger {
     private boolean ownPage() {
         final java.util.concurrent.CountDownLatch got = new java.util.concurrent.CountDownLatch(1);
         a.runOnUiThread(() -> { try { String u = web.getUrl(); url = u == null ? "" : u; } catch (Exception ignored) { } got.countDown(); });
-        try { if (!got.await(2, java.util.concurrent.TimeUnit.SECONDS)) return false; } catch (InterruptedException e) { return false; }
+        try { if (!got.await(10, java.util.concurrent.TimeUnit.SECONDS)) return false; } catch (InterruptedException e) { return false; }
         String u = url;
         return u.isEmpty() || u.startsWith("file:///android_asset/") || u.startsWith("https://appassets.androidplatform.net/")
             || u.startsWith("http://127.0.0.1") || u.startsWith("http://localhost") || OWN_SITE != null && u.matches(OWN_SITE);
@@ -36,6 +36,7 @@ public final class Danger {
     public static volatile String OWN_SITE = null;
 
     @JavascriptInterface public String info() {
+        Tl.learn(a, web);          // the page asks this each time it opens: the moment to learn its language
         try { return new JSONObject().put("android", true).put("can", new JSONObject().put("reset", true).put("uninstall", true).put("uninstallAll", false)).toString(); }
         catch (Exception e) { return "{}"; }
     }
@@ -47,12 +48,12 @@ public final class Danger {
         final boolean reset = "reset".equals(what);
         final long[] saved = reset ? new long[]{0, 0} : savedFiles(name);          // how many files, how many bytes
         a.runOnUiThread(() -> {
-            String q = reset ? "Reset " + name + "?" : "Uninstall " + name + "?";
+            String q = reset ? Tl.t(a, "Reset {1}?", name) : Tl.t(a, "Uninstall {1}?", name);
             String d = reset
-                ? "Every setting goes back to how it was on the first start, and what " + name + " keeps (sign-ins, lists, history) is deleted. Files you saved (in Documents/aGoldenApps or the folder you picked) stay.\n\n" + name + " closes; open it again to start fresh."
-                : "Android asks once more, then removes " + name + " and what it keeps (settings, sign-ins, lists). Files you saved stay on the phone, in " + HOME + folder(name) + " or the folder you picked, unless you tick the box.";
-            String box = !reset && saved[0] > 0 ? "Also delete my saved files (" + saved[0] + (saved[0] == 1 ? " file, " : " files, ") + size(saved[1]) + "). Your saved files are deleted now, even if you then cancel Android's uninstall." : null;
-            ask(q, d, box, reset ? "Yes, reset it" : "Yes, uninstall it", (alsoFiles) -> {
+                ? Tl.t(a, "Every setting goes back to how it was on the first start, and what {1} keeps (sign-ins, lists, history) is deleted. Files you saved (in Documents/aGoldenApps or the folder you picked) stay.", name) + "\n\n" + Tl.t(a, "{1} closes; open it again to start fresh.", name)
+                : Tl.t(a, "Android asks once more, then removes {1} and what it keeps (settings, sign-ins, lists). Files you saved stay on the phone, in {2} or the folder you picked, unless you tick the box.", name, HOME + folder(name));
+            String box = !reset && saved[0] > 0 ? Tl.t(a, "Also delete my saved files ({1} files, {2})", saved[0], size(saved[1])) + ". " + Tl.t(a, "Your saved files are deleted now, even if you then cancel Android's uninstall.") : null;
+            ask(q, d, box, reset ? Tl.t(a, "Yes, reset it") : Tl.t(a, "Yes, uninstall it"), (alsoFiles) -> {
                 if (reset) {
                     try { ((ActivityManager) a.getSystemService(Context.ACTIVITY_SERVICE)).clearApplicationUserData(); } catch (Exception ignored) { }
                 } else {
@@ -120,7 +121,7 @@ public final class Danger {
             col.addView(cb, new android.widget.LinearLayout.LayoutParams(-1, -2));
         }
         android.widget.LinearLayout row = new android.widget.LinearLayout(a); row.setGravity(android.view.Gravity.END); row.setPadding(0, (int) (12 * dp), 0, 0);
-        android.widget.Button no = btn("No", TEXT, LINE, dp), ok = btn(yes, 0xFFFFFFFF, 0xFFE5534B, dp);
+        android.widget.Button no = btn(Tl.t(a, "No"), TEXT, LINE, dp), ok = btn(yes, 0xFFFFFFFF, 0xFFE5534B, dp);
         android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(-2, -2); lp.setMarginStart((int) (8 * dp));
         row.addView(no); row.addView(ok, lp); col.addView(row);
         no.setOnClickListener((v) -> dlg.dismiss());

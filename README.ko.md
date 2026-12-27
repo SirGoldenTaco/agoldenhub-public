@@ -1,4 +1,4 @@
-<!-- source-sha256: ea5463a0b2b48272024d38a4e83c23de045d909a39df34fb00ea86641eff59ea -->
+<!-- source-sha256: 9ba59bf14db21cee325b381e3fdb3e5f3d28c706138c81b4afc307bccd1be85e -->
 > 이 페이지는 기계 번역되었으며 오류가 있을 수 있습니다. 영어 페이지가 기준입니다: [README.md](README.md)
 
 # aGoldenHub
@@ -39,7 +39,7 @@ Windows, Linux, Android에서 모든 aGolden 앱을 한 곳에서 관리하세�
 
 ## 작동 방식
 
-- **aGolden 앱들을 한 곳에:** [aGoldenTimer](https://github.com/SirGoldenTaco/agoldentimer-public), [aGoldenSpecs](https://github.com/SirGoldenTaco/agoldenspecs-public), [aGoldenNoise](https://github.com/SirGoldenTaco/agoldennoise-public) 및 [aGoldenMeme](https://github.com/SirGoldenTaco/agoldenmeme-public), 그리고 [aGoldenDiagnose](https://github.com/SirGoldenTaco/agoldendiagnose-app), [aGoldenFinder](https://github.com/SirGoldenTaco/agoldenfinder-public), [aGoldenReaction](https://github.com/SirGoldenTaco/agoldenreaction-public), [aGoldenEditor](https://github.com/SirGoldenTaco/agoldeneditor-public), [aGoldenConverter](https://github.com/SirGoldenTaco/agoldenconverter-public), [aGoldenGIF](https://github.com/SirGoldenTaco/agoldengif-public), [aGoldenCapture](https://github.com/SirGoldenTaco/agoldencapture-public) 및 [aGoldenStorage](https://github.com/SirGoldenTaco/agoldenstorage-public)를 Windows 및 Linux에서 사용할 수 있으며, 현재 버전과 최신 버전을 확인할 수 있습니다.
+- **aGolden 앱들을 한 곳에:** [aGoldenTimer](https://github.com/SirGoldenTaco/agoldentimer-public), [aGoldenSpecs](https://github.com/SirGoldenTaco/agoldenspecs-public), [aGoldenNoise](https://github.com/SirGoldenTaco/agoldennoise-public) 및 [aGoldenMeme](https://github.com/SirGoldenTaco/agoldenmeme-public), 그리고 [aGoldenDiagnose](https://github.com/SirGoldenTaco/agoldendiagnose-app), [aGoldenFinder](https://github.com/SirGoldenTaco/agoldenfinder-public), [aGoldenReaction](https://github.com/SirGoldenTaco/agoldenreaction-public), [aGoldenEditor](https://github.com/SirGoldenTaco/agoldeneditor-public), [aGoldenConverter](https://github.com/SirGoldenTaco/agoldenconverter-public), [aGoldenGIF](https://github.com/SirGoldenTaco/agoldengif-public), [aGoldenCapture](https://github.com/SirGoldenTaco/agoldencapture-public) 및 [aGoldenStorage](https://github.com/SirGoldenTaco/agoldenstorage-public)를 Windows 및 Linux에서 사용할 수 있으며, 현재 버전과 최신 버전을 확인할 수 있습니다. [aGoldenNovelMaker](https://github.com/SirGoldenTaco/agoldennovelmaker-public)도 있습니다(Windows).
 - **원클릭:** 설치, 실행, 업데이트, 제거, 그리고 각 앱의 GitHub 페이지로 이동합니다. Windows 및 Linux에서는 설치된 앱의 카드에서 **폴더 열기** 및 **파일**을 클릭하면 해당 앱이 설치된 폴더와 파일 폴더가 열립니다.
 - **타일로 보는 앱 목록:** 검색 상자 (이름 및 설명 검색; **Esc** 키로 지우기)와 필터: **모든 앱**, **업데이트**, **실행 중**, **설치됨**, **설치되지 않음**. 초록색 점은 실행 중인 앱을, **↑**는 업데이트가 있는 앱을 표시합니다. 타일을 클릭하면 해당 앱의 상세 정보와 버튼이 표시되고 (컴퓨터에서는 오른쪽에 표시; **✕** 또는 **Esc** 키로 닫기), 더블 클릭하면 설치된 앱이 열립니다.
 - **최초 실행:** aGoldenHub가 GitHub에 업데이트를 확인하기 전까지는 *업데이트 확인을 눌러 설치 가능한 앱을 확인하세요*라는 메시지가 표시됩니다 (Android: *아래로 당기세요…*). 별도로 요청하는 것은 없습니다.
@@ -59,7 +59,7 @@ Windows, Linux, Android에서 모든 aGolden 앱을 한 곳에서 관리하세�
 - **인터넷은 꺼진 상태로 시작합니다.** 설정 → AI/인터넷 → **인터넷**은 Hub를 처음 열 때 꺼져 있습니다: 이 장치에 설치된 것만 표시하며, 확인, 설치 및 업데이트는 켜기 전까지 *이 앱에서 인터넷이 꺼져 있습니다*라고 표시합니다. 다시 끄면 먼저 중지되는 모든 항목을 보여 줍니다. 이 설정으로 중지되지 않는 것: *업데이트 알림* (설정 → 일반, 별도 스위치, 꺼짐). Android에서는 인터넷을 끄면 이것도 중지됩니다.
 - **✨ 새로운 기능 (선택 사항):** 선택한 AI가 업데이트 내용을 평이한 언어로 알려 줍니다. 다시 읽을 수 있도록 보관됩니다: 앱 타일과 설정 → 업데이트(Hub는 최근 5개, 다른 앱은 각각 최근 3개). *업데이트 후 새로운 기능을 자동으로 읽기*(설정 → 일반, 꺼짐): 누르지 않아도 업데이트할 때마다 한 번 읽습니다.
 - **AI는 끔으로 시작합니다.** 설정 → AI/인터넷 → **✨ 응답 제공자**는 **끔**으로 시작합니다: 모든 ✨ 버튼이 숨겨지고 어떤 정보도 AI로 전송되지 않습니다. 선택 항목: **Claude** (자신의 Claude API 키), **OpenRouter** (자신의 OpenRouter 키; 무료 또는 유료 모델), **기타 서비스** (직접 입력한 OpenAI 호환 주소 및 키) 및 **이 PC에서 (Ollama)** (이 컴퓨터의 모델: 아무것도 밖으로 나가지 않음). 인터넷이 꺼져 있으면 Ollama만 응답할 수 있습니다.
-- **백업 (선택 사항, 꺼짐, Windows 및 Linux):** 설정 옆의 저장 아이콘. Hub 설정의 사본 (설정 파일 및 페이지 자체 설정; 키는 비밀번호로 잠긴 사본에만 포함)이 선택한 위치로 저장됩니다: **폴더** (OneDrive, Google Drive 또는 Dropbox 폴더도 가능), **USB 키** (연결될 때 복사) 또는 **WebDAV / Nextcloud** (직접 입력한 주소; 인터넷이 켜져 있을 때만). **변경할 때마다**, **하루에 한 번** 또는 **누를 때만**; 각 위치에 마지막 10개 사본이 보관되며, 모든 사본은 `C:\Users\<you>\aGolden\aGoldenHub\Backups`에도 보관됩니다. **비밀번호로 잠그기**: 사본이 암호화됩니다 (AES-256-GCM, scrypt로 비밀번호에서 만든 키 사용). 비밀번호는 복구할 수 없습니다. **비교**는 사본이 무엇을 바꿀지 보여 주고 **되돌리기**는 사본을 복원합니다 (먼저 현재 상태의 사본을 만듭니다). 각 사본은 PC 이름 대신 가상의 레이블 (예: *PC 4F2A*)로 장치를 표시합니다.
+- **백업 (선택 사항, 꺼짐):** 설정 옆의 저장 아이콘. Hub 설정의 사본 (설정 파일 및 페이지 자체 설정; 키는 비밀번호로 잠긴 사본에만 포함)이 선택한 위치로 저장됩니다: **폴더** (OneDrive, Google Drive 또는 Dropbox 폴더도 가능), **USB 키** (연결될 때 복사) 또는 **WebDAV / Nextcloud** (직접 입력한 주소; 인터넷이 켜져 있을 때만). **변경할 때마다**, **하루에 한 번** 또는 **누를 때만**; 각 위치에 마지막 10개 사본이 보관되며, 모든 사본은 `C:\Users\<you>\aGolden\aGoldenHub\Backups`에도 보관됩니다. **비밀번호로 잠그기**: 사본이 암호화됩니다 (AES-256-GCM, scrypt로 비밀번호에서 만든 키 사용). 비밀번호는 복구할 수 없습니다. **비교**는 사본이 무엇을 바꿀지 보여 주고 **되돌리기**는 사본을 복원합니다 (먼저 현재 상태의 사본을 만듭니다). 각 사본은 PC 이름 대신 가상의 레이블 (예: *PC 4F2A*)로 장치를 표시합니다. Android에서는 설정에 있습니다: 앱 자체, 선택한 **폴더**(SD 카드나 USB 메모리도 가능) 또는 **WebDAV / Nextcloud**에 사본을 보관합니다.
 - **터치스크린:** 왼쪽 또는 오른쪽으로 스와이프하여 탭을 전환합니다.
 - **앱 사용량으로 정렬 (선택 사항, 꺼짐):** aGoldenHub 실행 중인 앱과 여기서 열었던 앱을 기록하여 가장 많이 사용하는 앱을 먼저 표시합니다 (자세한 내용은 *접근하는 정보* 참조). **끄기: 아무것도 기록되지 않으며**, 기록된 정보는 삭제되고, 목록은 알파벳순으로 유지되며, 상단 타일은 위에서 설명한 대로 작동합니다.
 - **관리자 권한으로 실행 (선택 사항, Windows, 꺼짐, 앱별):** 해당 권한으로 이점을 얻을 수 있는 앱에만 적용되며, 그렇지 않은 앱은 **관리자 권한으로 실행해도 이점이 없습니다!** 메시지를 표시합니다. 먼저 켜면 aGoldenHub의 팝업 창이 열립니다: **관리자 권한으로 <앱>을 실행하면:** 해당 앱의 목록과 함께 해당 의미 (PC에 대한 완전한 액세스, Windows에서 매번 묻기)가 표시됩니다. **켜기**를 선택해야 켜지고 (**취소**, **✕** 및 **Esc** 키는 끄기 상태로 유지됩니다). 그런 다음 aGoldenHub는 Windows의 *관리자 권한으로 실행* 프롬프트를 통해 해당 앱을 실행하며, 매번 묻습니다. **아니오**를 선택하면 닫힙니다. aGoldenHub에서 열었을 때만 적용됩니다. 앱을 제거하면 설정이 지워지고, 새 설치는 해당 설정 없이 시작됩니다. 정말 필요한 앱에만 켜세요. 타일 보기에서 관리자 권한으로 실행하도록 설정된 앱은 금색 **관리자** 표시가 나타나고, 설정할 수 있지만 설정되지 않은 앱은 회색으로 표시됩니다.
@@ -132,7 +132,7 @@ Windows, Linux, Android에서 모든 aGolden 앱을 한 곳에서 관리하세�
 | | |
 |---|---|
 | **읽기** | 설치된 aGolden 앱 목록입니다. 사용 시간은 *사용 접근 권한*을 Android 설정에서 허용하는 경우에만 기록됩니다. |
-| **쓰기** | 자체 개인 저장 공간 및 설치 중 다운로드된 `.apk` 파일입니다. |
+| **쓰기** | 자체 개인 저장 공간 및 설치 중 다운로드된 `.apk` 파일입니다. 백업이 켜져 있을 때만: 선택한 폴더에 설정 사본. |
 | **권한** | 인터넷; 앱 설치 및 제거 (Android에서 매번 묻습니다); 알림 ( *업데이트 알림*을 켤 때만 요청); 시작 시 실행 및 백그라운드 작업 (알림 또는 root *자동 업데이트*를 위해); 사용 접근 권한 (허용하는 경우에만). 4개의 aGolden 공개 앱만 확인할 수 있습니다. |
 | **루트 (선택 사항)** | root 관리자에서 허용하는 경우에만: Android에서 매번 묻지 않도록 `pm install`을 사용하여 업데이트를 설치합니다. |
 

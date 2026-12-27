@@ -1,4 +1,4 @@
-<!-- source-sha256: ea5463a0b2b48272024d38a4e83c23de045d909a39df34fb00ea86641eff59ea -->
+<!-- source-sha256: 9ba59bf14db21cee325b381e3fdb3e5f3d28c706138c81b4afc307bccd1be85e -->
 > 本页面为机器翻译，可能存在错误。以英文页面为准：[README.md](README.md)
 
 # aGoldenHub
@@ -40,7 +40,7 @@
 
 ## 它能做什么
 
-- **所有 aGolden 应用在一个列表中：** [aGoldenTimer](https://github.com/SirGoldenTaco/agoldentimer-public)，[aGoldenSpecs](https://github.com/SirGoldenTaco/agoldenspecs-public)，[aGoldenNoise](https://github.com/SirGoldenTaco/agoldennoise-public) 和 [aGoldenMeme](https://github.com/SirGoldenTaco/agoldenmeme-public)，以及 [aGoldenDiagnose](https://github.com/SirGoldenTaco/agoldendiagnose-app)，[aGoldenFinder](https://github.com/SirGoldenTaco/agoldenfinder-public)，[aGoldenReaction](https://github.com/SirGoldenTaco/agoldenreaction-public)，[aGoldenEditor](https://github.com/SirGoldenTaco/agoldeneditor-public)，[aGoldenConverter](https://github.com/SirGoldenTaco/agoldenconverter-public)，[aGoldenGIF](https://github.com/SirGoldenTaco/agoldengif-public)，[aGoldenCapture](https://github.com/SirGoldenTaco/agoldencapture-public) 和 [aGoldenStorage](https://github.com/SirGoldenTaco/agoldenstorage-public) 在 Windows 和 Linux 上，显示您拥有的版本和最新版本。
+- **所有 aGolden 应用在一个列表中：** [aGoldenTimer](https://github.com/SirGoldenTaco/agoldentimer-public)，[aGoldenSpecs](https://github.com/SirGoldenTaco/agoldenspecs-public)，[aGoldenNoise](https://github.com/SirGoldenTaco/agoldennoise-public) 和 [aGoldenMeme](https://github.com/SirGoldenTaco/agoldenmeme-public)，以及 [aGoldenDiagnose](https://github.com/SirGoldenTaco/agoldendiagnose-app)，[aGoldenFinder](https://github.com/SirGoldenTaco/agoldenfinder-public)，[aGoldenReaction](https://github.com/SirGoldenTaco/agoldenreaction-public)，[aGoldenEditor](https://github.com/SirGoldenTaco/agoldeneditor-public)，[aGoldenConverter](https://github.com/SirGoldenTaco/agoldenconverter-public)，[aGoldenGIF](https://github.com/SirGoldenTaco/agoldengif-public)，[aGoldenCapture](https://github.com/SirGoldenTaco/agoldencapture-public) 和 [aGoldenStorage](https://github.com/SirGoldenTaco/agoldenstorage-public) 在 Windows 和 Linux 上，显示您拥有的版本和最新版本。还有 [aGoldenNovelMaker](https://github.com/SirGoldenTaco/agoldennovelmaker-public)（Windows）。
 - **一键操作：** 安装、打开、更新、卸载，以及链接到每个应用的 GitHub 页面。在 Windows 和 Linux 上，**打开文件夹**和**文件**在已安装应用的卡片上打开其安装文件夹和文件文件夹。
 - **以磁贴显示您的应用：** 一个搜索框（名称和描述；**Esc** 清除）和筛选：**所有应用**、**更新**、**正在运行**、**已安装**、**未安装**。绿点表示应用正在运行，**↑** 表示应用有更新。单击磁贴会显示该应用的详细信息和按钮（在电脑上显示在右侧；**✕** 或 **Esc** 关闭）；双击会打开已安装的应用。
 - **首次启动：** 在 aGoldenHub 询问 GitHub 之前，会显示一行文字 *请检查更新以查看您可以安装的内容*（Android：*向下滑动…*）。不会自行询问任何内容。
@@ -60,7 +60,7 @@
 - **互联网默认关闭。** 首次打开 Hub 时，设置 → AI/互联网 → **互联网** 是关闭的：它会显示此设备上已安装的内容，而检查、安装和更新会提示 *此应用中的互联网已关闭*，直到您开启它。再次关闭它时，会先列出它将停止的所有内容。不受它影响的：*通知我有关更新*（设置 → 常规，单独的开关，关闭）。在 Android 上，关闭互联网也会停止它。
 - **✨ 有何新功能（可选）：** 由您选择的 AI 以通俗易懂的方式说明更新的内容。内容会保留下来供您重读：在应用的磁贴上，以及“设置 → 更新”中（Hub 保留最近 5 次，其他应用各保留最近 3 次）。*更新后自动读取新功能*（设置 → 常规，关闭）：无需按下，每次更新后读取一次。
 - **AI 默认为关闭。** 设置 → AI/互联网 → **由谁回答 ✨** 默认为 **关闭**：所有 ✨ 按钮都不显示，并且没有任何内容会发送到 AI。可选项：**Claude**（您自己的 Claude API 密钥）、**OpenRouter**（您自己的 OpenRouter 密钥；免费或付费模型）、**其他服务**（您输入的任何 OpenAI 兼容地址和密钥）以及 **在此电脑上 (Ollama)**（此电脑上的模型：不会有任何内容离开它）。互联网关闭时，只有 Ollama 可以回答。
-- **备份（可选，关闭，Windows 和 Linux）：** 设置旁边的保存图标。Hub 设置的副本（其设置文件和页面自身的设置；您的密钥仅包含在用密码锁定的副本中）会保存到您选择的位置：**文件夹**（OneDrive、Google Drive 或 Dropbox 文件夹也可以）、**U 盘**（插入时复制）或 **WebDAV / Nextcloud**（您输入的地址；仅在互联网开启时）。**每次更改**、**每天一次** 或 **仅在我按下时**；每个位置保留最近 10 个副本，并且每个副本也会保存在 `C:\Users\<you>\aGolden\aGoldenHub\Backups` 中。**用密码锁定**：副本会被加密（AES-256-GCM，密钥由 scrypt 从您的密码生成）；密码无法找回。**比较** 会显示副本将更改的内容，**恢复** 会将其还原（会先为当前状态制作一个副本）。每个副本使用虚构的标签（例如 *PC 4F2A*）来命名设备，从不使用您电脑的名称。
+- **备份（可选，关闭）：** 设置旁边的保存图标。Hub 设置的副本（其设置文件和页面自身的设置；您的密钥仅包含在用密码锁定的副本中）会保存到您选择的位置：**文件夹**（OneDrive、Google Drive 或 Dropbox 文件夹也可以）、**U 盘**（插入时复制）或 **WebDAV / Nextcloud**（您输入的地址；仅在互联网开启时）。**每次更改**、**每天一次** 或 **仅在我按下时**；每个位置保留最近 10 个副本，并且每个副本也会保存在 `C:\Users\<you>\aGolden\aGoldenHub\Backups` 中。**用密码锁定**：副本会被加密（AES-256-GCM，密钥由 scrypt 从您的密码生成）；密码无法找回。**比较** 会显示副本将更改的内容，**恢复** 会将其还原（会先为当前状态制作一个副本）。每个副本使用虚构的标签（例如 *PC 4F2A*）来命名设备，从不使用您电脑的名称。在 Android 上，它在设置中：副本保存在应用内、您选择的**文件夹**（也可以是 SD 卡或 U 盘）或 **WebDAV / Nextcloud** 上。
 - **触摸屏：** 向左或向右滑动可切换标签页。
 - **按使用频率对应用排序（可选，关闭）：** 记录 aGoldenHub 运行时哪个应用在前台，以及您从这里打开哪些应用，仅在此电脑上，以便将您最常用的应用放在最前面（请参阅 *它会触及什么*）。**关闭：不会记录任何内容**，并且之前记录的内容会被忘记；列表将保持字母顺序，并且顶部的磁贴将按上述方式工作。
 - **以管理员身份运行（可选，Windows，关闭，每个应用）：** 仅针对那些从中受益的应用；其他应用会显示 **以管理员身份运行没有好处！**。首次开启会打开 aGoldenHub 自己的弹出窗口：**以管理员身份，<app> 还可以：** 以及该应用的列表，然后说明其含义（对电脑的完全访问权限，Windows 会询问每次）。只有 **开启它** 才会开启它（**取消**、**✕** 和 **Esc** 会让它保持关闭）。然后 aGoldenHub 会使用 Windows 的 *以管理员身份运行* 提示打开该应用，每次；**否** 会让它关闭。仅当从 aGoldenHub 打开时。卸载应用会清除它，并且新的安装将从不带它的状态开始。仅针对真正需要它的应用开启它。在磁贴视图中，设置为以管理员身份打开的应用会显示一个金色的 **Admin** 标记；已安装但未设置为以管理员身份打开的应用会显示相同的灰色标记。
@@ -138,7 +138,7 @@
 | | |
 |---|---|
 | **读取** | 检测已安装的 aGolden 应用。如果授予 Android 设置中的 *使用权限*，则记录每个应用的使用时长。 |
-| **写入** | 自己的私有存储空间，以及安装期间下载的 `.apk` 文件。 |
+| **写入** | 自己的私有存储空间，以及安装期间下载的 `.apk` 文件。仅在开启备份时：其设置的副本保存在您选择的文件夹中。 |
 | **权限** | 网络访问；安装和卸载应用（Android 每次都会询问）；通知（仅在您开启 *通知更新* 时询问）；开机自启动和后台作业（仅用于通知或 root 模式下的 *自动更新*）；使用权限（仅在您授予时）。它只能查看 4 个 aGolden 公开应用。 |
 | **Root (可选)** | 仅当您在 root 管理器中允许时：使用 `pm install` 安装更新，这样 Android 不会每次都询问。 |
 

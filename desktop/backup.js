@@ -95,6 +95,7 @@ async function toWebdav(name, txt) {
 
 /* ---------------------------------------------------------------- making a copy */
 async function run(page, why) {
+  if (why === "look") { if (page) PAGE = page; return { ok: true }; }      // what the page holds now, for Compare: no copy is made
   const c = load(); if (busy) return { ok: false, busy: true }; if (page) PAGE = page;
   if (!c.on && why !== "now") return { ok: false, off: true };
   busy = true; const res = { ok: true, places: {} };

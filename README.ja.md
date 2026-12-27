@@ -1,4 +1,4 @@
-<!-- source-sha256: ea5463a0b2b48272024d38a4e83c23de045d909a39df34fb00ea86641eff59ea -->
+<!-- source-sha256: 9ba59bf14db21cee325b381e3fdb3e5f3d28c706138c81b4afc307bccd1be85e -->
 > このページは機械翻訳されており、誤りが含まれている可能性があります。英語のページが基準です: [README.md](README.md)
 
 # aGoldenHub
@@ -39,7 +39,7 @@ Windows、Linux、Androidで利用できるすべてのaGoldenアプリを一元
 
 ## どのような機能がありますか
 
-- **aGoldenアプリの一覧:** [aGoldenTimer](https://github.com/SirGoldenTaco/agoldentimer-public), [aGoldenSpecs](https://github.com/SirGoldenTaco/agoldenspecs-public), [aGoldenNoise](https://github.com/SirGoldenTaco/agoldennoise-public), [aGoldenMeme](https://github.com/SirGoldenTaco/agoldenmeme-public)、さらに[aGoldenDiagnose](https://github.com/SirGoldenTaco/agoldendiagnose-app), [aGoldenFinder](https://github.com/SirGoldenTaco/agoldenfinder-public), [aGoldenReaction](https://github.com/SirGoldenTaco/agoldenreaction-public), [aGoldenEditor](https://github.com/SirGoldenTaco/agoldeneditor-public), [aGoldenConverter](https://github.com/SirGoldenTaco/agoldenconverter-public), [aGoldenGIF](https://github.com/SirGoldenTaco/agoldengif-public), [aGoldenCapture](https://github.com/SirGoldenTaco/agoldencapture-public)、[aGoldenStorage](https://github.com/SirGoldenTaco/agoldenstorage-public)をWindowsとLinuxで、お持ちのバージョンと最新バージョンとともに表示します。
+- **aGoldenアプリの一覧:** [aGoldenTimer](https://github.com/SirGoldenTaco/agoldentimer-public), [aGoldenSpecs](https://github.com/SirGoldenTaco/agoldenspecs-public), [aGoldenNoise](https://github.com/SirGoldenTaco/agoldennoise-public), [aGoldenMeme](https://github.com/SirGoldenTaco/agoldenmeme-public)、さらに[aGoldenDiagnose](https://github.com/SirGoldenTaco/agoldendiagnose-app), [aGoldenFinder](https://github.com/SirGoldenTaco/agoldenfinder-public), [aGoldenReaction](https://github.com/SirGoldenTaco/agoldenreaction-public), [aGoldenEditor](https://github.com/SirGoldenTaco/agoldeneditor-public), [aGoldenConverter](https://github.com/SirGoldenTaco/agoldenconverter-public), [aGoldenGIF](https://github.com/SirGoldenTaco/agoldengif-public), [aGoldenCapture](https://github.com/SirGoldenTaco/agoldencapture-public)、[aGoldenStorage](https://github.com/SirGoldenTaco/agoldenstorage-public)をWindowsとLinuxで、お持ちのバージョンと最新バージョンとともに表示します。[aGoldenNovelMaker](https://github.com/SirGoldenTaco/agoldennovelmaker-public) もあります(Windows)。
 - **ワンクリック:** インストール、起動、更新、アンインストール、および各アプリのGitHubページへのリンク。WindowsとLinuxでは、インストール済みアプリのカードにある**フォルダを開く**と**ファイル**で、それぞれインストールされているフォルダとファイルフォルダを開きます。
 - **アプリをタイルで表示:** 検索ボックス（名前と説明; **Esc**でクリア）とフィルター：**すべてのアプリ**、**アップデート**、**実行中**、**インストール済み**、**未インストール**。緑の点は実行中のアプリを、**↑**はアップデートがあるアプリを示します。タイルをクリックするとそのアプリの詳細とボタンが表示されます（コンピューターでは右側に表示; **✕**または**Esc**で閉じます）。ダブルクリックするとインストール済みアプリが開きます。
 - **初回起動:** aGoldenHubがGitHubに一度問い合わせるまで、*アップデートを確認してインストール可能なアプリを確認してください*という行が表示されます（Android: *下に引っ張って…*）。自動的に何も問い合わせることはありません。
@@ -59,7 +59,7 @@ Windows、Linux、Androidで利用できるすべてのaGoldenアプリを一元
 - **インターネットは最初はオフです。** 設定 → AI/インターネット → **インターネット**は、Hubを初めて開いたときはオフです。このデバイスにインストールされているものは表示されますが、確認、インストール、アップデートはオンにするまで*このアプリではインターネットがオフです*と表示されます。再度オフにするときは、停止されるものの一覧が最初に表示されます。これによって停止されないもの：*アップデートを通知する*（設定 → 一般、独自のスイッチ、オフ）。Android では、インターネットをオフにするとこれも止まります。
 - **✨ 新機能（オプション）：** アップデートで何が変わったかを、選択したAIがわかりやすい言葉で説明します。後で読み返せるように保存されます:アプリのタイルと、設定 → アップデート(Hub は最新5件、ほかのアプリはそれぞれ最新3件)。*アップデート後に新機能を自動で読み込む*(設定 → 一般、オフ):押さなくても、アップデートのたびに1回読み込みます。
 - **AIは最初は「オフ」です。** 設定 → AI/インターネット → **✨に回答するAI**は**オフ**で開始します：✨ボタンはすべて非表示になり、AIにデータが送信されることはありません。選択肢：**Claude**（自分のClaude APIキー）、**OpenRouter**（自分のOpenRouterキー; 無料または有料のモデル）、**その他のサービス**（入力した任意のOpenAI互換アドレスとキー）、**このPC上（Ollama）**（このコンピューター上のモデル：何も外部に出ません）。インターネットがオフの場合、回答できるのはOllamaのみです。
-- **バックアップ（オプション、オフ、WindowsとLinux）：** 設定の隣にある保存アイコン。Hubの設定のコピー（設定ファイルとページ自身の設定; キーはパスワードでロックしたコピーにのみ含まれます）が、選択した場所に保存されます：**フォルダ**（OneDrive、Google Drive、Dropboxのフォルダも使用可能）、**USBメモリ**（接続時にコピー）、または**WebDAV / Nextcloud**（入力したアドレス; インターネットがオンの間のみ）。**変更のたびに**、**1日に1回**、または**ボタンを押したときのみ**。各場所には最新の10個のコピーが保持され、すべてのコピーは`C:\Users\<you>\aGolden\aGoldenHub\Backups`にも保存されます。**パスワードでロック**：コピーは暗号化されます（AES-256-GCM、scryptでパスワードから生成した鍵を使用）。パスワードは復元できません。**比較**はコピーによって何が変わるかを表示し、**復元**はそれを元に戻します（最初に現在の状態のコピーが作成されます）。各コピーはデバイスを架空のラベル（*PC 4F2A*など）で示し、PCの名前は使用しません。
+- **バックアップ（オプション、オフ）：** 設定の隣にある保存アイコン。Hubの設定のコピー（設定ファイルとページ自身の設定; キーはパスワードでロックしたコピーにのみ含まれます）が、選択した場所に保存されます：**フォルダ**（OneDrive、Google Drive、Dropboxのフォルダも使用可能）、**USBメモリ**（接続時にコピー）、または**WebDAV / Nextcloud**（入力したアドレス; インターネットがオンの間のみ）。**変更のたびに**、**1日に1回**、または**ボタンを押したときのみ**。各場所には最新の10個のコピーが保持され、すべてのコピーは`C:\Users\<you>\aGolden\aGoldenHub\Backups`にも保存されます。**パスワードでロック**：コピーは暗号化されます（AES-256-GCM、scryptでパスワードから生成した鍵を使用）。パスワードは復元できません。**比較**はコピーによって何が変わるかを表示し、**復元**はそれを元に戻します（最初に現在の状態のコピーが作成されます）。各コピーはデバイスを架空のラベル（*PC 4F2A*など）で示し、PCの名前は使用しません。Androidでは設定の中にあります：アプリ自体の中、選んだ**フォルダー**（SDカードやUSBメモリも可）、または**WebDAV / Nextcloud**にコピーを保存します。
 - **タッチスクリーン：** 左右にスワイプしてタブを切り替えます。
 - **アプリの使用頻度で並べ替える（オプション、オフ）：** aGoldenHubが実行されている間にどのアプリが前面にあるか、ここから開いたアプリを記録し、このPC上でのみ、最も使用頻度の高いアプリを最初に表示します（*何に触れるか*を参照）。**オフ：何も記録されません**。以前に記録された内容は忘れられ、リストはアルファベット順のままになり、上部のタイルは上記のとおりに機能します。
 - **管理者として実行（オプション、Windows、オフ、アプリごとに）：** それによってメリットが得られるアプリでのみ有効です。それ以外の場合は、**管理者権限は不要です！**と表示されます。最初にオンにすると、aGoldenHub自身のポップアップが表示されます。**管理者として、<app>は次のことが可能になります:** そのアプリのリストが表示され、その意味（PCへのフルアクセス、Windowsが毎回尋ねる）が説明されます。**オンにする**のみがオンになります（**キャンセル**、**✕**、**Esc**はオフのままです）。その後、aGoldenHubはWindowsの*管理者として実行*プロンプトを使用してそのアプリを開きます。**いいえ**と答えると、閉じられます。ここから開いた場合にのみ適用されます。アプリをアンインストールすると、設定がクリアされ、新しいインストールはオフの状態で開始されます。本当に必要なアプリでのみオンにしてください。タイル表示では、管理者として開くように設定されているアプリは金色の**管理者**マークで表示され、インストールされていて設定できるアプリは同じマークがグレーで表示されます。
@@ -132,7 +132,7 @@ Windows、Linux、Androidで利用できるすべてのaGoldenアプリを一元
 | | |
 |---|---|
 | **読み取り** | どの aGolden アプリがインストールされているか。Android の設定で *使用状況へのアクセス* を許可した場合のみ、各アプリの使用時間を確認できます。 |
-| **書き込み** | 自身のプライベートストレージ、およびインストール時にダウンロードした `.apk`。 |
+| **書き込み** | 自身のプライベートストレージ、およびインストール時にダウンロードした `.apk`。バックアップがオンのときのみ：選んだフォルダーに設定のコピー。 |
 | **権限** | インターネット、アプリのインストールとアンインストール（Android が毎回尋ねます）、通知（*アップデート情報を教えて* をオンにした場合にのみ尋ねます）、起動時の実行とバックグラウンドジョブ（通知のため、または root で *自動更新* の場合のみ）、使用状況へのアクセス（許可した場合のみ）。公開されている 4 つの aGolden アプリのみを確認できます。 |
 | **Root (オプション)** | root マネージャーで許可した場合のみ：Android が毎回尋ねないように、`pm install` でアップデートをインストールします。 |
 
