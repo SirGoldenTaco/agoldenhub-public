@@ -587,9 +587,9 @@ html[data-agtheme=light] ::-webkit-scrollbar-thumb{background:#c3c8cf}
    </div>
   </div>
   <div data-ag-settings data-ag-secroot>
-  <div class="card" id="settings"></div>
   <div class="card" id="aiSet"><div class="sec">AI/Internet</div><div id="agcBox"></div>
   </div>
+  <div class="card" id="settings"></div>
   <div class="card" id="display" style="margin-top:10px"><div class="sec">Display</div><div class="ag-row"><div class="ag-t">Text size<small>Click the percentage to go back to 100%. On a PC, Ctrl + mouse wheel also changes it.</small></div><div id="textsize-slot"></div></div></div>
   </div>
 </main>
@@ -1655,7 +1655,7 @@ document.addEventListener("change",async e=>{
   let y0=null,d=0,b=false; const put=px=>{el.style.transform="translate(-50%,"+px+"px)";};
   addEventListener("touchstart",e=>{y0=(!b&&scrollY<=0&&e.touches.length===1)?e.touches[0].clientY:null;d=0;},{passive:true});
   addEventListener("touchmove",e=>{ if(y0===null) return; d=e.touches[0].clientY-y0; if(d<=0||scrollY>0){put(0);return;} put(Math.min(d*0.55,110)); el.textContent=d>80?"Release to check for updates":"Pull to check for updates"; },{passive:true});
-  const end=async()=>{ if(y0===null) return; y0=null; if(d<=80){put(0);return;} b=true; el.textContent="Checking for updates…"; put(60); try{ await checkAll(); }catch(e){} setTimeout(()=>{put(0);b=false;},400); };
+  const end=async()=>{ if(y0===null) return; y0=null; if(d<=80){put(0);return;} b=true; el.textContent="Checking for updates…"; put(60); try{ await (checkAll()); }catch(e){} setTimeout(()=>{put(0);b=false;},400); };
   addEventListener("touchend",end); addEventListener("touchcancel",end);
 })();
 // the list from last time shows right away; the real check replaces it a moment later
@@ -3817,7 +3817,7 @@ body.ag-bk-open :not(#ag-bk):not(#ag-bk *){scrollbar-width:none!important}body.a
     L = [[now - 120000, "THIS-PC", ["here", "folder"]], [now - 6 * 3600e3, "THIS-PC", ["here", "folder"]], [now - 2 * 86400e3, "THIS-PC", ["here", "folder"]], [now - 3 * 86400e3, "THIS-PC", ["here"]]]
       .map(function (x, i) { return { id: "c" + i, at: x[0], device: x[1], places: x[2], locked: true, size: 14000 }; });
   }
-  async function refresh() { if (B) { try { V = await B.view(); L = await B.list(); } catch (e) {} } else if (!ANDROID && !/Electron|Edg\//.test(navigator.userAgent)) sample(); if (OPEN) draw(); }      // made-up data only in a plain browser, never in an app
+  async function refresh() { if (B) { try { V = await B.view(); if (OPEN && !FORM && !CMP) draw(); L = await B.list(); } catch (e) {} } else if (!ANDROID && !/Electron|Edg\//.test(navigator.userAgent)) sample(); if (OPEN) draw(); }      // made-up data only in a plain browser, never in an app
 
   /* ---------------------------------------------------------------- the save icon next to Settings */
   function fitBtn(b, row) {      // same place in every app: the last button of the top-right row, so right after Settings when it's there
@@ -4259,7 +4259,7 @@ body.ag-bk-open :not(#ag-bk):not(#ag-bk *){scrollbar-width:none!important}body.a
   setTimeout(layout, 300);
 })();
 </script>
-<style id="ag-phone-own">/* on the phone look only */html.agA{--dockh:calc(76px * var(--agAf,1))}html.agA.agAt{--dockh:0px}html.agA #tabs button[data-tab]::before,html.agA #tabs button[data-tab].on::after,html.agA [data-ag-settings]>h2:first-child,html.agA body.set #verbar{display:none!important}html.agA #apps.v-tiles>.card.open{border-color:var(--line)!important}html.agA.agAt #apps.v-tiles>.card.open{left:var(--agA-r)!important}html.agA #appF button{border-radius:10px!important}html.agA #appF button{min-height:44px}html.agA #verbar{position:static!important;text-align:left!important;margin:-4px 0 12px!important;padding:0 18px!important;height:auto!important}html.agA #allbar{background:var(--card)!important;border-color:var(--line)!important;box-shadow:none!important}html.agA #apps.v-tiles>.card:not(.open){border:0!important;background:none!important;padding:0!important}html.agA body.set main>[data-ag-settings]{border:0!important;background:none!important;padding:0!important;box-shadow:none!important}html.agA #appsTab h3{color:var(--text,inherit)!important;text-transform:none!important;letter-spacing:0!important;font-size:15px!important}html.agA.agAn #allbar{flex-wrap:wrap}html.agA.agAn #allbar>*{flex:1 1 100%}html.agA .chkb button{min-height:44px}html.agA.agAn #apps.v-tiles{grid-template-columns:repeat(3,minmax(0,1fr))!important}html.agA.agAn #apps.v-tiles>.card.open .top{flex-wrap:wrap}html.agA.agAn #apps.v-tiles>.card.open .top>.t{flex:1 1 60%!important}html.agA.agAn #apps.v-tiles>.card.open{max-height:calc(56vh * var(--agAf,1))!important}</style>
+<style id="ag-phone-own">/* on the phone look only */html.agA .tg input:checked+i:before{background:var(--gold-ink,#1b1503)}html.agA #ag-bkbtn{display:none!important}html.agA{--dockh:calc(76px * var(--agAf,1))}html.agA.agAt{--dockh:0px}html.agA #tabs button[data-tab]::before,html.agA #tabs button[data-tab].on::after,html.agA [data-ag-settings]>h2:first-child,html.agA body.set #verbar{display:none!important}html.agA #apps.v-tiles>.card.open{border-color:var(--line)!important}html.agA.agAt #apps.v-tiles>.card.open{left:var(--agA-r)!important}html.agA #appF button{border-radius:10px!important}html.agA #appF button{min-height:44px}html.agA #verbar{position:static!important;text-align:left!important;margin:-4px 0 12px!important;padding:0 18px!important;height:auto!important}html.agA #allbar{background:var(--card)!important;border-color:var(--line)!important;box-shadow:none!important}html.agA #apps.v-tiles>.card:not(.open){border:0!important;background:none!important;padding:0!important}html.agA body.set main>[data-ag-settings]{border:0!important;background:none!important;padding:0!important;box-shadow:none!important}html.agA #appsTab h3{color:var(--text,inherit)!important;text-transform:none!important;letter-spacing:0!important;font-size:15px!important}html.agA.agAn #allbar{flex-wrap:wrap}html.agA.agAn #allbar>*{flex:1 1 100%}html.agA .chkb button{min-height:44px}html.agA.agAn #apps.v-tiles{grid-template-columns:repeat(3,minmax(0,1fr))!important}html.agA.agAn #apps.v-tiles>.card.open .top{flex-wrap:wrap}html.agA.agAn #apps.v-tiles>.card.open .top>.t{flex:1 1 60%!important}html.agA.agAn #apps.v-tiles>.card.open{max-height:calc(56vh * var(--agAf,1))!important}</style>
 <!-- aGolden phone look (owner 12-23, mock-up "Android: new look", frame A, look I "Panels": "these are still technical apps so try
      and keep it more professional"): on Android only. Neutral and flat: the page's name with its state beside it, panels with thin
      lines, plain line icons, the app's own tab row as a bar at the bottom (on a tablet: down the left side). The top row keeps
@@ -4354,7 +4354,7 @@ html.agA :is(#toast,.toast,.agts-toast){bottom:calc(var(--agA-b) + 14px)!importa
   }
   function size() {      // the text size zooms the page; the bar grows with it only up to 125%, so it never takes the screen
     var z = parseFloat(R.style.zoom) || 1, w = Math.min(innerWidth, screen.width || innerWidth) / z, f = Math.min(z, 1.25) / z, c = R.classList;
-    c.toggle("agAt", w >= 700); c.toggle("agAn", w < 300); c.toggle("agAw", w >= 1000); R.style.setProperty("--agAf", f.toFixed(4)); if (tabs) tabs.style.zoom = f === 1 ? "" : f.toFixed(4);
+    c.toggle("agAt", w >= 700); c.toggle("agAn", w < 300); c.toggle("agAw", w >= 1000); if (R.style.getPropertyValue("--agAf") !== f.toFixed(4)) R.style.setProperty("--agAf", f.toFixed(4)); /* only a new value: up to Chromium 114 at least, setting the same one again counts as a change, which called this again, forever (a black page, 12-27) */ if (tabs) tabs.style.zoom = f === 1 ? "" : f.toFixed(4);
     var v = window.visualViewport, a = document.activeElement; c.toggle("agAkb", !!(a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && !/^(checkbox|radio|range|button|color)$/.test(a.type) && (full - (v ? v.height : innerHeight) > 160)));
   }
   var full = innerHeight, wide = innerWidth;

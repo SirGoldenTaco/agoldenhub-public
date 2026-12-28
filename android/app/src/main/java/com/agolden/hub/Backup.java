@@ -58,7 +58,8 @@ import javax.crypto.spec.SecretKeySpec;
  * What's in a copy: the page's own settings (its localStorage, sent by the page), those Android settings, and, only when
  * the copy is locked with a password, the app's keys (Vault). Nothing that looks like a key goes into an open copy.
  * Places: inside the app (every copy, in its private storage: gone when the app is uninstalled), a folder picked with
- * Android's own picker (an SD card or a USB stick too), WebDAV / Nextcloud. Off until the person turns it on; nothing goes
+ * Android's own picker (an SD card or a USB stick too),
+ * WebDAV / Nextcloud. Off until the person turns it on; nothing goes
  * online while the page's Internet switch is off. Only the app's own page can ask for any of this. */
 public final class Backup {
     static final String PREFS = "agbackup";
@@ -167,7 +168,7 @@ public final class Backup {
     private JSONObject view() throws Exception {
         JSONObject c = cfg(); String f = folderName(c); JSONObject p = c.getJSONObject("places").getJSONObject("folder");
         p.put("path", f); c.remove("hash");
-        return new JSONObject().put("cfg", c).put("device", dev()).put("app", app()).put("phone", true).put("noSync", true)
+        return new JSONObject().put("cfg", c).put("device", dev()).put("app", app()).put("phone", true)
             .put("hasPass", vault.get("backup.pass") != null).put("hasWebdavPass", vault.get("backup.webdav") != null).put("netOff", netOff()).put("usbHere", false).put("here", "");
     }
 
@@ -321,8 +322,10 @@ public final class Backup {
     }
     /** The phone can't ask WebDAV for a list, so the copies put there by phones are named in one small file beside them. */
     private JSONArray davIndex(JSONObject c) throws Exception { String t = dav(c, "GET", key() + "-copies.json", null); return t == null ? new JSONArray() : new JSONArray(t); }
+    /** Two copies in one second have one name: the later one takes its place in the list. */
+    private static JSONArray without(JSONArray l, String id) throws Exception { JSONArray o = new JSONArray(); for (int i = 0; i < l.length(); i++) if (!id.equals(l.getJSONObject(i).optString("id"))) o.put(l.get(i)); return o; }
     private void toDav(JSONObject c, String name, String txt, JSONObject b, int keep) throws Exception {
-        JSONArray l = davIndex(c), n = new JSONArray(); dav(c, "PUT", name, txt);
+        JSONArray l = without(davIndex(c), name.replace(".agbackup", "")), n = new JSONArray(); dav(c, "PUT", name, txt);
         n.put(new JSONObject().put("id", name.replace(".agbackup", "")).put("at", b.get("at")).put("device", b.get("device")).put("size", txt.length()).put("locked", c.optBoolean("lock")));
         List<String> old = new ArrayList<>(); for (int i = 0; i < l.length(); i++) if (i < keep - 1) n.put(l.get(i)); else old.add(l.getJSONObject(i).getString("id"));
         dav(c, "PUT", key() + "-copies.json", n.toString());
