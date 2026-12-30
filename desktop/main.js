@@ -32,7 +32,7 @@ const LNX = process.platform === "linux";
 const lnx = LNX ? require("./lnx") : null;
 const OSN = LNX ? "Linux" : "Windows";
 for (const a of APPS) {
-  a.on = [a.win && "Windows", a.linux && "Linux", a.android && "Android"].filter(Boolean);
+  a.on = a.stick ? [] : [a.win && "Windows", a.linux && "Linux", a.android && "Android"].filter(Boolean);
   if (LNX) a.win = a.linux && a.source !== "self" ? { exe: a.linux.file, folder: a.linux.data, data: a.linux.data, home: a.linux.home } : null;
 }
 
@@ -62,7 +62,7 @@ function save() { try { fs.mkdirSync(path.dirname(dataFile()), { recursive: true
 /* ------------------------------------------------------------------ versions */
 const nums = (v) => String(v || "").replace(/^v/, "").split(".").map((n) => parseInt(n, 10) || 0);
 function cmp(a, b) { const x = nums(a), y = nums(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) ? 1 : -1; return 0; }
-const tidy = (v) => { const p = String(v || "").trim().split("."); while (p.length > 2 && p[p.length - 1] === "0") p.pop(); return p.join("."); };
+const tidy = (v) => { const p = String(v || "").trim().split("."); while (p.length > 3 && p[p.length - 1] === "0") p.pop(); if (/^\d+$/.test(p[0])) while (p.length < 3) p.push("0"); return p.join("."); };   // always three parts, big.medium.small (owner 12-28)
 
 /* Each app's exe, or a copy of it found elsewhere. exeOf(a): the exe name of whichever copy is on this PC (for "is it open", stop, force close). */
 // The file a release offers for this computer: the app's exe, or (Windows, a.win.zip) a zip of its whole folder
@@ -305,7 +305,7 @@ async function statusNow(fresh) {
       if (LNX && a.key !== "hub") { const iv = D.installedVer[a.key], sg = fileSig(p);
         version = iv && iv.path === p && iv.sig === sg ? iv.version : L.size && sg && +sg.split(":")[0] === L.size ? L.version : ""; }
     }
-    return { key: a.key, name: a.name, icon: a.icon, desc: a.desc, repo: a.repo, platforms: a.win && a.android ? "both" : a.win ? "windows" : "android", onlyOn: a.on.length ? a.on.join(" and ") + " only" : "",
+    return { key: a.key, name: a.name, icon: a.icon, desc: a.desc, repo: a.repo, platforms: a.stick ? "stick" : a.win && a.android ? "both" : a.win ? "windows" : "android", onlyOn: a.on.length ? a.on.join(" and ") + " only" : a.stick ? "Runs from a USB stick" : "",
       here: !!a.win, installed: !!p, path: p, version: tidy(version), latest: a.source === "self" ? "" : L.version || "", latestError: L.error || "",
       selfUpdates: a.source === "self", installUrl: a.installUrl || "", installHint: a.installHint || "", fixedPlace: !!(a.win && a.win.service) || a.key === "hub", homeDir: !LNX && a.win && !a.win.service && (a.key !== "hub" || selfExe) ? path.dirname(defaultPath(a)) : "", service: !!(a.win && a.win.service), use: useScore(a.key), last: a.win && a.key !== "hub" ? Math.round(lastUsed(a)) : 0, running: run.has(a.key), admin: !LNX && !!(D.admin && D.admin[a.key]) && adminCan(a.key).length > 0, adminCan: LNX ? [] : adminCan(a.key) };
   });
@@ -955,7 +955,12 @@ const reachable = () => Promise.resolve(false);
 /* ✨ What's new: the commit messages between the version you have and the newest one (the page has Claude put them in plain words) */
 calls.changes = async (a) => {
   const repo = String(a.repo || "").replace(/[^\w.-]/g, ""), from = String(a.from || "").replace(/[^\w.]/g, ""), to = String(a.to || "").replace(/[^\w.]/g, "");
-  const r = await fetch(`https://api.github.com/repos/${OWNER}/${repo}/compare/v${from}...v${to}`, { headers: gh("application/vnd.github+json"), signal: AbortSignal.timeout(15000) });
+  // releases from before the three-part numbers are tagged v2.92, shown as 2.92.0: both spellings are tried
+  const both = (v) => (/^\d+\.\d+\.0$/.test(v) ? [v, v.replace(/\.0$/, "")] : [v]); let r;
+  for (const x of both(from).flatMap((f) => both(to).map((t) => [f, t]))) {
+    r = await fetch(`https://api.github.com/repos/${OWNER}/${repo}/compare/v${x[0]}...v${x[1]}`, { headers: gh("application/vnd.github+json"), signal: AbortSignal.timeout(15000) });
+    if (r.status !== 404) break;
+  }
   if (!r.ok) throw new Error("GitHub answered " + r.status);
   const j = await r.json();
   return { commits: (j.commits || []).map((c) => String((c.commit && c.commit.message) || "").split("\n\nCo-Authored-By")[0].split("\nClaude-Session")[0].trim()).filter((m) => m && !/^Merge /.test(m)).slice(-80) };
@@ -1054,7 +1059,7 @@ ipcMain.handle("hub", async (_e, name, args) => {
 function agShow(w) { const max = w.isMaximized(); if (!w.isVisible()) w.show(); if (w.isMinimized()) w.restore(); if (max && !w.isMaximized()) w.maximize(); w.focus(); }
 function showWindow() { if (!win || win.isDestroyed()) createWindow(); else agShow(win); }
 function createWindow() {
-  win = new BrowserWindow({ width: 620, height: 900, minWidth: 400, minHeight: 420, title: "aGoldenHub", autoHideMenuBar: true, backgroundColor: "#121417", show: !startHidden || !!win,
+  win = new BrowserWindow({ ...require("./frame").opts(), width: 620, height: 900, minWidth: 400, minHeight: 420, title: "aGoldenHub", autoHideMenuBar: true, backgroundColor: "#121417", show: !startHidden || !!win,
     icon: path.join(__dirname, "icon.png"), webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, nodeIntegration: false, sandbox: true } });
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:\/\//.test(url)) shell.openExternal(url); return { action: "deny" }; });
   win.webContents.on("will-navigate", (e, url) => { if (String(url).split("#")[0] === String(win.webContents.getURL()).split("#")[0]) return;      // the page reloading itself (a new language): allowed

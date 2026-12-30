@@ -82,7 +82,7 @@ exports.claim = function (app, name, opts) {
     const owner = new BrowserWindow({ show: false, alwaysOnTop: true, skipTaskbar: true, width: 1, height: 1 });
     // which version is open, and in the title which one this file is: someone who opens a new version while the old one
     // still runs sees at once why the old one stays (a copy from before this note has no version in it)
-    const ver = (v) => typeof v === "string" && /^\d+(\.\d+)+$/.test(v) ? " " + v.replace(/^(\d+\.\d+)\.0$/, "$1") : "", open = (otherCopy(app).other || {}).ver;
+    const ver = (v) => typeof v === "string" && /^\d+(\.\d+)+$/.test(v) ? " " + v : "", open = (otherCopy(app).other || {}).ver;
     const r = await require("./agdialog").box(null, {
       type: "info", title: name + ver(app.getVersion()), noLink: true, defaultId: 0, cancelId: 2,
       message: tt("{1} is already open.", name + ver(open)),

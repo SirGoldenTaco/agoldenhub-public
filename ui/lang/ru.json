@@ -18,8 +18,6 @@
  "Finds the biggest, sharpest copy of a picture on the web, with the reverse image search engines you choose (Windows and Linux)": "Находит самую большую и чёткую копию изображения в интернете с помощью выбранных вами поисковых систем обратного поиска изображений (Windows и Linux).",
  "Force update downloads the newest version and installs it again, even when it's the one you have (handy when an update got stuck). Windows: while an update installs, a small black command window can show for a few seconds. It's Windows' own command prompt, started by the app: it waits for the app to close, puts the new version in place of the old .exe, opens the app again, and closes by itself.": "Принудительное обновление скачивает последнюю версию и устанавливает её снова, даже если у вас уже установлена эта версия (полезно, если обновление зависло). Windows: во время установки обновления может появиться небольшое чёрное окно командной строки на несколько секунд. Это собственная командная строка Windows, запущенная приложением: она ждёт закрытия приложения, помещает новую версию на место старого .exe, открывает приложение снова и закрывается самостоятельно.",
  "Grid": "Сетка",
- "How the apps are shown": "Как отображаются приложения",
- "How the apps are shown on the Apps tab (also switched with the buttons next to its search box).": "Как приложения отображаются на вкладке «Приложения» (также переключается с помощью кнопок рядом с поисковой строкой).",
  "Install": "Установить",
  "Install new apps in": "Устанавливать новые приложения в",
  "Installed": "Установлено",
@@ -167,5 +165,6 @@
  "Android didn't finish it in 3 minutes": "Android не закончил за 3 минуты",
  "the install was cancelled": "установка отменена",
  "it didn't install: {1}": "не установлено: {1}",
+ "Hosts Cry of Fear co-op and starts single-player, with cheats and the original files one click away": "Запускает кооператив Cry of Fear на вашем ПК и одиночную игру; читы и исходные файлы — в один клик",
  "Makes visual novels for Ren'Py: a story tree, blocks or code, with the scene beside it": "Создаёт визуальные новеллы для Ren'Py: история деревом, блоками или кодом, а рядом — сцена"
 }

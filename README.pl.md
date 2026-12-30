@@ -1,5 +1,7 @@
-<!-- source-sha256: a972829bde5e405f1e14bc50038d50156f9d445af60330a617a8bbb671ca0285 -->
+<!-- source-sha256: 5b194855e9f6d04d140ea80881d65b3c5ddb5d01d87850e3667da242b1fc9f0b -->
 > Ta strona została przetłumaczona maszynowo i może zawierać błędy. Wersją odniesienia jest strona po angielsku: [README.md](README.md).
+
+<p align="center"><img src="docs/screenshots/banner.png" alt="aGoldenHub" width="100%"></p>
 
 # aGoldenHub
 
@@ -39,7 +41,7 @@ Za pierwszym uruchomieniem (i raz po aktualizacji) krótki **Start setup** przep
 
 ## Co to robi
 
-- **Wszystkie aplikacje aGolden w jednej liście:** [aGoldenTimer](https://github.com/SirGoldenTaco/agoldentimer-public), [aGoldenSpecs](https://github.com/SirGoldenTaco/agoldenspecs-public), [aGoldenNoise](https://github.com/SirGoldenTaco/agoldennoise-public) i [aGoldenMeme](https://github.com/SirGoldenTaco/agoldenmeme-public), plus [aGoldenDiagnose](https://github.com/SirGoldenTaco/agoldendiagnose-app), [aGoldenFinder](https://github.com/SirGoldenTaco/agoldenfinder-public), [aGoldenReaction](https://github.com/SirGoldenTaco/agoldenreaction-public), [aGoldenEditor](https://github.com/SirGoldenTaco/agoldeneditor-public), [aGoldenConverter](https://github.com/SirGoldenTaco/agoldenconverter-public), [aGoldenGIF](https://github.com/SirGoldenTaco/agoldengif-public), [aGoldenCapture](https://github.com/SirGoldenTaco/agoldencapture-public) i [aGoldenStorage](https://github.com/SirGoldenTaco/agoldenstorage-public) na Windows i Linux, z wersją, którą posiadasz, i najnowszą. Jest też [aGoldenNovelMaker](https://github.com/SirGoldenTaco/agoldennovelmaker-public), na Windows.
+- **Wszystkie aplikacje aGolden w jednej liście:** [aGoldenTimer](https://github.com/SirGoldenTaco/agoldentimer-public), [aGoldenSpecs](https://github.com/SirGoldenTaco/agoldenspecs-public), [aGoldenNoise](https://github.com/SirGoldenTaco/agoldennoise-public) i [aGoldenMeme](https://github.com/SirGoldenTaco/agoldenmeme-public), plus [aGoldenDiagnose](https://github.com/SirGoldenTaco/agoldendiagnose-app), [aGoldenFinder](https://github.com/SirGoldenTaco/agoldenfinder-public), [aGoldenReaction](https://github.com/SirGoldenTaco/agoldenreaction-public), [aGoldenEditor](https://github.com/SirGoldenTaco/agoldeneditor-public), [aGoldenConverter](https://github.com/SirGoldenTaco/agoldenconverter-public), [aGoldenGIF](https://github.com/SirGoldenTaco/agoldengif-public), [aGoldenCapture](https://github.com/SirGoldenTaco/agoldencapture-public) i [aGoldenStorage](https://github.com/SirGoldenTaco/agoldenstorage-public) na Windows i Linux, z wersją, którą posiadasz, i najnowszą. Są też [aGoldenNovelMaker](https://github.com/SirGoldenTaco/agoldennovelmaker-public) i [aGoldenCOF](https://github.com/SirGoldenTaco/agoldencof-public), na Windows.
 - **Jedno kliknięcie:** Zainstaluj, Otwórz, Zaktualizuj, Odinstaluj oraz link do strony GitHub każdej aplikacji. Na Windows i Linux, **Otwórz folder** i **Pliki** na karcie zainstalowanej aplikacji otwierają folder, w którym jest zainstalowana, oraz folder z plikami.
 - **Twoje aplikacje jako płytki:** pole wyszukiwania (nazwy i opisy; **Esc** czyści je) oraz filtry: **Wszystkie aplikacje**, **Aktualizacje**, **Uruchomione**, **Zainstalowane**, **Niezainstalowane**. Zielona kropka oznacza uruchomioną aplikację, **↑** aplikację z aktualizacją. Kliknięcie płytki pokazuje szczegóły i przyciski tej aplikacji (na komputerze po prawej stronie; **✕** lub **Esc** je zamyka); dwukrotne kliknięcie otwiera zainstalowaną aplikację.
 - **Pierwsze uruchomienie:** dopóki aGoldenHub nie zapytał GitHub raz, linia mówi *Naciśnij Sprawdź aktualizacje, aby zobaczyć, co możesz zainstalować* (Android: *Przeciągnij w dół…*). Nic nie jest pytane samodzielnie.
@@ -243,7 +245,7 @@ i folder *Menu Start → aGolden*, jeśli chcesz usunąć ustawienia i skróty. 
 - Windows 10 / 11 (64-bit), Linux (64-bit) i Android 10 lub nowszy.
 - Sortowanie według użycia jest wyłączone, dopóki go nie włączysz; na Androidzie potrzebny jest również *dostęp do użycia*.
 - Projekt hobbystyczny, udostępniany w takiej postaci, w jakiej jest, bez gwarancji.
-- Znalazłeś błąd? [Zgłoś problem](../../issues/new/choose) (nie udostępniaj w nim danych osobowych). Problem z bezpieczeństwem? Zobacz [SECURITY.md](.github/SECURITY.md).
+- Znalazłeś błąd? [Zgłoś problem](../../issues/new/choose) (nie udostępniaj w nim danych osobowych). Problem z bezpieczeństwem? Zobacz [SECURITY.md](.github/SECURITY.md). W aplikacji: **Ustawienia → Zaproponuj pomysł lub zgłoś błąd** (otwiera tę stronę; sama aplikacja niczego nie wysyła).
 
 ## Co się zmieniło
 

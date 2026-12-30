@@ -1,5 +1,7 @@
-<!-- source-sha256: a972829bde5e405f1e14bc50038d50156f9d445af60330a617a8bbb671ca0285 -->
+<!-- source-sha256: 5b194855e9f6d04d140ea80881d65b3c5ddb5d01d87850e3667da242b1fc9f0b -->
 > 本页面为机器翻译，可能存在错误。以英文页面为准：[README.md](README.md)
+
+<p align="center"><img src="docs/screenshots/banner.png" alt="aGoldenHub" width="100%"></p>
 
 # aGoldenHub
 
@@ -40,7 +42,7 @@
 
 ## 它能做什么
 
-- **所有 aGolden 应用在一个列表中：** [aGoldenTimer](https://github.com/SirGoldenTaco/agoldentimer-public)，[aGoldenSpecs](https://github.com/SirGoldenTaco/agoldenspecs-public)，[aGoldenNoise](https://github.com/SirGoldenTaco/agoldennoise-public) 和 [aGoldenMeme](https://github.com/SirGoldenTaco/agoldenmeme-public)，以及 [aGoldenDiagnose](https://github.com/SirGoldenTaco/agoldendiagnose-app)，[aGoldenFinder](https://github.com/SirGoldenTaco/agoldenfinder-public)，[aGoldenReaction](https://github.com/SirGoldenTaco/agoldenreaction-public)，[aGoldenEditor](https://github.com/SirGoldenTaco/agoldeneditor-public)，[aGoldenConverter](https://github.com/SirGoldenTaco/agoldenconverter-public)，[aGoldenGIF](https://github.com/SirGoldenTaco/agoldengif-public)，[aGoldenCapture](https://github.com/SirGoldenTaco/agoldencapture-public) 和 [aGoldenStorage](https://github.com/SirGoldenTaco/agoldenstorage-public) 在 Windows 和 Linux 上，显示您拥有的版本和最新版本。还有 [aGoldenNovelMaker](https://github.com/SirGoldenTaco/agoldennovelmaker-public)（Windows）。
+- **所有 aGolden 应用在一个列表中：** [aGoldenTimer](https://github.com/SirGoldenTaco/agoldentimer-public)，[aGoldenSpecs](https://github.com/SirGoldenTaco/agoldenspecs-public)，[aGoldenNoise](https://github.com/SirGoldenTaco/agoldennoise-public) 和 [aGoldenMeme](https://github.com/SirGoldenTaco/agoldenmeme-public)，以及 [aGoldenDiagnose](https://github.com/SirGoldenTaco/agoldendiagnose-app)，[aGoldenFinder](https://github.com/SirGoldenTaco/agoldenfinder-public)，[aGoldenReaction](https://github.com/SirGoldenTaco/agoldenreaction-public)，[aGoldenEditor](https://github.com/SirGoldenTaco/agoldeneditor-public)，[aGoldenConverter](https://github.com/SirGoldenTaco/agoldenconverter-public)，[aGoldenGIF](https://github.com/SirGoldenTaco/agoldengif-public)，[aGoldenCapture](https://github.com/SirGoldenTaco/agoldencapture-public) 和 [aGoldenStorage](https://github.com/SirGoldenTaco/agoldenstorage-public) 在 Windows 和 Linux 上，显示您拥有的版本和最新版本。还有 [aGoldenNovelMaker](https://github.com/SirGoldenTaco/agoldennovelmaker-public) 和 [aGoldenCOF](https://github.com/SirGoldenTaco/agoldencof-public)（Windows）。
 - **一键操作：** 安装、打开、更新、卸载，以及链接到每个应用的 GitHub 页面。在 Windows 和 Linux 上，**打开文件夹**和**文件**在已安装应用的卡片上打开其安装文件夹和文件文件夹。
 - **以磁贴显示您的应用：** 一个搜索框（名称和描述；**Esc** 清除）和筛选：**所有应用**、**更新**、**正在运行**、**已安装**、**未安装**。绿点表示应用正在运行，**↑** 表示应用有更新。单击磁贴会显示该应用的详细信息和按钮（在电脑上显示在右侧；**✕** 或 **Esc** 关闭）；双击会打开已安装的应用。
 - **首次启动：** 在 aGoldenHub 询问 GitHub 之前，会显示一行文字 *请检查更新以查看您可以安装的内容*（Android：*向下滑动…*）。不会自行询问任何内容。
@@ -243,7 +245,7 @@ Android（JDK 17、Android SDK、Gradle 8.9）：
 - Windows 10 / 11 (64 位), Linux (64 位) 和 Android 10 或更高版本。
 - 除非您启用它，否则使用排序功能默认关闭；在 Android 上，还需要 *使用权限*。
 - 这是一个业余项目，按原样提供，不提供任何担保。
-- 发现错误？[提交问题](../../issues/new/choose)（请勿包含个人详细信息）。 安全问题？请参阅 [SECURITY.md](.github/SECURITY.md)。
+- 发现错误？[提交问题](../../issues/new/choose)（请勿包含个人详细信息）。 安全问题？请参阅 [SECURITY.md](.github/SECURITY.md)。在应用中：**设置 → 提出建议或报告错误**（会打开此页面；应用本身不发送任何内容）。
 
 ## 变更内容
 

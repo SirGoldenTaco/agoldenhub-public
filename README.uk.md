@@ -1,5 +1,7 @@
-<!-- source-sha256: a972829bde5e405f1e14bc50038d50156f9d445af60330a617a8bbb671ca0285 -->
+<!-- source-sha256: 5b194855e9f6d04d140ea80881d65b3c5ddb5d01d87850e3667da242b1fc9f0b -->
 > Цю сторінку перекладено автоматично, вона може містити помилки. Основною є сторінка англійською: [README.md](README.md).
+
+<p align="center"><img src="docs/screenshots/banner.png" alt="aGoldenHub" width="100%"></p>
 
 # aGoldenHub
 
@@ -39,7 +41,7 @@
 
 ## Що це робить
 
-- **Всі програми aGolden в одному списку:** [aGoldenTimer](https://github.com/SirGoldenTaco/agoldentimer-public), [aGoldenSpecs](https://github.com/SirGoldenTaco/agoldenspecs-public), [aGoldenNoise](https://github.com/SirGoldenTaco/agoldennoise-public) та [aGoldenMeme](https://github.com/SirGoldenTaco/agoldenmeme-public), плюс [aGoldenDiagnose](https://github.com/SirGoldenTaco/agoldendiagnose-app), [aGoldenFinder](https://github.com/SirGoldenTaco/agoldenfinder-public), [aGoldenReaction](https://github.com/SirGoldenTaco/agoldenreaction-public), [aGoldenEditor](https://github.com/SirGoldenTaco/agoldeneditor-public), [aGoldenConverter](https://github.com/SirGoldenTaco/agoldenconverter-public), [aGoldenGIF](https://github.com/SirGoldenTaco/agoldengif-public), [aGoldenCapture](https://github.com/SirGoldenTaco/agoldencapture-public) та [aGoldenStorage](https://github.com/SirGoldenTaco/agoldenstorage-public) на Windows та Linux, з вашою версією та найновішою. Є й [aGoldenNovelMaker](https://github.com/SirGoldenTaco/agoldennovelmaker-public) для Windows.
+- **Всі програми aGolden в одному списку:** [aGoldenTimer](https://github.com/SirGoldenTaco/agoldentimer-public), [aGoldenSpecs](https://github.com/SirGoldenTaco/agoldenspecs-public), [aGoldenNoise](https://github.com/SirGoldenTaco/agoldennoise-public) та [aGoldenMeme](https://github.com/SirGoldenTaco/agoldenmeme-public), плюс [aGoldenDiagnose](https://github.com/SirGoldenTaco/agoldendiagnose-app), [aGoldenFinder](https://github.com/SirGoldenTaco/agoldenfinder-public), [aGoldenReaction](https://github.com/SirGoldenTaco/agoldenreaction-public), [aGoldenEditor](https://github.com/SirGoldenTaco/agoldeneditor-public), [aGoldenConverter](https://github.com/SirGoldenTaco/agoldenconverter-public), [aGoldenGIF](https://github.com/SirGoldenTaco/agoldengif-public), [aGoldenCapture](https://github.com/SirGoldenTaco/agoldencapture-public) та [aGoldenStorage](https://github.com/SirGoldenTaco/agoldenstorage-public) на Windows та Linux, з вашою версією та найновішою. Є й [aGoldenNovelMaker](https://github.com/SirGoldenTaco/agoldennovelmaker-public) з [aGoldenCOF](https://github.com/SirGoldenTaco/agoldencof-public) для Windows.
 - **В один клік:** Встановити, Відкрити, Оновити, Видалити, та посилання на сторінку GitHub кожної програми. На Windows та Linux, **Відкрити папку** та **Файли** на картці встановленої програми відкривають папку її встановлення та папку з файлами.
 - **Ваші програми у вигляді плиток:** рядок пошуку (назви та описи; **Esc** очищає його) та фільтри: **Усі програми**, **Оновлення**, **Запущені**, **Встановлені**, **Не встановлені**. Зелена крапка позначає запущену програму, **↑** — програму з оновленням. Клік по плитці показує деталі та кнопки цієї програми (на комп'ютері — праворуч; **✕** або **Esc** закриває їх); подвійний клік відкриває встановлену програму.
 - **Перший запуск:** поки aGoldenHub не запитав GitHub один раз, рядок говорить *Натисніть Перевірити оновлення, щоб побачити, що можна встановити* (Android: *Прокрутіть вниз…*). Нічого не запитується самостійно.
@@ -242,7 +244,7 @@ Android (JDK 17, Android SDK, Gradle 8.9):
 - Windows 10 / 11 (64-bit), Linux (64-bit) та Android 10 або новіша версія.
 - Сортування за використанням вимкнено, доки ви не ввімкнете його; на Android також потрібен *доступ до використання*.
 - Хобі-проєкт, надається як є, без гарантій.
-- Знайшли помилку? [Повідомити про проблему](../../issues/new/choose) (не надсилайте особисті дані). Проблеми з безпекою? Див. [SECURITY.md](.github/SECURITY.md).
+- Знайшли помилку? [Повідомити про проблему](../../issues/new/choose) (не надсилайте особисті дані). Проблеми з безпекою? Див. [SECURITY.md](.github/SECURITY.md). У застосунку: **Налаштування → Запропонувати ідею або повідомити про помилку** (відкриває цю сторінку; сам застосунок нічого не надсилає).
 
 ## Що змінилось
 

@@ -18,8 +18,6 @@
  "Finds the biggest, sharpest copy of a picture on the web, with the reverse image search engines you choose (Windows and Linux)": "查找网络上最大、最清晰的图片副本，使用您选择的反向图像搜索引擎（Windows 和 Linux）",
  "Force update downloads the newest version and installs it again, even when it's the one you have (handy when an update got stuck). Windows: while an update installs, a small black command window can show for a few seconds. It's Windows' own command prompt, started by the app: it waits for the app to close, puts the new version in place of the old .exe, opens the app again, and closes by itself.": "强制更新会下载最新版本并重新安装，即使您已经拥有该版本（当更新卡住时很有用）。Windows：在更新安装时，可能会显示一个小的黑色命令窗口几秒钟。这是 Windows 自己的命令提示符，由应用程序启动：它等待应用程序关闭，将新版本放在旧 .exe 文件的位置，重新打开应用程序，然后自动关闭。",
  "Grid": "网格",
- "How the apps are shown": "应用显示方式",
- "How the apps are shown on the Apps tab (also switched with the buttons next to its search box).": "应用在“应用程序”选项卡上显示的方式（也通过其搜索框旁边的按钮进行切换）。",
  "Install": "安装",
  "Install new apps in": "安装新应用到",
  "Installed": "已安装",
@@ -167,5 +165,6 @@
  "Android didn't finish it in 3 minutes": "Android 未能在 3 分钟内完成",
  "the install was cancelled": "安装已取消",
  "it didn't install: {1}": "未能安装：{1}",
+ "Hosts Cry of Fear co-op and starts single-player, with cheats and the original files one click away": "托管 Cry of Fear 合作模式并启动单人模式，作弊和还原原始文件只需一键",
  "Makes visual novels for Ren'Py: a story tree, blocks or code, with the scene beside it": "为 Ren'Py 制作视觉小说：故事可用树状图、积木或代码编辑，旁边就是画面"
 }

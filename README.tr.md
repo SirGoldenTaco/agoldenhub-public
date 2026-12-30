@@ -1,5 +1,7 @@
-<!-- source-sha256: a972829bde5e405f1e14bc50038d50156f9d445af60330a617a8bbb671ca0285 -->
+<!-- source-sha256: 5b194855e9f6d04d140ea80881d65b3c5ddb5d01d87850e3667da242b1fc9f0b -->
 > Bu sayfa makine çevirisidir ve hatalar içerebilir. Esas alınan sayfa İngilizce olandır: [README.md](README.md).
+
+<p align="center"><img src="docs/screenshots/banner.png" alt="aGoldenHub" width="100%"></p>
 
 # aGoldenHub
 
@@ -40,7 +42,7 @@ Uygulamayı ilk açtığınızda (ve bir güncellemeden sonra bir kez), kısa bi
 
 ## Ne İşe Yarar
 
-- **Her aGolden uygulamasını tek bir listede:** [aGoldenTimer](https://github.com/SirGoldenTaco/agoldentimer-public), [aGoldenSpecs](https://github.com/SirGoldenTaco/agoldenspecs-public), [aGoldenNoise](https://github.com/SirGoldenTaco/agoldennoise-public) ve [aGoldenMeme](https://github.com/SirGoldenTaco/agoldenmeme-public), ayrıca [aGoldenDiagnose](https://github.com/SirGoldenTaco/agoldendiagnose-app), [aGoldenFinder](https://github.com/SirGoldenTaco/agoldenfinder-public), [aGoldenReaction](https://github.com/SirGoldenTaco/agoldenreaction-public), [aGoldenEditor](https://github.com/SirGoldenTaco/agoldeneditor-public), [aGoldenConverter](https://github.com/SirGoldenTaco/agoldenconverter-public), [aGoldenGIF](https://github.com/SirGoldenTaco/agoldengif-public), [aGoldenCapture](https://github.com/SirGoldenTaco/agoldencapture-public) ve [aGoldenStorage](https://github.com/SirGoldenTaco/agoldenstorage-public) Windows ve Linux'ta, sahip olduğunuz sürüm ve en son sürümle birlikte. [aGoldenNovelMaker](https://github.com/SirGoldenTaco/agoldennovelmaker-public) da listede, Windows'ta.
+- **Her aGolden uygulamasını tek bir listede:** [aGoldenTimer](https://github.com/SirGoldenTaco/agoldentimer-public), [aGoldenSpecs](https://github.com/SirGoldenTaco/agoldenspecs-public), [aGoldenNoise](https://github.com/SirGoldenTaco/agoldennoise-public) ve [aGoldenMeme](https://github.com/SirGoldenTaco/agoldenmeme-public), ayrıca [aGoldenDiagnose](https://github.com/SirGoldenTaco/agoldendiagnose-app), [aGoldenFinder](https://github.com/SirGoldenTaco/agoldenfinder-public), [aGoldenReaction](https://github.com/SirGoldenTaco/agoldenreaction-public), [aGoldenEditor](https://github.com/SirGoldenTaco/agoldeneditor-public), [aGoldenConverter](https://github.com/SirGoldenTaco/agoldenconverter-public), [aGoldenGIF](https://github.com/SirGoldenTaco/agoldengif-public), [aGoldenCapture](https://github.com/SirGoldenTaco/agoldencapture-public) ve [aGoldenStorage](https://github.com/SirGoldenTaco/agoldenstorage-public) Windows ve Linux'ta, sahip olduğunuz sürüm ve en son sürümle birlikte. [aGoldenNovelMaker](https://github.com/SirGoldenTaco/agoldennovelmaker-public) ve [aGoldenCOF](https://github.com/SirGoldenTaco/agoldencof-public) da listede, Windows'ta.
 - **Tek tıklama:** Kur, Aç, Güncelle, Kaldır ve her uygulamanın GitHub sayfasına bağlantı. Windows ve Linux'ta, kurulu bir uygulamanın kartındaki **Klasörü aç** ve **Dosyalar** seçenekleri, uygulamanın kurulu olduğu klasörü ve dosya klasörünü açar.
 - **Fayanslar hâlinde uygulamalarınız:** bir arama kutusu (isimler ve açıklamalar; **Esc** temizler) ve filtreler: **Tüm uygulamalar**, **Güncellemeler**, **Çalışan**, **Kurulu**, **Kurulu değil**. Yeşil bir nokta çalışan bir uygulamayı, **↑** güncellemesi olan bir uygulamayı işaretler. Bir fayansa tıklamak o uygulamanın ayrıntılarını ve düğmelerini gösterir (bilgisayarda sağ tarafta; **✕** veya **Esc** kapatır); çift tıklama kurulu bir uygulamayı açar.
 - **İlk başlatma:** aGoldenHub, GitHub'dan bir kez bilgi isteyene kadar, bir satır *Yüklenebilir olanları görmek için Güncellemeleri Kontrol Et'e basın* (Android: *Aşağı çekin…*). Hiçbir şey otomatik olarak istenmez.
@@ -231,7 +233,7 @@ Android (JDK 17, Android SDK, Gradle 8.9):
 - Windows 10 / 11 (64-bit), Linux (64-bit) ve Android 10 veya daha yeni.
 - Kullanım sıralaması, siz etkinleştirene kadar kapalıdır; Android'de ayrıca *Kullanım Erişimi* de gereklidir.
 - Bir hobi projesi olup, herhangi bir garanti olmaksızın "olduğu gibi" sağlanmaktadır.
-- Bir hata buldunuz mu? [Yeni bir sorun açın](../../issues/new/choose) (kişisel bilgilerinizi paylaşmayın). Bir güvenlik sorunu mu? [SECURITY.md](.github/SECURITY.md) dosyasına bakın.
+- Bir hata buldunuz mu? [Yeni bir sorun açın](../../issues/new/choose) (kişisel bilgilerinizi paylaşmayın). Bir güvenlik sorunu mu? [SECURITY.md](.github/SECURITY.md) dosyasına bakın. Uygulamada: **Ayarlar → Fikir öner veya hata bildir** (bu sayfayı açar; uygulamanın kendisi hiçbir şey göndermez).
 
 ## Ne değişti
 

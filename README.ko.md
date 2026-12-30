@@ -1,5 +1,7 @@
-<!-- source-sha256: a972829bde5e405f1e14bc50038d50156f9d445af60330a617a8bbb671ca0285 -->
+<!-- source-sha256: 5b194855e9f6d04d140ea80881d65b3c5ddb5d01d87850e3667da242b1fc9f0b -->
 > 이 페이지는 기계 번역되었으며 오류가 있을 수 있습니다. 영어 페이지가 기준입니다: [README.md](README.md)
+
+<p align="center"><img src="docs/screenshots/banner.png" alt="aGoldenHub" width="100%"></p>
 
 # aGoldenHub
 
@@ -39,7 +41,7 @@ Windows, Linux, Android에서 모든 aGolden 앱을 한 곳에서 관리하세�
 
 ## 작동 방식
 
-- **aGolden 앱들을 한 곳에:** [aGoldenTimer](https://github.com/SirGoldenTaco/agoldentimer-public), [aGoldenSpecs](https://github.com/SirGoldenTaco/agoldenspecs-public), [aGoldenNoise](https://github.com/SirGoldenTaco/agoldennoise-public) 및 [aGoldenMeme](https://github.com/SirGoldenTaco/agoldenmeme-public), 그리고 [aGoldenDiagnose](https://github.com/SirGoldenTaco/agoldendiagnose-app), [aGoldenFinder](https://github.com/SirGoldenTaco/agoldenfinder-public), [aGoldenReaction](https://github.com/SirGoldenTaco/agoldenreaction-public), [aGoldenEditor](https://github.com/SirGoldenTaco/agoldeneditor-public), [aGoldenConverter](https://github.com/SirGoldenTaco/agoldenconverter-public), [aGoldenGIF](https://github.com/SirGoldenTaco/agoldengif-public), [aGoldenCapture](https://github.com/SirGoldenTaco/agoldencapture-public) 및 [aGoldenStorage](https://github.com/SirGoldenTaco/agoldenstorage-public)를 Windows 및 Linux에서 사용할 수 있으며, 현재 버전과 최신 버전을 확인할 수 있습니다. [aGoldenNovelMaker](https://github.com/SirGoldenTaco/agoldennovelmaker-public)도 있습니다(Windows).
+- **aGolden 앱들을 한 곳에:** [aGoldenTimer](https://github.com/SirGoldenTaco/agoldentimer-public), [aGoldenSpecs](https://github.com/SirGoldenTaco/agoldenspecs-public), [aGoldenNoise](https://github.com/SirGoldenTaco/agoldennoise-public) 및 [aGoldenMeme](https://github.com/SirGoldenTaco/agoldenmeme-public), 그리고 [aGoldenDiagnose](https://github.com/SirGoldenTaco/agoldendiagnose-app), [aGoldenFinder](https://github.com/SirGoldenTaco/agoldenfinder-public), [aGoldenReaction](https://github.com/SirGoldenTaco/agoldenreaction-public), [aGoldenEditor](https://github.com/SirGoldenTaco/agoldeneditor-public), [aGoldenConverter](https://github.com/SirGoldenTaco/agoldenconverter-public), [aGoldenGIF](https://github.com/SirGoldenTaco/agoldengif-public), [aGoldenCapture](https://github.com/SirGoldenTaco/agoldencapture-public) 및 [aGoldenStorage](https://github.com/SirGoldenTaco/agoldenstorage-public)를 Windows 및 Linux에서 사용할 수 있으며, 현재 버전과 최신 버전을 확인할 수 있습니다. [aGoldenNovelMaker](https://github.com/SirGoldenTaco/agoldennovelmaker-public)와 [aGoldenCOF](https://github.com/SirGoldenTaco/agoldencof-public)도 있습니다(Windows).
 - **원클릭:** 설치, 실행, 업데이트, 제거, 그리고 각 앱의 GitHub 페이지로 이동합니다. Windows 및 Linux에서는 설치된 앱의 카드에서 **폴더 열기** 및 **파일**을 클릭하면 해당 앱이 설치된 폴더와 파일 폴더가 열립니다.
 - **타일로 보는 앱 목록:** 검색 상자 (이름 및 설명 검색; **Esc** 키로 지우기)와 필터: **모든 앱**, **업데이트**, **실행 중**, **설치됨**, **설치되지 않음**. 초록색 점은 실행 중인 앱을, **↑**는 업데이트가 있는 앱을 표시합니다. 타일을 클릭하면 해당 앱의 상세 정보와 버튼이 표시되고 (컴퓨터에서는 오른쪽에 표시; **✕** 또는 **Esc** 키로 닫기), 더블 클릭하면 설치된 앱이 열립니다.
 - **최초 실행:** aGoldenHub가 GitHub에 업데이트를 확인하기 전까지는 *업데이트 확인을 눌러 설치 가능한 앱을 확인하세요*라는 메시지가 표시됩니다 (Android: *아래로 당기세요…*). 별도로 요청하는 것은 없습니다.
@@ -231,7 +233,7 @@ Android (JDK 17, Android SDK, Gradle 8.9):
 - Windows 10 / 11 (64비트), Linux (64비트) 및 Android 10 이상.
 - 사용량 정렬 기능은 활성화하기 전까지 꺼져 있습니다. Android에서는 *사용 접근 권한*도 필요합니다.
 - 개인적인 프로젝트이며, 보증 없이 제공됩니다.
-- 버그를 발견하셨나요? [새 이슈 열기](../../issues/new/choose) (개인 정보는 포함하지 마세요). 보안 문제가 있나요? [SECURITY.md](.github/SECURITY.md)를 참조하세요.
+- 버그를 발견하셨나요? [새 이슈 열기](../../issues/new/choose) (개인 정보는 포함하지 마세요). 보안 문제가 있나요? [SECURITY.md](.github/SECURITY.md)를 참조하세요. 앱에서는 **설정 → 아이디어 제안 또는 버그 신고** (이 페이지가 열리며, 앱 자체는 아무것도 보내지 않습니다).
 
 ## 변경 사항
 

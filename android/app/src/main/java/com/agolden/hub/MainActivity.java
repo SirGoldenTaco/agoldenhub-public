@@ -188,9 +188,16 @@ public class MainActivity extends Activity {
             }
             case "changes": {         // ✨ What's new: the commit messages between two versions
                 String repo = a.optString("repo").replaceAll("[^\\w.-]", ""), from = a.optString("from").replaceAll("[^\\w.]", ""), to = a.optString("to").replaceAll("[^\\w.]", "");
-                java.net.HttpURLConnection h = (java.net.HttpURLConnection) new java.net.URL("https://api.github.com/repos/" + Hub.OWNER + "/" + repo + "/compare/v" + from + "...v" + to).openConnection();
-                h.setRequestProperty("Accept", "application/vnd.github+json");
-                h.setConnectTimeout(15000); h.setReadTimeout(20000);
+                // releases from before the three-part numbers are tagged v2.92, shown as 2.92.0: both spellings are tried
+                String old = "^(\\d+\\.\\d+)\\.0$"; java.net.HttpURLConnection h = null;
+                java.util.LinkedHashSet<String> pairs = new java.util.LinkedHashSet<>();
+                for (String f : new String[]{from, from.replaceFirst(old, "$1")}) for (String t : new String[]{to, to.replaceFirst(old, "$1")}) pairs.add("v" + f + "...v" + t);
+                for (String p : pairs) {
+                    h = (java.net.HttpURLConnection) new java.net.URL("https://api.github.com/repos/" + Hub.OWNER + "/" + repo + "/compare/" + p).openConnection();
+                    h.setRequestProperty("Accept", "application/vnd.github+json");
+                    h.setConnectTimeout(15000); h.setReadTimeout(20000);
+                    if (h.getResponseCode() != 404) break;
+                }
                 if (h.getResponseCode() != 200) throw new Exception(Tl.t(this, "GitHub answered {1}", h.getResponseCode()));
                 org.json.JSONArray cs = new JSONObject(Hub.readAll(h.getInputStream())).optJSONArray("commits"), out = new org.json.JSONArray();
                 for (int i = 0; cs != null && i < cs.length(); i++) {

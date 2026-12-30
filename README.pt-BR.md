@@ -1,5 +1,7 @@
-<!-- source-sha256: a972829bde5e405f1e14bc50038d50156f9d445af60330a617a8bbb671ca0285 -->
+<!-- source-sha256: 5b194855e9f6d04d140ea80881d65b3c5ddb5d01d87850e3667da242b1fc9f0b -->
 > Esta página foi traduzida automaticamente e pode conter erros. A página em inglês é a referência: [README.md](README.md).
+
+<p align="center"><img src="docs/screenshots/banner.png" alt="aGoldenHub" width="100%"></p>
 
 # aGoldenHub
 
@@ -39,7 +41,7 @@ Na primeira vez que você abrir o app (e uma vez após uma atualização), uma b
 
 ## O que ele faz
 
-- **Todos os apps aGolden em uma lista:** [aGoldenTimer](https://github.com/SirGoldenTaco/agoldentimer-public), [aGoldenSpecs](https://github.com/SirGoldenTaco/agoldenspecs-public), [aGoldenNoise](https://github.com/SirGoldenTaco/agoldennoise-public) e [aGoldenMeme](https://github.com/SirGoldenTaco/agoldenmeme-public), além de [aGoldenDiagnose](https://github.com/SirGoldenTaco/agoldendiagnose-app), [aGoldenFinder](https://github.com/SirGoldenTaco/agoldenfinder-public), [aGoldenReaction](https://github.com/SirGoldenTaco/agoldenreaction-public), [aGoldenEditor](https://github.com/SirGoldenTaco/agoldeneditor-public), [aGoldenConverter](https://github.com/SirGoldenTaco/agoldenconverter-public), [aGoldenGIF](https://github.com/SirGoldenTaco/agoldengif-public), [aGoldenCapture](https://github.com/SirGoldenTaco/agoldencapture-public) e [aGoldenStorage](https://github.com/SirGoldenTaco/agoldenstorage-public) no Windows e Linux, com a versão que você tem e a mais recente. [aGoldenNovelMaker](https://github.com/SirGoldenTaco/agoldennovelmaker-public) também está lá, no Windows.
+- **Todos os apps aGolden em uma lista:** [aGoldenTimer](https://github.com/SirGoldenTaco/agoldentimer-public), [aGoldenSpecs](https://github.com/SirGoldenTaco/agoldenspecs-public), [aGoldenNoise](https://github.com/SirGoldenTaco/agoldennoise-public) e [aGoldenMeme](https://github.com/SirGoldenTaco/agoldenmeme-public), além de [aGoldenDiagnose](https://github.com/SirGoldenTaco/agoldendiagnose-app), [aGoldenFinder](https://github.com/SirGoldenTaco/agoldenfinder-public), [aGoldenReaction](https://github.com/SirGoldenTaco/agoldenreaction-public), [aGoldenEditor](https://github.com/SirGoldenTaco/agoldeneditor-public), [aGoldenConverter](https://github.com/SirGoldenTaco/agoldenconverter-public), [aGoldenGIF](https://github.com/SirGoldenTaco/agoldengif-public), [aGoldenCapture](https://github.com/SirGoldenTaco/agoldencapture-public) e [aGoldenStorage](https://github.com/SirGoldenTaco/agoldenstorage-public) no Windows e Linux, com a versão que você tem e a mais recente. [aGoldenNovelMaker](https://github.com/SirGoldenTaco/agoldennovelmaker-public) e [aGoldenCOF](https://github.com/SirGoldenTaco/agoldencof-public) também estão lá, no Windows.
 - **Um clique:** Instalar, Abrir, Atualizar, Desinstalar e um link para a página do GitHub de cada app. No Windows e Linux, **Abrir pasta** e **Arquivos** em um cartão de app instalado abrem a pasta onde ele está instalado e sua pasta de arquivos.
 - **Seus apps em blocos:** uma caixa de pesquisa (nomes e descrições; **Esc** limpa) e filtros: **Todos os apps**, **Atualizações**, **Em execução**, **Instalados**, **Não instalados**. Um ponto verde marca um app que está em execução, **↑** um com atualização. Um clique em um bloco mostra os detalhes e os botões desse app (no computador, no lado direito; **✕** ou **Esc** os fecha); um clique duplo abre um app instalado.
 - **Primeira inicialização:** até que o aGoldenHub tenha perguntado ao GitHub uma vez, uma linha diz *Pressione Verificar atualizações para ver o que você pode instalar* (Android: *Arraste para baixo…*). Nada é perguntado por si só.
@@ -245,7 +247,7 @@ e a pasta *Menu Iniciar → aGolden* se você quiser que suas configurações e 
 - Windows 10 / 11 (64-bit), Linux (64-bit) e Android 10 ou mais recente.
 - A ordenação por uso está desativada até que você a ative; no Android, também requer *acesso ao uso*.
 - Um projeto pessoal, fornecido como está, sem garantia.
-- Encontrou um bug? [Abrir uma issue](../../issues/new/choose) (evite incluir informações pessoais). Um problema de segurança? Veja [SECURITY.md](.github/SECURITY.md).
+- Encontrou um bug? [Abrir uma issue](../../issues/new/choose) (evite incluir informações pessoais). Um problema de segurança? Veja [SECURITY.md](.github/SECURITY.md). No app: **Configurações → Sugerir uma ideia ou relatar um bug** (abre esta página; o app em si não envia nada).
 
 ## O que mudou
 

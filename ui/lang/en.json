@@ -17,8 +17,6 @@
  "Finds the biggest, sharpest copy of a picture on the web, with the reverse image search engines you choose (Windows and Linux)": "Finds the biggest, sharpest copy of a picture on the web, with the reverse image search engines you choose (Windows and Linux)",
  "Force update downloads the newest version and installs it again, even when it's the one you have (handy when an update got stuck). Windows: while an update installs, a small black command window can show for a few seconds. It's Windows' own command prompt, started by the app: it waits for the app to close, puts the new version in place of the old .exe, opens the app again, and closes by itself.": "Force update downloads the newest version and installs it again, even when it's the one you have (handy when an update got stuck). Windows: while an update installs, a small black command window can show for a few seconds. It's Windows' own command prompt, started by the app: it waits for the app to close, puts the new version in place of the old .exe, opens the app again, and closes by itself.",
  "Grid": "Grid",
- "How the apps are shown": "How the apps are shown",
- "How the apps are shown on the Apps tab (also switched with the buttons next to its search box).": "How the apps are shown on the Apps tab (also switched with the buttons next to its search box).",
  "Install": "Install",
  "Install new apps in": "Install new apps in",
  "Installed": "Installed",
@@ -181,5 +179,6 @@
  "Android didn't finish it in 3 minutes": "Android didn't finish it in 3 minutes",
  "the install was cancelled": "the install was cancelled",
  "it didn't install: {1}": "it didn't install: {1}",
+ "Hosts Cry of Fear co-op and starts single-player, with cheats and the original files one click away": "Hosts Cry of Fear co-op and starts single-player, with cheats and the original files one click away",
  "Makes visual novels for Ren'Py: a story tree, blocks or code, with the scene beside it": "Makes visual novels for Ren'Py: a story tree, blocks or code, with the scene beside it"
 }

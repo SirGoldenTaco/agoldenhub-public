@@ -18,8 +18,6 @@
  "Finds the biggest, sharpest copy of a picture on the web, with the reverse image search engines you choose (Windows and Linux)": "ウェブ上の最も大きく、鮮明な画像を、選択したリバース画像検索エンジンで検索（WindowsとLinux）",
  "Force update downloads the newest version and installs it again, even when it's the one you have (handy when an update got stuck). Windows: while an update installs, a small black command window can show for a few seconds. It's Windows' own command prompt, started by the app: it waits for the app to close, puts the new version in place of the old .exe, opens the app again, and closes by itself.": "強制アップデートは最新バージョンをダウンロードして再インストールします。すでに最新バージョンを持っている場合でも便利です（アップデートが途中で停止した場合）。Windows：アップデートのインストール中に、数秒間、小さな黒いコマンドウィンドウが表示されることがあります。これはWindows自身のコマンドプロンプトで、アプリが閉じるのを待機し、古い.exeファイルに新しいバージョンを置き換え、アプリを再度開き、自動的に閉じます。",
  "Grid": "グリッド",
- "How the apps are shown": "アプリの表示方法",
- "How the apps are shown on the Apps tab (also switched with the buttons next to its search box).": "アプリタブでのアプリの表示方法（検索ボックスの横にあるボタンでも切り替えられます）。",
  "Install": "インストール",
  "Install new apps in": "新規アプリをインストールする場所",
  "Installed": "インストール済み",
@@ -167,5 +165,6 @@
  "Android didn't finish it in 3 minutes": "Android の処理が 3 分以内に終わりませんでした",
  "the install was cancelled": "インストールはキャンセルされました",
  "it didn't install: {1}": "インストールできませんでした：{1}",
+ "Hosts Cry of Fear co-op and starts single-player, with cheats and the original files one click away": "Cry of Fear の協力プレイをホストし、シングルプレイも起動。チートや元のファイルへの復元もワンクリック",
  "Makes visual novels for Ren'Py: a story tree, blocks or code, with the scene beside it": "Ren'Py 用のビジュアルノベルを作成: ストーリーをツリー、ブロック、コードで編集し、横に画面を表示"
 }

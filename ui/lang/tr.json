@@ -18,8 +18,6 @@
  "Finds the biggest, sharpest copy of a picture on the web, with the reverse image search engines you choose (Windows and Linux)": "Seçtiğiniz ters resim arama motorlarıyla web'deki en büyük, en keskin resim kopyasını bulur (Windows ve Linux)",
  "Force update downloads the newest version and installs it again, even when it's the one you have (handy when an update got stuck). Windows: while an update installs, a small black command window can show for a few seconds. It's Windows' own command prompt, started by the app: it waits for the app to close, puts the new version in place of the old .exe, opens the app again, and closes by itself.": "Zorla güncelleme, en son sürümü indirir ve hatta zaten sahip olduğunuz sürümün üzerine kurar (bir güncelleme takıldığında kullanışlıdır). Windows: bir güncelleme kurulurken, birkaç saniye boyunca küçük siyah bir komut penceresi görünebilir. Bu, uygulamanın başlattığı Windows'un kendi komut istemidir: uygulamanın kapanmasını bekler, yeni sürümü eski .exe dosyasının yerine koyar, uygulamayı yeniden açar ve kendi kendine kapanır.",
  "Grid": "Kılavuz",
- "How the apps are shown": "Uygulamaların nasıl gösterildiği",
- "How the apps are shown on the Apps tab (also switched with the buttons next to its search box).": "Uygulamaların Uygulamalar sekmesinde nasıl gösterildiği (ayrıca arama kutusunun yanındaki düğmelerle değiştirilir).",
  "Install": "Yükle",
  "Install new apps in": "Yeni uygulamaları şurada yükle",
  "Installed": "Yüklendi",
@@ -167,5 +165,6 @@
  "Android didn't finish it in 3 minutes": "Android 3 dakikada bitiremedi",
  "the install was cancelled": "yükleme iptal edildi",
  "it didn't install: {1}": "yüklenmedi: {1}",
+ "Hosts Cry of Fear co-op and starts single-player, with cheats and the original files one click away": "Cry of Fear eşli oyununu barındırır ve tek oyunculuyu başlatır; hileler ve özgün dosyalar bir tık uzakta",
  "Makes visual novels for Ren'Py: a story tree, blocks or code, with the scene beside it": "Ren'Py için görsel romanlar yapar: hikâye ağaç, blok veya kod olarak, yanında sahneyle"
 }

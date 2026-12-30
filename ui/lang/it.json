@@ -18,8 +18,6 @@
  "Finds the biggest, sharpest copy of a picture on the web, with the reverse image search engines you choose (Windows and Linux)": "Trova la copia più grande e nitida di un'immagine sul web, con i motori di ricerca immagini inversi che scegli (Windows e Linux)",
  "Force update downloads the newest version and installs it again, even when it's the one you have (handy when an update got stuck). Windows: while an update installs, a small black command window can show for a few seconds. It's Windows' own command prompt, started by the app: it waits for the app to close, puts the new version in place of the old .exe, opens the app again, and closes by itself.": "L'aggiornamento forzato scarica l'ultima versione e la reinstalla, anche se è quella che hai già (utile quando un aggiornamento si è bloccato). Windows: durante l'installazione di un aggiornamento, una piccola finestra di comando nera potrebbe apparire per alcuni secondi. È il prompt dei comandi di Windows, avviato dall'app: attende che l'app si chiuda, sostituisce il vecchio file .exe con quello nuovo, riapre l'app e si chiude da solo.",
  "Grid": "Griglia",
- "How the apps are shown": "Come vengono mostrate le app",
- "How the apps are shown on the Apps tab (also switched with the buttons next to its search box).": "Come le app vengono mostrate nella scheda App (modificabile anche con i pulsanti accanto alla sua casella di ricerca).",
  "Install": "Installa",
  "Install new apps in": "Installa nuove app in",
  "Installed": "Installata",
@@ -167,5 +165,6 @@
  "Android didn't finish it in 3 minutes": "Android non ha finito entro 3 minuti",
  "the install was cancelled": "l'installazione è stata annullata",
  "it didn't install: {1}": "non installata: {1}",
+ "Hosts Cry of Fear co-op and starts single-player, with cheats and the original files one click away": "Ospita la co-op di Cry of Fear e avvia il giocatore singolo, con trucchi e file originali a portata di clic",
  "Makes visual novels for Ren'Py: a story tree, blocks or code, with the scene beside it": "Crea visual novel per Ren'Py: la storia ad albero, a blocchi o in codice, con la scena accanto"
 }

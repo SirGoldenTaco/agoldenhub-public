@@ -18,8 +18,6 @@
  "Finds the biggest, sharpest copy of a picture on the web, with the reverse image search engines you choose (Windows and Linux)": "Znajduje największą, najostrzejszą kopię obrazu w sieci, korzystając z wybranych wyszukiwarek obrazów (Windows i Linux)",
  "Force update downloads the newest version and installs it again, even when it's the one you have (handy when an update got stuck). Windows: while an update installs, a small black command window can show for a few seconds. It's Windows' own command prompt, started by the app: it waits for the app to close, puts the new version in place of the old .exe, opens the app again, and closes by itself.": "Wymuszone aktualizacje pobierają najnowszą wersję i instalują ją ponownie, nawet jeśli masz już tę wersję (przydatne, gdy aktualizacja się zawiesi). Windows: podczas instalacji aktualizacji może na kilka sekund pojawić się małe czarne okno poleceń. To wiersz poleceń Windows, uruchomiony przez aplikację: czeka na zamknięcie aplikacji, umieszcza nową wersję w miejscu starego pliku .exe, otwiera aplikację ponownie i zamyka się samoczynnie.",
  "Grid": "Siatka",
- "How the apps are shown": "Jak wyświetlane są aplikacje",
- "How the apps are shown on the Apps tab (also switched with the buttons next to its search box).": "Jak aplikacje są wyświetlane na karcie Aplikacje (również przełączane za pomocą przycisków obok pola wyszukiwania).",
  "Install": "Zainstaluj",
  "Install new apps in": "Zainstaluj nowe aplikacje w",
  "Installed": "Zainstalowane",
@@ -167,5 +165,6 @@
  "Android didn't finish it in 3 minutes": "Android nie skończył w ciągu 3 minut",
  "the install was cancelled": "instalacja została anulowana",
  "it didn't install: {1}": "nie zainstalowano: {1}",
+ "Hosts Cry of Fear co-op and starts single-player, with cheats and the original files one click away": "Hostuje kooperację w Cry of Fear i uruchamia tryb jednoosobowy, z kodami i oryginalnymi plikami pod jednym kliknięciem",
  "Makes visual novels for Ren'Py: a story tree, blocks or code, with the scene beside it": "Tworzy visual novele dla Ren'Py: historia jako drzewo, bloki lub kod, ze sceną obok"
 }

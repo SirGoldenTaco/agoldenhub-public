@@ -1,5 +1,7 @@
-<!-- source-sha256: a972829bde5e405f1e14bc50038d50156f9d445af60330a617a8bbb671ca0285 -->
+<!-- source-sha256: 5b194855e9f6d04d140ea80881d65b3c5ddb5d01d87850e3667da242b1fc9f0b -->
 > Эта страница переведена автоматически и может содержать ошибки. Основной считается страница на английском: [README.md](README.md).
+
+<p align="center"><img src="docs/screenshots/banner.png" alt="aGoldenHub" width="100%"></p>
 
 # aGoldenHub
 
@@ -39,7 +41,7 @@
 
 ## Что это делает
 
-- **Все приложения aGolden в одном списке:** [aGoldenTimer](https://github.com/SirGoldenTaco/agoldentimer-public), [aGoldenSpecs](https://github.com/SirGoldenTaco/agoldenspecs-public), [aGoldenNoise](https://github.com/SirGoldenTaco/agoldennoise-public) и [aGoldenMeme](https://github.com/SirGoldenTaco/agoldenmeme-public), а также [aGoldenDiagnose](https://github.com/SirGoldenTaco/agoldendiagnose-app), [aGoldenFinder](https://github.com/SirGoldenTaco/agoldenfinder-public), [aGoldenReaction](https://github.com/SirGoldenTaco/agoldenreaction-public), [aGoldenEditor](https://github.com/SirGoldenTaco/agoldeneditor-public), [aGoldenConverter](https://github.com/SirGoldenTaco/agoldenconverter-public), [aGoldenGIF](https://github.com/SirGoldenTaco/agoldengif-public), [aGoldenCapture](https://github.com/SirGoldenTaco/agoldencapture-public) и [aGoldenStorage](https://github.com/SirGoldenTaco/agoldenstorage-public) для Windows и Linux, с указанием установленной и последней версии. Есть и [aGoldenNovelMaker](https://github.com/SirGoldenTaco/agoldennovelmaker-public) для Windows.
+- **Все приложения aGolden в одном списке:** [aGoldenTimer](https://github.com/SirGoldenTaco/agoldentimer-public), [aGoldenSpecs](https://github.com/SirGoldenTaco/agoldenspecs-public), [aGoldenNoise](https://github.com/SirGoldenTaco/agoldennoise-public) и [aGoldenMeme](https://github.com/SirGoldenTaco/agoldenmeme-public), а также [aGoldenDiagnose](https://github.com/SirGoldenTaco/agoldendiagnose-app), [aGoldenFinder](https://github.com/SirGoldenTaco/agoldenfinder-public), [aGoldenReaction](https://github.com/SirGoldenTaco/agoldenreaction-public), [aGoldenEditor](https://github.com/SirGoldenTaco/agoldeneditor-public), [aGoldenConverter](https://github.com/SirGoldenTaco/agoldenconverter-public), [aGoldenGIF](https://github.com/SirGoldenTaco/agoldengif-public), [aGoldenCapture](https://github.com/SirGoldenTaco/agoldencapture-public) и [aGoldenStorage](https://github.com/SirGoldenTaco/agoldenstorage-public) для Windows и Linux, с указанием установленной и последней версии. Есть и [aGoldenNovelMaker](https://github.com/SirGoldenTaco/agoldennovelmaker-public) с [aGoldenCOF](https://github.com/SirGoldenTaco/agoldencof-public) для Windows.
 - **В один клик:** Установить, Открыть, Обновить, Удалить, а также ссылка на страницу каждого приложения на GitHub. На Windows и Linux, **Открыть папку** и **Файлы** на карточке установленного приложения открывают папку установки и папку с файлами соответственно.
 - **Ваши приложения в виде плиток:** строка поиска (по названиям и описаниям; **Esc** очищает её) и фильтры: **Все приложения**, **Обновления**, **Запущенные**, **Установленные**, **Не установленные**. Зелёная точка отмечает запущенное приложение, **↑** — приложение с обновлением. Клик по плитке показывает сведения и кнопки этого приложения (на компьютере — справа; **✕** или **Esc** закрывают их); двойной клик открывает установленное приложение.
 - **Первый запуск:** Пока aGoldenHub не запросил GitHub хотя бы раз, отображается строка *Нажмите «Проверить обновления», чтобы увидеть, что можно установить* (Android: *Потяните вниз…*). Ничего не запрашивается автоматически.
@@ -244,7 +246,7 @@ Android (JDK 17, Android SDK, Gradle 8.9):
 - Windows 10 / 11 (64-bit), Linux (64-bit) и Android 10 или новее.
 - Сортировка по использованию отключена, пока вы не включите её; на Android также требуется *доступ к использованию*.
 - Личный проект, предоставляется как есть, без гарантий.
-- Нашли ошибку? [Сообщите о проблеме](../../issues/new/choose) (не включайте личные данные). Проблема с безопасностью? Смотрите [SECURITY.md](.github/SECURITY.md).
+- Нашли ошибку? [Сообщите о проблеме](../../issues/new/choose) (не включайте личные данные). Проблема с безопасностью? Смотрите [SECURITY.md](.github/SECURITY.md). В приложении: **Настройки → Предложить идею или сообщить об ошибке** (открывает эту страницу; само приложение ничего не отправляет).
 
 ## Что изменилось
 

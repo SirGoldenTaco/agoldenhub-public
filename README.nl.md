@@ -1,5 +1,7 @@
-<!-- source-sha256: a972829bde5e405f1e14bc50038d50156f9d445af60330a617a8bbb671ca0285 -->
+<!-- source-sha256: 5b194855e9f6d04d140ea80881d65b3c5ddb5d01d87850e3667da242b1fc9f0b -->
 > Deze pagina is automatisch vertaald en kan fouten bevatten. De Engelse pagina is de referentie: [README.md](README.md).
+
+<p align="center"><img src="docs/screenshots/banner.png" alt="aGoldenHub" width="100%"></p>
 
 # aGoldenHub
 
@@ -39,7 +41,7 @@ De eerste keer dat je het opent (en één keer na een update), doorloopt een kor
 
 ## Wat het doet
 
-- **Elke aGolden app in één lijst:** [aGoldenTimer](https://github.com/SirGoldenTaco/agoldentimer-public), [aGoldenSpecs](https://github.com/SirGoldenTaco/agoldenspecs-public), [aGoldenNoise](https://github.com/SirGoldenTaco/agoldennoise-public) en [aGoldenMeme](https://github.com/SirGoldenTaco/agoldenmeme-public), plus [aGoldenDiagnose](https://github.com/SirGoldenTaco/agoldendiagnose-app), [aGoldenFinder](https://github.com/SirGoldenTaco/agoldenfinder-public), [aGoldenReaction](https://github.com/SirGoldenTaco/agoldenreaction-public), [aGoldenEditor](https://github.com/SirGoldenTaco/agoldeneditor-public), [aGoldenConverter](https://github.com/SirGoldenTaco/agoldenconverter-public), [aGoldenGIF](https://github.com/SirGoldenTaco/agoldengif-public), [aGoldenCapture](https://github.com/SirGoldenTaco/agoldencapture-public) en [aGoldenStorage](https://github.com/SirGoldenTaco/agoldenstorage-public) op Windows en Linux, met de versie die je hebt en de nieuwste. Ook [aGoldenNovelMaker](https://github.com/SirGoldenTaco/agoldennovelmaker-public) staat erbij, op Windows.
+- **Elke aGolden app in één lijst:** [aGoldenTimer](https://github.com/SirGoldenTaco/agoldentimer-public), [aGoldenSpecs](https://github.com/SirGoldenTaco/agoldenspecs-public), [aGoldenNoise](https://github.com/SirGoldenTaco/agoldennoise-public) en [aGoldenMeme](https://github.com/SirGoldenTaco/agoldenmeme-public), plus [aGoldenDiagnose](https://github.com/SirGoldenTaco/agoldendiagnose-app), [aGoldenFinder](https://github.com/SirGoldenTaco/agoldenfinder-public), [aGoldenReaction](https://github.com/SirGoldenTaco/agoldenreaction-public), [aGoldenEditor](https://github.com/SirGoldenTaco/agoldeneditor-public), [aGoldenConverter](https://github.com/SirGoldenTaco/agoldenconverter-public), [aGoldenGIF](https://github.com/SirGoldenTaco/agoldengif-public), [aGoldenCapture](https://github.com/SirGoldenTaco/agoldencapture-public) en [aGoldenStorage](https://github.com/SirGoldenTaco/agoldenstorage-public) op Windows en Linux, met de versie die je hebt en de nieuwste. Ook [aGoldenNovelMaker](https://github.com/SirGoldenTaco/agoldennovelmaker-public) en [aGoldenCOF](https://github.com/SirGoldenTaco/agoldencof-public) staan erbij, op Windows.
 - **Eén klik:** Installeren, Openen, Bijwerken, Verwijderen, en een link naar de GitHub-pagina van elke app. Op Windows en Linux openen **Map openen** en **Bestanden** op de kaart van een geïnstalleerde app de map waarin deze is geïnstalleerd en de map met bestanden.
 - **Je apps als tegels:** een zoekvak (namen en beschrijvingen; **Esc** wist het) en filters: **Alle apps**, **Updates**, **Actief**, **Geïnstalleerd**, **Niet geïnstalleerd**. Een groene stip markeert een app die draait, **↑** een met een update. Een klik op een tegel toont de details en knoppen van die app (op een computer aan de rechterkant; **✕** of **Esc** sluit ze); een dubbelklik opent een geïnstalleerde app.
 - **Eerste start:** totdat aGoldenHub GitHub één keer heeft gevraagd, zegt een regel *Druk op Controleer op updates om te zien wat je kunt installeren* (Android: *Sleep naar beneden…*). Er wordt niets automatisch gevraagd.
@@ -242,7 +244,7 @@ en de *Startmenu → aGolden* map als je de instellingen en snelkoppelingen wilt
 - Windows 10 / 11 (64-bits), Linux (64-bits) en Android 10 of nieuwer.
 - Gebruikssortering is uitgeschakeld totdat je het inschakelt; op Android heb je ook *Gebruikstoegang* nodig.
 - Een hobbyproject, aangeboden zoals het is, zonder garantie.
-- Een bug gevonden? [Open een issue](../../issues/new/choose) (houd persoonlijke gegevens buiten beschouwing). Een beveiligingsprobleem? Bekijk [SECURITY.md](.github/SECURITY.md).
+- Een bug gevonden? [Open een issue](../../issues/new/choose) (houd persoonlijke gegevens buiten beschouwing). Een beveiligingsprobleem? Bekijk [SECURITY.md](.github/SECURITY.md). In de app: **Instellingen → Idee voorstellen of bug melden** (opent deze pagina; de app zelf verstuurt niets).
 
 ## Wat is er veranderd
 

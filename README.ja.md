@@ -1,5 +1,7 @@
-<!-- source-sha256: a972829bde5e405f1e14bc50038d50156f9d445af60330a617a8bbb671ca0285 -->
+<!-- source-sha256: 5b194855e9f6d04d140ea80881d65b3c5ddb5d01d87850e3667da242b1fc9f0b -->
 > このページは機械翻訳されており、誤りが含まれている可能性があります。英語のページが基準です: [README.md](README.md)
+
+<p align="center"><img src="docs/screenshots/banner.png" alt="aGoldenHub" width="100%"></p>
 
 # aGoldenHub
 
@@ -39,7 +41,7 @@ Windows、Linux、Androidで利用できるすべてのaGoldenアプリを一元
 
 ## どのような機能がありますか
 
-- **aGoldenアプリの一覧:** [aGoldenTimer](https://github.com/SirGoldenTaco/agoldentimer-public), [aGoldenSpecs](https://github.com/SirGoldenTaco/agoldenspecs-public), [aGoldenNoise](https://github.com/SirGoldenTaco/agoldennoise-public), [aGoldenMeme](https://github.com/SirGoldenTaco/agoldenmeme-public)、さらに[aGoldenDiagnose](https://github.com/SirGoldenTaco/agoldendiagnose-app), [aGoldenFinder](https://github.com/SirGoldenTaco/agoldenfinder-public), [aGoldenReaction](https://github.com/SirGoldenTaco/agoldenreaction-public), [aGoldenEditor](https://github.com/SirGoldenTaco/agoldeneditor-public), [aGoldenConverter](https://github.com/SirGoldenTaco/agoldenconverter-public), [aGoldenGIF](https://github.com/SirGoldenTaco/agoldengif-public), [aGoldenCapture](https://github.com/SirGoldenTaco/agoldencapture-public)、[aGoldenStorage](https://github.com/SirGoldenTaco/agoldenstorage-public)をWindowsとLinuxで、お持ちのバージョンと最新バージョンとともに表示します。[aGoldenNovelMaker](https://github.com/SirGoldenTaco/agoldennovelmaker-public) もあります(Windows)。
+- **aGoldenアプリの一覧:** [aGoldenTimer](https://github.com/SirGoldenTaco/agoldentimer-public), [aGoldenSpecs](https://github.com/SirGoldenTaco/agoldenspecs-public), [aGoldenNoise](https://github.com/SirGoldenTaco/agoldennoise-public), [aGoldenMeme](https://github.com/SirGoldenTaco/agoldenmeme-public)、さらに[aGoldenDiagnose](https://github.com/SirGoldenTaco/agoldendiagnose-app), [aGoldenFinder](https://github.com/SirGoldenTaco/agoldenfinder-public), [aGoldenReaction](https://github.com/SirGoldenTaco/agoldenreaction-public), [aGoldenEditor](https://github.com/SirGoldenTaco/agoldeneditor-public), [aGoldenConverter](https://github.com/SirGoldenTaco/agoldenconverter-public), [aGoldenGIF](https://github.com/SirGoldenTaco/agoldengif-public), [aGoldenCapture](https://github.com/SirGoldenTaco/agoldencapture-public)、[aGoldenStorage](https://github.com/SirGoldenTaco/agoldenstorage-public)をWindowsとLinuxで、お持ちのバージョンと最新バージョンとともに表示します。[aGoldenNovelMaker](https://github.com/SirGoldenTaco/agoldennovelmaker-public) と [aGoldenCOF](https://github.com/SirGoldenTaco/agoldencof-public) もあります(Windows)。
 - **ワンクリック:** インストール、起動、更新、アンインストール、および各アプリのGitHubページへのリンク。WindowsとLinuxでは、インストール済みアプリのカードにある**フォルダを開く**と**ファイル**で、それぞれインストールされているフォルダとファイルフォルダを開きます。
 - **アプリをタイルで表示:** 検索ボックス（名前と説明; **Esc**でクリア）とフィルター：**すべてのアプリ**、**アップデート**、**実行中**、**インストール済み**、**未インストール**。緑の点は実行中のアプリを、**↑**はアップデートがあるアプリを示します。タイルをクリックするとそのアプリの詳細とボタンが表示されます（コンピューターでは右側に表示; **✕**または**Esc**で閉じます）。ダブルクリックするとインストール済みアプリが開きます。
 - **初回起動:** aGoldenHubがGitHubに一度問い合わせるまで、*アップデートを確認してインストール可能なアプリを確認してください*という行が表示されます（Android: *下に引っ張って…*）。自動的に何も問い合わせることはありません。
@@ -231,7 +233,7 @@ Android (JDK 17、Android SDK、Gradle 8.9):
 - Windows 10 / 11 (64ビット), Linux (64ビット), Android 10 以降。
 - 使用状況のソートは、有効にするまでオフになっています。Android では、*使用状況へのアクセス* も必要です。
 - 個人的なプロジェクトであり、現状有姿で、保証なしで提供されます。
-- バグを見つけましたか？ [Issue を開いてください](../../issues/new/choose) (個人情報は含めないでください)。セキュリティ上の問題は、[SECURITY.md](.github/SECURITY.md) を参照してください。
+- バグを見つけましたか？ [Issue を開いてください](../../issues/new/choose) (個人情報は含めないでください)。セキュリティ上の問題は、[SECURITY.md](.github/SECURITY.md) を参照してください。アプリ内では **設定 → アイデアの提案・不具合の報告** から（このページが開きます。アプリ自体は何も送信しません）。
 
 ## 変更点
 

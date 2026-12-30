@@ -1,5 +1,7 @@
-<!-- source-sha256: a972829bde5e405f1e14bc50038d50156f9d445af60330a617a8bbb671ca0285 -->
+<!-- source-sha256: 5b194855e9f6d04d140ea80881d65b3c5ddb5d01d87850e3667da242b1fc9f0b -->
 > Cette page a été traduite automatiquement et peut contenir des erreurs. La page en anglais fait foi : [README.md](README.md).
+
+<p align="center"><img src="docs/screenshots/banner.png" alt="aGoldenHub" width="100%"></p>
 
 # aGoldenHub
 
@@ -41,7 +43,7 @@ La première fois que vous l'ouvrez (et une fois après une mise à jour), un br
 
 ## Ce que ça fait
 
-- **Toutes les applications aGolden dans une liste :** [aGoldenTimer](https://github.com/SirGoldenTaco/agoldentimer-public), [aGoldenSpecs](https://github.com/SirGoldenTaco/agoldenspecs-public), [aGoldenNoise](https://github.com/SirGoldenTaco/agoldennoise-public) et [aGoldenMeme](https://github.com/SirGoldenTaco/agoldenmeme-public), plus [aGoldenDiagnose](https://github.com/SirGoldenTaco/agoldendiagnose-app), [aGoldenFinder](https://github.com/SirGoldenTaco/agoldenfinder-public), [aGoldenReaction](https://github.com/SirGoldenTaco/agoldenreaction-public), [aGoldenEditor](https://github.com/SirGoldenTaco/agoldeneditor-public), [aGoldenConverter](https://github.com/SirGoldenTaco/agoldenconverter-public), [aGoldenGIF](https://github.com/SirGoldenTaco/agoldengif-public), [aGoldenCapture](https://github.com/SirGoldenTaco/agoldencapture-public) et [aGoldenStorage](https://github.com/SirGoldenTaco/agoldenstorage-public) sur Windows et Linux, avec la version que vous avez et la plus récente. [aGoldenNovelMaker](https://github.com/SirGoldenTaco/agoldennovelmaker-public) y est aussi, sous Windows.
+- **Toutes les applications aGolden dans une liste :** [aGoldenTimer](https://github.com/SirGoldenTaco/agoldentimer-public), [aGoldenSpecs](https://github.com/SirGoldenTaco/agoldenspecs-public), [aGoldenNoise](https://github.com/SirGoldenTaco/agoldennoise-public) et [aGoldenMeme](https://github.com/SirGoldenTaco/agoldenmeme-public), plus [aGoldenDiagnose](https://github.com/SirGoldenTaco/agoldendiagnose-app), [aGoldenFinder](https://github.com/SirGoldenTaco/agoldenfinder-public), [aGoldenReaction](https://github.com/SirGoldenTaco/agoldenreaction-public), [aGoldenEditor](https://github.com/SirGoldenTaco/agoldeneditor-public), [aGoldenConverter](https://github.com/SirGoldenTaco/agoldenconverter-public), [aGoldenGIF](https://github.com/SirGoldenTaco/agoldengif-public), [aGoldenCapture](https://github.com/SirGoldenTaco/agoldencapture-public) et [aGoldenStorage](https://github.com/SirGoldenTaco/agoldenstorage-public) sur Windows et Linux, avec la version que vous avez et la plus récente. [aGoldenNovelMaker](https://github.com/SirGoldenTaco/agoldennovelmaker-public) et [aGoldenCOF](https://github.com/SirGoldenTaco/agoldencof-public) y sont aussi, sous Windows.
 - **En un clic :** Installer, Ouvrir, Mettre à jour, Désinstaller, et un lien vers la page GitHub de chaque application. Sur Windows et Linux, **Ouvrir le dossier** et **Fichiers** sur la carte d'une application installée ouvrent le dossier où elle est installée et son dossier de fichiers.
 - **Vos applications en tuiles :** une boîte de recherche (noms et descriptions ; **Esc** l'efface) et des filtres : **Toutes les applications**, **Mises à jour**, **En cours d'exécution**, **Installées**, **Non installées**. Un point vert indique une application en cours d'exécution, **↑** une application qui a une mise à jour. Un clic sur une tuile affiche les détails et les boutons de cette application (sur un ordinateur, sur le côté droit ; **✕** ou **Esc** les ferme) ; un double-clic ouvre une application installée.
 - **Premier démarrage :** jusqu'à ce que aGoldenHub ait interrogé GitHub une fois, une ligne indique *Appuyez sur Vérifier les mises à jour pour voir ce que vous pouvez installer* (Android : *Faites glisser vers le bas…*). Rien n'est demandé par elle-même.
@@ -247,7 +249,7 @@ et le dossier *Menu Démarrer → aGolden* si vous souhaitez supprimer ses param
 - Windows 10 / 11 (64-bit), Linux (64-bit) et Android 10 ou plus récent.
 - Le tri par utilisation est désactivé jusqu'à ce que vous l'activiez ; sur Android, il nécessite également l'accès *Utilisation*.
 - Projet personnel, fourni tel quel, sans garantie.
-- Vous avez trouvé un bug ? [Ouvrez un problème](../../issues/new/choose) (veuillez ne pas y inclure de données personnelles). Un problème de sécurité ? Consultez le fichier [SECURITY.md](.github/SECURITY.md).
+- Vous avez trouvé un bug ? [Ouvrez un problème](../../issues/new/choose) (veuillez ne pas y inclure de données personnelles). Un problème de sécurité ? Consultez le fichier [SECURITY.md](.github/SECURITY.md). Dans l'app : **Paramètres → Proposer une idée ou signaler un bug** (ouvre cette page ; l'app elle-même n'envoie rien).
 
 ## Quoi de neuf
 

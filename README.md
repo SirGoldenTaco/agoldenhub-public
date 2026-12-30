@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/screenshots/banner.png" alt="aGoldenHub" width="100%"></p>
+
 # aGoldenHub
 
 All the aGolden apps in one place, on Windows, Linux and Android: what's installed on this device, which version, the newest version, and one click to install, open, update or uninstall any of them.
@@ -39,7 +41,7 @@ The first time you open it (and once after an update), a short **Start setup** g
 
 ## What it does
 
-- **Every aGolden app in one list:** [aGoldenTimer](https://github.com/SirGoldenTaco/agoldentimer-public), [aGoldenSpecs](https://github.com/SirGoldenTaco/agoldenspecs-public), [aGoldenNoise](https://github.com/SirGoldenTaco/agoldennoise-public) and [aGoldenMeme](https://github.com/SirGoldenTaco/agoldenmeme-public), plus [aGoldenDiagnose](https://github.com/SirGoldenTaco/agoldendiagnose-app), [aGoldenFinder](https://github.com/SirGoldenTaco/agoldenfinder-public), [aGoldenReaction](https://github.com/SirGoldenTaco/agoldenreaction-public), [aGoldenEditor](https://github.com/SirGoldenTaco/agoldeneditor-public), [aGoldenConverter](https://github.com/SirGoldenTaco/agoldenconverter-public), [aGoldenGIF](https://github.com/SirGoldenTaco/agoldengif-public), [aGoldenCapture](https://github.com/SirGoldenTaco/agoldencapture-public) and [aGoldenStorage](https://github.com/SirGoldenTaco/agoldenstorage-public) on Windows and Linux, with the version you have and the newest one. [aGoldenNovelMaker](https://github.com/SirGoldenTaco/agoldennovelmaker-public) is there too, on Windows.
+- **Every aGolden app in one list:** [aGoldenTimer](https://github.com/SirGoldenTaco/agoldentimer-public), [aGoldenSpecs](https://github.com/SirGoldenTaco/agoldenspecs-public), [aGoldenNoise](https://github.com/SirGoldenTaco/agoldennoise-public) and [aGoldenMeme](https://github.com/SirGoldenTaco/agoldenmeme-public), plus [aGoldenDiagnose](https://github.com/SirGoldenTaco/agoldendiagnose-app), [aGoldenFinder](https://github.com/SirGoldenTaco/agoldenfinder-public), [aGoldenReaction](https://github.com/SirGoldenTaco/agoldenreaction-public), [aGoldenEditor](https://github.com/SirGoldenTaco/agoldeneditor-public), [aGoldenConverter](https://github.com/SirGoldenTaco/agoldenconverter-public), [aGoldenGIF](https://github.com/SirGoldenTaco/agoldengif-public), [aGoldenCapture](https://github.com/SirGoldenTaco/agoldencapture-public) and [aGoldenStorage](https://github.com/SirGoldenTaco/agoldenstorage-public) on Windows and Linux, with the version you have and the newest one. [aGoldenNovelMaker](https://github.com/SirGoldenTaco/agoldennovelmaker-public) and [aGoldenCOF](https://github.com/SirGoldenTaco/agoldencof-public) are there too, on Windows.
 - **One click:** Install, Open, Update, Uninstall, and a link to each app's GitHub page. On Windows and Linux, **Open folder** and **Files** on an installed app's card open the folder it's installed in and its files folder.
 - **Your apps as tiles:** a search box (names and descriptions; **Esc** clears it) and filters: **All apps**, **Updates**, **Running**, **Installed**, **Not installed**. A green dot marks an app that's running, **↑** one with an update. A click on a tile shows that app's details and buttons (on a computer on the right side; **✕** or **Esc** closes them); a double-click opens an installed app.
 - **First start:** until aGoldenHub has asked GitHub once, a line says *Press Check for updates to see what you can install* (Android: *Pull down…*). Nothing is asked by itself.
@@ -242,7 +244,7 @@ them (from the Hub, or by deleting their folder in `C:\Users\<you>\aGolden`, or 
 - Windows 10 / 11 (64-bit), Linux (64-bit) and Android 10 or newer.
 - Usage sorting is off until you turn it on; on Android it also needs *Usage access*.
 - A hobby project, provided as is, without warranty.
-- Found a bug? [Open an issue](../../issues/new/choose) (keep personal details out of it). A security problem? See [SECURITY.md](.github/SECURITY.md).
+- Found a bug? [Open an issue](../../issues/new/choose) (keep personal details out of it). A security problem? See [SECURITY.md](.github/SECURITY.md). In the app: **Settings → Suggest or report a bug** (it opens this page; the app itself sends nothing).
 
 ## What changed
 

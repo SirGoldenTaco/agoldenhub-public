@@ -18,8 +18,6 @@
  "Finds the biggest, sharpest copy of a picture on the web, with the reverse image search engines you choose (Windows and Linux)": "Findet die größte, schärfste Kopie eines Bildes im Web mit den von Ihnen gewählten Reverse-Image-Suchmaschinen (Windows und Linux).",
  "Force update downloads the newest version and installs it again, even when it's the one you have (handy when an update got stuck). Windows: while an update installs, a small black command window can show for a few seconds. It's Windows' own command prompt, started by the app: it waits for the app to close, puts the new version in place of the old .exe, opens the app again, and closes by itself.": "Erzwingen Sie ein Update, um die neueste Version herunterzuladen und erneut zu installieren, auch wenn Sie diese bereits haben (nützlich, wenn ein Update hängen geblieben ist). Windows: Während der Installation eines Updates kann kurz ein kleines schwarzes Befehlsfenster angezeigt werden. Dies ist die Eingabeaufforderung von Windows, die von der App gestartet wird: Sie wartet, bis die App geschlossen wird, ersetzt die alte .exe-Datei durch die neue Version, öffnet die App erneut und schließt sich dann automatisch.",
  "Grid": "Raster",
- "How the apps are shown": "Wie die Apps angezeigt werden",
- "How the apps are shown on the Apps tab (also switched with the buttons next to its search box).": "Wie die Apps auf dem Apps-Tab angezeigt werden (auch über die Schaltflächen neben dem Suchfeld umgeschaltet).",
  "Install": "Installieren",
  "Install new apps in": "Neue Apps installieren in",
  "Installed": "Installiert",
@@ -167,5 +165,6 @@
  "Android didn't finish it in 3 minutes": "Android ist nach 3 Minuten nicht fertig geworden",
  "the install was cancelled": "die Installation wurde abgebrochen",
  "it didn't install: {1}": "nicht installiert: {1}",
+ "Hosts Cry of Fear co-op and starts single-player, with cheats and the original files one click away": "Hostet Cry-of-Fear-Koop und startet den Einzelspieler, mit Cheats und den Originaldateien nur einen Klick entfernt",
  "Makes visual novels for Ren'Py: a story tree, blocks or code, with the scene beside it": "Macht Visual Novels für Ren'Py: die Geschichte als Baum, als Blöcke oder als Code, mit der Szene daneben"
 }
